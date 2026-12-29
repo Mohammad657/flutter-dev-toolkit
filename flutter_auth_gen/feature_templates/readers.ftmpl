@@ -1,0 +1,20 @@
+DateTime? readDateTime(Object? value) =>
+    value is String ? DateTime.tryParse(value) : null;
+
+T? readObject<T>(
+  Object? value,
+  T Function(Map<String, dynamic> json) fromJson,
+) => value is Map<String, dynamic> ? fromJson(value) : null;
+
+List<T> readObjects<T>(
+  Object? value,
+  T Function(Map<String, dynamic> json) fromJson,
+) => [
+  if (value is List<dynamic>)
+    for (final item in value.whereType<Map<String, dynamic>>()) fromJson(item),
+];
+
+List<T> readValues<T>(Object? value, T? Function(Object? value) read) => [
+  if (value is List<dynamic>)
+    for (final Object? item in value) ?read(item),
+];

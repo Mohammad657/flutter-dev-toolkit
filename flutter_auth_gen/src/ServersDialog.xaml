@@ -1,0 +1,31 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="940" Height="700" MinWidth="720" MinHeight="560" WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <DockPanel FlowDirection="RightToLeft" Margin="28,42,28,22">
+    <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="0,16,0,0" Margin="0,16,0,0"><DockPanel>
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal"><Button x:Name="ResetButton" Style="{DynamicResource Quiet}" Content="القيم الافتراضية" Margin="0,0,8,0"/><Button x:Name="CancelButton" Content="إلغاء" IsCancel="True" Margin="0,0,8,0"/><Button x:Name="StartButton" Style="{DynamicResource Primary}" Content="تشغيل السيرفر" IsDefault="True" MinWidth="130"/></StackPanel>
+      <TextBlock x:Name="Error" Style="{DynamicResource Body}" FontSize="13.5" Foreground="{DynamicResource Bad}" VerticalAlignment="Center" Margin="0,0,14,0"/></DockPanel></Border>
+    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,18"><ListBox x:Name="Sections" DockPanel.Dock="Right" Style="{DynamicResource Segments}" SelectedIndex="0"><ListBoxItem Content="الطلب والرد"/><ListBoxItem Content="المسارات والإعدادات"/></ListBox>
+      <StackPanel><TextBlock x:Name="Heading" Style="{DynamicResource H2}" FontSize="20"/><TextBlock x:Name="Subheading" Style="{DynamicResource Muted}" Margin="0,3,0,0"/></StackPanel></DockPanel>
+    <Grid>
+      <Grid x:Name="BodySection"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="16"/><ColumnDefinition/></Grid.ColumnDefinitions>
+        <StackPanel x:Name="TokenTimeRow" Grid.ColumnSpan="3" Margin="0,0,0,16"><DockPanel><TextBlock Text="مدة الـ access token قبل أن ينتهي" Style="{DynamicResource Label}" VerticalAlignment="Center" Margin="0,0,12,0"/><ContentControl x:Name="TokenTime" Focusable="False"/></DockPanel><TextBlock x:Name="TokenTimeHint" Style="{DynamicResource Muted}" Margin="0,8,0,0" TextWrapping="Wrap"/></StackPanel>
+        <DockPanel Grid.Row="1"><TextBlock DockPanel.Dock="Top" Text="ما يرسله المستخدم عند تسجيل الدخول" Style="{DynamicResource Label}"/><TextBox x:Name="Request" Style="{DynamicResource Json}" AutomationProperties.Name="الطلب"/></DockPanel>
+        <DockPanel Grid.Row="1" Grid.Column="2"><TextBlock DockPanel.Dock="Top" Text="شكل الرد بعد تسجيل الدخول" Style="{DynamicResource Label}"/><TextBox x:Name="Response" Style="{DynamicResource Json}" AutomationProperties.Name="الرد"/></DockPanel>
+        <TextBlock Grid.Row="2" Grid.ColumnSpan="3" Style="{DynamicResource Muted}" Margin="0,12,0,0" Text="القيم في الطلب هي حساب التجربة الذي ستدخل به، فاستخدم بيانات وهمية. في الرد يضع السيرفر التوكن الحقيقي وبيانات المستخدم مكان القيم التي كتبتها، فالمهم أسماء الحقول وترتيبها. القيمة التي تبدأ بعلامة = ثابتة، والسيرفر يرفض غيرها."/>
+      </Grid>
+      <ScrollViewer x:Name="SettingsSection" VerticalScrollBarVisibility="Auto" Focusable="False" Visibility="Collapsed"><StackPanel Margin="0,0,4,0">
+        <Border Style="{DynamicResource Card}"><StackPanel>
+          <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="16"/><ColumnDefinition/></Grid.ColumnDefinitions>
+            <StackPanel><TextBlock Text="المنفذ (Port)" Style="{DynamicResource Label}"/><TextBox x:Name="Port" Style="{DynamicResource Ltr}" AutomationProperties.Name="المنفذ"/></StackPanel></Grid>
+          <StackPanel x:Name="ApiKeyRow" Margin="0,16,0,0"><TextBlock Text="اسم الـ Header للمفتاح" Style="{DynamicResource Label}"/><TextBox x:Name="ApiKeyHeader" Style="{DynamicResource Ltr}"/></StackPanel>
+          <CheckBox x:Name="Lan" Style="{DynamicResource Switch}" Margin="0,18,0,0" Content="السماح لأجهزة الشبكة بالاتصال (للتجربة على هاتف حقيقي)"/><TextBlock Style="{DynamicResource Muted}" Margin="0,8,0,0" Text="قد يسألك جدار حماية ويندوز عن السماح. فعّله على شبكتك الخاصة فقط. المحاكي لا يحتاجه."/></StackPanel></Border>
+        <Border Style="{DynamicResource Card}"><StackPanel><TextBlock Text="المسارات" Style="{DynamicResource H2}" FontSize="15"/><TextBlock Text="اترك المسار فارغًا لتعطيله." Style="{DynamicResource Muted}" Margin="0,2,0,14"/>
+          <StackPanel x:Name="SendCodeRow" Margin="0,0,0,14"><TextBlock Text="طلب الرمز" Style="{DynamicResource Label}"/><TextBox x:Name="SendCodePath" Style="{DynamicResource Ltr}"/></StackPanel>
+          <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="16"/><ColumnDefinition/></Grid.ColumnDefinitions><StackPanel><TextBlock Text="تسجيل الدخول" Style="{DynamicResource Label}"/><TextBox x:Name="LoginPath" Style="{DynamicResource Ltr}"/></StackPanel><StackPanel Grid.Column="2"><TextBlock Text="بيانات المستخدم (محمي)" Style="{DynamicResource Label}"/><TextBox x:Name="ProfilePath" Style="{DynamicResource Ltr}"/></StackPanel></Grid>
+          <TextBlock Text="تسجيل الخروج" Style="{DynamicResource Label}" Margin="0,14,0,6"/><TextBox x:Name="LogoutPath" Style="{DynamicResource Ltr}"/></StackPanel></Border>
+        <Border x:Name="RegisterRow" Style="{DynamicResource Card}"><StackPanel><TextBlock Text="مسار إنشاء الحساب" Style="{DynamicResource Label}"/><TextBox x:Name="RegisterPath" Style="{DynamicResource Ltr}"/><TextBlock Text="رده (فارغ = مثل رد تسجيل الدخول)" Style="{DynamicResource Label}" Margin="0,14,0,6"/><TextBox x:Name="RegisterResponse" Style="{DynamicResource Json}" Height="90"/></StackPanel></Border>
+        <Border x:Name="RefreshRow" Style="{DynamicResource Card}"><StackPanel><TextBlock Text="مسار تحديث التوكن" Style="{DynamicResource Label}"/><TextBox x:Name="RefreshPath" Style="{DynamicResource Ltr}"/><TextBlock Text="رده (فارغ = مثل رد تسجيل الدخول)" Style="{DynamicResource Label}" Margin="0,14,0,6"/><TextBox x:Name="RefreshResponse" Style="{DynamicResource Json}" Height="90"/></StackPanel></Border>
+      </StackPanel></ScrollViewer>
+    </Grid>
+  </DockPanel>
+</Window>

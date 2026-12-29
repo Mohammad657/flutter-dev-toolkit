@@ -1,0 +1,181 @@
+﻿# Starts every auth server on a test port and checks it with real HTTP requests.
+$ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName System.Net.Http
+$exe = Join-Path (Split-Path $PSScriptRoot) 'dist\authserver.exe'
+$dir = Join-Path ([IO.Path]::GetTempPath()) ('as' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
+New-Item -ItemType Directory $dir | Out-Null
+$script:failed = 0
+$procs = @()
+$handler = New-Object Net.Http.HttpClientHandler; $handler.UseCookies = $false
+$client = New-Object Net.Http.HttpClient($handler)
+function Check($name, $ok) { if ($ok) { "ok    $name" } else { $script:failed++; "FAIL  $name   last: $($script:last.Status) $($script:last.Text)" } }
+function Send($port, $method, $path, $body, $headers = @{}, $type = 'application/json') {
+    $m = New-Object Net.Http.HttpRequestMessage((New-Object Net.Http.HttpMethod($method)), "http://127.0.0.1:$port/$path")
+    if ($null -ne $body) { $m.Content = New-Object Net.Http.StringContent($body, [Text.Encoding]::UTF8, $type) }
+    foreach ($k in $headers.Keys) { [void]$m.Headers.TryAddWithoutValidation($k, $headers[$k]) }
+    $r = $client.SendAsync($m).Result
+    $text = $r.Content.ReadAsStringAsync().Result
+    $h = @{}; foreach ($x in $r.Headers) { $h[$x.Key] = $x.Value -join ',' }
+    $script:last = [pscustomobject]@{ Status = [int]$r.StatusCode; Text = $text; Json = $(if ($text) { $text | ConvertFrom-Json }); Headers = $h }
+    $script:last
+}
+function Bearer($t) { @{ Authorization = "Bearer $t" } }
+function Start-Auth($kind, $port, $cfg = @{}) {
+    $cfg.Port = $port
+    $f = "$dir\$kind$port.json"; [IO.File]::WriteAllText($f, ($cfg | ConvertTo-Json -Depth 9))
+    $script:procs += Start-Process $exe -ArgumentList $kind, "`"$f`"" -PassThru -WindowStyle Hidden -RedirectStandardOutput "$dir\$kind$port.log" -RedirectStandardError "$dir\$kind$port.err"
+}
+try {
+    Start-Auth jwt_refresh 18001 @{ TokenSeconds = 2 }
+    Start-Auth jwt 18002; Start-Auth permanent 18003; Start-Auth oauth2 18004; Start-Auth otp 18005
+    Start-Auth session 18006; Start-Auth api_key 18007; Start-Auth basic 18008
+    # A custom shape: nested, wrapped, own names, numeric pin, refresh with the access token
+    Start-Auth jwt_refresh 18009 @{ LoginPath = '/api/v1/signin/'; Request = '{"user":{"mobile":"0770"},"pin":1234,"device":"=mobile","fcm":null}'
+        Response = '{"status":true,"data":{"tokens":{"access":{"token":"x"},"refresh":{"token":"y"}},"profile":{"id":"u1","mobile":"-"}}}'; RegisterResponse = '{"message":"created"}' }
+    Start-Auth jwt_refresh 18010 @{ Response = '{"token":"","expires_in":1}' }
+    Start-Auth jwt_refresh 18012 @{ Apis = @(
+        @{ Method = 'GET'; Path = 'products'; Responses = @{ '200' = '{"data":[{"id":1,"price":10.0,"name":"قلم"}]}' } }
+        @{ Method = 'GET'; Path = '/news/'; Protected = $false; Responses = @{ '200' = '[{"id":1}]' } }
+        @{ Method = 'POST'; Path = 'products'; Status = 201; Request = @{ title = 'x'; price = 1.5 }; Responses = @{ '201' = @{ title = '{{title}}'; price = '{{price}}'; note = '{{title}} saved' } } }
+        @{ Method = 'GET'; Path = 'products/:id?page=1'; Responses = @{ '200' = @{ id = '{{id}}'; page = '{{page}}' } } }
+        @{ Method = 'GET'; Path = 'products/new'; Responses = @{ '200' = @{ fixed = $true } } }
+        @{ Method = 'POST'; Path = 'broken'; Status = 503; Request = @{ a = 1 }; Responses = @{ '503' = @{ message = 'down' }; '200' = '{}' } }
+        @{ Method = 'DELETE'; Path = 'products/{id}'; Status = 204 }
+        @{ Method = 'PUT'; Path = 'me'; Responses = @{ '200' = @{ name = '{{name}}' } } }
+        @{ Method = 'POST'; Path = 'upload'; Protected = $false; Request = @{ title = 'x'; file = 'x' }; Responses = @{ '200' = '{"title":"{{title}}","file":"{{file}}"}' } }
+        @{ Method = 'GET'; Path = 'slow'; Protected = $false; DelaySeconds = 1; Responses = @{ '200' = '{}' } }) }
+    foreach ($port in 18001..18010 + 18012) {
+        for ($i = 0; $i -lt 50; $i++) { try { (New-Object Net.Sockets.TcpClient('127.0.0.1', $port)).Close(); break } catch { Start-Sleep -Milliseconds 100 } }
+    }
+    $login = '{"email":"user@example.com","password":"secret123"}'
+
+    $a = (Send 18001 POST auth/login $login).Json; $t0 = Get-Date
+    Check 'jwt_refresh login keeps the shape' (($a.PSObject.Properties.Name -join ',') -eq 'access_token,refresh_token,expires_in,user' -and $a.expires_in -eq 2 -and $a.access_token.Split('.').Count -eq 3)
+    Check 'profile' ((Send 18001 GET me $null (Bearer $a.access_token)).Json.email -eq 'user@example.com')
+    Check 'any other path is protected' ((Send 18001 GET orders/5 $null (Bearer $a.access_token)).Status -eq 200 -and (Send 18001 GET orders/5).Status -eq 401)
+    Check 'emulator host name' ((Send 18001 GET me $null ((Bearer $a.access_token) + @{ Host = '10.0.2.2:18001' })).Status -eq 200)
+    Check 'wrong password' ((Send 18001 POST auth/login '{"email":"user@example.com","password":"no"}').Status -eq 401)
+    $r = Send 18001 POST auth/login '{"email":5}'
+    Check 'missing and wrong fields' ($r.Status -eq 422 -and $r.Json.errors.password -and $r.Json.errors.email)
+    Check 'broken JSON' ((Send 18001 POST auth/login '{oops').Status -eq 400)
+    Check 'GET on login' ((Send 18001 GET auth/login).Status -eq 405)
+    $r = Send 18001 OPTIONS auth/login $null @{ Origin = 'http://localhost:5555'; 'Access-Control-Request-Headers' = 'content-type,authorization' }
+    Check 'CORS preflight' ($r.Status -eq 204 -and $r.Headers['Access-Control-Allow-Origin'] -eq 'http://localhost:5555' -and $r.Headers['Access-Control-Allow-Headers'] -match 'authorization')
+    $n = (Send 18001 POST auth/register '{"name":"Sara","email":"sara@example.com","password":"p1","password_confirmation":"p1"}')
+    Check 'register signs in with own data' ($n.Status -eq 201 -and $n.Json.user.name -eq 'Sara' -and $n.Json.user.id -eq 1001 -and $n.Json.access_token -and $n.Text -notmatch '"p1"')
+    Check 'register twice' ((Send 18001 POST auth/register '{"email":"SARA@example.com","password":"p1"}').Status -eq 422)
+    Check 'register confirmation' ((Send 18001 POST auth/register '{"email":"b@b.c","password":"p1","password_confirmation":"p2"}').Status -eq 422)
+    Check 'new account can sign in' ((Send 18001 POST auth/login '{"email":"sara@example.com","password":"p1"}').Status -eq 200)
+    $wait = 2100 - ((Get-Date) - $t0).TotalMilliseconds; if ($wait -gt 0) { Start-Sleep -Milliseconds $wait }
+    $r = Send 18001 GET me $null (Bearer $a.access_token)
+    Check 'token expires' ($r.Status -eq 401 -and $r.Json.message -eq 'Token expired')
+    $b = (Send 18001 POST auth/refresh "{`"refresh_token`":`"$($a.refresh_token)`"}").Json
+    Check 'refresh rotates' ($b.access_token -ne $a.access_token -and $b.refresh_token -ne $a.refresh_token -and (Send 18001 GET me $null (Bearer $b.access_token)).Status -eq 200)
+    Check 'refresh reuse ends the session' ((Send 18001 POST auth/refresh "{`"refresh_token`":`"$($a.refresh_token)`"}").Status -eq 401 -and (Send 18001 GET me $null (Bearer $b.access_token)).Status -eq 401)
+
+    $a = (Send 18002 POST auth/login $login).Json
+    Check 'jwt has no refresh route' ($a.token -and (Send 18002 POST auth/refresh '{}').Status -eq 401)
+    $a = (Send 18003 POST auth/login $login).Json
+    Check 'permanent works until sign-out' ((Send 18003 GET me $null (Bearer $a.token)).Status -eq 200 -and (Send 18003 POST auth/logout $null (Bearer $a.token)).Status -eq 200 -and (Send 18003 GET me $null (Bearer $a.token)).Status -eq 401)
+
+    $form = 'application/x-www-form-urlencoded'
+    $a = (Send 18004 POST oauth/token 'grant_type=password&username=user%40example.com&password=secret123' @{} $form).Json
+    Check 'oauth2 form login' ($a.token_type -eq 'bearer' -and (Send 18004 GET me $null (Bearer $a.access_token)).Json.username -eq 'user@example.com')
+    Check 'oauth2 refresh on the same path' ((Send 18004 POST oauth/token "grant_type=refresh_token&refresh_token=$($a.refresh_token)" @{} $form).Json.access_token)
+    Check 'oauth2 checks grant_type' ((Send 18004 POST oauth/token 'grant_type=x&username=user%40example.com&password=secret123' @{} $form).Status -eq 422)
+
+    $code = '{"phone":"+9647711111111","code":"123456"}'
+    Check 'otp needs a code request' ((Send 18005 POST auth/verify-code $code).Status -eq 401)
+    Check 'otp sends' ((Send 18005 POST auth/send-code '{"phone":"+9647711111111"}').Status -eq 200)
+    Check 'otp wrong code' ((Send 18005 POST auth/verify-code $code.Replace('123456', '000000')).Status -eq 401)
+    $a = (Send 18005 POST auth/verify-code $code).Json
+    Check 'otp signs in' ($a.user.phone -eq '+9647711111111' -and (Send 18005 GET me $null (Bearer $a.access_token)).Status -eq 200)
+    Check 'otp code works once' ((Send 18005 POST auth/verify-code $code).Status -eq 401)
+
+    $r = Send 18006 POST auth/login $login; $cookie = @{ Cookie = 'a=b; ' + $r.Headers['Set-Cookie'].Split(';')[0] }
+    Check 'session cookie' ($r.Headers['Set-Cookie'] -match 'HttpOnly' -and (Send 18006 GET me $null $cookie).Status -eq 200 -and (Send 18006 GET me).Status -eq 401)
+    Check 'session sign-out' ((Send 18006 POST auth/logout $null $cookie).Status -eq 200 -and (Send 18006 GET me $null $cookie).Status -eq 401)
+    $a = (Send 18007 POST auth/login $login).Json
+    Check 'api key header' ((Send 18007 GET me $null @{ 'X-API-Key' = $a.api_key }).Status -eq 200 -and (Send 18007 GET me $null (Bearer $a.api_key)).Status -eq 401)
+    $basic = @{ Authorization = 'Basic ' + [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes('user@example.com:secret123')) }
+    Check 'basic' ((Send 18008 GET me $null $basic).Status -eq 200 -and (Send 18008 GET me $null @{ Authorization = 'Basic eDp5' }).Status -eq 401 -and (Send 18008 POST auth/login $login).Json.user.id -eq 1)
+
+    $a = (Send 18009 POST api/v1/signin '{"user":{"mobile":"0770"},"pin":1234,"device":"mobile"}').Json
+    Check 'custom shape' ($a.status -eq $true -and $a.data.tokens.access.token.Length -gt 20 -and $a.data.tokens.refresh.token.Length -gt 20 -and $a.data.profile.mobile -eq '0770')
+    Check 'custom refresh' ((Send 18009 POST auth/refresh "{`"r`":`"$($a.data.tokens.refresh.token)`"}").Json.data.tokens.access.token)
+    $r = Send 18009 POST auth/register '{"user":{"mobile":"0888"},"pin":9}'
+    Check 'register without token' ($r.Status -eq 201 -and $r.Text -eq '{"message":"created"}')
+    $a = (Send 18010 POST auth/login $login).Json; $b = (Send 18010 POST auth/refresh '{}' (Bearer $a.token)).Json
+    Check 'refresh with the access token' ($b.token -and (Send 18010 GET me $null (Bearer $b.token)).Status -eq 200 -and (Send 18010 GET me $null (Bearer $a.token)).Status -eq 401)
+
+    # Routes of the user
+    $a = Bearer (Send 18012 POST auth/login $login).Json.access_token
+    Check 'custom answer is sent unchanged' ((Send 18012 GET products $null $a).Text -eq '{"data":[{"id":1,"price":10.0,"name":"قلم"}]}')
+    Check 'custom route is protected' ((Send 18012 GET products).Status -eq 401)
+    Check 'custom route without sign-in' ((Send 18012 GET news).Status -eq 200 -and $last.Text.StartsWith('['))
+    $r = Send 18012 POST products '{"title":"Pen","price":3}' $a
+    Check 'custom status and inserted values' ($r.Status -eq 201 -and $r.Json.title -eq 'Pen' -and $r.Json.price -eq 3 -and $r.Json.note -eq 'Pen saved')
+    $r = Send 18012 POST products '{"price":"x"}' $a
+    Check 'custom request is checked' ($r.Status -eq 422 -and $r.Json.errors.title -and $r.Json.errors.price)
+    $r = Send 18012 GET 'products/7?page=2' $null $a
+    Check 'path and query values' ($r.Json.id -eq 7 -and $r.Json.id -is [int] -and $r.Json.page -eq 2)
+    Check 'fixed path wins over a variable' ((Send 18012 GET products/new $null $a).Json.fixed)
+    Check 'wrong method on a custom route' ((Send 18012 PUT products '{}' $a).Status -eq 405)
+    Check 'chosen error is sent for every request' ((Send 18012 POST broken '' $a).Status -eq 503 -and $last.Json.message -eq 'down')
+    Check 'no content' ((Send 18012 DELETE products/3 $null $a).Status -eq 204 -and $last.Text -eq '')
+    Check 'auth route with another method' ((Send 18012 PUT me '{"name":"N"}' $a).Json.name -eq 'N' -and (Send 18012 GET me $null $a).Json.email)
+    $form = New-Object Net.Http.MultipartFormDataContent; $form.Add((New-Object Net.Http.StringContent 'صورة'), '"title"'); $form.Add((New-Object Net.Http.ByteArrayContent (, [byte[]](0, 13, 10, 255))), '"file"', 'a.png')
+    $r = $client.PostAsync('http://127.0.0.1:18012/upload', $form).Result.Content.ReadAsStringAsync().Result
+    Check "multipart upload $r" ($r -eq '{"title":"صورة","file":"a.png"}')
+    $clock = [Diagnostics.Stopwatch]::StartNew(); $slow = $client.GetAsync('http://127.0.0.1:18012/slow'); $ok = (Send 18012 GET news).Status -eq 200 -and $clock.ElapsedMilliseconds -lt 700
+    Check 'delay holds only its own answer' ($ok -and [int]$slow.Result.StatusCode -eq 200 -and $clock.ElapsedMilliseconds -ge 950)
+    $api = (Send 18012 GET openapi.json).Json
+    Check 'custom routes in the docs' ($api.paths.'/products'.get -and $api.paths.'/products'.post.responses.'201' -and $api.paths.'/products'.post.requestBody -and $api.paths.'/products/{id}'.get.parameters.Count -eq 2 -and $api.paths.'/me'.get -and $api.paths.'/me'.put)
+
+    # Docs pages: public, HTML, and an OpenAPI file whose sign-in example really works
+    foreach ($port in 18001..18010) {
+        $api = (Send $port GET openapi.json).Json; $good = $script:last.Status -eq 200 -and $api.openapi -eq '3.0.3' -and $api.servers[0].url -eq "http://127.0.0.1:$port"
+        foreach ($page in 'swagger', 'scalar') {
+            $r = $client.GetAsync("http://127.0.0.1:$port/$page").Result
+            $good = $good -and [int]$r.StatusCode -eq 200 -and "$($r.Content.Headers.ContentType)" -match 'text/html' -and $r.Content.ReadAsStringAsync().Result -match 'integrity="sha384-'
+        }
+        foreach ($p in $api.paths.PSObject.Properties) {
+            $op = $p.Value.post; if (-not $op -or -not $op.requestBody) { continue }
+            $json = $op.requestBody.content.'application/json'
+            if (-not $json) { continue }
+            # The code must be asked for before the OTP sign-in, and its route comes first in the file.
+            if ($op.summary -match 'تحديث') { continue }
+            $good = $good -and (Send $port POST $p.Name.Trim('/') ($json.example | ConvertTo-Json -Depth 9)).Status -in 200, 201
+        }
+        Check "docs $port" $good
+    }
+    $api = (Send 18004 GET openapi.json).Json
+    Check 'oauth2 docs' ($api.components.securitySchemes.oauth2.flows.password.tokenUrl -eq 'http://127.0.0.1:18004/oauth/token' -and $api.paths.'/oauth/token'.post.requestBody.content.'application/x-www-form-urlencoded')
+    Check 'docs show the settings' ((Send 18007 GET openapi.json).Json.components.securitySchemes.apiKey.name -eq 'X-API-Key' -and (Send 18009 GET openapi.json).Json.paths.'/api/v1/signin'.post.requestBody.content.'application/json'.example.device -eq 'mobile')
+    Check 'POST on a docs page is a normal route' ((Send 18001 POST swagger '{}').Status -eq 401)
+
+    # Raw socket: chunked body, garbage, and many clients at once
+    $s = New-Object Net.Sockets.TcpClient('127.0.0.1', 18003); $st = $s.GetStream()
+    $raw = "POST /auth/login HTTP/1.1`r`nHost: x`r`nContent-Type: application/json`r`nTransfer-Encoding: chunked`r`n`r`n" + ('{0:x}' -f 10) + "`r`n" + $login.Substring(0, 10) + "`r`n" + ('{0:x}' -f ($login.Length - 10)) + "`r`n" + $login.Substring(10) + "`r`n0`r`n`r`n"
+    $bytes = [Text.Encoding]::ASCII.GetBytes($raw); $st.Write($bytes, 0, $bytes.Length)
+    Check 'chunked body' ((New-Object IO.StreamReader($st)).ReadToEnd().StartsWith('HTTP/1.1 200')); $s.Close()
+    $s = New-Object Net.Sockets.TcpClient('127.0.0.1', 18003); $st = $s.GetStream(); $bytes = [Text.Encoding]::ASCII.GetBytes("garbage`r`n`r`n"); $st.Write($bytes, 0, $bytes.Length); $s.Close()
+    $all = 1..100 | ForEach-Object { $client.PostAsync('http://127.0.0.1:18003/auth/login', (New-Object Net.Http.StringContent($login, [Text.Encoding]::UTF8, 'application/json'))) }
+    Check '100 parallel sign-ins' (@($all | Where-Object { [int]$_.Result.StatusCode -eq 200 }).Count -eq 100)
+    Check 'all servers still run' (@($procs | Where-Object { $_.HasExited }).Count -eq 0)
+
+    # Bad settings must stop with a message
+    $bad = @{ 'busy port' = @{ Port = 18003 }; 'no password field' = @{ Request = '{"email":"a"}' }; 'no token in response' = @{ Response = '{"ok":true}' }; 'bad JSON' = @{ Request = '{' }; 'same path twice' = @{ ProfilePath = 'auth/login' }; "custom route on sign-in" = @{ Apis = @(@{ Method = "POST"; Path = "auth/login" }) }; "custom route twice" = @{ Apis = @(@{ Path = "a/{x}" }, @{ Path = "a/:y" }) }; "bad custom answer" = @{ Apis = @(@{ Path = "a"; Responses = @{ "200" = "{" } }) }; "zero token time" = @{ Kind = "jwt"; TokenSeconds = 0 } }
+    foreach ($n in $bad.Keys) {
+        $f = "$dir\bad.json"; $c = @{ Port = 18011 } + @{}; foreach ($k in $bad[$n].Keys) { $c[$k] = $bad[$n][$k] }
+        [IO.File]::WriteAllText($f, ($c | ConvertTo-Json -Depth 9))
+        $p = Start-Process $exe -ArgumentList $(if ($c.Kind) { $c.Kind } else { "permanent" }), "`"$f`"" -PassThru -WindowStyle Hidden -RedirectStandardError "$dir\bad.err"
+        $done = $p.WaitForExit(5000); if (-not $done) { Stop-Process -Id $p.Id; [void]$p.WaitForExit(2000) }
+        $e = [IO.File]::ReadAllText("$dir\bad.err")
+        Check "rejects $n" ($done -and $e.Length -gt 0 -and $e -notmatch '   at ')
+    }
+} finally {
+    foreach ($p in $procs) { if (-not $p.HasExited) { Stop-Process -Id $p.Id; [void]$p.WaitForExit(2000) } }
+    Remove-Item -Recurse -Force $dir
+}
+if ($script:failed) { "$script:failed FAILED"; exit 1 } else { 'ALL PASSED' }

@@ -1,0 +1,9 @@
+Name=Flutter Auth Generator
+Id=FlutterAuthGen
+Version=1.5.1
+Accent=#1560C4
+AccentDark=#7DB8FF
+Shortcut=Flutter Auth Generator|FlutterAuthGen.exe
+Shortcut=Auth Test Servers|AuthServers.exe
+About=أداتان: إنشاء مشروع Flutter مع تسجيل دخول كامل ثم إضافة الميزات وطلبات الـ API إليه، وسيرفرات محلية لتجربة كل أنواع الـ Auth وأي API تحدده بنفسك.
+Keeps=المشاريع التي أنشأتها والإعدادات المحفوظة تبقى كما هي.

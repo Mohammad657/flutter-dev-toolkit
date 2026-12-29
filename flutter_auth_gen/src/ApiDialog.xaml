@@ -1,0 +1,20 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="940" Height="740" MinWidth="760" MinHeight="600" WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <DockPanel FlowDirection="RightToLeft" Margin="28,42,28,22">
+    <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="0,16,0,0" Margin="0,16,0,0"><DockPanel>
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal"><Button Content="إلغاء" IsCancel="True" Margin="0,0,8,0"/><Button x:Name="SaveApi" Style="{DynamicResource Primary}" Content="حفظ" IsDefault="True" MinWidth="120"/></StackPanel>
+      <TextBlock x:Name="ApiError" Style="{DynamicResource Body}" FontSize="13.5" Foreground="{DynamicResource Bad}" VerticalAlignment="Center" Margin="0,0,14,0" TextWrapping="Wrap"/></DockPanel></Border>
+    <StackPanel DockPanel.Dock="Top" Margin="0,0,0,16"><TextBlock x:Name="ApiHeading" Style="{DynamicResource H2}" FontSize="20"/><TextBlock Style="{DynamicResource Muted}" Margin="0,3,0,0" Text="يعمل على كل السيرفرات، ويتغيّر فورًا حتى وهي تعمل."/></StackPanel>
+    <Grid DockPanel.Dock="Top"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="16"/><ColumnDefinition/></Grid.ColumnDefinitions>
+      <StackPanel><TextBlock Text="نوع الطلب" Style="{DynamicResource Label}"/><ListBox x:Name="ApiMethod" Style="{DynamicResource Segments}" FlowDirection="LeftToRight" SelectedIndex="0" AutomationProperties.Name="نوع الطلب"><ListBoxItem Content="GET"/><ListBoxItem x:Name="ApiPost" Content="POST"/><ListBoxItem Content="PUT"/><ListBoxItem Content="PATCH"/><ListBoxItem Content="DELETE"/></ListBox></StackPanel>
+      <StackPanel Grid.Column="2"><TextBlock Text="المسار" Style="{DynamicResource Label}"/><TextBox x:Name="ApiPath" Style="{DynamicResource Ltr}" Tag="products/{id}" AutomationProperties.Name="المسار"/></StackPanel></Grid>
+    <DockPanel DockPanel.Dock="Top" Margin="0,16,0,16">
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal"><TextBlock Text="تأخير الرد (ثوانٍ)" Style="{DynamicResource Label}" VerticalAlignment="Center" Margin="0,0,10,0"/><TextBox x:Name="ApiDelay" Style="{DynamicResource Ltr}" Width="70" Text="0" ToolTip="لتجربة شاشة التحميل" AutomationProperties.Name="تأخير الرد بالثواني"/></StackPanel>
+      <CheckBox x:Name="ApiProtected" Style="{DynamicResource Switch}" IsChecked="True" Content="محمي، يحتاج تسجيل الدخول" VerticalAlignment="Center"/></DockPanel>
+    <TextBlock DockPanel.Dock="Bottom" Style="{DynamicResource Muted}" Margin="0,12,0,0" TextWrapping="Wrap" Text="لكل حالة ردها المحفوظ، والحالة المختارة هي التي يرجعها السيرفر. إذا كتبت مثالًا للطلب يتحقق السيرفر من الحقول وأنواعها ويرد بـ 422 عند الخطأ. لإرجاع قيمة أرسلها التطبيق اكتب اسمها هكذا: &#x200E;{{id}}&#x200E; أو &#x200E;{{title}}&#x200E;."/>
+    <Grid><Grid.ColumnDefinitions><ColumnDefinition x:Name="ApiRequestColumn"/><ColumnDefinition/></Grid.ColumnDefinitions>
+      <DockPanel x:Name="ApiRequestPanel" Margin="0,0,16,0"><DockPanel DockPanel.Dock="Top" Height="44"><TextBlock x:Name="ApiRequestCheck" DockPanel.Dock="Right" Style="{DynamicResource Muted}" VerticalAlignment="Center"/><TextBlock Text="الطلب المطلوب (فارغ = يقبل أي طلب)" Style="{DynamicResource Label}" VerticalAlignment="Center"/></DockPanel><TextBox x:Name="ApiRequest" Style="{DynamicResource Json}" AutomationProperties.Name="الطلب"/></DockPanel>
+      <DockPanel Grid.Column="1"><DockPanel DockPanel.Dock="Top" Height="44"><TextBlock x:Name="ApiResponseCheck" DockPanel.Dock="Right" Style="{DynamicResource Muted}" VerticalAlignment="Center"/><TextBlock Text="الرد، والحالة" Style="{DynamicResource Label}" VerticalAlignment="Center" Margin="0,0,10,0"/><ComboBox x:Name="ApiStatus" FlowDirection="LeftToRight" Width="230" HorizontalAlignment="Left" VerticalAlignment="Center" AutomationProperties.Name="حالة الرد"/></DockPanel><TextBox x:Name="ApiResponse" Style="{DynamicResource Json}" AutomationProperties.Name="الرد"/></DockPanel>
+    </Grid>
+  </DockPanel>
+</Window>

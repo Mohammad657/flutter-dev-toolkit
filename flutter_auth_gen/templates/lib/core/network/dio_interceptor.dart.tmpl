@@ -1,0 +1,112 @@
+import 'package:dio/dio.dart';
+//#if refresh
+import 'package:{{pkg}}/core/network/token_refresher.dart';
+//#endif
+import 'package:{{pkg}}/core/session/session_manager.dart';
+
+const _authorization = 'Authorization';
+const _bearer = 'Bearer ';
+
+/// False for a full URL of another server, which must never see the token.
+bool _isApi(RequestOptions options) {
+  final api = Uri.parse(options.baseUrl);
+  final uri = options.uri;
+  return uri.scheme == api.scheme &&
+      uri.host == api.host &&
+      uri.port == api.port;
+}
+
+//#if refresh
+/// Adds the access token to each request. When the token has expired, gets a
+/// new one through [TokenRefresher] and sends the request again once.
+class DioInterceptor extends Interceptor {
+  DioInterceptor(this._session, this._refresher, this._retryDio);
+
+  final SessionManager _session;
+  final TokenRefresher _refresher;
+
+  /// Has no auth interceptor, so a retried request cannot loop.
+  final Dio _retryDio;
+
+  @override
+  Future<void> onRequest(
+    RequestOptions options,
+    RequestInterceptorHandler handler,
+  ) async {
+    if (!_isApi(options)) {
+      handler.next(options);
+      return;
+    }
+    var token = _session.accessToken;
+    if (token != null && _refresher.isExpired(token)) {
+      // When offline this gives null and the old token is still there.
+      token = await _refresher.refresh(token) ?? _session.accessToken;
+    }
+    if (token != null) options.headers[_authorization] = '$_bearer$token';
+    handler.next(options);
+  }
+
+  @override
+  Future<void> onError(
+    DioException err,
+    ErrorInterceptorHandler handler,
+  ) async {
+    final request = err.requestOptions;
+    final sent = request.headers[_authorization];
+    if (err.response?.statusCode != 401 ||
+        !_isApi(request) ||
+        sent is! String ||
+        !sent.startsWith(_bearer)) {
+      handler.next(err);
+      return;
+    }
+
+    final token = await _refresher.refresh(sent.substring(_bearer.length));
+    if (token == null) {
+      handler.next(err);
+      return;
+    }
+
+    request.headers[_authorization] = '$_bearer$token';
+    final body = request.data;
+    // A FormData can be sent only once.
+    if (body is FormData) request.data = body.clone();
+    try {
+      handler.resolve(await _retryDio.fetch<dynamic>(request));
+    } on DioException catch (e) {
+      handler.next(e);
+    }
+  }
+}
+//#else
+/// Adds the token to each request. The token has no refresh, so a 401 means
+/// that the server no longer accepts it and the session ends.
+class DioInterceptor extends Interceptor {
+  DioInterceptor(this._session);
+
+  final SessionManager _session;
+
+  @override
+  void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
+    final token = _isApi(options) ? _session.accessToken : null;
+    if (token != null) options.headers[_authorization] = '$_bearer$token';
+    handler.next(options);
+  }
+
+  @override
+  Future<void> onError(
+    DioException err,
+    ErrorInterceptorHandler handler,
+  ) async {
+    final token = _session.accessToken;
+    final sent = err.requestOptions.headers[_authorization];
+    // A late 401 for an older token must not end a newer session.
+    if (err.response?.statusCode == 401 &&
+        token != null &&
+        sent == '$_bearer$token') {
+      await _session.end();
+    }
+    handler.next(err);
+  }
+}
+//#endif

@@ -1,0 +1,21 @@
+import 'package:{{pkg}}/core/error/result.dart';
+import 'package:{{pkg}}/features/auth/domain/entities/sign_in_params.dart';
+//#if signup
+import 'package:{{pkg}}/features/auth/domain/entities/sign_up_params.dart';
+//#endif
+//#if user
+import 'package:{{pkg}}/features/auth/domain/entities/user.dart';
+//#endif
+
+abstract interface class AuthRepository {
+//#if user
+  /// The user that came with the last sign-in, or null.
+  User? get currentUser;
+
+//#endif
+  Future<Result<void>> signIn(SignInParams params);
+//#if signup
+  Future<Result<void>> signUp(SignUpParams params);
+//#endif
+  Future<void> signOut();
+}

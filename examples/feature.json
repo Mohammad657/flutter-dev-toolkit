@@ -1,0 +1,10 @@
+{
+  "ProjectDir": "my_shop",
+  "Feature": "products",
+  "NewFeature": true,
+  "Method": "GET",
+  "Path": "products?page=1",
+  "Response": "{\"data\":[{\"id\":1,\"title\":\"Phone\",\"price\":10.5}]}",
+  "Page": true,
+  "PageTitle": "Products"
+}

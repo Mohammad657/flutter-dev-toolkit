@@ -1,0 +1,857 @@
+﻿using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Web.Script.Serialization;
+
+namespace FlutterAuthGen
+{
+    /// <summary>An error caused by the input. Its text is shown to the user.</summary>
+    public class InputException : Exception
+    {
+        public InputException(string message) : base(message) { }
+    }
+
+    /// <summary>Everything the user enters. Also the format of the CLI config file.</summary>
+    public class GenConfig
+    {
+        public string ProjectName = "";
+        public string Org = "com.example";
+        public string OutputDir = "";
+        public string FlutterPath = "";
+        public string Platforms = "android,ios";
+        public string Language = "ar";
+        public string BaseUrl = "";
+        public string SignInPath = "";
+        public string SignInRequest = "";
+        public string SignInResponse = "";
+        public bool SignInForm = false;
+        public bool SignUpEnabled = false;
+        public string SignUpPath = "";
+        public string SignUpRequest = "";
+        public string SignUpResponse = "";
+        public bool SignUpForm = false;
+        /// <summary>auto, refresh or permanent.</summary>
+        public string TokenMode = "auto";
+        public string RefreshPath = "";
+        public string RefreshRequest = "";
+        public string RefreshResponse = "";
+        public string LogoutPath = "";
+        /// <summary>Optional dotted paths that replace the detected ones.</summary>
+        public string AccessTokenPath = "";
+        public string RefreshTokenPath = "";
+        public string UserPath = "";
+    }
+
+    public class Field
+    {
+        public string Name;      // Dart name
+        public string Kind;      // string, int, double, bool, or list with its ListType
+        public string ListType;
+        public bool Nullable;
+        public bool Password, Confirm, Email, Phone, UserName;
+        public string Label;
+        public object Sample;
+        public string DartType { get { return (Kind == "string" ? "String" : Kind == "list" ? ListType : Kind) + (Nullable ? "?" : ""); } }
+        public string LabelConst { get { return "field" + char.ToUpperInvariant(Name[0]) + Name.Substring(1); } }
+    }
+
+    public class ResponseInfo
+    {
+        public List<string> Access, Refresh, User;
+        public Dictionary<string, object> UserObject;
+    }
+
+    public class Analysis
+    {
+        public ResponseInfo SignIn, SignUp, Refresh;
+        public bool UseRefresh;
+        public bool SignInIsJwt;
+        public List<Field> SignInFields, SignUpFields;
+        public object SignInBody, SignUpBody, RefreshBody;
+
+        public string Summary()
+        {
+            var s = new StringBuilder();
+            s.AppendLine("التوكن: " + string.Join(".", SignIn.Access) + (SignInIsJwt ? "، بصيغة JWT" : "، ليس JWT في المثال"));
+            s.AppendLine("توكن التحديث: " + (SignIn.Refresh == null ? "غير موجود" : string.Join(".", SignIn.Refresh)));
+            s.AppendLine("بيانات المستخدم: " + (SignIn.User == null ? "غير موجودة" : SignIn.User.Count == 0 ? "في جذر الرد" : string.Join(".", SignIn.User)));
+            s.AppendLine("حقول تسجيل الدخول: " + string.Join("، ", SignInFields.Select(f => f.Name)));
+            if (SignUpFields != null)
+            {
+                s.AppendLine("حقول إنشاء الحساب: " + string.Join("، ", SignUpFields.Select(f => f.Name)));
+                s.AppendLine("بعد إنشاء الحساب: " + (SignUp.Access != null ? "يدخل المستخدم مباشرة" : "ينتقل إلى صفحة تسجيل الدخول (لا توكن في الرد)"));
+            }
+            s.Append("إدارة الجلسة: " + (UseRefresh
+                ? "تحديث التوكن تلقائيًا"
+                : "توكن بلا تحديث، والرد 401 ينهي الجلسة"));
+            return s.ToString();
+        }
+    }
+
+    public static class Analyzer
+    {
+        static readonly string[] AccessKeys = { "accesstoken", "token", "jwt", "jwttoken", "authtoken", "bearertoken", "apitoken", "access", "idtoken" };
+        static readonly string[] RefreshKeys = { "refreshtoken", "refresh" };
+        static readonly string[] UserKeys = { "user", "userdata", "userinfo", "profile", "account", "customer", "member" };
+        static readonly string[] IdentityKeys = { "id", "userid", "email", "name", "username", "fullname", "firstname", "phone", "mobile" };
+        static readonly string[] TokenMeta = { "tokentype", "expiresin", "expiresat", "expires", "expiry", "success", "status", "message", "code" };
+
+        public static string Norm(string key) { return Regex.Replace(key, "[^A-Za-z0-9]", "").ToLowerInvariant(); }
+
+        public static object Parse(string json, string what)
+        {
+            try
+            {
+                var s = new JavaScriptSerializer();
+                s.MaxJsonLength = 20000000;
+                return s.DeserializeObject(json);
+            }
+            catch (Exception e)
+            {
+                throw new InputException(what + ": صيغة JSON غير صحيحة. راجع الأقواس والفواصل وعلامات التنصيص.\n" + e.Message);
+            }
+        }
+
+        static Dictionary<string, object> ParseObject(string json, string what)
+        {
+            if (string.IsNullOrWhiteSpace(json)) throw new InputException(what + ": الحقل فارغ.");
+            var d = Parse(json, what) as Dictionary<string, object>;
+            if (d == null) throw new InputException(what + ": يجب أن يكون JSON كائنًا يبدأ بـ { .");
+            return d;
+        }
+
+        public static object Get(object json, IEnumerable<string> path)
+        {
+            foreach (var key in path)
+            {
+                var d = json as Dictionary<string, object>;
+                if (d == null || !d.TryGetValue(key, out json)) return null;
+            }
+            return json;
+        }
+
+        static IEnumerable<List<string>> Leaves(object json, List<string> prefix)
+        {
+            var d = json as Dictionary<string, object>;
+            if (d == null) { yield return prefix; yield break; }
+            foreach (var kv in d)
+                foreach (var leaf in Leaves(kv.Value, new List<string>(prefix) { kv.Key }))
+                    yield return leaf;
+        }
+
+        static bool InRefresh(List<string> path) { return path.Any(k => Norm(k).Contains("refresh")); }
+
+        static List<string> FindRefresh(object json)
+        {
+            return Leaves(json, new List<string>())
+                .Where(p => p.Count > 0 && Get(json, p) is string && InRefresh(p))
+                .FirstOrDefault(p => RefreshKeys.Contains(Norm(p.Last())) || Norm(p.Last()) == "token");
+        }
+
+        static List<string> FindAccess(object json)
+        {
+            return Leaves(json, new List<string>())
+                .Where(p => p.Count > 0 && Get(json, p) is string && !InRefresh(p) && AccessKeys.Contains(Norm(p.Last())))
+                .OrderBy(p => Array.IndexOf(AccessKeys, Norm(p.Last())))
+                .ThenBy(p => p.Count)
+                .FirstOrDefault();
+        }
+
+        static List<string> FindUser(object json)
+        {
+            var queue = new Queue<List<string>>();
+            queue.Enqueue(new List<string>());
+            List<string> identity = null;
+            while (queue.Count > 0)
+            {
+                var path = queue.Dequeue();
+                var d = Get(json, path) as Dictionary<string, object>;
+                if (d == null) continue;
+                if (path.Count > 0 && UserKeys.Contains(Norm(path.Last()))) return path;
+                if (identity == null && d.Any(kv => !(kv.Value is IDictionary) && IdentityKeys.Contains(Norm(kv.Key)))) identity = path;
+                foreach (var kv in d) queue.Enqueue(new List<string>(path) { kv.Key });
+            }
+            return identity;
+        }
+
+        static List<string> Override(string dotted, object json, string what, bool wantObject)
+        {
+            var path = dotted.Trim().Split('.').Select(p => p.Trim()).Where(p => p.Length > 0).ToList();
+            var value = Get(json, path);
+            if (wantObject ? !(value is Dictionary<string, object>) : value == null || value is IDictionary || value is object[])
+                throw new InputException(what + ": المسار \"" + dotted + "\" غير موجود في رد تسجيل الدخول.");
+            return path;
+        }
+
+        public static ResponseInfo ReadResponse(object json)
+        {
+            var info = new ResponseInfo { Access = FindAccess(json), Refresh = FindRefresh(json), User = FindUser(json) };
+            if (info.User != null) info.UserObject = Get(json, info.User) as Dictionary<string, object>;
+            return info;
+        }
+
+        /// <summary>User fields without tokens and response metadata.</summary>
+        public static bool IsUserField(string key, List<string> userPath)
+        {
+            var n = Norm(key);
+            if (AccessKeys.Contains(n) || n.Contains("refresh") || n.Contains("password")) return false;
+            var named = userPath.Count > 0 && UserKeys.Contains(Norm(userPath.Last()));
+            return named || !TokenMeta.Contains(n) && n != "tokens";
+        }
+
+        static bool IsJwt(object value)
+        {
+            var s = value as string;
+            return s != null && Regex.IsMatch(s, @"^eyJ[\w-]*\.[\w-]+\.[\w-]*$");
+        }
+
+        public static Analysis Run(GenConfig c)
+        {
+            if (string.IsNullOrWhiteSpace(c.SignInPath)) throw new InputException("تسجيل الدخول: أدخل مسار الـ API.");
+            var a = new Analysis();
+            var response = ParseObject(c.SignInResponse, "رد تسجيل الدخول");
+            a.SignIn = ReadResponse(response);
+            if (!string.IsNullOrWhiteSpace(c.AccessTokenPath)) a.SignIn.Access = Override(c.AccessTokenPath, response, "مسار التوكن", false);
+            if (!string.IsNullOrWhiteSpace(c.RefreshTokenPath)) a.SignIn.Refresh = Override(c.RefreshTokenPath, response, "مسار توكن التحديث", false);
+            if (!string.IsNullOrWhiteSpace(c.UserPath))
+            {
+                a.SignIn.User = Override(c.UserPath, response, "مسار المستخدم", true);
+                a.SignIn.UserObject = (Dictionary<string, object>)Get(response, a.SignIn.User);
+            }
+            if (a.SignIn.Access == null)
+                throw new InputException("لم أجد التوكن في رد تسجيل الدخول. اكتب مساره في صفحة التوكن، مثل data.my_token.");
+            a.SignInIsJwt = IsJwt(Get(response, a.SignIn.Access));
+
+            a.SignInFields = new List<Field>();
+            a.SignInBody = Fields.Read(ParseObject(c.SignInRequest, "طلب تسجيل الدخول"), a.SignInFields, c.Language);
+
+            if (c.SignUpEnabled)
+            {
+                if (string.IsNullOrWhiteSpace(c.SignUpPath)) throw new InputException("إنشاء الحساب: أدخل مسار الـ API.");
+                var up = ParseObject(c.SignUpResponse, "رد إنشاء الحساب");
+                a.SignUp = ReadResponse(up);
+                // The same paths as in sign-in win when they exist here too.
+                if (Get(up, a.SignIn.Access) is string) a.SignUp.Access = a.SignIn.Access;
+                if (a.SignIn.Refresh != null && Get(up, a.SignIn.Refresh) is string) a.SignUp.Refresh = a.SignIn.Refresh;
+                a.SignUpFields = new List<Field>();
+                a.SignUpBody = Fields.Read(ParseObject(c.SignUpRequest, "طلب إنشاء الحساب"), a.SignUpFields, c.Language);
+            }
+
+            var hasPath = !string.IsNullOrWhiteSpace(c.RefreshPath);
+            if (c.TokenMode == "refresh" && !hasPath) throw new InputException("تحديث التوكن: أدخل مسار الـ API الخاص بالتحديث.");
+            a.UseRefresh = c.TokenMode == "refresh" || c.TokenMode == "auto" && hasPath;
+            if (c.TokenMode == "auto" && !hasPath && a.SignIn.Refresh != null)
+                throw new InputException("رد تسجيل الدخول فيه توكن تحديث. أدخل مسار API التحديث في صفحة التوكن، أو اختر \"توكن لا ينتهي\".");
+            if (a.UseRefresh)
+            {
+                // Sign-up must give a refresh token too, else its session would end at the first refresh.
+                if (a.SignIn.Refresh != null && a.SignUp != null && a.SignUp.Refresh == null) a.SignUp.Access = null;
+                a.RefreshBody = string.IsNullOrWhiteSpace(c.RefreshRequest) ? null : ParseObject(c.RefreshRequest, "طلب التحديث");
+                if (string.IsNullOrWhiteSpace(c.RefreshResponse))
+                    a.Refresh = new ResponseInfo { Access = a.SignIn.Access, Refresh = a.SignIn.Refresh };
+                else
+                {
+                    a.Refresh = ReadResponse(ParseObject(c.RefreshResponse, "رد التحديث"));
+                    if (a.Refresh.Access == null) throw new InputException("لم أجد التوكن الجديد في رد التحديث.");
+                }
+                if (a.SignIn.Refresh == null) a.Refresh.Refresh = null;
+            }
+            return a;
+        }
+    }
+
+    /// <summary>A form value inside a request body.</summary>
+    public class FieldRef { public Field Field; }
+
+    public static class Fields
+    {
+        static readonly string[] Reserved = ("abstract as assert async await base break case catch class const continue covariant default deferred do dynamic else enum export extends extension external factory false final finally for function get hide if implements import in interface is late library mixin new null on operator part required rethrow return sealed set show static super switch sync this throw true try type typedef var void when while with yield " +
+            "hashCode runtimeType toString noSuchMethod toJson fromJson context widget mounted build dispose initState setState submit formKey state loading params key int double bool num String List Map Object").Split(' ');
+
+        public static string DartName(string key, IEnumerable<string> used)
+        {
+            var parts = Regex.Split(Regex.Replace(key, "([a-z0-9])([A-Z])", "$1_$2"), "[^A-Za-z0-9]+").Where(p => p.Length > 0).ToList();
+            var name = parts.Count == 0 ? "field" : parts[0].ToLowerInvariant() +
+                string.Concat(parts.Skip(1).Select(p => char.ToUpperInvariant(p[0]) + p.Substring(1).ToLowerInvariant()));
+            if (char.IsDigit(name[0])) name = "field" + name;
+            if (Reserved.Contains(name)) name += "Value";
+            var result = name;
+            for (var i = 2; used.Contains(result); i++) result = name + i;
+            return result;
+        }
+
+        public static string KindOf(object value)
+        {
+            if (value is bool) return "bool";
+            if (value is int || value is long) return "int";
+            if (value is decimal || value is double) return "double";
+            if (value is IDictionary) return "map";
+            if (value is object[]) return "list";
+            return "string";
+        }
+
+        /// <summary>Replaces the values the user types with FieldRef and collects them.</summary>
+        public static object Read(object json, List<Field> fields, string language)
+        {
+            var body = Walk(json, fields, language);
+            var password = fields.FirstOrDefault(f => f.Password && !f.Confirm);
+            foreach (var f in fields) if (f.Confirm && password == null) f.Confirm = false;
+            return body;
+        }
+
+        static object Walk(object json, List<Field> fields, string language)
+        {
+            var d = json as Dictionary<string, object>;
+            if (d == null) return json;
+            var result = new Dictionary<string, object>();
+            foreach (var kv in d)
+            {
+                var text = kv.Value as string;
+                if (kv.Value is IDictionary) result[kv.Key] = Walk(kv.Value, fields, language);
+                else if (kv.Value is object[]) result[kv.Key] = kv.Value;
+                else if (text != null && text.StartsWith("=")) result[kv.Key] = text.Substring(1);
+                else
+                {
+                    var n = Analyzer.Norm(kv.Key);
+                    var f = new Field { Name = DartName(kv.Key, fields.Select(x => x.Name)), Kind = KindOf(kv.Value), Nullable = kv.Value == null, Sample = kv.Value };
+                    var isText = f.Kind == "string";
+                    f.Password = isText && (n.Contains("password") || n == "pass" || n == "passwd" || n == "pwd");
+                    f.Confirm = f.Password && Regex.IsMatch(n, "confirm|repeat|retype|again|password2");
+                    f.Email = isText && n.EndsWith("email");
+                    f.Phone = isText && Regex.IsMatch(n, "phone|mobile");
+                    f.UserName = isText && Regex.IsMatch(n, "^(user|username|login|identifier)$");
+                    f.Label = Labels.For(kv.Key, f, language);
+                    fields.Add(f);
+                    result[kv.Key] = new FieldRef { Field = f };
+                }
+            }
+            return result;
+        }
+    }
+
+    public static class Labels
+    {
+        static readonly Dictionary<string, string> Arabic = new Dictionary<string, string> {
+            { "email", "البريد الإلكتروني" }, { "password", "كلمة المرور" }, { "username", "اسم المستخدم" }, { "name", "الاسم" },
+            { "fullname", "الاسم الكامل" }, { "firstname", "الاسم الأول" }, { "lastname", "اسم العائلة" }, { "phone", "رقم الهاتف" },
+            { "phonenumber", "رقم الهاتف" }, { "mobile", "رقم الجوال" }, { "age", "العمر" }, { "address", "العنوان" }, { "city", "المدينة" },
+            { "country", "الدولة" }, { "gender", "الجنس" }, { "birthdate", "تاريخ الميلاد" }, { "dateofbirth", "تاريخ الميلاد" },
+            { "rememberme", "تذكرني" }, { "remember", "تذكرني" }, { "company", "الشركة" }, { "code", "الرمز" }, { "terms", "أوافق على الشروط" },
+            { "acceptterms", "أوافق على الشروط" }, { "login", "اسم الدخول" }, { "identifier", "البريد أو اسم المستخدم" }
+        };
+
+        public static string For(string key, Field f, string language)
+        {
+            var n = Analyzer.Norm(key);
+            if (language == "ar")
+            {
+                if (f.Confirm) return "تأكيد كلمة المرور";
+                string label;
+                if (Arabic.TryGetValue(n, out label)) return label;
+            }
+            else if (f.Confirm) return "Confirm password";
+            var words = Regex.Replace(Regex.Replace(key, "([a-z0-9])([A-Z])", "$1 $2"), "[^A-Za-z0-9\u0600-\u06FF]+", " ").Trim().ToLowerInvariant();
+            return words.Length == 0 ? key : char.ToUpperInvariant(words[0]) + words.Substring(1);
+        }
+    }
+
+    public static class Dart
+    {
+        public static string Str(string s)
+        {
+            return "'" + s.Replace("\\", "\\\\").Replace("'", "\\'").Replace("$", "\\$").Replace("\r", "\\r").Replace("\n", "\\n").Replace("\t", "\\t") + "'";
+        }
+
+        /// <summary>A Dart literal. <paramref name="custom"/> may replace a value by returning code.</summary>
+        public static string Literal(object v, Func<object, string> custom)
+        {
+            var code = custom == null ? null : custom(v);
+            if (code != null) return code;
+            if (v == null) return "null";
+            if (v is bool) return (bool)v ? "true" : "false";
+            var s = v as string;
+            if (s != null) return Str(s);
+            var d = v as Dictionary<string, object>;
+            if (d != null) return d.Count == 0 ? "<String, dynamic>{}" : "{" + string.Join(", ", d.Select(kv => Str(kv.Key) + ": " + Literal(kv.Value, custom))) + "}";
+            var l = v as object[];
+            if (l != null) return "[" + string.Join(", ", l.Select(x => Literal(x, custom))) + "]";
+            return Convert.ToString(v, CultureInfo.InvariantCulture);
+        }
+
+        public static string Path(List<string> p) { return "<String>[" + string.Join(", ", p.Select(Str)) + "]"; }
+
+        /// <summary>Nested JSON with the given values at the given paths.</summary>
+        public static string Nested(params KeyValuePair<List<string>, string>[] values)
+        {
+            var root = new Dictionary<string, object>();
+            foreach (var v in values)
+            {
+                if (v.Key == null) continue;
+                var at = root;
+                foreach (var key in v.Key.Take(v.Key.Count - 1))
+                {
+                    if (!at.ContainsKey(key)) at[key] = new Dictionary<string, object>();
+                    at = (Dictionary<string, object>)at[key];
+                }
+                at[v.Key.Last()] = v.Value;
+            }
+            return Literal(root, null);
+        }
+    }
+
+    public static class Generator
+    {
+        static readonly string[] BadNames = "flutter dart dio flutter_bloc bloc get_it go_router flutter_secure_storage flutter_test test abstract as assert async await break case catch class const continue default do dynamic else enum export extends extension external factory false final finally for get if implements import in interface is late library mixin new null operator part required return set static super switch sync this throw true try typedef var void while with yield".Split(' ');
+
+        public static void Validate(GenConfig c)
+        {
+            if (!Regex.IsMatch(c.ProjectName ?? "", @"\A[a-z][a-z0-9_]*\z") || BadNames.Contains(c.ProjectName))
+                throw new InputException("اسم المشروع: أحرف إنجليزية صغيرة وأرقام و _ فقط، ويبدأ بحرف، وليس اسم مكتبة أو كلمة محجوزة. مثال: my_app");
+            if (!Regex.IsMatch(c.Org ?? "", @"\A[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+\z"))
+                throw new InputException("معرّف الشركة غير صحيح. مثال: com.example");
+            Uri uri;
+            if (!Uri.TryCreate((c.BaseUrl ?? "").Trim(), UriKind.Absolute, out uri) || uri.Scheme != "http" && uri.Scheme != "https")
+                throw new InputException("رابط الـ API الأساسي يجب أن يبدأ بـ https:// أو http://");
+            if (string.IsNullOrWhiteSpace(c.OutputDir) || !Directory.Exists(c.OutputDir))
+                throw new InputException("اختر مجلد حفظ موجودًا.");
+            if (!Regex.IsMatch(c.Platforms ?? "", @"\A(android|ios|web|windows)(,(android|ios|web|windows))*\z"))
+                throw new InputException("اختر منصة واحدة على الأقل.");
+            var target = Path.Combine(c.OutputDir, c.ProjectName);
+            // Windows limits paths to 260 characters, and build folders are deep.
+            if (target.Length > 120) throw new InputException("مسار مجلد الحفظ طويل. اختر مجلدًا أقصر، مثل C:\\projects");
+            if (File.Exists(target) || Directory.Exists(target) && Directory.EnumerateFileSystemEntries(target).Any())
+                throw new InputException("المجلد موجود وليس فارغًا، ولن أكتب فوقه: " + target);
+        }
+
+        internal static string Lines(int indent, IEnumerable<string> lines) { return string.Join("\n", lines.Select(l => new string(' ', indent) + l)); }
+
+        static string Endpoint(string path)
+        {
+            path = path.Trim();
+            // Relative to the base URL, which ends with a slash.
+            return Dart.Str(Regex.IsMatch(path, "^https?://") ? path : path.TrimStart('/'));
+        }
+
+        static string ParamsClass(string name, List<Field> fields)
+        {
+            if (fields.Count == 0) return "class " + name + " {\n  const " + name + "();\n}";
+            return "class " + name + " {\n  const " + name + "({\n" + Lines(4, fields.Select(f => (f.Nullable ? "" : "required ") + "this." + f.Name + ",")) +
+                "\n  });\n\n" + Lines(2, fields.Select(f => "final " + f.DartType + " " + f.Name + ";")) + "\n}";
+        }
+
+        internal static string Body(object body)
+        {
+            return Dart.Literal(body, v => v is FieldRef ? "params." + ((FieldRef)v).Field.Name : null);
+        }
+
+        static void Page(string prefix, List<Field> fields, Dictionary<string, string> vars, HashSet<string> flags)
+        {
+            var text = fields.Where(f => f.Kind != "bool").ToList();
+            if (text.Count > 0) flags.Add(prefix + "Text");
+            if (text.Any(f => !f.Nullable)) flags.Add(prefix + "Validators");
+            vars[prefix + "State"] = Lines(2, fields.Select(f => f.Kind == "bool"
+                ? "bool _" + f.Name + " = " + ((bool)f.Sample ? "true" : "false") + ";"
+                : "final _" + f.Name + " = TextEditingController();"));
+            vars[prefix + "Dispose"] = Lines(4, text.Select(f => "_" + f.Name + ".dispose();"));
+            vars[prefix + "Args"] = fields.Count == 0
+                ? "      const " + char.ToUpperInvariant(prefix[0]) + prefix.Substring(1) + "Params(),"
+                : "      " + char.ToUpperInvariant(prefix[0]) + prefix.Substring(1) + "Params(\n" + Lines(8, fields.Select(f => f.Name + ": " + Read(f) + ",")) + "\n      ),";
+            var password = fields.FirstOrDefault(f => f.Password && !f.Confirm);
+            var w = new List<string>();
+            foreach (var f in fields)
+            {
+                if (f.Kind == "bool")
+                {
+                    w.Add("SwitchListTile(");
+                    w.Add("  title: const Text(AppStrings." + f.LabelConst + "),");
+                    w.Add("  contentPadding: EdgeInsets.zero,");
+                    w.Add("  value: _" + f.Name + ",");
+                    w.Add("  onChanged: (value) => setState(() => _" + f.Name + " = value),");
+                    w.Add("),");
+                }
+                else
+                {
+                    w.Add("AppTextField(");
+                    w.Add("  label: AppStrings." + f.LabelConst + ",");
+                    w.Add("  controller: _" + f.Name + ",");
+                    if (f.Password) w.Add("  obscure: true,");
+                    var keyboard = f.Email ? "emailAddress" : f.Phone ? "phone" : f.Kind == "int" ? "number" : null;
+                    if (keyboard != null) w.Add("  keyboardType: TextInputType." + keyboard + ",");
+                    if (f.Kind == "double") w.Add("  keyboardType: const TextInputType.numberWithOptions(decimal: true),");
+                    var hint = f.Password ? (prefix == "signIn" ? "password" : "newPassword") : f.Email ? "email" : f.Phone ? "telephoneNumber" : f.UserName ? "username" : null;
+                    if (hint != null) w.Add("  autofillHints: const [AutofillHints." + hint + "],");
+                    if (f.Confirm) w.Add("  validator: (value) => Validators.match(value, _" + password.Name + ".text),");
+                    else if (!f.Nullable) w.Add("  validator: Validators." + (f.Email ? "email" : f.Kind == "int" ? "integer" : f.Kind == "double" ? "decimal" : "required") + ",");
+                    if (f == text.Last()) w.Add("  onSubmitted: loading ? null : _submit,");
+                    w.Add("),");
+                }
+                w.Add("const SizedBox(height: 16),");
+            }
+            vars[prefix + "Fields"] = Lines(14, w);
+        }
+
+        internal static string Read(Field f)
+        {
+            if (f.Kind == "bool") return "_" + f.Name;
+            var text = "_" + f.Name + ".text" + (f.Password ? "" : ".trim()");
+            if (f.Kind == "int") return "int.parse(" + text + ")";
+            if (f.Kind == "double") return "double.parse(" + text + ")";
+            return f.Nullable ? text + ".isEmpty ? null : " + text : text;
+        }
+
+        static void User(Analysis a, Dictionary<string, string> vars, HashSet<string> flags)
+        {
+            var sources = new List<ResponseInfo> { a.SignIn };
+            if (a.SignUp != null && a.SignUp.Access != null) sources.Add(a.SignUp);
+            var fields = new List<Tuple<string, string, string>>(); // key, name, kind
+            foreach (var r in sources)
+            {
+                if (r.UserObject == null) continue;
+                foreach (var kv in r.UserObject)
+                    if (Analyzer.IsUserField(kv.Key, r.User) && fields.All(f => f.Item1 != kv.Key))
+                        fields.Add(Tuple.Create(kv.Key, Fields.DartName(kv.Key, fields.Select(f => f.Item2)), Fields.KindOf(kv.Value)));
+            }
+            if (fields.Count == 0) return;
+            flags.Add("user");
+            if (a.SignIn.UserObject != null) { flags.Add("signInUser"); vars["signInUserPath"] = Dart.Path(a.SignIn.User); }
+            if (sources.Count > 1 && a.SignUp.UserObject != null) { flags.Add("signUpUser"); vars["signUpUserPath"] = Dart.Path(a.SignUp.User); }
+            var types = new Dictionary<string, string> { { "string", "String" }, { "int", "int" }, { "double", "double" }, { "bool", "bool" }, { "map", "Map<String, dynamic>" }, { "list", "List<dynamic>" } };
+            vars["userCtor"] = Lines(4, fields.Select(f => "this." + f.Item2 + ","));
+            vars["userFields"] = Lines(2, fields.Select(f => "final " + types[f.Item3] + "? " + f.Item2 + ";"));
+            vars["userSuper"] = Lines(4, fields.Select(f => "super." + f.Item2 + ","));
+            vars["userFromJson"] = Lines(4, fields.Select(f => f.Item2 + ": read" + char.ToUpperInvariant(f.Item3[0]) + f.Item3.Substring(1) + "(json[" + Dart.Str(f.Item1) + "]),"));
+            vars["userToJson"] = Lines(4, fields.Select(f => Dart.Str(f.Item1) + ": " + f.Item2 + ","));
+        }
+
+        static void Refresh(Analysis a, Dictionary<string, string> vars, HashSet<string> flags)
+        {
+            var hasToken = a.SignIn.Refresh != null;
+            if (hasToken) flags.Add("usesRefreshToken");
+            if (a.Refresh.Refresh != null) { flags.Add("refreshRotates"); vars["refreshRefreshPath"] = Dart.Path(a.Refresh.Refresh); }
+            vars["refreshAccessPath"] = Dart.Path(a.Refresh.Access);
+            vars["testRefreshJson"] = Dart.Nested(new KeyValuePair<List<string>, string>(a.Refresh.Access, "new"));
+
+            var body = a.RefreshBody as Dictionary<string, object>;
+            if (body == null && hasToken)
+            {
+                var key = Analyzer.Norm(a.SignIn.Refresh.Last()) == "token" ? "refresh_token" : a.SignIn.Refresh.Last();
+                body = new Dictionary<string, object> { { key, "" } };
+            }
+            if (body == null || body.Count == 0)
+            {
+                vars["refreshArgs"] = "        options: Options(\n          headers: {'Authorization': 'Bearer $" + (hasToken ? "refreshToken" : "accessToken") + "'},\n        ),";
+                return;
+            }
+            var usedRefresh = false; var usedAccess = false;
+            var hasRefreshKey = HasRefreshKey(body);
+            var code = RefreshLiteral(body, key =>
+            {
+                var n = Analyzer.Norm(key);
+                if (n.Contains("refresh")) { usedRefresh = true; return hasToken ? "refreshToken" : "accessToken"; }
+                if (n == "token" || n == "accesstoken" || n == "access" || n == "jwt")
+                {
+                    if (hasToken && !hasRefreshKey) { usedRefresh = true; return "refreshToken"; }
+                    usedAccess = true; return "accessToken";
+                }
+                return null;
+            });
+            if (hasToken ? !usedRefresh : !usedRefresh && !usedAccess)
+                throw new InputException("طلب التحديث لا يحتوي حقلًا للتوكن، مثل refresh_token. اكتب {} إذا كان التوكن يُرسل في Authorization.");
+            vars["refreshArgs"] = "        data: " + code + ",";
+        }
+
+        static bool HasRefreshKey(Dictionary<string, object> body)
+        {
+            return body.Any(kv => Analyzer.Norm(kv.Key).Contains("refresh") || kv.Value is Dictionary<string, object> && HasRefreshKey((Dictionary<string, object>)kv.Value));
+        }
+
+        static string RefreshLiteral(Dictionary<string, object> body, Func<string, string> token)
+        {
+            return "{" + string.Join(", ", body.Select(kv =>
+            {
+                var d = kv.Value as Dictionary<string, object>;
+                var s = kv.Value as string;
+                string value;
+                if (d != null && d.Count > 0) value = RefreshLiteral(d, token);
+                else if (s != null && s.StartsWith("=")) value = Dart.Str(s.Substring(1));
+                else value = (s != null || kv.Value == null ? token(kv.Key) : null) ?? Dart.Literal(kv.Value, null);
+                return Dart.Str(kv.Key) + ": " + value;
+            })) + "}";
+        }
+
+        static string Strings(GenConfig c, Analysis a)
+        {
+            var ar = c.Language == "ar";
+            var s = new List<Tuple<string, string>> {
+                Tuple.Create("signIn", ar ? "تسجيل الدخول" : "Sign in"),
+                Tuple.Create("signOut", ar ? "تسجيل الخروج" : "Sign out"),
+                Tuple.Create("requiredField", ar ? "هذا الحقل مطلوب" : "This field is required"),
+                Tuple.Create("invalidEmail", ar ? "البريد الإلكتروني غير صحيح" : "Enter a valid email"),
+                Tuple.Create("invalidNumber", ar ? "أدخل رقمًا صحيحًا" : "Enter a valid number"),
+                Tuple.Create("passwordsDoNotMatch", ar ? "كلمتا المرور غير متطابقتين" : "Passwords do not match"),
+                Tuple.Create("networkError", ar ? "تعذّر الاتصال. تحقق من الإنترنت وحاول مجددًا" : "Could not connect. Check your internet and try again"),
+                Tuple.Create("wrongCredentials", ar ? "بيانات الدخول غير صحيحة" : "Wrong sign-in details"),
+                Tuple.Create("unknownError", ar ? "حدث خطأ. حاول مجددًا" : "Something went wrong. Try again")
+            };
+            if (a.SignUp != null)
+            {
+                s.Add(Tuple.Create("signUp", ar ? "إنشاء حساب" : "Create account"));
+                s.Add(Tuple.Create("goToSignUp", ar ? "ليس لديك حساب؟ أنشئ حسابًا" : "No account? Create one"));
+                s.Add(Tuple.Create("goToSignIn", ar ? "لديك حساب؟ سجّل الدخول" : "Have an account? Sign in"));
+                if (a.SignUp.Access == null) s.Add(Tuple.Create("accountCreated", ar ? "تم إنشاء الحساب. سجّل الدخول الآن" : "Account created. Sign in now"));
+            }
+            foreach (var f in a.SignInFields.Concat(a.SignUpFields ?? new List<Field>()))
+                if (s.All(x => x.Item1 != f.LabelConst)) s.Add(Tuple.Create(f.LabelConst, f.Label));
+            return Lines(2, s.Select(x => "static const " + x.Item1 + " = " + Dart.Str(x.Item2) + ";"));
+        }
+
+        /// <summary>Returns relative path -> content.</summary>
+        public static SortedDictionary<string, string> Render(GenConfig c, Analysis a, string materialImport)
+        {
+            var flags = new HashSet<string>();
+            var vars = new Dictionary<string, string>();
+            vars["pkg"] = c.ProjectName;
+            vars["material"] = materialImport;
+            vars["appName"] = Dart.Str(string.Join(" ", c.ProjectName.Split('_').Where(p => p.Length > 0).Select(p => char.ToUpperInvariant(p[0]) + p.Substring(1))));
+            vars["baseUrl"] = Dart.Str(c.BaseUrl.Trim().TrimEnd('/') + "/");
+            vars["signInPath"] = Endpoint(c.SignInPath);
+            vars["strings"] = Strings(c, a);
+            if (c.Language == "ar") flags.Add("arabic");
+            if (c.SignInForm) flags.Add("signInForm");
+            vars["signInParams"] = ParamsClass("SignInParams", a.SignInFields);
+            vars["signInBody"] = Body(a.SignInBody);
+            vars["signInAccessPath"] = Dart.Path(a.SignIn.Access);
+            Page("signIn", a.SignInFields, vars, flags);
+            if (a.SignIn.Refresh != null) { flags.Add("signInRefresh"); flags.Add("anyRefresh"); vars["signInRefreshPath"] = Dart.Path(a.SignIn.Refresh); }
+            vars["testSignInJson"] = Dart.Nested(new KeyValuePair<List<string>, string>(a.SignIn.Access, "access-1"), new KeyValuePair<List<string>, string>(a.SignIn.Refresh, "refresh-1"));
+            if (a.SignUp != null)
+            {
+                flags.Add("signup");
+                if (c.SignUpForm) flags.Add("signUpForm");
+                vars["signUpPath"] = Endpoint(c.SignUpPath);
+                vars["signUpParams"] = ParamsClass("SignUpParams", a.SignUpFields);
+                vars["signUpBody"] = Body(a.SignUpBody);
+                Page("signUp", a.SignUpFields, vars, flags);
+                if (a.SignUp.Access == null) flags.Add("signupNoToken");
+                else
+                {
+                    flags.Add("signupToken");
+                    vars["signUpAccessPath"] = Dart.Path(a.SignUp.Access);
+                    if (a.SignUp.Refresh != null) { flags.Add("signUpRefresh"); flags.Add("anyRefresh"); vars["signUpRefreshPath"] = Dart.Path(a.SignUp.Refresh); }
+                }
+            }
+            if (!string.IsNullOrWhiteSpace(c.LogoutPath)) { flags.Add("logout"); vars["logoutPath"] = Endpoint(c.LogoutPath); }
+            if (a.UseRefresh) { flags.Add("refresh"); vars["refreshPath"] = Endpoint(c.RefreshPath); Refresh(a, vars, flags); }
+            User(a, vars, flags);
+
+            var files = new SortedDictionary<string, string>(StringComparer.Ordinal);
+            var asm = Assembly.GetExecutingAssembly();
+            foreach (var res in asm.GetManifestResourceNames().Where(n => n.EndsWith(".tmpl")))
+            {
+                var path = res.Substring(0, res.Length - 5);
+                if (path.Contains("sign_up") && !flags.Contains("signup")) continue;
+                if (path.EndsWith("token_refresher.dart") && !flags.Contains("refresh")) continue;
+                if ((path.EndsWith("/user.dart") || path.EndsWith("/user_model.dart")) && !flags.Contains("user")) continue;
+                using (var r = new StreamReader(asm.GetManifestResourceStream(res), Encoding.UTF8))
+                    files[path] = Template(r.ReadToEnd(), path, vars, flags);
+            }
+            return files;
+        }
+
+        internal static string Template(string text, string path, Dictionary<string, string> vars, HashSet<string> flags)
+        {
+            var output = new List<string>();
+            var stack = new Stack<bool>();
+            foreach (var line in text.Split('\n'))
+            {
+                if (line.StartsWith("//#if ")) stack.Push(flags.Contains(line.Substring(6).Trim()));
+                else if (line.StartsWith("//#else")) stack.Push(!stack.Pop());
+                else if (line.StartsWith("//#endif")) stack.Pop();
+                else if (stack.All(x => x)) output.Add(line);
+            }
+            if (stack.Count != 0) throw new InvalidOperationException("Unbalanced #if in " + path);
+            var result = Regex.Replace(string.Join("\n", output), @"\{\{(\w+)\}\}", m =>
+            {
+                string v;
+                if (!vars.TryGetValue(m.Groups[1].Value, out v)) throw new InvalidOperationException("Missing {{" + m.Groups[1].Value + "}} in " + path);
+                return v;
+            });
+            return Regex.Replace(result, "\n{3,}", "\n\n");
+        }
+
+        public static void Write(string root, SortedDictionary<string, string> files)
+        {
+            foreach (var f in files)
+            {
+                var p = Path.Combine(root, f.Key.Replace('/', Path.DirectorySeparatorChar));
+                Directory.CreateDirectory(Path.GetDirectoryName(p));
+                File.WriteAllText(p, f.Value, new UTF8Encoding(false));
+            }
+        }
+
+        static void PatchPlatforms(string root, GenConfig c, Action<string> log)
+        {
+            var http = c.BaseUrl.Trim().StartsWith("http://", StringComparison.OrdinalIgnoreCase);
+            var utf8 = new UTF8Encoding(false);
+            var manifest = Path.Combine(root, @"android\app\src\main\AndroidManifest.xml");
+            if (File.Exists(manifest))
+            {
+                var x = File.ReadAllText(manifest);
+                // flutter create adds INTERNET only to the debug and profile manifests.
+                if (!x.Contains("android.permission.INTERNET"))
+                    x = new Regex("(<manifest[^>]*>)").Replace(x, "$1\n    <uses-permission android:name=\"android.permission.INTERNET\"/>", 1);
+                if (http && !x.Contains("usesCleartextTraffic"))
+                    x = new Regex("<application").Replace(x, "<application\n        android:usesCleartextTraffic=\"true\"", 1);
+                File.WriteAllText(manifest, x, utf8);
+            }
+            var plist = Path.Combine(root, @"ios\Runner\Info.plist");
+            if (http && File.Exists(plist))
+            {
+                var x = File.ReadAllText(plist);
+                var at = x.LastIndexOf("</dict>", StringComparison.Ordinal);
+                if (at >= 0 && !x.Contains("NSAppTransportSecurity"))
+                    File.WriteAllText(plist, x.Insert(at, "\t<key>NSAppTransportSecurity</key>\n\t<dict>\n\t\t<key>NSAllowsArbitraryLoads</key>\n\t\t<true/>\n\t</dict>\n"), utf8);
+            }
+            if (http) log("تنبيه: رابط الـ API يستخدم http غير المشفّر، فسمحت به في إعدادات Android وiOS. استخدم https قبل النشر.");
+        }
+
+        public static string FindFlutter()
+        {
+            var dirs = (Environment.GetEnvironmentVariable("PATH") ?? "").Split(';').ToList();
+            var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+            dirs.AddRange(new[] { @"C:\flutter\bin", @"C:\src\flutter\bin", @"C:\dev\flutter\bin", @"C:\tools\flutter\bin", @"E:\flutter\bin", @"E:\dev\flutter\bin",
+                Path.Combine(home, @"flutter\bin"), Path.Combine(home, @"develop\flutter\bin"), Path.Combine(home, @"fvm\default\bin") });
+            foreach (var d in dirs)
+            {
+                try
+                {
+                    var p = Path.Combine(d.Trim().Trim('"'), "flutter.bat");
+                    if (d.Trim().Length > 0 && File.Exists(p)) return p;
+                }
+                catch (ArgumentException) { } // a malformed PATH entry
+            }
+            return "";
+        }
+
+        /// <summary>Creates the project. Returns true when every check of the new project passed.</summary>
+        public static bool Create(GenConfig c, Action<string> log, Runner runner)
+        {
+            Validate(c);
+            var a = Analyzer.Run(c);
+            Render(c, a, "package:flutter/material.dart"); // report input errors before touching the disk
+            if (string.IsNullOrWhiteSpace(c.FlutterPath) || !File.Exists(c.FlutterPath))
+                throw new InputException("لم أجد Flutter. ثبّته أولًا ثم اختر الملف flutter.bat من مجلد bin.");
+            var root = Path.Combine(c.OutputDir, c.ProjectName);
+
+            Must(runner, c, c.OutputDir, "create --empty --org " + c.Org + " --platforms " + c.Platforms + " " + c.ProjectName);
+            Must(runner, c, root, "pub add dio flutter_secure_storage flutter_bloc get_it go_router");
+
+            // New Flutter versions may create apps on the separate material_ui package.
+            var main = Path.Combine(root, @"lib\main.dart");
+            var separate = File.Exists(main) && File.ReadAllText(main).Contains("package:material_ui/material_ui.dart");
+            var files = Render(c, a, separate ? "package:material_ui/material_ui.dart" : "package:flutter/material.dart");
+            Write(root, files);
+            var counterTest = Path.Combine(root, @"test\widget_test.dart");
+            if (File.Exists(counterTest)) File.Delete(counterTest); // tests the template app that was just replaced
+            PatchPlatforms(root, c, log);
+            log("كُتب " + files.Count + " ملفًا في " + root);
+
+            var dart = Path.Combine(Path.GetDirectoryName(c.FlutterPath), "dart.bat");
+            if (File.Exists(dart)) runner.Run(dart, "format lib test", root);
+            var analyzed = runner.Run(c.FlutterPath, "analyze", root) == 0;
+            var tested = runner.Run(c.FlutterPath, "test", root) == 0;
+            log(analyzed ? "✓ flutter analyze بلا مشاكل" : "✗ flutter analyze أظهر ملاحظات، راجعها أعلاه");
+            log(tested ? "✓ نجحت الاختبارات" : "✗ فشلت بعض الاختبارات، راجعها أعلاه");
+            return analyzed && tested;
+        }
+
+        static void Must(Runner runner, GenConfig c, string dir, string args)
+        {
+            var code = runner.Run(c.FlutterPath, args, dir);
+            if (code != 0) throw new InputException("فشل الأمر: flutter " + args + " (الرمز " + code + "). التفاصيل في السجل.");
+        }
+
+        /// <summary>Writes only lib and test, for reading the code without Flutter.</summary>
+        public static int Preview(GenConfig c, Action<string> log)
+        {
+            Validate(c);
+            var files = Render(c, Analyzer.Run(c), "package:flutter/material.dart");
+            var root = Path.Combine(c.OutputDir, c.ProjectName);
+            Write(root, files);
+            log("كُتب " + files.Count + " ملفًا للمعاينة في " + root);
+            return files.Count;
+        }
+    }
+
+    /// <summary>Runs a .bat file and sends its output to the log.</summary>
+    public class Runner
+    {
+        readonly Action<string> log;
+        readonly object gate = new object();
+        Process current;
+        bool cancelled;
+
+        public Runner(Action<string> log) { this.log = log; }
+
+        public int Run(string bat, string args, string dir)
+        {
+            log("> " + Path.GetFileNameWithoutExtension(bat) + " " + args);
+            var info = new ProcessStartInfo("cmd.exe", "/d /s /c \"\"" + bat + "\" " + args + "\"")
+            {
+                WorkingDirectory = dir, UseShellExecute = false, CreateNoWindow = true,
+                RedirectStandardOutput = true, RedirectStandardError = true, RedirectStandardInput = true,
+                StandardOutputEncoding = Encoding.UTF8, StandardErrorEncoding = Encoding.UTF8
+            };
+            var git = FindGit();
+            if (git != null) info.EnvironmentVariables["PATH"] = git + ";" + info.EnvironmentVariables["PATH"];
+            using (var p = new Process { StartInfo = info })
+            {
+                p.OutputDataReceived += (s, e) => { if (!string.IsNullOrWhiteSpace(e.Data)) log(e.Data); };
+                p.ErrorDataReceived += (s, e) => { if (!string.IsNullOrWhiteSpace(e.Data)) log(e.Data); };
+                lock (gate)
+                {
+                    if (cancelled) throw new InputException("أُلغيت العملية.");
+                    p.Start();
+                    current = p;
+                }
+                p.StandardInput.Close();
+                p.BeginOutputReadLine();
+                p.BeginErrorReadLine();
+                p.WaitForExit();
+                lock (gate)
+                {
+                    current = null;
+                    if (cancelled) throw new InputException("أُلغيت العملية.");
+                }
+                return p.ExitCode;
+            }
+        }
+
+        /// <summary>Flutter needs Git. A new Git install is not in the PATH of programs that were already open.</summary>
+        static string FindGit()
+        {
+            var dirs = new[] { Environment.GetEnvironmentVariable("ProgramW6432") + @"\Git\cmd",
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData) + @"\Programs\Git\cmd" };
+            return dirs.FirstOrDefault(d => File.Exists(Path.Combine(d, "git.exe")));
+        }
+
+        public void Cancel()
+        {
+            lock (gate)
+            {
+                cancelled = true;
+                if (current == null) return;
+                // flutter.bat starts child processes, so end the whole tree.
+                var info = new ProcessStartInfo("taskkill.exe", "/PID " + current.Id + " /T /F") { UseShellExecute = false, CreateNoWindow = true };
+                using (Process.Start(info)) { }
+            }
+        }
+    }
+}

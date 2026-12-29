@@ -1,0 +1,76 @@
+import 'package:{{pkg}}/core/error/error_mapper.dart';
+import 'package:{{pkg}}/core/utils/json_reader.dart';
+//#if user
+import 'package:{{pkg}}/features/auth/data/models/user_model.dart';
+//#endif
+
+class AuthResponseModel {
+  const AuthResponseModel({
+    required this.accessToken,
+    this.refreshToken,
+//#if user
+    this.user,
+//#endif
+  });
+
+  factory AuthResponseModel.fromSignIn(Object? json) => AuthResponseModel._read(
+    json,
+    accessPath: const {{signInAccessPath}},
+//#if signInRefresh
+    refreshPath: const {{signInRefreshPath}},
+//#endif
+//#if signInUser
+    userPath: const {{signInUserPath}},
+//#endif
+  );
+//#if signupToken
+
+  factory AuthResponseModel.fromSignUp(Object? json) => AuthResponseModel._read(
+    json,
+    accessPath: const {{signUpAccessPath}},
+//#if signUpRefresh
+    refreshPath: const {{signUpRefreshPath}},
+//#endif
+//#if signUpUser
+    userPath: const {{signUpUserPath}},
+//#endif
+  );
+//#endif
+
+  factory AuthResponseModel._read(
+    Object? json, {
+    required List<String> accessPath,
+//#if anyRefresh
+    List<String>? refreshPath,
+//#endif
+//#if user
+    List<String>? userPath,
+//#endif
+  }) {
+    ensureSuccess(json);
+    final access = readString(readPath(json, accessPath));
+    if (access == null || access.isEmpty) {
+      throw ApiException(serverMessage(json));
+    }
+//#if user
+    final user = userPath == null ? null : readMap(readPath(json, userPath));
+//#endif
+    return AuthResponseModel(
+      accessToken: access,
+//#if anyRefresh
+      refreshToken: refreshPath == null
+          ? null
+          : readString(readPath(json, refreshPath)),
+//#endif
+//#if user
+      user: user == null ? null : UserModel.fromJson(user),
+//#endif
+    );
+  }
+
+  final String accessToken;
+  final String? refreshToken;
+//#if user
+  final UserModel? user;
+//#endif
+}

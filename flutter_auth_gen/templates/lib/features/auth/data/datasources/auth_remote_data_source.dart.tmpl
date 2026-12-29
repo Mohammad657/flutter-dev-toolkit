@@ -1,0 +1,60 @@
+import 'package:dio/dio.dart';
+//#if signupNoToken
+import 'package:{{pkg}}/core/error/error_mapper.dart';
+//#endif
+import 'package:{{pkg}}/core/network/api_endpoints.dart';
+import 'package:{{pkg}}/features/auth/data/models/auth_response_model.dart';
+import 'package:{{pkg}}/features/auth/domain/entities/sign_in_params.dart';
+//#if signup
+import 'package:{{pkg}}/features/auth/domain/entities/sign_up_params.dart';
+//#endif
+
+class AuthRemoteDataSource {
+//#if logout
+  AuthRemoteDataSource({required this.publicDio, required this.dio});
+//#else
+  AuthRemoteDataSource({required this.publicDio});
+//#endif
+
+  /// Sends no token.
+  final Dio publicDio;
+//#if logout
+  final Dio dio;
+//#endif
+
+  Future<AuthResponseModel> signIn(SignInParams params) async {
+    final response = await publicDio.post<dynamic>(
+      ApiEndpoints.signIn,
+      data: {{signInBody}},
+//#if signInForm
+      options: Options(contentType: Headers.formUrlEncodedContentType),
+//#endif
+    );
+    return AuthResponseModel.fromSignIn(response.data);
+  }
+//#if signup
+
+//#if signupToken
+  Future<AuthResponseModel> signUp(SignUpParams params) async {
+//#else
+  Future<void> signUp(SignUpParams params) async {
+//#endif
+    final response = await publicDio.post<dynamic>(
+      ApiEndpoints.signUp,
+      data: {{signUpBody}},
+//#if signUpForm
+      options: Options(contentType: Headers.formUrlEncodedContentType),
+//#endif
+    );
+//#if signupToken
+    return AuthResponseModel.fromSignUp(response.data);
+//#else
+    ensureSuccess(response.data);
+//#endif
+  }
+//#endif
+//#if logout
+
+  Future<void> signOut() => dio.post<dynamic>(ApiEndpoints.signOut);
+//#endif
+}

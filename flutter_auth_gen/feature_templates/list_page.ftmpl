@@ -1,0 +1,59 @@
+import '{{material}}';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:{{pkg}}/core/constants/app_strings.dart';
+import 'package:{{pkg}}/core/presentation/failure_view.dart';
+import 'package:{{pkg}}/core/presentation/request_state.dart';
+{{imports}}
+import 'package:{{pkg}}/features/{{feature}}/presentation/cubit/{{action_}}_cubit.dart';
+
+class {{Action}}Page extends StatelessWidget {
+//#if params
+  const {{Action}}Page({required this.params, super.key});
+
+  final {{Action}}Params params;
+//#else
+  const {{Action}}Page({super.key});
+//#endif
+
+  @override
+  Widget build(BuildContext context) {
+    Future<void> load() => context.read<{{Action}}Cubit>().load({{pass}});
+    return Scaffold(
+      appBar: AppBar(title: const Text(AppStrings.{{action}}Title)),
+      body: BlocBuilder<{{Action}}Cubit, RequestState<{{Type}}>>(
+        builder: (context, state) => switch (state) {
+          RequestInitial() || RequestLoading() => const Center(
+            child: CircularProgressIndicator(),
+          ),
+          RequestFailure(:final failure) => FailureView(
+            failure: failure,
+            onRetry: load,
+          ),
+          RequestSuccess(:final data) => RefreshIndicator(
+            onRefresh: load,
+            child: data.isEmpty
+                // Scrollable, so that pull to refresh works here too.
+                ? ListView(
+                    padding: const EdgeInsets.all(48),
+                    children: const [
+                      Center(child: Text(AppStrings.noData)),
+                    ],
+                  )
+                : ListView.separated(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    itemCount: data.length,
+                    separatorBuilder: (_, _) => const Divider(height: 1),
+                    itemBuilder: (context, index) {
+                      final item = data[index];
+                      return ListTile(
+                        title: {{tile}},
+{{subtitle}}
+                      );
+                    },
+                  ),
+          ),
+        },
+      ),
+    );
+  }
+}

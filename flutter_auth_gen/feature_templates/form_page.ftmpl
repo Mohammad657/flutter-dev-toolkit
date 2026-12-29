@@ -1,0 +1,85 @@
+import '{{material}}';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:{{pkg}}/core/constants/app_strings.dart';
+import 'package:{{pkg}}/core/presentation/failure_view.dart';
+import 'package:{{pkg}}/core/presentation/request_state.dart';
+//#if validators
+import 'package:{{pkg}}/core/utils/validators.dart';
+//#endif
+{{imports}}
+import 'package:{{pkg}}/features/{{feature}}/presentation/cubit/{{action_}}_cubit.dart';
+
+class {{Action}}Page extends StatefulWidget {
+  const {{Action}}Page({{{pageArgs}}required this.onDone, super.key});
+
+{{pageFields}}
+  final VoidCallback onDone;
+
+  @override
+  State<{{Action}}Page> createState() => _{{Action}}PageState();
+}
+
+class _{{Action}}PageState extends State<{{Action}}Page> {
+  final _formKey = GlobalKey<FormState>();
+{{state}}
+
+//#if dispose
+  @override
+  void dispose() {
+{{dispose}}
+    super.dispose();
+  }
+
+//#endif
+  void _submit() {
+    if (!_formKey.currentState!.validate()) return;
+    FocusScope.of(context).unfocus();
+    context.read<{{Action}}Cubit>().submit({{submit}});
+  }
+
+  void _show(String text) => ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(text)));
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text(AppStrings.{{action}}Title)),
+      body: BlocConsumer<{{Action}}Cubit, RequestState<{{Type}}>>(
+        listener: (context, state) {
+          if (state is RequestFailure<{{Type}}>) {
+            _show(failureText(state.failure));
+          }
+          if (state is RequestSuccess<{{Type}}>) {
+            _show(AppStrings.saved);
+            widget.onDone();
+          }
+        },
+        builder: (context, state) {
+          final loading = state is RequestLoading<{{Type}}>;
+          return SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+{{fields}}
+                  FilledButton(
+                    onPressed: loading ? null : _submit,
+                    child: loading
+                        ? const SizedBox.square(
+                            dimension: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Text(AppStrings.save),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}

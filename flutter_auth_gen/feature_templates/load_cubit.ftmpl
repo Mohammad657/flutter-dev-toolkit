@@ -1,0 +1,27 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:{{pkg}}/core/error/result.dart';
+import 'package:{{pkg}}/core/presentation/request_state.dart';
+{{imports}}
+import 'package:{{pkg}}/features/{{feature}}/domain/usecases/{{action_}}.dart';
+
+class {{Action}}Cubit extends Cubit<RequestState<{{Type}}>> {
+  {{Action}}Cubit(this._{{action}}) : super(const RequestInitial());
+
+  final {{Action}} _{{action}};
+  int _latest = 0;
+
+  Future<void> load({{signature}}) async {
+    final request = ++_latest;
+    // Pull to refresh keeps the old data visible.
+    if (state is! RequestSuccess<{{Type}}>) {
+      emit(const RequestLoading());
+    }
+    final result = await _{{action}}({{pass}});
+    // The page was closed, or a newer request is running.
+    if (isClosed || request != _latest) return;
+    emit(switch (result) {
+      Ok(:final value) => RequestSuccess(value),
+      Err(:final failure) => RequestFailure(failure),
+    });
+  }
+}

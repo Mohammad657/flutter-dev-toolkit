@@ -1,0 +1,253 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Android SDK Manager for Flutter" Width="1180" Height="800" MinWidth="940" MinHeight="620" WindowStartupLocation="CenterScreen">
+  <Window.Resources>
+    <!-- A small label with a color for the state -->
+    <Style x:Key="Pill" TargetType="Border"><Setter Property="CornerRadius" Value="10"/><Setter Property="Padding" Value="10,2,10,3"/><Setter Property="Background" Value="{DynamicResource Sunken}"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="HorizontalAlignment" Value="Left"/></Style>
+    <Style x:Key="PillText" TargetType="TextBlock"><Setter Property="FontSize" Value="12"/><Setter Property="Foreground" Value="{DynamicResource Text2}"/></Style>
+    <DataTemplate x:Key="StatePill">
+      <Border x:Name="P" Style="{StaticResource Pill}"><TextBlock x:Name="T" Text="{Binding StateText}" Style="{StaticResource PillText}"/></Border>
+      <DataTemplate.Triggers>
+        <DataTrigger Binding="{Binding State}" Value="Installed"><Setter TargetName="P" Property="Background" Value="{DynamicResource OkSoft}"/><Setter TargetName="T" Property="Foreground" Value="{DynamicResource Ok}"/></DataTrigger>
+        <DataTrigger Binding="{Binding State}" Value="Update"><Setter TargetName="P" Property="Background" Value="{DynamicResource WarnSoft}"/><Setter TargetName="T" Property="Foreground" Value="{DynamicResource Warn}"/></DataTrigger>
+      </DataTemplate.Triggers>
+    </DataTemplate>
+    <DataTemplate x:Key="TagPill"><Border x:Name="P" Style="{StaticResource Pill}" Margin="8,0,0,0" Background="{DynamicResource AccentSoft}"><TextBlock Text="{Binding}" Style="{StaticResource PillText}" Foreground="{DynamicResource Accent}"/></Border><DataTemplate.Triggers><DataTrigger Binding="{Binding}" Value=""><Setter TargetName="P" Property="Visibility" Value="Collapsed"/></DataTrigger></DataTemplate.Triggers></DataTemplate>
+
+    <DataTemplate x:Key="StepRow">
+      <Border x:Name="Card" Style="{DynamicResource Card}" Padding="18,16" Margin="0,0,0,10">
+        <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+          <Border x:Name="Dot" Width="34" Height="34" CornerRadius="17" BorderThickness="2" BorderBrush="{DynamicResource LineStrong}" VerticalAlignment="Center"><TextBlock x:Name="Mark" Text="{Binding Number}" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource Text2}"/></Border>
+          <StackPanel Grid.Column="1" Margin="16,0" VerticalAlignment="Center"><TextBlock Text="{Binding Title}" Style="{DynamicResource H2}" FontSize="15"/><TextBlock Text="{Binding Detail}" Style="{DynamicResource Muted}" Margin="0,3,0,0"/></StackPanel>
+          <Button x:Name="Go" Grid.Column="2" Tag="step" Content="{Binding Action}"/>
+        </Grid>
+      </Border>
+      <DataTemplate.Triggers>
+        <DataTrigger Binding="{Binding Done}" Value="True"><Setter TargetName="Dot" Property="Background" Value="{DynamicResource OkSoft}"/><Setter TargetName="Dot" Property="BorderThickness" Value="0"/><Setter TargetName="Mark" Property="Text" Value="&#xE73E;"/><Setter TargetName="Mark" Property="FontFamily" Value="{DynamicResource IconFont}"/><Setter TargetName="Mark" Property="Foreground" Value="{DynamicResource Ok}"/><Setter TargetName="Go" Property="Style" Value="{DynamicResource Quiet}"/><Setter TargetName="Go" Property="Content" Value="عرض"/></DataTrigger>
+        <DataTrigger Binding="{Binding Next}" Value="True"><Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource Accent}"/><Setter TargetName="Dot" Property="BorderBrush" Value="{DynamicResource Accent}"/><Setter TargetName="Mark" Property="Foreground" Value="{DynamicResource Accent}"/><Setter TargetName="Go" Property="Style" Value="{DynamicResource Primary}"/></DataTrigger>
+      </DataTemplate.Triggers>
+    </DataTemplate>
+
+    <DataTemplate x:Key="VersionRow">
+      <Grid Margin="12,8"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <Border x:Name="R" Width="18" Height="18" CornerRadius="9" BorderThickness="1.5" BorderBrush="{DynamicResource Text3}"/>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="12,0"><TextBlock Text="{Binding Label}" FontSize="13.5"/><ContentControl Content="{Binding Tag}" ContentTemplate="{StaticResource TagPill}" Focusable="False"/><ContentControl x:Name="S" Content="{Binding}" ContentTemplate="{StaticResource StatePill}" Margin="8,0,0,0" Focusable="False" Visibility="Collapsed"/></StackPanel>
+        <TextBlock Grid.Column="2" Text="{Binding SizeText}" Style="{DynamicResource Muted}"/>
+      </Grid>
+      <DataTemplate.Triggers><DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=ListBoxItem}, Path=IsSelected}" Value="True"><Setter TargetName="R" Property="BorderThickness" Value="5.5"/><Setter TargetName="R" Property="BorderBrush" Value="{DynamicResource Accent}"/></DataTrigger>
+        <DataTrigger Binding="{Binding Local}" Value="True"><Setter TargetName="S" Property="Visibility" Value="Visible"/></DataTrigger></DataTemplate.Triggers>
+    </DataTemplate>
+
+    <DataTemplate x:Key="EssentialCard">
+      <Border Style="{DynamicResource Card}" Padding="0" Margin="0,0,0,10">
+        <StackPanel>
+          <Grid Margin="18,14"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="170"/><ColumnDefinition Width="120"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <CheckBox x:Name="Pick" IsChecked="{Binding Checked}" IsEnabled="{Binding CanInstall}" VerticalAlignment="Center" AutomationProperties.Name="{Binding Title}"/>
+            <Border Grid.Column="1" Style="{DynamicResource IconBox}" Margin="12,0,0,0"><TextBlock Text="{Binding Glyph}" Style="{DynamicResource Icon}" Foreground="{DynamicResource Accent}"/></Border>
+            <Button Grid.Column="2" Tag="expand" Background="Transparent" BorderThickness="0" Padding="14,2" HorizontalContentAlignment="Left" ToolTip="إظهار كل الإصدارات">
+              <StackPanel><StackPanel Orientation="Horizontal"><TextBlock Text="{Binding Title}" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource Text}"/><ContentControl Content="{Binding Tag}" ContentTemplate="{StaticResource TagPill}" Focusable="False"/></StackPanel><TextBlock Text="{Binding Description}" Style="{DynamicResource Muted}" Margin="0,2,0,0"/></StackPanel>
+            </Button>
+            <StackPanel Grid.Column="3" VerticalAlignment="Center"><TextBlock Text="{Binding VersionText}" FontWeight="SemiBold" FontSize="13.5"/><TextBlock Text="{Binding VersionNote}" Style="{DynamicResource Muted}" FontSize="12"/></StackPanel>
+            <ContentControl Grid.Column="4" Content="{Binding}" ContentTemplate="{StaticResource StatePill}" VerticalAlignment="Center" Focusable="False"/>
+            <Button x:Name="Arrow" Grid.Column="5" Tag="expand" Style="{DynamicResource IconButton}" Content="&#xE70D;" FontSize="12" ToolTip="إظهار كل الإصدارات" AutomationProperties.Name="{Binding Title}"/>
+          </Grid>
+          <Border x:Name="More" Visibility="Collapsed" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Background="{DynamicResource Bg}" CornerRadius="0,0,12,12" Padding="10,6">
+            <ListBox Style="{DynamicResource Rows}" MaxHeight="232" ItemsSource="{Binding Versions}" SelectedItem="{Binding Chosen}" ItemTemplate="{StaticResource VersionRow}"/>
+          </Border>
+        </StackPanel>
+      </Border>
+      <DataTemplate.Triggers><DataTrigger Binding="{Binding Expanded}" Value="True"><Setter TargetName="More" Property="Visibility" Value="Visible"/><Setter TargetName="Arrow" Property="Content" Value="&#xE70E;"/></DataTrigger></DataTemplate.Triggers>
+    </DataTemplate>
+
+    <DataTemplate x:Key="PackageRow">
+      <Grid Height="58" Margin="14,0"><Grid.ColumnDefinitions><ColumnDefinition Width="34"/><ColumnDefinition/><ColumnDefinition Width="190"/><ColumnDefinition Width="86"/><ColumnDefinition Width="112"/></Grid.ColumnDefinitions>
+        <CheckBox IsChecked="{Binding Selected}" Tag="select" VerticalAlignment="Center" AutomationProperties.Name="{Binding Path}"/>
+        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,14,0">
+          <DockPanel><ContentControl DockPanel.Dock="Right" Content="{Binding Tag}" ContentTemplate="{StaticResource TagPill}" Focusable="False" HorizontalAlignment="Left"/><TextBlock Text="{Binding Name}" FontSize="14" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}" HorizontalAlignment="Left"/></DockPanel>
+          <TextBlock Text="{Binding Path}" Style="{DynamicResource Code}" ToolTip="{Binding Path}"/></StackPanel>
+        <TextBlock Grid.Column="2" Text="{Binding VersionText}" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+        <TextBlock Grid.Column="3" Text="{Binding SizeText}" Style="{DynamicResource Muted}" VerticalAlignment="Center"/>
+        <ContentControl Grid.Column="4" Content="{Binding}" ContentTemplate="{StaticResource StatePill}" VerticalAlignment="Center" Focusable="False"/>
+      </Grid>
+    </DataTemplate>
+
+    <DataTemplate x:Key="JdkCard">
+      <Border Style="{DynamicResource Card}" Margin="0,0,12,14">
+        <StackPanel>
+          <DockPanel><ContentControl DockPanel.Dock="Right" Content="{Binding Tag}" ContentTemplate="{StaticResource TagPill}" Focusable="False" VerticalAlignment="Center"/><TextBlock Text="{Binding Release.Title}" FontSize="20" FontWeight="SemiBold"/></DockPanel>
+          <TextBlock Text="{Binding Release.Detail}" Style="{DynamicResource Muted}" Margin="0,2,0,10"/>
+          <TextBlock Text="{Binding Note}" Style="{DynamicResource Body}" FontSize="13" MinHeight="56"/>
+          <Button x:Name="Get" Tag="download" Style="{DynamicResource Primary}" Content="{Binding ButtonText}" IsEnabled="{Binding CanDownload}" Margin="0,12,0,0"/>
+        </StackPanel>
+      </Border>
+    </DataTemplate>
+    <DataTemplate x:Key="JdkRow">
+      <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="0,14">
+        <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+          <StackPanel VerticalAlignment="Center"><StackPanel Orientation="Horizontal"><TextBlock Text="{Binding Info.Title}" FontSize="14.5" FontWeight="SemiBold"/><ContentControl Content="{Binding HomeTag}" ContentTemplate="{StaticResource TagPill}" Focusable="False"/><ContentControl Content="{Binding FlutterTag}" ContentTemplate="{StaticResource TagPill}" Focusable="False"/></StackPanel>
+            <TextBlock Text="{Binding Info.Vendor}" Style="{DynamicResource Muted}"/><TextBlock Text="{Binding Info.Path}" Style="{DynamicResource Code}" ToolTip="{Binding Info.Path}" Margin="0,3,14,0"/></StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center"><Button Tag="home" Content="ضبط JAVA_HOME" IsEnabled="{Binding CanSetHome}" Margin="0,0,8,0"/><Button Tag="link" Content="ربط بـ Flutter" IsEnabled="{Binding CanLink}"/></StackPanel>
+        </Grid>
+      </Border>
+    </DataTemplate>
+
+    <DataTemplate x:Key="LicenseRow">
+      <Grid Margin="14,12"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <TextBlock Text="{Binding Id}" FontSize="13" TextTrimming="CharacterEllipsis" ToolTip="{Binding Id}" VerticalAlignment="Center"/><TextBlock x:Name="M" Grid.Column="1" Style="{DynamicResource Icon}" Text="&#xE738;" FontSize="14"/></Grid>
+      <DataTemplate.Triggers><DataTrigger Binding="{Binding Accepted}" Value="True"><Setter TargetName="M" Property="Text" Value="&#xE73E;"/><Setter TargetName="M" Property="Foreground" Value="{DynamicResource Ok}"/></DataTrigger></DataTemplate.Triggers>
+    </DataTemplate>
+
+    <DataTemplate x:Key="PlatformCell">
+      <Border BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="10" Padding="16,13" Margin="0,0,10,10">
+        <DockPanel><CheckBox DockPanel.Dock="Right" Tag="platform" Style="{DynamicResource Switch}" IsChecked="{Binding Enabled, Mode=OneWay}" AutomationProperties.Name="{Binding Title}" VerticalAlignment="Center"/>
+          <StackPanel><TextBlock Text="{Binding Title}" FontSize="14.5" FontWeight="SemiBold"/><TextBlock Text="{Binding Description}" Style="{DynamicResource Muted}" FontSize="12"/></StackPanel></DockPanel>
+      </Border>
+    </DataTemplate>
+    <DataTemplate x:Key="BrowserRow">
+      <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="0,12">
+        <DockPanel><Button x:Name="Use" DockPanel.Dock="Right" Tag="use" Content="استخدام" VerticalAlignment="Center" AutomationProperties.Name="{Binding Name}"/><Border x:Name="On" DockPanel.Dock="Right" Style="{StaticResource Pill}" Background="{DynamicResource OkSoft}" Visibility="Collapsed"><TextBlock Text="المستخدم مع Flutter" Style="{StaticResource PillText}" Foreground="{DynamicResource Ok}"/></Border>
+          <StackPanel Margin="0,0,14,0"><TextBlock Text="{Binding Name}" FontSize="14.5" FontWeight="SemiBold"/><TextBlock Text="{Binding Path}" Style="{DynamicResource Code}" ToolTip="{Binding Path}"/></StackPanel></DockPanel>
+      </Border>
+      <DataTemplate.Triggers><DataTrigger Binding="{Binding Active}" Value="True"><Setter TargetName="Use" Property="Visibility" Value="Collapsed"/><Setter TargetName="On" Property="Visibility" Value="Visible"/></DataTrigger></DataTemplate.Triggers>
+    </DataTemplate>
+    <DataTemplate x:Key="DoctorRow">
+      <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="0,12">
+        <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="34"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+          <TextBlock x:Name="M" Style="{DynamicResource Icon}" Text="&#xE73E;" Foreground="{DynamicResource Ok}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,2,0,0"/>
+          <StackPanel Grid.Column="1"><TextBlock Text="{Binding Title}" FlowDirection="LeftToRight" TextAlignment="Right" TextWrapping="Wrap" FontWeight="SemiBold" FontSize="13.5"/><TextBlock x:Name="D" Text="{Binding Details}" Style="{DynamicResource Code}" TextWrapping="Wrap" TextTrimming="None" Margin="0,4,0,0" Visibility="Collapsed"/></StackPanel>
+          <Button x:Name="F" Grid.Column="2" Tag="fix" Content="إصلاح" Margin="14,0,0,0" VerticalAlignment="Top" Visibility="Collapsed"/>
+        </Grid>
+      </Border>
+      <DataTemplate.Triggers>
+        <DataTrigger Binding="{Binding Status}" Value="partial"><Setter TargetName="M" Property="Text" Value="&#xE7BA;"/><Setter TargetName="M" Property="Foreground" Value="{DynamicResource Warn}"/><Setter TargetName="D" Property="Visibility" Value="Visible"/></DataTrigger>
+        <DataTrigger Binding="{Binding Status}" Value="missing"><Setter TargetName="M" Property="Text" Value="&#xE711;"/><Setter TargetName="M" Property="Foreground" Value="{DynamicResource Bad}"/><Setter TargetName="D" Property="Visibility" Value="Visible"/></DataTrigger>
+        <DataTrigger Binding="{Binding Fix}" Value="browser"><Setter TargetName="F" Property="Visibility" Value="Visible"/><Setter TargetName="F" Property="Content" Value="اختيار متصفح"/></DataTrigger>
+        <DataTrigger Binding="{Binding Fix}" Value="visualstudio"><Setter TargetName="F" Property="Visibility" Value="Visible"/><Setter TargetName="F" Property="Content" Value="إيقاف منصة Windows"/></DataTrigger>
+        <DataTrigger Binding="{Binding Fix}" Value="android"><Setter TargetName="F" Property="Visibility" Value="Visible"/><Setter TargetName="F" Property="Content" Value="فتح خطوات Android"/></DataTrigger>
+      </DataTemplate.Triggers>
+    </DataTemplate>
+    <DataTemplate x:Key="JobRow">
+      <Border Style="{DynamicResource Card}" Padding="18,14" Margin="0,0,0,10">
+        <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+          <StackPanel>
+            <DockPanel><TextBlock x:Name="S" DockPanel.Dock="Right" Text="{Binding StateText}" Style="{DynamicResource Muted}" FontWeight="SemiBold"/><TextBlock Text="{Binding Title}" FontSize="14.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/></DockPanel>
+            <TextBlock Text="{Binding FileName}" Style="{DynamicResource Code}" Margin="0,2,0,8"/>
+            <ProgressBar x:Name="Bar" Value="{Binding BarValue, Mode=OneWay}" IsIndeterminate="{Binding Indeterminate, Mode=OneWay}"/>
+            <TextBlock x:Name="D" Text="{Binding Detail}" Style="{DynamicResource Muted}" Margin="0,8,0,0"/>
+          </StackPanel>
+          <Grid Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center"><Button x:Name="Stop" Tag="cancel" Content="إلغاء"/><Button x:Name="Again" Tag="retry" Style="{DynamicResource Primary}" Content="إعادة المحاولة" Visibility="Collapsed"/></Grid>
+        </Grid>
+      </Border>
+      <DataTemplate.Triggers>
+        <DataTrigger Binding="{Binding Finished}" Value="True"><Setter TargetName="Stop" Property="Visibility" Value="Collapsed"/></DataTrigger>
+        <DataTrigger Binding="{Binding CanRetry}" Value="True"><Setter TargetName="Again" Property="Visibility" Value="Visible"/><Setter TargetName="Bar" Property="Visibility" Value="Collapsed"/></DataTrigger>
+        <DataTrigger Binding="{Binding State}" Value="Done"><Setter TargetName="Bar" Property="Foreground" Value="{DynamicResource Ok}"/><Setter TargetName="S" Property="Foreground" Value="{DynamicResource Ok}"/></DataTrigger>
+        <DataTrigger Binding="{Binding State}" Value="Failed"><Setter TargetName="S" Property="Foreground" Value="{DynamicResource Bad}"/><Setter TargetName="D" Property="Foreground" Value="{DynamicResource Bad}"/></DataTrigger>
+      </DataTemplate.Triggers>
+    </DataTemplate>
+  </Window.Resources>
+
+  <Grid FlowDirection="RightToLeft">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="248"/><ColumnDefinition/></Grid.ColumnDefinitions>
+    <Border Background="{DynamicResource Side}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0">
+      <DockPanel Margin="14,18,14,14" LastChildFill="True">
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="6,0,0,24"><Image x:Name="Logo" Width="38" Height="38" RenderOptions.BitmapScalingMode="HighQuality" FlowDirection="LeftToRight"/><StackPanel Margin="12,0,0,0" VerticalAlignment="Center"><TextBlock Text="Android SDK" FontSize="15.5" FontWeight="SemiBold"/><TextBlock Text="Manager for Flutter" Style="{DynamicResource Muted}" FontSize="12"/></StackPanel></StackPanel>
+        <Button x:Name="ThemeButton" DockPanel.Dock="Bottom" Style="{DynamicResource Quiet}" Foreground="{DynamicResource Text2}" HorizontalContentAlignment="Left"/>
+        <ListBox x:Name="Nav" Style="{DynamicResource Nav}" SelectedIndex="0">
+          <ListBoxItem x:Name="NavHome" Tag="&#xE80F;" Content="البداية"/><ListBoxItem x:Name="NavEssentials" Tag="&#xE945;" Content="ANDROID FLUTTER"/><ListBoxItem x:Name="NavPackages" Tag="&#xE7B8;" Content="كل الحزم"/><ListBoxItem x:Name="NavJdk" Tag="&#xEC32;" Content="JDK"/>
+          <ListBoxItem x:Name="NavLicenses" Tag="&#xE8D7;" Content="التراخيص"/><ListBoxItem x:Name="NavFlutter" Tag="&#xE943;" Content="Flutter والمنصات"/><ListBoxItem x:Name="NavDownloads" Tag="&#xE896;"><Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Text="التنزيلات"/><Border x:Name="Badge" Grid.Column="1" Background="{DynamicResource Accent}" CornerRadius="9" MinWidth="18" Padding="5,0" Margin="10,0,0,0" Visibility="Collapsed"><TextBlock x:Name="BadgeText" FontSize="11.5" Foreground="{DynamicResource OnAccent}" HorizontalAlignment="Center"/></Border></Grid></ListBoxItem>
+        </ListBox>
+      </DockPanel>
+    </Border>
+
+    <Grid Grid.Column="1" Margin="32,40,32,0">
+      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+      <DockPanel Margin="0,0,0,18"><Button x:Name="Refresh" DockPanel.Dock="Right" Style="{DynamicResource IconButton}" Content="&#xE72C;" ToolTip="تحديث" AutomationProperties.Name="تحديث" VerticalAlignment="Center"/>
+        <StackPanel><TextBlock x:Name="PageTitle" Style="{DynamicResource H1}"/><TextBlock x:Name="PageHint" Style="{DynamicResource Muted}" Margin="0,3,0,0"/></StackPanel></DockPanel>
+      <Border x:Name="Banner" Grid.Row="1" CornerRadius="10" Padding="16,10" Margin="0,0,0,14" Background="{DynamicResource WarnSoft}" Visibility="Collapsed"><DockPanel><Button x:Name="BannerButton" DockPanel.Dock="Right" Style="{DynamicResource Quiet}" Content="إعادة المحاولة"/><TextBlock x:Name="BannerText" Style="{DynamicResource Body}" FontSize="13" VerticalAlignment="Center"/></DockPanel></Border>
+
+      <!-- Home -->
+      <ScrollViewer x:Name="PageHome" Grid.Row="2" VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel Margin="0,0,4,24">
+        <Border Style="{DynamicResource Card}">
+          <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <Border Style="{DynamicResource IconBox}"><TextBlock Text="&#xE8B7;" Style="{DynamicResource Icon}" Foreground="{DynamicResource Accent}"/></Border>
+            <StackPanel Grid.Column="1" Margin="16,0" VerticalAlignment="Center"><TextBlock Text="مجلد Android SDK" Style="{DynamicResource H2}" FontSize="15"/><TextBlock x:Name="SdkPath" Style="{DynamicResource Code}" FontSize="13" Margin="0,3,0,0"/><TextBlock x:Name="SdkInfo" Style="{DynamicResource Muted}" Margin="0,3,0,0"/><TextBlock x:Name="SdkWarning" Style="{DynamicResource Muted}" Foreground="{DynamicResource Warn}" Margin="0,4,0,0"/></StackPanel>
+            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center"><Button x:Name="OpenSdk" Style="{DynamicResource IconButton}" Content="&#xE8A7;" ToolTip="فتح المجلد" AutomationProperties.Name="فتح المجلد" Margin="0,0,6,0"/><Button x:Name="ChangeSdk" Content="تغيير أو إنشاء"/></StackPanel>
+          </Grid>
+        </Border>
+        <DockPanel Margin="2,12,0,10"><TextBlock x:Name="ReadyText" DockPanel.Dock="Right" Style="{DynamicResource Muted}"/><TextBlock Text="تجهيز Android لـ Flutter" Style="{DynamicResource H2}"/></DockPanel>
+        <ProgressBar x:Name="ReadyBar" Maximum="5" Margin="0,0,0,14"/>
+        <ItemsControl x:Name="Steps" ItemTemplate="{StaticResource StepRow}" Focusable="False"/>
+      </StackPanel></ScrollViewer>
+
+      <!-- Essentials -->
+      <DockPanel x:Name="PageEssentials" Grid.Row="2" Visibility="Collapsed">
+        <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="0,14,0,18"><DockPanel><Button x:Name="InstallEssentials" DockPanel.Dock="Right" Style="{DynamicResource Primary}" MinHeight="42" Padding="26,0" Content="تنزيل المحدد"/><TextBlock x:Name="EssentialsSummary" Style="{DynamicResource Body}" VerticalAlignment="Center"/></DockPanel></Border>
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14"><ListBox x:Name="EssentialsMode" Style="{DynamicResource Segments}" SelectedIndex="0" DockPanel.Dock="Left"><ListBoxItem x:Name="ModeRecommended" Content="الموصى به لـ Flutter"/><ListBoxItem x:Name="ModeLatest" Content="أحدث إصدار مستقر"/></ListBox><TextBlock x:Name="EssentialsNote" Style="{DynamicResource Muted}" VerticalAlignment="Center" Margin="16,0,0,0"/></DockPanel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False"><ItemsControl x:Name="Essentials" ItemTemplate="{StaticResource EssentialCard}" Focusable="False" Margin="0,0,4,8"/></ScrollViewer>
+      </DockPanel>
+
+      <!-- All packages -->
+      <DockPanel x:Name="PagePackages" Grid.Row="2" Visibility="Collapsed">
+        <Border DockPanel.Dock="Bottom" Padding="0,14,0,18"><DockPanel><StackPanel DockPanel.Dock="Right" Orientation="Horizontal"><Button x:Name="RemovePackages" Style="{DynamicResource Danger}" Content="حذف المحدد" Margin="0,0,8,0"/><Button x:Name="InstallPackages" Style="{DynamicResource Primary}" Content="تثبيت أو تحديث المحدد"/></StackPanel><TextBlock x:Name="PackagesSummary" Style="{DynamicResource Body}" VerticalAlignment="Center"/></DockPanel></Border>
+        <StackPanel DockPanel.Dock="Top">
+          <Grid Margin="0,0,0,10"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="170"/><ColumnDefinition Width="230"/></Grid.ColumnDefinitions>
+            <TextBox x:Name="Search" Tag="ابحث بالاسم أو المسار، مثل android-36" AutomationProperties.Name="بحث"/>
+            <ComboBox x:Name="StateFilter" Grid.Column="1" SelectedIndex="0" Margin="10,0" AutomationProperties.Name="الحالة"><ComboBoxItem Content="كل الحالات"/><ComboBoxItem Content="المثبتة"/><ComboBoxItem Content="لها تحديث"/><ComboBoxItem Content="المتاحة"/></ComboBox>
+            <ComboBox x:Name="Engine" Grid.Column="2" SelectedIndex="0" AutomationProperties.Name="المحرك" ToolTip="المستودع الرسمي مباشرة يعرض تقدم كل ملف ولا يحتاج Java. أداة Google تستخدم Android CLI أو sdkmanager المثبت لديك."><ComboBoxItem Content="المستودع الرسمي مباشرة"/><ComboBoxItem Content="أداة Google (CLI)"/></ComboBox></Grid>
+          <DockPanel Margin="0,0,0,12"><StackPanel DockPanel.Dock="Right" Orientation="Horizontal"><CheckBox x:Name="ShowPreviews" Content="التجريبية" Margin="0,0,16,0"/><CheckBox x:Name="ShowObsolete" Content="القديمة"/></StackPanel>
+            <ListBox x:Name="CategoryFilter" Style="{DynamicResource Segments}" SelectedIndex="0"><ListBoxItem Content="الكل"/><ListBoxItem Content="SDK Platforms"/><ListBoxItem Content="SDK Tools"/><ListBoxItem Content="System Images"/><ListBoxItem Content="إضافات"/></ListBox></DockPanel>
+        </StackPanel>
+        <Border Style="{DynamicResource Card}" Padding="0" Margin="0"><Grid><ListBox x:Name="Packages" Style="{DynamicResource Rows}" ItemTemplate="{StaticResource PackageRow}" AutomationProperties.Name="الحزم"/>
+          <StackPanel x:Name="PackagesEmpty" VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="Collapsed"><TextBlock Style="{DynamicResource Icon}" Text="&#xE721;" FontSize="30" Foreground="{DynamicResource Text3}"/><TextBlock x:Name="PackagesEmptyText" Style="{DynamicResource Body}" Margin="0,12,0,0" TextAlignment="Center"/></StackPanel></Grid></Border>
+      </DockPanel>
+
+      <!-- JDK -->
+      <ScrollViewer x:Name="PageJdk" Grid.Row="2" VerticalScrollBarVisibility="Auto" Focusable="False" Visibility="Collapsed"><StackPanel Margin="0,0,4,24">
+        <ItemsControl x:Name="JdkReleases" ItemTemplate="{StaticResource JdkCard}" Focusable="False" Margin="0,0,-12,0"><ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="3"/></ItemsPanelTemplate></ItemsControl.ItemsPanel></ItemsControl>
+        <TextBlock x:Name="JdkMessage" Style="{DynamicResource Muted}" Margin="0,0,0,14"/>
+        <Border Style="{DynamicResource Card}" Padding="20,16,20,6"><StackPanel>
+          <DockPanel Margin="0,0,0,14"><Button x:Name="AddJdk" DockPanel.Dock="Right" Content="اختيار مجلد JDK"/><TextBlock Text="الموجود على جهازك" Style="{DynamicResource H2}" VerticalAlignment="Center"/></DockPanel>
+          <ItemsControl x:Name="Jdks" ItemTemplate="{StaticResource JdkRow}" Focusable="False"/><TextBlock x:Name="JdksEmpty" Style="{DynamicResource Muted}" Text="لم أجد أي JDK. نزّل Temurin 21 من الأعلى، أو اختر مجلدًا موجودًا." Margin="0,0,0,14"/>
+        </StackPanel></Border>
+        <DockPanel><Button x:Name="ChangeJdkRoot" DockPanel.Dock="Right" Style="{DynamicResource Quiet}" Content="تغيير"/><TextBlock x:Name="JdkRoot" Style="{DynamicResource Muted}" VerticalAlignment="Center"/></DockPanel>
+      </StackPanel></ScrollViewer>
+
+      <!-- Licenses -->
+      <Grid x:Name="PageLicenses" Grid.Row="2" Visibility="Collapsed" Margin="0,0,0,22"><Grid.ColumnDefinitions><ColumnDefinition Width="270"/><ColumnDefinition Width="14"/><ColumnDefinition/></Grid.ColumnDefinitions>
+        <Border Style="{DynamicResource Card}" Padding="6" Margin="0"><ListBox x:Name="Licenses" Style="{DynamicResource Pick}" ItemTemplate="{StaticResource LicenseRow}" AutomationProperties.Name="التراخيص"></ListBox></Border>
+        <Border Grid.Column="2" Style="{DynamicResource Card}" Margin="0"><DockPanel>
+          <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0"><StackPanel DockPanel.Dock="Right" Orientation="Horizontal"><Button x:Name="RejectLicense" Style="{DynamicResource Danger}" Content="أرفض" Margin="0,0,8,0"/><Button x:Name="AcceptLicense" Style="{DynamicResource Primary}" Content="قرأته وأوافق"/></StackPanel><TextBlock x:Name="LicenseState" Style="{DynamicResource Muted}" VerticalAlignment="Center"/></DockPanel>
+          <TextBlock x:Name="LicenseTitle" DockPanel.Dock="Top" Style="{DynamicResource H2}" FlowDirection="LeftToRight" TextAlignment="Right" Margin="0,0,0,12"/>
+          <TextBox x:Name="LicenseText" Style="{DynamicResource Ltr}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Stretch" VerticalScrollBarVisibility="Auto" Padding="14,12" Background="{DynamicResource Bg}" AutomationProperties.Name="نص الترخيص"/>
+        </DockPanel></Border>
+      </Grid>
+
+      <!-- Flutter -->
+      <ScrollViewer x:Name="PageFlutter" Grid.Row="2" VerticalScrollBarVisibility="Auto" Focusable="False" Visibility="Collapsed"><StackPanel Margin="0,0,4,24">
+        <Border Style="{DynamicResource Card}"><StackPanel>
+          <DockPanel><Button x:Name="ChangeFlutter" DockPanel.Dock="Right" Content="اختيار flutter.bat" VerticalAlignment="Center"/><StackPanel Margin="0,0,14,0"><TextBlock x:Name="FlutterTitle" Style="{DynamicResource H2}"/><TextBlock x:Name="FlutterPath" Style="{DynamicResource Code}" Margin="0,4,0,0"/><TextBlock x:Name="FlutterMissing" Style="{DynamicResource Muted}" Margin="0,4,0,0"/></StackPanel></DockPanel>
+          <Grid x:Name="Links" Margin="0,18,0,0"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="14"/><ColumnDefinition/></Grid.ColumnDefinitions>
+            <Border BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="10" Padding="16,13"><DockPanel><Button x:Name="LinkSdk" DockPanel.Dock="Right" Content="ربط SDK" VerticalAlignment="Center"/><StackPanel Margin="0,0,10,0"><TextBlock Text="Android SDK" FontWeight="SemiBold"/><TextBlock x:Name="LinkedSdk" Style="{DynamicResource Muted}" FontSize="12" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/></StackPanel></DockPanel></Border>
+            <Border Grid.Column="2" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="10" Padding="16,13"><DockPanel><Button x:Name="OpenJdk" DockPanel.Dock="Right" Content="صفحة JDK" VerticalAlignment="Center"/><StackPanel Margin="0,0,10,0"><TextBlock Text="JDK" FontWeight="SemiBold"/><TextBlock x:Name="LinkedJdk" Style="{DynamicResource Muted}" FontSize="12" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/></StackPanel></DockPanel></Border>
+          </Grid></StackPanel></Border>
+        <Border x:Name="PlatformsCard" Style="{DynamicResource Card}" Padding="20,18,10,10"><StackPanel><TextBlock Text="منصات Flutter" Style="{DynamicResource H2}"/><TextBlock Style="{DynamicResource Muted}" Margin="0,4,10,14" Text="إيقاف منصة يخفي فحصها من flutter doctor وأجهزتها من القائمة. لا يحذف شيئًا من مشاريعك، ويمكنك إعادتها في أي وقت."/>
+          <ItemsControl x:Name="Platforms" ItemTemplate="{StaticResource PlatformCell}" Focusable="False"><ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="3"/></ItemsPanelTemplate></ItemsControl.ItemsPanel></ItemsControl></StackPanel></Border>
+        <Border x:Name="BrowserCard" Style="{DynamicResource Card}" Padding="20,18,20,8"><StackPanel><DockPanel><StackPanel DockPanel.Dock="Right" Orientation="Horizontal"><Button x:Name="ResetBrowser" Style="{DynamicResource Quiet}" Content="إعادة للافتراضي" Margin="0,0,6,0"/><Button x:Name="PickBrowser" Content="متصفح آخر"/></StackPanel><TextBlock Text="متصفح Flutter Web" Style="{DynamicResource H2}" VerticalAlignment="Center"/></DockPanel>
+          <TextBlock Style="{DynamicResource Muted}" Margin="0,6,0,14" Text="Flutter يبحث عن Chrome فقط. اختر Brave أو Edge أو أي متصفح مبني على Chromium ليعمل بدلًا منه. يُحفظ في CHROME_EXECUTABLE لحسابك فقط."/>
+          <ItemsControl x:Name="Browsers" ItemTemplate="{StaticResource BrowserRow}" Focusable="False"/><TextBlock x:Name="BrowsersEmpty" Style="{DynamicResource Muted}" Margin="0,0,0,12" Text="لم أجد متصفحًا مبنيًا على Chromium."/></StackPanel></Border>
+        <Border x:Name="DoctorCard" Style="{DynamicResource Card}" Padding="20,18,20,10"><StackPanel><DockPanel><Button x:Name="RunDoctor" DockPanel.Dock="Right" Style="{DynamicResource Primary}" Content="تشغيل flutter doctor -v"/><StackPanel><TextBlock Text="فحص البيئة" Style="{DynamicResource H2}"/><TextBlock x:Name="DoctorState" Style="{DynamicResource Muted}" Margin="0,4,14,0" Text="يعرض ما ينقص كل منصة، والـ JDK الذي يستخدمه Flutter فعلًا."/></StackPanel></DockPanel>
+          <ProgressBar x:Name="DoctorBar" IsIndeterminate="False" Visibility="Collapsed" Margin="0,16,0,8"/>
+          <ItemsControl x:Name="Doctor" ItemTemplate="{StaticResource DoctorRow}" Focusable="False" Margin="0,14,0,0"/>
+          <CheckBox x:Name="ShowRaw" Content="إظهار المخرجات الكاملة" Visibility="Collapsed" Margin="0,8,0,8"/><TextBox x:Name="DoctorLog" Style="{DynamicResource Log}" Height="260" Visibility="Collapsed" Margin="0,0,0,10"/></StackPanel></Border>
+      </StackPanel></ScrollViewer>
+
+      <!-- Downloads -->
+      <DockPanel x:Name="PageDownloads" Grid.Row="2" Visibility="Collapsed">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14"><StackPanel DockPanel.Dock="Right" Orientation="Horizontal"><Button x:Name="ClearJobs" Content="مسح المنتهية" Margin="0,0,8,0"/><Button x:Name="CancelJobs" Style="{DynamicResource Danger}" Content="إلغاء الكل"/></StackPanel><TextBlock x:Name="JobsSummary" Style="{DynamicResource Body}" VerticalAlignment="Center"/></DockPanel>
+        <Grid><ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False"><ItemsControl x:Name="Jobs" ItemTemplate="{StaticResource JobRow}" Focusable="False" Margin="0,0,4,20"/></ScrollViewer>
+          <StackPanel x:Name="JobsEmpty" VerticalAlignment="Center" HorizontalAlignment="Center"><TextBlock Style="{DynamicResource Icon}" Text="&#xE896;" FontSize="32" Foreground="{DynamicResource Text3}"/><TextBlock Text="لا توجد تنزيلات" Style="{DynamicResource H2}" HorizontalAlignment="Center" Margin="0,14,0,4"/><TextBlock Text="اختر ما تحتاجه من صفحة ANDROID FLUTTER." Style="{DynamicResource Muted}" HorizontalAlignment="Center"/></StackPanel></Grid>
+      </DockPanel>
+    </Grid>
+    <Border x:Name="Toast" Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="24,0,24,86" MaxWidth="620" CornerRadius="10" Background="{DynamicResource Text}" Padding="20,12" Visibility="Collapsed"><TextBlock x:Name="ToastText" Foreground="{DynamicResource Bg}" TextWrapping="Wrap" FontSize="13.5"/></Border>
+  </Grid>
+</Window>

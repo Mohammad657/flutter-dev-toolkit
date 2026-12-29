@@ -1,0 +1,80 @@
+import '{{material}}';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:{{pkg}}/app/injection.dart';
+import 'package:{{pkg}}/core/session/session_manager.dart';
+import 'package:{{pkg}}/features/auth/domain/usecases/sign_out.dart';
+import 'package:{{pkg}}/features/auth/presentation/cubit/sign_in_cubit.dart';
+import 'package:{{pkg}}/features/auth/presentation/pages/sign_in_page.dart';
+//#if signup
+import 'package:{{pkg}}/features/auth/presentation/cubit/sign_up_cubit.dart';
+import 'package:{{pkg}}/features/auth/presentation/pages/sign_up_page.dart';
+//#endif
+import 'package:{{pkg}}/features/home/presentation/pages/home_page.dart';
+
+abstract final class Routes {
+  static const splash = '/splash';
+  static const signIn = '/sign-in';
+//#if signup
+  static const signUp = '/sign-in/sign-up';
+//#endif
+  static const home = '/';
+}
+
+GoRouter createRouter(SessionManager session) {
+  return GoRouter(
+    initialLocation: Routes.splash,
+    refreshListenable: session,
+    redirect: (context, state) {
+      final location = state.matchedLocation;
+//#if signup
+      final onAuthPage = location == Routes.signIn || location == Routes.signUp;
+//#else
+      final onAuthPage = location == Routes.signIn;
+//#endif
+      return switch (session.status) {
+        SessionStatus.unknown =>
+          location == Routes.splash ? null : Routes.splash,
+        SessionStatus.signedOut => onAuthPage ? null : Routes.signIn,
+        SessionStatus.signedIn =>
+          onAuthPage || location == Routes.splash ? Routes.home : null,
+      };
+    },
+    routes: [
+      GoRoute(
+        path: Routes.splash,
+        builder: (context, state) => const Scaffold(
+          body: Center(child: CircularProgressIndicator()),
+        ),
+      ),
+      GoRoute(
+        path: Routes.signIn,
+        builder: (context, state) => BlocProvider<SignInCubit>(
+          create: (_) => getIt(),
+//#if signup
+          child: SignInPage(onSignUp: () => context.go(Routes.signUp)),
+//#else
+          child: const SignInPage(),
+//#endif
+        ),
+//#if signup
+        // Inside sign-in, so that the back button returns there.
+        routes: [
+          GoRoute(
+            path: 'sign-up',
+            builder: (context, state) => BlocProvider<SignUpCubit>(
+              create: (_) => getIt(),
+              child: SignUpPage(onSignIn: () => context.go(Routes.signIn)),
+            ),
+          ),
+        ],
+//#endif
+      ),
+      GoRoute(
+        path: Routes.home,
+        builder: (context, state) =>
+            HomePage(onSignOut: () => getIt<SignOut>().call()),
+      ),
+    ],
+  );
+}

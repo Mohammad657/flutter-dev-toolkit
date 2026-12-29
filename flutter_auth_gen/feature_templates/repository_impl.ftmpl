@@ -1,0 +1,8 @@
+import 'package:{{pkg}}/features/{{feature}}/data/datasources/{{feature}}_remote_data_source.dart';
+import 'package:{{pkg}}/features/{{feature}}/domain/repositories/{{feature}}_repository.dart';
+
+class {{Feature}}RepositoryImpl implements {{Feature}}Repository {
+  const {{Feature}}RepositoryImpl(this._remote);
+
+  final {{Feature}}RemoteDataSource _remote;
+}

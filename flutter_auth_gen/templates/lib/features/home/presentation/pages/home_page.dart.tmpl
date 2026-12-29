@@ -1,0 +1,25 @@
+import '{{material}}';
+import 'package:{{pkg}}/core/constants/app_strings.dart';
+
+/// Empty start page. Build the app from here.
+class HomePage extends StatelessWidget {
+  const HomePage({required this.onSignOut, super.key});
+
+  final VoidCallback onSignOut;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(AppStrings.appName),
+        actions: [
+          IconButton(
+            onPressed: onSignOut,
+            tooltip: AppStrings.signOut,
+            icon: const Icon(Icons.logout),
+          ),
+        ],
+      ),
+    );
+  }
+}

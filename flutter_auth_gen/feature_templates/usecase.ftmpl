@@ -1,0 +1,11 @@
+import 'package:{{pkg}}/core/error/result.dart';
+{{imports}}
+import '{{repositoryImport}}';
+
+class {{Action}} {
+  const {{Action}}(this._repository);
+
+  final {{Repository}} _repository;
+
+  Future<Result<{{Type}}>> call({{signature}}) => _repository.{{action}}({{pass}});
+}

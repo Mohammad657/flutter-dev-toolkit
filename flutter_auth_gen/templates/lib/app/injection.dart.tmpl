@@ -1,0 +1,72 @@
+import 'package:dio/dio.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:get_it/get_it.dart';
+import 'package:{{pkg}}/core/network/dio_client.dart';
+import 'package:{{pkg}}/core/network/dio_interceptor.dart';
+//#if refresh
+import 'package:{{pkg}}/core/network/token_refresher.dart';
+//#endif
+import 'package:{{pkg}}/core/session/session_manager.dart';
+import 'package:{{pkg}}/core/storage/secure_store.dart';
+import 'package:{{pkg}}/features/auth/data/datasources/auth_remote_data_source.dart';
+import 'package:{{pkg}}/features/auth/data/repositories/auth_repository_impl.dart';
+import 'package:{{pkg}}/features/auth/domain/repositories/auth_repository.dart';
+import 'package:{{pkg}}/features/auth/domain/usecases/sign_in.dart';
+import 'package:{{pkg}}/features/auth/domain/usecases/sign_out.dart';
+import 'package:{{pkg}}/features/auth/presentation/cubit/sign_in_cubit.dart';
+//#if signup
+import 'package:{{pkg}}/features/auth/domain/usecases/sign_up.dart';
+import 'package:{{pkg}}/features/auth/presentation/cubit/sign_up_cubit.dart';
+//#endif
+
+final getIt = GetIt.instance;
+
+/// Name of the Dio instance that never sends a token. Used for the public
+/// auth endpoints. Inject the unnamed [Dio] everywhere else.
+const publicDio = 'publicDio';
+
+void configureDependencies() {
+  getIt
+    // Core
+    ..registerLazySingleton<SecureStore>(
+      () => const FlutterSecureStore(FlutterSecureStorage()),
+    )
+    ..registerLazySingleton<SessionManager>(() => SessionManager(getIt()))
+    ..registerLazySingleton<Dio>(() => createDio(), instanceName: publicDio)
+//#if refresh
+    ..registerLazySingleton<TokenRefresher>(
+      () => TokenRefresher(getIt(instanceName: publicDio), getIt()),
+    )
+//#endif
+    ..registerLazySingleton<Dio>(
+      () => createDio(
+        authInterceptor: DioInterceptor(
+          getIt(),
+//#if refresh
+          getIt(),
+          getIt(instanceName: publicDio),
+//#endif
+        ),
+      ),
+    )
+    // Auth
+    ..registerLazySingleton<AuthRemoteDataSource>(
+      () => AuthRemoteDataSource(
+        publicDio: getIt(instanceName: publicDio),
+//#if logout
+        dio: getIt(),
+//#endif
+      ),
+    )
+    ..registerLazySingleton<AuthRepository>(
+      () => AuthRepositoryImpl(getIt(), getIt()),
+    )
+    ..registerLazySingleton<SignIn>(() => SignIn(getIt()))
+    ..registerLazySingleton<SignOut>(() => SignOut(getIt()))
+    ..registerFactory<SignInCubit>(() => SignInCubit(getIt()))
+//#if signup
+    ..registerLazySingleton<SignUp>(() => SignUp(getIt()))
+    ..registerFactory<SignUpCubit>(() => SignUpCubit(getIt()))
+//#endif
+    ;
+}

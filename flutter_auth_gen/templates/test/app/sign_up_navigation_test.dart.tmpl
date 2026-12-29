@@ -1,0 +1,25 @@
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:{{pkg}}/app/app.dart';
+import 'package:{{pkg}}/app/injection.dart';
+import 'package:{{pkg}}/core/constants/app_strings.dart';
+import 'package:{{pkg}}/core/session/session_manager.dart';
+
+void main() {
+  testWidgets('back on the sign-up page returns to sign-in', (tester) async {
+    FlutterSecureStorage.setMockInitialValues({});
+    configureDependencies();
+    addTearDown(getIt.reset);
+    await getIt<SessionManager>().restore();
+    await tester.pumpWidget(const App());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(AppStrings.goToSignUp));
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.goToSignIn), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.goToSignUp), findsOneWidget);
+  });
+}

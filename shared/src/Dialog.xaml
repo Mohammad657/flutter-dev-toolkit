@@ -1,0 +1,9 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Width="480" SizeToContent="Height" ResizeMode="NoResize" WindowStartupLocation="CenterScreen">
+  <Border FlowDirection="RightToLeft" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource LineStrong}" BorderThickness="1">
+    <StackPanel Margin="26,42,26,22">
+      <TextBlock x:Name="Heading" Style="{DynamicResource H2}" FontSize="19" TextWrapping="Wrap"/>
+      <ScrollViewer MaxHeight="340" VerticalScrollBarVisibility="Auto" Margin="0,10,0,24"><TextBlock x:Name="Body" Style="{DynamicResource Body}" Foreground="{DynamicResource Text2}" LineHeight="23"/></ScrollViewer>
+      <StackPanel Orientation="Horizontal"><Button x:Name="Yes" Style="{DynamicResource Primary}" MinWidth="110" Margin="0,0,10,0"/><Button x:Name="No" MinWidth="90" IsCancel="True"/></StackPanel>
+    </StackPanel>
+  </Border>
+</Window>

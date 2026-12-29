@@ -1,0 +1,20 @@
+abstract final class ApiEndpoints {
+  /// Override per environment:
+  /// `flutter run --dart-define=API_BASE_URL=https://staging.example.com/`
+  /// Keep the trailing slash.
+  static const baseUrl = String.fromEnvironment(
+    'API_BASE_URL',
+    defaultValue: {{baseUrl}},
+  );
+
+  static const signIn = {{signInPath}};
+//#if signup
+  static const signUp = {{signUpPath}};
+//#endif
+//#if refresh
+  static const refreshToken = {{refreshPath}};
+//#endif
+//#if logout
+  static const signOut = {{logoutPath}};
+//#endif
+}

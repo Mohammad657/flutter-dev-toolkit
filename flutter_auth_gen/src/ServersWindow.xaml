@@ -1,0 +1,28 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Auth Test Servers" Width="1200" Height="790" MinWidth="980" MinHeight="600" WindowStartupLocation="CenterScreen">
+  <Grid FlowDirection="RightToLeft">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="1.35*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+    <DockPanel Margin="28,22,20,0">
+      <DockPanel DockPanel.Dock="Top" Margin="0,0,0,20">
+        <Button x:Name="ThemeButton" DockPanel.Dock="Right" Style="{DynamicResource Quiet}" Foreground="{DynamicResource Text2}" VerticalAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True"/>
+        <Image x:Name="Logo" Width="44" Height="44" RenderOptions.BitmapScalingMode="HighQuality" FlowDirection="LeftToRight"/>
+        <StackPanel Margin="14,0,0,0" VerticalAlignment="Center"><TextBlock Text="Auth Test Servers" FontSize="20" FontWeight="SemiBold"/><TextBlock x:Name="Running" Style="{DynamicResource Muted}"/></StackPanel>
+      </DockPanel>
+      <ListBox x:Name="Tabs" DockPanel.Dock="Top" Style="{DynamicResource Segments}" SelectedIndex="0" HorizontalAlignment="Left" Margin="0,0,0,16" AutomationProperties.Name="القسم"><ListBoxItem x:Name="TabServers" Content="السيرفرات"/><ListBoxItem x:Name="TabApis" Content="الـ APIs الخاصة بي"/></ListBox>
+      <Grid>
+      <ScrollViewer x:Name="ServersSection" VerticalScrollBarVisibility="Auto" Focusable="False"><Grid x:Name="Cards" VerticalAlignment="Top" Margin="0,0,-8,14"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions></Grid></ScrollViewer>
+      <DockPanel x:Name="ApisSection" Visibility="Collapsed">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,12,14"><Button x:Name="AddApi" DockPanel.Dock="Right" Style="{DynamicResource Primary}" Content="إضافة API" MinWidth="120" VerticalAlignment="Center"/><TextBlock Style="{DynamicResource Muted}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,14,0" Text="طلبات تحددها أنت: المسار والطلب والرد والحالة. تعمل على كل السيرفرات، وغيّر الحالة من القائمة لتجربة الأخطاء فورًا."/></DockPanel>
+        <TextBlock x:Name="NoApis" DockPanel.Dock="Top" Style="{DynamicResource Muted}" HorizontalAlignment="Center" Margin="0,60,0,0" Text="لا توجد APIs بعد."/>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel x:Name="ApiList" Margin="0,0,-8,14"/></ScrollViewer>
+      </DockPanel>
+      </Grid>
+    </DockPanel>
+    <Border Grid.Column="1" Background="{DynamicResource Side}" BorderBrush="{DynamicResource Line}" BorderThickness="1,0,0,0">
+      <DockPanel Margin="20,46,20,20">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10"><Button x:Name="ClearLog" DockPanel.Dock="Right" Style="{DynamicResource Quiet}" Content="مسح"/><TextBlock Text="الطلبات" Style="{DynamicResource H2}" VerticalAlignment="Center"/></DockPanel>
+        <TextBox x:Name="Log" Style="{DynamicResource Log}" TextWrapping="Wrap" HorizontalScrollBarVisibility="Disabled" Tag="شغّل سيرفرًا، ثم تظهر هنا روابطه وكل طلب يصله." AutomationProperties.Name="السجل"/>
+      </DockPanel>
+    </Border>
+  </Grid>
+</Window>

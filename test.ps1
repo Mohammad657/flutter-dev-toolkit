@@ -1,0 +1,26 @@
+﻿# Runs the tests on the files of build.ps1. -Gui also clicks through the real windows, so leave the mouse alone.
+param([switch]$Gui)
+$ErrorActionPreference = 'Stop'
+. "$PSScriptRoot\shared\Build.ps1"
+$work = Join-Path ([IO.Path]::GetTempPath()) ('fdt' + [Guid]::NewGuid().ToString('N').Substring(0, 6))
+New-Item -ItemType Directory $work, "$work\shots" | Out-Null
+$sdk = "$PSScriptRoot\android_sdk_manager"; $auth = "$PSScriptRoot\flutter_auth_gen"
+$failed = @()
+function Step([string]$name, [scriptblock]$run) { "`n== $name"; & $run | Out-Host; if ($LASTEXITCODE) { $script:failed += $name } }
+$ps = 'powershell.exe', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File'
+try {
+    $refs = "/r:$Fw\WPF\PresentationFramework.dll", "/r:$Fw\WPF\PresentationCore.dll", "/r:$Fw\WPF\WindowsBase.dll", '/r:System.Xaml.dll', '/r:System.Net.Http.dll', '/r:System.Xml.dll', '/r:System.Xml.Linq.dll', '/r:System.Web.Extensions.dll', '/r:System.IO.Compression.dll', '/r:System.IO.Compression.FileSystem.dll'
+    $sources = @(Get-ChildItem "$sdk\src\*.cs" | ForEach-Object FullName) + "$Shared\src\Ui.cs", "$sdk\tests\CoreTests.cs"
+    Invoke-Csc "$work\CoreTests.exe" $sources @{} (@('/target:exe', '/main:CoreTests') + $refs)
+    Step 'Android SDK Manager: logic' { & "$work\CoreTests.exe" "$work\core" }
+    Step 'Auth Test Servers: HTTP' { & $ps[0] $ps[1..4] "$auth\tests\servers.ps1" }
+    Step 'Installer: Android SDK Manager' { & $ps[0] $ps[1..4] "$Shared\tests\setup.ps1" "$sdk\dist\AndroidSdkManager-Setup.exe" AndroidSdkManager.exe "$work\i1" }
+    Step 'Installer: Flutter Auth Generator' { & $ps[0] $ps[1..4] "$Shared\tests\setup.ps1" "$auth\dist\FlutterAuthGen-Setup.exe" FlutterAuthGen.exe "$work\i2" }
+    if ($Gui) {
+        Step 'Window: Android SDK Manager' { & $ps[0] $ps[1..4] "$sdk\tests\gui.ps1" -Work "$work\g1" -Tests "$work\CoreTests.exe" -Shots "$work\shots" }
+        Step 'Window: Auth Generator' { & $ps[0] $ps[1..4] "$auth\tests\gui.ps1" -Part gen -Work "$work\g2" -Shots "$work\shots" }
+        Step 'Window: Auth Test Servers' { & $ps[0] $ps[1..4] "$auth\tests\gui.ps1" -Part servers -Work "$work\g3" -Shots "$work\shots" }
+    }
+} finally { Remove-Item -Recurse -Force $work -ErrorAction SilentlyContinue }
+if ($failed) { "`nFAILED: $($failed -join ', ')"; exit 1 }
+"`nAll test groups passed."; exit 0

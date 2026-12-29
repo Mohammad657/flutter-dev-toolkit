@@ -1,0 +1,26 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:{{pkg}}/core/error/result.dart';
+import 'package:{{pkg}}/core/presentation/request_state.dart';
+{{imports}}
+import 'package:{{pkg}}/features/{{feature}}/domain/usecases/{{action_}}.dart';
+
+class {{Action}}Cubit extends Cubit<RequestState<{{Type}}>> {
+  {{Action}}Cubit(this._{{action}}) : super(const RequestInitial());
+
+  final {{Action}} _{{action}};
+
+  Future<void> submit({{signature}}) async {
+    if (state is RequestLoading<{{Type}}>) return;
+    emit(const RequestLoading());
+    final result = await _{{action}}({{pass}});
+    if (isClosed) return;
+    emit(switch (result) {
+//#if void
+      Ok() => const RequestSuccess(null),
+//#else
+      Ok(:final value) => RequestSuccess(value),
+//#endif
+      Err(:final failure) => RequestFailure(failure),
+    });
+  }
+}

@@ -1,0 +1,16 @@
+import 'package:{{pkg}}/core/utils/json_reader.dart';
+import 'package:{{pkg}}/features/auth/domain/entities/user.dart';
+
+class UserModel extends User {
+  const UserModel({
+{{userSuper}}
+  });
+
+  factory UserModel.fromJson(Map<String, dynamic> json) => UserModel(
+{{userFromJson}}
+  );
+
+  Map<String, dynamic> toJson() => {
+{{userToJson}}
+  };
+}

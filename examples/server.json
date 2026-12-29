@@ -1,0 +1,25 @@
+{
+  "Port": 8001,
+  "TokenSeconds": 60,
+  "Apis": [
+    {
+      "Method": "GET",
+      "Path": "products?page=1",
+      "Responses": { "200": { "data": [{ "id": 1, "title": "Phone", "price": 10.5 }] } }
+    },
+    {
+      "Method": "POST",
+      "Path": "products",
+      "Request": { "title": "Phone", "price": 10.5 },
+      "Status": 201,
+      "Responses": { "201": { "message": "Created", "data": { "id": 2, "title": "{{title}}" } } }
+    },
+    {
+      "Method": "DELETE",
+      "Path": "products/{id}",
+      "Status": 503,
+      "DelaySeconds": 2,
+      "Responses": { "503": { "message": "Service unavailable" } }
+    }
+  ]
+}

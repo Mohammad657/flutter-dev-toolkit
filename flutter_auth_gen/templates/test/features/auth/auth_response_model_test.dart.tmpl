@@ -1,0 +1,23 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:{{pkg}}/core/error/error_mapper.dart';
+import 'package:{{pkg}}/features/auth/data/models/auth_response_model.dart';
+
+void main() {
+  test('reads the tokens of a sign-in response', () {
+    final model = AuthResponseModel.fromSignIn({{testSignInJson}});
+
+    expect(model.accessToken, 'access-1');
+//#if signInRefresh
+    expect(model.refreshToken, 'refresh-1');
+//#endif
+  });
+
+  test('a response without a token is an error with the server text', () {
+    expect(
+      () => AuthResponseModel.fromSignIn({'message': 'blocked'}),
+      throwsA(
+        isA<ApiException>().having((e) => e.message, 'message', 'blocked'),
+      ),
+    );
+  });
+}

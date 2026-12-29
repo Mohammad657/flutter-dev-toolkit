@@ -1,0 +1,48 @@
+name: Build
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        shell: powershell
+        run: ./build.ps1
+      - name: Test
+        shell: powershell
+        run: ./test.ps1
+      - name: Collect installers
+        shell: powershell
+        run: |
+          New-Item -ItemType Directory out | Out-Null
+          Copy-Item android_sdk_manager/dist/AndroidSdkManager-Setup.exe, flutter_auth_gen/dist/FlutterAuthGen-Setup.exe out
+          $lines = Get-ChildItem out/*.exe | ForEach-Object { (Get-FileHash $_ -Algorithm SHA256).Hash.ToLower() + '  ' + $_.Name }
+          [IO.File]::WriteAllText("$PWD/out/SHA256SUMS.txt", ($lines -join "`n") + "`n")
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installers
+          path: out
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: installers
+          path: out
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" out/* --title "Flutter Dev Toolkit $GITHUB_REF_NAME" --notes-file RELEASE.md --verify-tag

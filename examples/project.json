@@ -1,0 +1,15 @@
+{
+  "ProjectName": "my_shop",
+  "Org": "com.example",
+  "OutputDir": ".",
+  "Platforms": "android,ios",
+  "Language": "ar",
+  "BaseUrl": "http://10.0.2.2:8001/",
+  "SignInPath": "auth/login",
+  "SignInRequest": "{\"email\":\"user@example.com\",\"password\":\"secret123\"}",
+  "SignInResponse": "{\"access_token\":\"a\",\"refresh_token\":\"r\",\"expires_in\":300,\"user\":{\"id\":1,\"name\":\"Test User\",\"email\":\"user@example.com\"}}",
+  "RefreshPath": "auth/refresh",
+  "RefreshRequest": "{\"refresh_token\":\"r\"}",
+  "RefreshResponse": "{\"access_token\":\"a\",\"refresh_token\":\"r\",\"expires_in\":300}",
+  "LogoutPath": "auth/logout"
+}

@@ -1,0 +1,8 @@
+Name=Android SDK Manager for Flutter
+Id=FlutterSdkManager
+Version=1.0.1
+Accent=#0E7A55
+AccentDark=#4FD1A0
+Shortcut=Android SDK Manager for Flutter|AndroidSdkManager.exe
+About=ينزّل Android SDK وJDK من المصادر الرسمية ويربطهما بـ Flutter. لا يُنزّل المثبّت أي حزمة ولا يغيّر إعداداتك.
+Keeps=يبقى Android SDK وإصدارات JDK التي نزّلتها، وإعدادات Flutter كما هي.
