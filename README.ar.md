@@ -7,7 +7,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-0e7a55)](LICENSE)
 ![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-444c56)
 
-**[التنزيل](https://github.com/Mohammad657/flutter-dev-toolkit/releases/latest)** &nbsp;·&nbsp; **[التوثيق](docs/README.md)** &nbsp;·&nbsp; **[English](README.md)** &nbsp;·&nbsp; **[الإبلاغ عن خطأ](https://github.com/Mohammad657/flutter-dev-toolkit/issues/new/choose)**
+**[الموقع](https://mohammad657.github.io/flutter-dev-toolkit/ar/)** &nbsp;·&nbsp; **[التنزيل](https://github.com/Mohammad657/flutter-dev-toolkit/releases/latest)** &nbsp;·&nbsp; **[التوثيق](docs/ar/README.md)** &nbsp;·&nbsp; **[English](README.md)** &nbsp;·&nbsp; **[الإبلاغ عن خطأ](https://github.com/Mohammad657/flutter-dev-toolkit/issues/new/choose)**
 
 </div>
 
@@ -79,7 +79,7 @@
 
 ## التوثيق
 
-الأدلة المفصلة بالإنجليزية: [البداية السريعة](docs/quick-start.md)، و[المولّد](docs/auth-generator.md)، و[السيرفرات](docs/auth-test-servers.md)، و[Android](docs/android-sdk-manager.md)، و[حل المشاكل](docs/troubleshooting.md).
+[البداية السريعة](docs/ar/quick-start.md)، و[المولّد](docs/ar/auth-generator.md)، و[السيرفرات](docs/ar/auth-test-servers.md)، و[Android](docs/ar/android-sdk-manager.md)، و[حل المشاكل](docs/ar/troubleshooting.md).
 
 ## المساهمة
 

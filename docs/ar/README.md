@@ -1,0 +1,15 @@
+<div dir="rtl">
+
+# التوثيق
+
+إذا كنت جديدًا فابدأ بـ [البداية السريعة](quick-start.md).
+
+| الدليل | اقرأه لتعرف |
+|---|---|
+| [البداية السريعة](quick-start.md) | كيف تنشئ تطبيقًا وتشغّل سيرفرًا وترى التجديد |
+| [Flutter Auth Generator](auth-generator.md) | ما يكتبه المولّد، وكيف تضيف الميزات |
+| [Auth Test Servers](auth-test-servers.md) | أنواع الـ Auth ومدة التوكن والـ APIs الخاصة بك |
+| [Android SDK Manager](android-sdk-manager.md) | تجهيز Android واختيار الـ JDK |
+| [حل المشاكل](troubleshooting.md) | المشاكل الشائعة وحلولها |
+
+</div>

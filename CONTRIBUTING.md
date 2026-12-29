@@ -24,6 +24,16 @@ The programs are written to the `dist` folder of each tool. If you changed a win
 | `shared` | Theme, icons, installer and build functions |
 | `docs`, `examples` | Guides, and files for the command line tools |
 
+## Website
+
+The website is built from `site/` and the guides in `docs/`, with Perl only (it comes with Git for Windows). This command writes it to `_site` and checks every local link:
+
+```bash
+perl site/build.pl
+```
+
+A push to `main` publishes it. Keep the English guide in `docs/` and the Arabic one in `docs/ar/` in step.
+
 ## Rules of the code
 
 - It must compile as C# 5: no `$""`, `?.` or `nameof`.

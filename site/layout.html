@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="{{lang}}" dir="{{dir}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{about}}">
+<link rel="canonical" href="{{self}}">
+<link rel="alternate" hreflang="en" href="{{en}}">
+<link rel="alternate" hreflang="ar" href="{{arabic}}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{about}}">
+<meta property="og:url" content="{{self}}">
+<meta property="og:image" content="{{url}}assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="{{root}}assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="{{root}}assets/style.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script src="{{root}}assets/site.js" defer></script>
+</head>
+<body class="{{kind}}">
+<a class="skip" href="#main">[[Skip to content||انتقل إلى المحتوى]]</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="{{home}}"><img src="{{root}}assets/favicon.svg" width="28" height="28" alt=""><span>Flutter Dev Toolkit</span></a>
+  <nav aria-label="[[Main||الرئيسية]]">
+    <a class="wide" href="{{home}}#tools">[[Tools||الأدوات]]</a>
+    <a href="{{home}}docs/index.html">[[Docs||التوثيق]]</a>
+    <a class="wide" href="{{git}}">GitHub</a>
+    <a href="{{other}}" lang="[[ar||en]]">[[العربية||English]]</a>
+    <button id="theme" type="button" aria-label="[[Switch between light and dark||التبديل بين الفاتح والداكن]]"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
+  </nav>
+</div></header>
+<main id="main">
+{{body}}
+</main>
+<footer class="bottom"><div class="wrap">
+  <p>[[Open source under the <a href="{{git}}/blob/main/LICENSE">MIT license</a>. The code that the generator writes is yours.||مفتوح المصدر برخصة <a href="{{git}}/blob/main/LICENSE">MIT</a>. الكود الذي يكتبه المولّد ملكك.]]</p>
+  <p>[[Independent project, not affiliated with Google. Flutter and Android are trademarks of Google LLC.||مشروع مستقل غير تابع لـ Google. ‏Flutter وAndroid علامتان تجاريتان لشركة Google LLC.]]</p>
+  <ul><li><a href="{{git}}/releases">[[Releases||الإصدارات]]</a></li><li><a href="{{git}}/issues/new/choose">[[Report a bug||الإبلاغ عن خطأ]]</a></li><li><a href="{{git}}/blob/main/CONTRIBUTING.md">[[Contribute||المساهمة]]</a></li></ul>
+</div></footer>
+</body>
+</html>
