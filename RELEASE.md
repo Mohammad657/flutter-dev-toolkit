@@ -1,44 +1,35 @@
-First public release.
+<p align="center"><img src="https://github.com/Mohammad657/flutter-dev-toolkit/raw/v1.0.0/docs/images/banner.png" alt="Flutter Dev Toolkit"></p>
 
-## Downloads
+The first public release: three Windows tools that take you from an empty computer to a Flutter app with tested sign-in.
 
-| File | Contents | Version |
+## Download
+
+| File | Contains | Version |
 |---|---|---|
-| `FlutterAuthGen-Setup.exe` | Flutter Auth Generator, Auth Test Servers and their command line versions | 1.5.1 |
-| `AndroidSdkManager-Setup.exe` | Android SDK Manager for Flutter | 1.0.2 |
-| `SHA256SUMS.txt` | Checksums of both installers | |
+| `FlutterAuthGen-Setup.exe` | Flutter Auth Generator and Auth Test Servers | 1.5.1 |
+| `AndroidSdkManager-Setup.exe` | Android SDK Manager | 1.0.2 |
+| `SHA256SUMS.txt` | Checksums of the installers | |
 
-64-bit Windows 10 or 11 with .NET Framework 4.8. No administrator rights needed. The windows are in Arabic.
+For 64-bit Windows 10 or 11 with .NET Framework 4.8. No administrator rights needed. The windows are in Arabic.
 
-## Flutter Auth Generator
+## Highlights
 
-- Creates a Clean Architecture project with Dio, token refresh and complete sign-in from examples of your API
-- Adds features and GET, POST, PUT, PATCH or DELETE calls to a project it created, with undo
+- **Generate** a Clean Architecture project with sign-in and token refresh from examples of your API
+- **Add** features and API calls later, with a page and a test, and undo them if you change your mind
+- **Test** against eight kinds of auth, and decide when the token expires
+- **Create** endpoints with any status and response, and switch between them while the app runs
+- **Prepare** Android and the JDK from official sources with verified downloads
 
-## Auth Test Servers
-
-- Eight kinds of authentication, each with Swagger and Scalar pages
-- Your own endpoints with any request, status, response and delay, changeable while the server runs
-- Access token life in seconds, minutes or hours, with a countdown
-
-## Android SDK Manager
-
-- Installs, updates and removes Android packages from the official repository
-- Installs Temurin JDK 17, 21 or 25 and connects it to Flutter
-- Opens large Zip64 archives, such as system images over 2 GB, that .NET Framework refuses
+New here? Follow the [quick start](https://github.com/Mohammad657/flutter-dev-toolkit/blob/v1.0.0/docs/quick-start.md).
 
 ## Known limits
 
-- The installers are not digitally signed, so SmartScreen may show a warning.
+- The installers are not digitally signed, so SmartScreen may show a warning. [Check your download](https://github.com/Mohammad657/flutter-dev-toolkit/blob/v1.0.0/docs/troubleshooting.md#windows-shows-a-smartscreen-warning).
 - Features can be added only to projects that Flutter Auth Generator created.
-- Custom APIs return the response you wrote. They do not store data.
-
----
+- Your endpoints return fixed responses and do not store data.
 
 <div dir="rtl">
 
-## بالعربية
-
-أول إصدار عام. نزّل `FlutterAuthGen-Setup.exe` للمولّد وسيرفرات التجربة، و`AndroidSdkManager-Setup.exe` لتجهيز Android. التنصيب لحسابك فقط ودون صلاحيات المدير. الملفات غير موقّعة رقميًا، فقد يظهر تنبيه SmartScreen.
+**بالعربية:** أول إصدار عام. ثلاث أدوات توصلك من جهاز فارغ إلى تطبيق Flutter بتسجيل دخول مجرَّب. [اقرأ التعريف بالعربية](https://github.com/Mohammad657/flutter-dev-toolkit/blob/v1.0.0/README.ar.md).
 
 </div>

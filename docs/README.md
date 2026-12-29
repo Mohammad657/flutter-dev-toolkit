@@ -1,0 +1,13 @@
+# Documentation
+
+New here? Start with the [quick start](quick-start.md).
+
+| Guide | Read it to |
+|---|---|
+| [Quick start](quick-start.md) | Create an app, run a backend and see the token refresh |
+| [Flutter Auth Generator](auth-generator.md) | Understand the generated project and add features to it |
+| [Auth Test Servers](auth-test-servers.md) | Choose a kind of auth, control tokens and create endpoints |
+| [Android SDK Manager](android-sdk-manager.md) | Prepare Android and choose a JDK |
+| [Troubleshooting](troubleshooting.md) | Fix a common problem |
+
+The windows are in Arabic. These guides give the Arabic name of a button next to its meaning.

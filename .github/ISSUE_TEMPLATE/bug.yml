@@ -1,0 +1,31 @@
+name: Bug report
+description: Something does not work. You can write in English or Arabic.
+labels: [bug]
+body:
+  - type: dropdown
+    id: tool
+    attributes:
+      label: Tool
+      options: [Flutter Auth Generator, Auth Test Servers, Android SDK Manager, Installer]
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      placeholder: v1.0.0
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes:
+      label: What did you do, and what happened?
+      description: Include the full error text. Remove tokens, passwords and customer data.
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+  - type: input
+    id: system
+    attributes:
+      label: Windows and Flutter version
+      placeholder: Windows 11, Flutter 3.50
