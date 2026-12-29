@@ -6,7 +6,11 @@ $work = Join-Path ([IO.Path]::GetTempPath()) ('fdt' + [Guid]::NewGuid().ToString
 New-Item -ItemType Directory $work, "$work\shots" | Out-Null
 $sdk = "$PSScriptRoot\android_sdk_manager"; $auth = "$PSScriptRoot\flutter_auth_gen"
 $failed = @()
-function Step([string]$name, [scriptblock]$run) { "`n== $name"; & $run | Out-Host; if ($LASTEXITCODE) { $script:failed += $name } }
+function Step([string]$name, [scriptblock]$run) { "`n== $name"; $lines = @(& $run); $lines; if ($LASTEXITCODE) {
+        $script:failed += $name
+        # On GitHub the reason is shown on the page of the run.
+        if ($env:GITHUB_ACTIONS) { $bad = @($lines | Where-Object { $_ -match "^FAIL|FAILED|xception" }); if (-not $bad) { $bad = $lines | Select-Object -Last 5 }; foreach ($l in $bad) { "::error title=$name::$l" } }
+    } }
 $ps = 'powershell.exe', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File'
 try {
     $refs = "/r:$Fw\WPF\PresentationFramework.dll", "/r:$Fw\WPF\PresentationCore.dll", "/r:$Fw\WPF\WindowsBase.dll", '/r:System.Xaml.dll', '/r:System.Net.Http.dll', '/r:System.Xml.dll', '/r:System.Xml.Linq.dll', '/r:System.Web.Extensions.dll', '/r:System.IO.Compression.dll', '/r:System.IO.Compression.FileSystem.dll'
