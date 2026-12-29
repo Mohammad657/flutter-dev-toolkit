@@ -23,7 +23,7 @@
 
 ## الأدوات
 
-### <img src="docs/images/icon-auth.png" width="28" align="top" alt=""> Flutter Auth Generator
+### &rlm;<img src="docs/images/icon-auth.png" width="28" align="top" alt=""> &rlm;Flutter Auth Generator
 
 الصق طلب تسجيل الدخول ورده. تستخرج الأداة التوكنات والمستخدم وحقول الصفحة، وتكتب مشروعًا يجتاز <code dir="ltr">flutter analyze</code> واختباراته.
 
@@ -37,7 +37,7 @@
   <img src="docs/images/add-feature-light.png" alt="إضافة ميزة من مثال الرد">
 </picture>
 
-### <img src="docs/images/icon-server.png" width="28" align="top" alt=""> Auth Test Servers
+### &rlm;<img src="docs/images/icon-server.png" width="28" align="top" alt=""> &rlm;Auth Test Servers
 
 زر واحد يشغّل سيرفرًا محليًا لـ JWT أو OAuth2 أو OTP أو Session أو API Key أو Basic.
 
@@ -51,7 +51,7 @@
   <img src="docs/images/custom-apis-light.png" alt="الـ APIs الخاصة، لكل منها حالته">
 </picture>
 
-### <img src="docs/images/icon-sdk.png" width="28" align="top" alt=""> Android SDK Manager
+### &rlm;<img src="docs/images/icon-sdk.png" width="28" align="top" alt=""> &rlm;Android SDK Manager
 
 كل ما يطلبه <code dir="ltr">flutter doctor</code> لـ Android، دون تثبيت Android Studio.
 
