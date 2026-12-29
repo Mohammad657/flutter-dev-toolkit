@@ -5,7 +5,7 @@ First public release.
 | File | Contents | Version |
 |---|---|---|
 | `FlutterAuthGen-Setup.exe` | Flutter Auth Generator, Auth Test Servers and their command line versions | 1.5.1 |
-| `AndroidSdkManager-Setup.exe` | Android SDK Manager for Flutter | 1.0.1 |
+| `AndroidSdkManager-Setup.exe` | Android SDK Manager for Flutter | 1.0.2 |
 | `SHA256SUMS.txt` | Checksums of both installers | |
 
 64-bit Windows 10 or 11 with .NET Framework 4.8. No administrator rights needed. The windows are in Arabic.

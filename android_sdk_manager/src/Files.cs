@@ -166,6 +166,13 @@ namespace SdkManager
         /// <summary>Extra variables for every program, used by the tests to protect the real settings.</summary>
         public static readonly Dictionary<string, string> Environment = new Dictionary<string, string>();
 
+        /// <summary>.NET Framework takes this encoding for the input of a program. On a computer that uses UTF-8 it would send a byte order mark first, and the program would not understand the answer.</summary>
+        static void PlainInput()
+        {
+            var f = typeof(Console).GetField("_inputEncoding", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+            if (f != null && f.FieldType == typeof(System.Text.Encoding)) f.SetValue(null, new System.Text.UTF8Encoding(false));
+        }
+
         public static int Run(string file, string args, string workDir, Action<string> line, CancellationToken ct, string input = null, IDictionary<string, string> env = null)
         {
             var bat = file.EndsWith(".bat", StringComparison.OrdinalIgnoreCase) || file.EndsWith(".cmd", StringComparison.OrdinalIgnoreCase);
@@ -186,6 +193,7 @@ namespace SdkManager
             ct.ThrowIfCancellationRequested();
             using (var p = new Process { StartInfo = info })
             {
+                PlainInput();
                 try { p.Start(); }
                 catch (System.ComponentModel.Win32Exception e) { throw new UserException("تعذّر تشغيل " + Path.GetFileName(file) + ": " + e.Message, e); }
                 var gate = new object();
