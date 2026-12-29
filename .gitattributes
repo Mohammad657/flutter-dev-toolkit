@@ -1,3 +1,5 @@
 * text=auto eol=lf
 *.ico binary
 *.png binary
+*.tmpl linguist-language=Dart
+*.ftmpl linguist-language=Dart

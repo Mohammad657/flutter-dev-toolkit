@@ -19,13 +19,13 @@
 
 ![توكن ينتهي، ثم 401، ثم تجديد، ثم ينجح الطلب](docs/images/token-refresh.gif)
 
-مدة التوكن هنا ست ثوانٍ. الطلب التالي يرجع <code>401</code>، ثم يعطي <code>/auth/refresh</code> توكنًا جديدًا وينجح الطلب. دون باك اند ودون انتظار ساعة.
+مدة التوكن هنا ست ثوانٍ. الطلب التالي يرجع <code dir="ltr">401</code>، ثم يعطي <code dir="ltr">/auth/refresh</code> توكنًا جديدًا وينجح الطلب. دون باك اند ودون انتظار ساعة.
 
 ## الأدوات
 
 ### <img src="docs/images/icon-auth.png" width="28" align="top" alt=""> Flutter Auth Generator
 
-الصق طلب تسجيل الدخول ورده. تستخرج الأداة التوكنات والمستخدم وحقول الصفحة، وتكتب مشروعًا يجتاز <code>flutter analyze</code> واختباراته.
+الصق طلب تسجيل الدخول ورده. تستخرج الأداة التوكنات والمستخدم وحقول الصفحة، وتكتب مشروعًا يجتاز <code dir="ltr">flutter analyze</code> واختباراته.
 
 - **تسجيل دخول كامل:** دخول وإنشاء حساب وخروج واستعادة الجلسة.
 - **تجديد صحيح للتوكن:** تجديد واحد لكل الطلبات المنتظرة، ثم تُعاد كلها.
@@ -53,7 +53,7 @@
 
 ### <img src="docs/images/icon-sdk.png" width="28" align="top" alt=""> Android SDK Manager
 
-كل ما يطلبه <code>flutter doctor</code> لـ Android، دون تثبيت Android Studio.
+كل ما يطلبه <code dir="ltr">flutter doctor</code> لـ Android، دون تثبيت Android Studio.
 
 - **خطوات مرتبة:** ‏JDK وأدوات سطر الأوامر والتراخيص والحزم والربط بـ Flutter.
 - **الإصدارات المناسبة:** تُقرأ من نسخة Flutter المثبتة لديك.
@@ -67,15 +67,15 @@
 ## ابدأ الآن
 
 1. نزّل المثبّت من [آخر إصدار](https://github.com/Mohammad657/flutter-dev-toolkit/releases/latest):
-   - <code>FlutterAuthGen-Setup.exe</code>: المولّد وسيرفرات التجربة.
-   - <code>AndroidSdkManager-Setup.exe</code>: أداة Android.
+   - <code dir="ltr">FlutterAuthGen-Setup.exe</code>: المولّد وسيرفرات التجربة.
+   - <code dir="ltr">AndroidSdkManager-Setup.exe</code>: أداة Android.
 2. شغّله. التنصيب لحسابك فقط ودون صلاحيات المدير.
 3. شغّل سيرفر «JWT + Refresh Token»، وأنشئ تطبيقًا يتصل به، ثم سجّل الدخول وراقب التجديد.
 
 المتطلبات: Windows 10 أو 11 (64-bit) مع .NET Framework 4.8. ويحتاج المولّد أيضًا إلى Flutter وGit.
 
 > [!NOTE]
-> المثبّتات غير موقّعة رقميًا، فقد يعرض SmartScreen تنبيهًا. قارن بصمة الملف مع <code>SHA256SUMS.txt</code> في صفحة الإصدار.
+> المثبّتات غير موقّعة رقميًا، فقد يعرض SmartScreen تنبيهًا. قارن بصمة الملف مع <code dir="ltr">SHA256SUMS.txt</code> في صفحة الإصدار.
 
 ## التوثيق
 
