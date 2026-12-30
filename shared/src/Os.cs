@@ -132,7 +132,7 @@ public static class Os
         {
             if (p.HasExited) return;
 #if NET
-            p.Kill(true);
+            if (Mac && Environment.GetEnvironmentVariable("FDT_OLD_KILL") == null) KillTree(p.Id); else p.Kill(true);
             if (wait) p.WaitForExit(5000);
 #else
             using (var k = Process.Start(new ProcessStartInfo("taskkill.exe", "/PID " + p.Id + " /T /F") { UseShellExecute = false, CreateNoWindow = true })) if (wait) k.WaitForExit(5000);
@@ -144,6 +144,29 @@ public static class Os
         catch (AggregateException) { }
 #endif
     }
+
+#if NET
+    /// <summary>For macOS. Every program of a tree, the first one first, so that a script cannot start its next program.</summary>
+    static void KillTree(int id)
+    {
+        var children = new Dictionary<int, List<int>>(); int pid, parent;
+        using (var ps = Process.Start(new ProcessStartInfo("/bin/ps", "-axo pid=,ppid=") { UseShellExecute = false, RedirectStandardOutput = true }))
+            for (string line; (line = ps.StandardOutput.ReadLine()) != null;)
+            {
+                var f = line.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+                if (f.Length != 2 || !int.TryParse(f[0], out pid) || !int.TryParse(f[1], out parent)) continue;
+                if (!children.ContainsKey(parent)) children[parent] = new List<int>();
+                children[parent].Add(pid);
+            }
+        var tree = new List<int> { id };
+        for (var i = 0; i < tree.Count; i++) if (children.ContainsKey(tree[i])) tree.AddRange(children[tree[i]].Where(x => !tree.Contains(x)));
+        foreach (var x in tree.Where(x => x > 1 && x != Environment.ProcessId)) // 0 would mean the whole group
+            try { using (var p = Process.GetProcessById(x)) p.Kill(); }
+            catch (ArgumentException) { } // it ended in the meantime
+            catch (InvalidOperationException) { }
+            catch (System.ComponentModel.Win32Exception) { }
+    }
+#endif
 
     // ---- Files ----
 
