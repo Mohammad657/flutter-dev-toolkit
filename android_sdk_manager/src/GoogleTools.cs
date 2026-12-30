@@ -27,10 +27,10 @@ namespace SdkManager
         public string Find()
         {
             var dir = Path.Combine(sdkRoot, "cmdline-tools");
-            var bins = new List<string> { Path.Combine(dir, @"latest\bin") };
+            var bins = new List<string> { Path.Combine(dir, "latest", "bin") };
             if (Directory.Exists(dir)) bins.AddRange(Directory.GetDirectories(dir).OrderByDescending(d => Revision.Parse(Path.GetFileName(d))).Select(d => Path.Combine(d, "bin")));
             foreach (var b in bins)
-                foreach (var n in new[] { "android.exe", "sdkmanager.bat" })
+                foreach (var n in new[] { Os.Program("android"), Os.Script("sdkmanager") })
                     if (File.Exists(Path.Combine(b, n))) return Path.Combine(b, n);
             return null;
         }
@@ -42,7 +42,7 @@ namespace SdkManager
             return t;
         }
 
-        static bool IsCli(string tool) { return tool.EndsWith("android.exe", StringComparison.OrdinalIgnoreCase); }
+        static bool IsCli(string tool) { return Path.GetFileNameWithoutExtension(tool).Equals("android", StringComparison.OrdinalIgnoreCase); }
         string SdkArg(string tool) { return (IsCli(tool) ? "--sdk" : "--sdk_root") + "=\"" + sdkRoot + "\""; }
 
         public ToolListing List(bool previews, CancellationToken ct)

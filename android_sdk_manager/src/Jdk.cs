@@ -48,8 +48,11 @@ namespace SdkManager
             try
             {
                 if (string.IsNullOrWhiteSpace(dir)) return null;
-                dir = Path.GetFullPath(dir.Trim().Trim('"')).TrimEnd('\\');
-                if (!File.Exists(Path.Combine(dir, @"bin\javac.exe"))) return null;
+                dir = Os.Trim(Path.GetFullPath(dir.Trim().Trim('"')));
+                // On macOS the JDK is inside a bundle.
+                var inside = Path.Combine(dir, "Contents", "Home");
+                if (Os.Mac && Directory.Exists(inside)) dir = inside;
+                if (!File.Exists(Path.Combine(dir, "bin", Os.Program("javac")))) return null;
                 var info = new JdkInfo { Path = dir, Version = "", Vendor = "" };
                 var release = Path.Combine(dir, "release");
                 if (File.Exists(release))
@@ -61,7 +64,7 @@ namespace SdkManager
                 if (info.Version.Length == 0)
                 {
                     var output = "";
-                    Proc.Run(Path.Combine(dir, @"bin\java.exe"), "-version", null, l => output += l + "\n", CancellationToken.None);
+                    Proc.Run(Path.Combine(dir, "bin", Os.Program("java")), "-version", null, l => output += l + "\n", CancellationToken.None);
                     info.Version = Regex.Match(output, "version \"([^\"]+)").Groups[1].Value;
                 }
                 return info.Version.Length == 0 ? null : info;
@@ -75,30 +78,42 @@ namespace SdkManager
         public List<JdkInfo> Detect(IEnumerable<string> extra)
         {
             var c = new List<string>(extra);
+            var parents = new List<string> { root, Path.Combine(Os.Home, ".jdks") };
+            if (Os.Windows) FindOnWindows(c, parents);
+            else
+            {
+                c.Add(Environment.GetEnvironmentVariable("JAVA_HOME"));
+                parents.AddRange(new[] { "/usr/lib/jvm", "/Library/Java/JavaVirtualMachines", Os.Home + "/Library/Java/JavaVirtualMachines", Os.Home + "/.sdkman/candidates/java" });
+                c.AddRange(new[] { "/opt/android-studio/jbr", Os.Home + "/android-studio/jbr", "/Applications/Android Studio.app/Contents/jbr" });
+            }
+            foreach (var parent in parents) if (Directory.Exists(parent)) try { c.AddRange(Directory.GetDirectories(parent)); } catch (UnauthorizedAccessException) { }
+            // Linux has several names for the same folder.
+            return c.Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => Read(Os.Real(p))).Where(j => j != null && Path.GetFileName(j.Path) != "latest").GroupBy(j => j.Path, Os.PathComparer).Select(g => g.First()).OrderByDescending(j => j.Major).ToList();
+        }
+
+        static void FindOnWindows(List<string> c, List<string> parents)
+        {
             foreach (var t in new[] { EnvironmentVariableTarget.User, EnvironmentVariableTarget.Machine }) c.Add(Environment.GetEnvironmentVariable("JAVA_HOME", t));
             var programs = Environment.GetEnvironmentVariable("ProgramW6432") ?? Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
             var local = Folders.Local;
-            foreach (var parent in new[] { root, programs + @"\Java", programs + @"\Eclipse Adoptium", programs + @"\Microsoft", programs + @"\Zulu", programs + @"\Amazon Corretto", programs + @"\BellSoft", local + @"\Programs\Eclipse Adoptium",
-                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".jdks") })
-                if (Directory.Exists(parent)) try { c.AddRange(Directory.GetDirectories(parent)); } catch (UnauthorizedAccessException) { }
+            parents.AddRange(new[] { programs + @"\Java", programs + @"\Eclipse Adoptium", programs + @"\Microsoft", programs + @"\Zulu", programs + @"\Amazon Corretto", programs + @"\BellSoft", local + @"\Programs\Eclipse Adoptium" });
             c.Add(programs + @"\Android\Android Studio\jbr");
             foreach (var hive in new[] { RegistryHive.LocalMachine, RegistryHive.CurrentUser })
                 using (var h = RegistryKey.OpenBaseKey(hive, RegistryView.Registry64))
                 using (var k = h.OpenSubKey(@"SOFTWARE\JavaSoft\JDK"))
                     if (k != null) foreach (var n in k.GetSubKeyNames()) using (var v = k.OpenSubKey(n)) c.Add(v.GetValue("JavaHome") as string);
-            return c.Where(p => !string.IsNullOrWhiteSpace(p)).Select(Read).Where(j => j != null && Path.GetFileName(j.Path) != "latest").GroupBy(j => j.Path, StringComparer.OrdinalIgnoreCase).Select(g => g.First()).OrderByDescending(j => j.Major).ToList();
         }
 
         public async Task<List<JdkRelease>> Releases(CancellationToken ct)
         {
-            var arm = (Environment.GetEnvironmentVariable("PROCESSOR_ARCHITEW6432") ?? Environment.GetEnvironmentVariable("PROCESSOR_ARCHITECTURE")) == "ARM64";
+            var arm = Os.Arm;
             var all = await Task.WhenAll(Wanted.Select(async v =>
             {
                 var r = await Query(v, arm ? "aarch64" : "x64", ct).ConfigureAwait(false);
                 return r == null && arm ? await Query(v, "x64", ct).ConfigureAwait(false) : r;
             })).ConfigureAwait(false);
             var found = all.Where(r => r != null).ToList();
-            if (found.Count == 0) throw new UserException(Lang.T("لم يُرجع موقع Adoptium أي إصدار لويندوز."));
+            if (found.Count == 0) throw new UserException(Lang.T("لم يُرجع موقع Adoptium أي إصدار لهذا النظام."));
             foreach (var r in found) r.Installed = Read(FolderFor(r.Major));
             return found;
         }
@@ -107,7 +122,7 @@ namespace SdkManager
         {
             try
             {
-                using (var r = await Http.Client.GetAsync(api + "assets/latest/" + major + "/hotspot?os=windows&image_type=jdk&vendor=eclipse&architecture=" + arch, ct).ConfigureAwait(false))
+                using (var r = await Http.Client.GetAsync(api + "assets/latest/" + major + "/hotspot?os=" + Os.JdkName + "&image_type=jdk&vendor=eclipse&architecture=" + arch, ct).ConfigureAwait(false))
                 {
                     if (r.StatusCode == System.Net.HttpStatusCode.NotFound) return null;
                     r.EnsureSuccessStatusCode();

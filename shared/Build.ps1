@@ -9,8 +9,8 @@ function Invoke-Csc([string]$Out, [string[]]$Sources, [hashtable]$Resources, [st
     try {
         $a = @('/nologo', '/optimize+', '/codepage:65001', "/out:$tmp\out.exe") + $Options
         $i = 0
-        # Every program knows both languages.
-        $Resources = $Resources + @{ 'en.txt' = "$Shared\lang\en.txt" }; $Sources = $Sources + "$Shared\src\Lang.cs"
+        # Every program knows both languages and the names and folders of the system.
+        $Resources = $Resources + @{ 'en.txt' = "$Shared\lang\en.txt" }; $Sources = $Sources + "$Shared\src\Lang.cs" + "$Shared\src\Os.cs"
         foreach ($name in $Resources.Keys) { $i++; Copy-Item -LiteralPath $Resources[$name] "$tmp\r$i"; $a += "/resource:$tmp\r$i,$name" }
         foreach ($s in $Sources) { $i++; Copy-Item -LiteralPath $s "$tmp\$i-$([IO.Path]::GetFileName($s))"; $a += "$tmp\$i-$([IO.Path]::GetFileName($s))" }
         & "$Fw\csc.exe" $a | Out-Host

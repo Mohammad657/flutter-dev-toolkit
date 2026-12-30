@@ -210,7 +210,8 @@ static class CoreTests
         var item = cat2.Join(sdk.Scan(), false).Single(i => i.Path == "base-tool");
         Check("update is detected", item.State == PackageState.Update && item.VersionText.Contains("2.0"));
         var data = Path.Combine(dir, "bin", "data.bin");
-        using (var run = Process.Start(new ProcessStartInfo("powershell.exe", "-NoProfile -Command \"$f=[IO.File]::Open('" + data + "','Open','Read','None'); [Console]::Out.WriteLine('x'); Start-Sleep 60\"") { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true }))
+        // Only Windows keeps a file in use from being moved.
+        if (Os.Windows) using (var run = Process.Start(new ProcessStartInfo("powershell.exe", "-NoProfile -Command \"$f=[IO.File]::Open('" + data + "','Open','Read','None'); [Console]::Out.WriteLine('x'); Start-Sleep 60\"") { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true }))
         {
             run.StandardOutput.ReadLine();
             e = Error(() => Wait(sdk.Install(item.Remote, cat2, new Job("x"), CancellationToken.None)));
@@ -246,20 +247,96 @@ static class CoreTests
         Check("uninstall outside the SDK is refused", Error(() => sdk.Uninstall(new LocalPackage { Directory = work })) is UserException);
         Check("unsafe package path is refused", Error(() => install(new RemotePackage { Path = "..;x", Url = url + "a1.zip", Size = 1, Xml = one.Xml, Revision = one.Revision }, new Job("x"), CancellationToken.None)) is UserException);
         Check("Google tool also needs the license", Error(() => new GoogleTools(sdk.Root).Install(cat.Find("other", false), cat, new Job("x"), l => { }, CancellationToken.None)) is LicenseRequiredException);
-        Check("path warnings", Sdk.PathProblem(@"C:\Users\محمد\Sdk") != null && Sdk.PathProblem(@"C:\My Sdk") != null && Sdk.PathProblem(@"C:\Android\Sdk") == null);
+        Check("path warnings", Sdk.PathProblem("C:\\Users\\محمد\\Sdk") != null && Sdk.PathProblem(@"C:\My Sdk") != null && Sdk.PathProblem(@"C:\Android\Sdk") == null);
 
         Console.WriteLine("-- programs");
         var bat = Path.Combine(work, "a b.bat");
-        File.WriteAllText(bat, "@echo off\r\necho [%~1]\r\nset /p x=\r\necho got %x%\r\nexit /b 3\r\n");
+        File.WriteAllText(bat, Os.Windows ? "@echo off\r\necho [%~1]\r\nset /p x=\r\necho got %x%\r\nexit /b 3\r\n" : "#!/bin/sh\necho \"[$1]\"\nread x\necho \"got $(echo $x | tr -d '\\r')\"\nexit 3\n");
+        Os.SetMode(bat, 0x1ED);
         var lines = new List<string>();
-        Check("batch file with a space, input and exit code", Proc.Run(bat, "\"c d\"", null, lines.Add, CancellationToken.None, "n\r\n") == 3 && lines[0] == "[c d]" && lines.Last() == "got n", string.Join("|", lines));
+        Check("script with a space, input and exit code", Proc.Run(bat, "\"c d\"", null, lines.Add, CancellationToken.None, "n\r\n") == 3 && lines[0] == "[c d]" && lines.Last() == "got n", string.Join("|", lines));
         watch.Restart();
-        Check("a running program can be canceled", Error(() => Proc.Run("ping.exe", "-n 30 127.0.0.1", null, l => { }, new CancellationTokenSource(500).Token)) is OperationCanceledException && watch.ElapsedMilliseconds < 4000);
+        Check("a running program can be canceled", Error(() => Proc.Run(Os.Windows ? "ping.exe" : "ping", (Os.Windows ? "-n" : "-c") + " 30 127.0.0.1", null, l => { }, new CancellationTokenSource(500).Token)) is OperationCanceledException && watch.ElapsedMilliseconds < 4000);
+
+        TreeTest(work);
+        SystemTests(work);
 
         if (a.Length > 1) Data(a[1]);
         if (a.Length > 2) Online(work);
         Console.WriteLine("\n" + passed + " passed, " + failed + " failed");
         return failed;
+    }
+
+    /// <summary>Cancel ends the programs that a script started too.</summary>
+    static void TreeTest(string work)
+    {
+        var script = Path.Combine(work, Os.Script("tree")); var file = Path.Combine(work, "tree.txt");
+        // The inner program writes once a second, so a file that stays the same means that it ended.
+        File.WriteAllText(script, Os.Windows ? "@echo off\r\ncmd /c \"for /l %%i in (1,1,30) do (echo x>>\"%~1\" & ping -n 2 127.0.0.1 >nul)\"\r\necho end\r\n" : "#!/bin/sh\nsh -c 'for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do echo x >> \"$0\"; sleep 1; done' \"$1\"\necho end\n");
+        Os.SetMode(script, 0x1ED);
+        var cancel = new CancellationTokenSource(2500);
+        var e = Error(() => Proc.Run(script, "\"" + file + "\"", null, l => { }, cancel.Token));
+        var size = new FileInfo(file).Length;
+        Thread.Sleep(2500);
+        Check("cancel ends the whole tree of programs", e is OperationCanceledException && size > 0 && new FileInfo(file).Length == size, size + " then " + new FileInfo(file).Length + " " + e);
+    }
+
+    /// <summary>One entry with the rights and kind that Linux and macOS store.</summary>
+    static byte[] UnixZip(params object[] entries)
+    {
+        using (var m = new MemoryStream())
+        using (var w = new BinaryWriter(m))
+        {
+            var directory = new MemoryStream(); var d = new BinaryWriter(directory);
+            for (var i = 0; i < entries.Length; i += 3)
+            {
+                var name = Encoding.UTF8.GetBytes((string)entries[i]); var data = Encoding.UTF8.GetBytes((string)entries[i + 1]); var at = (int)m.Position;
+                w.Write(0x04034b50); w.Write(new byte[14]); w.Write(data.Length); w.Write(data.Length); w.Write((ushort)name.Length); w.Write((ushort)0); w.Write(name); w.Write(data);
+                d.Write(0x02014b50); d.Write((byte)20); d.Write((byte)3); d.Write(new byte[14]); d.Write(data.Length); d.Write(data.Length); d.Write((ushort)name.Length); d.Write(new byte[8]); d.Write((int)entries[i + 2] << 16); d.Write(at); d.Write(name);
+            }
+            d.Flush();
+            var start = (int)m.Position; var n = (ushort)(entries.Length / 3);
+            w.Write(directory.ToArray()); w.Write(0x06054b50); w.Write(0); w.Write(n); w.Write(n); w.Write((int)directory.Length); w.Write(start); w.Write((ushort)0); w.Flush();
+            return m.ToArray();
+        }
+    }
+
+    static void SystemTests(string work)
+    {
+        Console.WriteLine("-- other systems");
+        const int File755 = 0x81ED, File644 = 0x81A4, LinkMode = 0xA1FF;
+        var zip = Path.Combine(work, "unix.zip"); var to = Path.Combine(work, "unix");
+        File.WriteAllBytes(zip, UnixZip("p/bin/tool", "run", File755, "p/readme", "text", File644, "p/lib/link", "../bin/tool", LinkMode));
+        using (var z = new ZipReader(zip)) Check("rights and links are read from the archive", z.Entries.Count == 3 && z.Entries[0].Mode == File755 && !z.Entries[1].IsLink && z.Entries[2].IsLink);
+        Files.Extract(zip, to, new Job("x"), CancellationToken.None);
+        Check("the archive is unpacked", File.ReadAllText(Path.Combine(to, "p", "bin", "tool")) == "run" && File.ReadAllText(Path.Combine(to, "p", "lib", "link")) == (Os.Windows ? "../bin/tool" : "run"));
+#if NET
+        if (!OperatingSystem.IsWindows())
+        {
+            Check("programs can be started, texts cannot", (File.GetUnixFileMode(Path.Combine(to, "p", "bin", "tool")) & UnixFileMode.UserExecute) != 0 && (File.GetUnixFileMode(Path.Combine(to, "p", "readme")) & UnixFileMode.UserExecute) == 0);
+            var bad = new[] { new object[] { "p/a", "../../out", LinkMode }, new object[] { "p/a", "/etc", LinkMode }, new object[] { "p/a", "b", LinkMode, "p/a/c", "x", LinkMode } };
+            foreach (var entries in bad) { Files.TryDelete(to); File.WriteAllBytes(zip, UnixZip(entries)); Check("unsafe link is refused: " + entries[1], Error(() => Files.Extract(zip, to, new Job("x"), CancellationToken.None)) is UserException); }
+            var outside = Path.Combine(work, "outside"); Directory.CreateDirectory(outside); File.WriteAllText(Path.Combine(outside, "keep"), "x");
+            var folder = Path.Combine(work, "links"); Directory.CreateDirectory(folder); Directory.CreateSymbolicLink(Path.Combine(folder, "l"), outside);
+            Check("deleting a folder does not follow links", Files.TryDelete(folder) && File.Exists(Path.Combine(outside, "keep")));
+        }
+        // A JDK for Linux and macOS is a .tar.gz file.
+        var jdk = Path.Combine(work, "tar", "jdk-21", "bin"); Directory.CreateDirectory(jdk); File.WriteAllText(Path.Combine(jdk, "javac"), "x");
+        var tar = Path.Combine(work, "jdk.tar.gz");
+        using (var s = File.Create(tar)) using (var g = new GZipStream(s, CompressionMode.Compress)) System.Formats.Tar.TarFile.CreateFromDirectory(Path.Combine(work, "tar"), g, false);
+        var untar = Path.Combine(work, "untar");
+        Files.Extract(tar, untar, new Job("x"), CancellationToken.None);
+        Check(".tar.gz is unpacked", File.ReadAllText(Path.Combine(untar, "jdk-21", "bin", "javac")) == "x");
+        File.WriteAllText(tar, "not an archive"); Files.TryDelete(untar);
+        Check("broken .tar.gz: clear error", Error(() => Files.Extract(tar, untar, new Job("x"), CancellationToken.None)) is UserException);
+#endif
+        Func<string, string> archive = os => "<archive><complete><size>1</size><checksum>0</checksum><url>" + (os ?? "any") + ".zip</url></complete>" + (os == null ? "" : "<host-os>" + os + "</host-os>") + "</archive>";
+        Func<string, string> package = archives => "<r><remotePackage path=\"p\"><revision><major>1</major></revision><archives>" + archives + "</archives></remotePackage></r>";
+        Func<string, string, string> pick = (xml, os) => { var c = new Catalog(); Repository.Parse(xml, new Uri("http://x/"), c, os); return c.Packages.Count == 0 ? "" : c.Packages[0].FileName; };
+        var all = package(archive("linux") + archive("macosx") + archive("windows"));
+        Check("each system gets its own archive", new[] { "windows", "linux", "macosx" }.All(os => pick(all, os) == os + ".zip"));
+        Check("an archive for every system, and a package for another system", pick(package(archive(null)), "linux") == "any.zip" && pick(package(archive("windows")), "linux") == "");
+        Check("the default folder is outside this test", Path.IsPathRooted(Sdk.DefaultPath) && !Sdk.DefaultPath.StartsWith(work));
     }
 
     /// <summary>A pretend repository with a long list, for testing the window.</summary>

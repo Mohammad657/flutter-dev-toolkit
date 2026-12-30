@@ -9,6 +9,12 @@ With Flutter Auth Generator 1.6.0, Auth Test Servers 1.6.0 and Android SDK Manag
 - Without a choice, the tools follow the language of Windows: Arabic on an Arabic Windows, otherwise English. Until now they were always in Arabic
 - `FDT_LANG=en` or `FDT_LANG=ar` sets the language of one command
 
+For contributors, not in the installers yet:
+
+- The engines, `authgen` and `authserver` also build on .NET 10, from the same source files. Their output is the same as before
+- `androidsdk`, a new terminal program for the Android SDK: status, list, install, update, uninstall, licenses and JDK
+- `test-net.ps1` builds and tests them. The code is prepared for Linux and macOS, but it has only been run on Windows so far
+
 ## 1.0.0 (2026-12-30)
 
 First public release, with Flutter Auth Generator 1.5.1, Auth Test Servers 1.5.1 and Android SDK Manager 1.0.2.

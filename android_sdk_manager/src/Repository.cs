@@ -42,7 +42,7 @@ namespace SdkManager
                 items.Add(new PackageItem { Path = g.Key, Local = l, Remote = best });
             }
             items.AddRange(local.Values.Select(l => new PackageItem { Path = l.Path, Local = l }));
-            return items.OrderBy(i => i.Category).ThenBy(i => Regex.Replace(i.Path, @"[\d.]+.*$", "")).ThenByDescending(i => VersionInPath(i.Path)).ThenBy(i => i.Path.Length).ThenByDescending(i => i.Path, StringComparer.Ordinal).ToList();
+            return items.OrderBy(i => i.Category).ThenBy(i => Regex.Replace(i.Path, @"[\d.]+.*$", ""), StringComparer.Ordinal).ThenByDescending(i => VersionInPath(i.Path)).ThenBy(i => i.Path.Length).ThenByDescending(i => i.Path, StringComparer.Ordinal).ToList();
         }
 
         static Revision VersionInPath(string path) { return Revision.Parse(Regex.Match(path, @"\d+(\.\d+)*(-rc\d+)?").Value) ?? new Revision(new long[] { 0 }, 0); }
@@ -115,21 +115,23 @@ namespace SdkManager
             }
         }
 
-        public static void Parse(string xml, Uri source, Catalog catalog)
+        /// <summary>Reads only the packages for one system: windows, linux or macosx. Without a name it is this one.</summary>
+        public static void Parse(string xml, Uri source, Catalog catalog, string system = null)
         {
+            system = system ?? Os.AndroidName;
             XElement root;
             try { root = XDocument.Parse(xml, LoadOptions.PreserveWhitespace).Root; }
             catch (System.Xml.XmlException e) { throw new UserException(Lang.T("ملف المستودع غير صالح: ") + source.Segments.Last(), e); }
             foreach (var l in root.Elements("license")) catalog.Licenses[(string)l.Attribute("id")] = l.Value;
-            var arm = string.Equals(Environment.GetEnvironmentVariable("PROCESSOR_ARCHITEW6432") ?? Environment.GetEnvironmentVariable("PROCESSOR_ARCHITECTURE"), "ARM64", StringComparison.OrdinalIgnoreCase);
+            var arm = Os.Arm;
             var count = 0;
             foreach (var p in root.Elements("remotePackage"))
             {
                 count++;
-                var archive = p.Elements("archives").Elements("archive").Where(a => ((string)a.Element("host-os") ?? "windows") == "windows" && ((string)a.Element("host-bits") ?? "64") == "64")
+                var archive = p.Elements("archives").Elements("archive").Where(a => ((string)a.Element("host-os") ?? system) == system && ((string)a.Element("host-bits") ?? "64") == "64")
                     .Select(a => new { a, arch = (string)a.Element("host-arch") ?? "" })
                     .Where(x => x.arch != "aarch64" || arm).OrderByDescending(x => arm && x.arch == "aarch64").Select(x => x.a.Element("complete")).FirstOrDefault(c => c != null);
-                if (archive == null) continue; // not for Windows
+                if (archive == null) continue; // not for this system
                 var details = p.Element("type-details");
                 var sum = archive.Element("checksum");
                 var channel = (string)p.Elements("channelRef").Attributes("ref").FirstOrDefault() ?? "channel-0";
@@ -161,7 +163,9 @@ namespace SdkManager
 
         static HttpClient Create()
         {
-            ServicePointManager.DefaultConnectionLimit = 16;
+#if !NET
+            ServicePointManager.DefaultConnectionLimit = 16; // modern .NET has no limit
+#endif
             var c = new HttpClient(new HttpClientHandler { AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate });
             c.DefaultRequestHeaders.UserAgent.ParseAdd("AndroidSdkManagerForFlutter/1.0");
             c.Timeout = TimeSpan.FromSeconds(60); // until the headers arrive when streaming

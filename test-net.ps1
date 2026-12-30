@@ -1,0 +1,79 @@
+﻿# Builds and tests the terminal programs on .NET 10, on Windows, Linux and macOS. Needs the .NET 10 SDK, and PowerShell 7 outside Windows.
+# -Dotnet is the dotnet program when it is not in the PATH. On Windows, run build.ps1 first: the results are compared with those programs.
+param([string]$Dotnet = 'dotnet')
+$ErrorActionPreference = 'Stop'
+$windows = $env:OS -eq 'Windows_NT'
+$root = $PSScriptRoot; $exe = if ($windows) { '.exe' } else { '' }
+$env:DOTNET_CLI_TELEMETRY_OPTOUT = '1'; $env:DOTNET_NOLOGO = '1'
+if ($Dotnet -ne 'dotnet') { $env:DOTNET_ROOT = Split-Path $Dotnet }
+$env:FDT_LANG = 'ar'
+[Console]::OutputEncoding = New-Object Text.UTF8Encoding $false
+$work = Join-Path ([IO.Path]::GetTempPath()) ('fdn' + [Guid]::NewGuid().ToString('N').Substring(0, 6))
+New-Item -ItemType Directory $work | Out-Null
+$failed = @()
+function Program([string]$name) { "$root/artifacts/bin/$name/release/$name$exe" }
+function Step([string]$name, [scriptblock]$run) {
+    "`n== $name"; $global:LASTEXITCODE = 0; $lines = @(& $run); $lines
+    if ($LASTEXITCODE) {
+        $script:failed += $name
+        if ($env:GITHUB_ACTIONS) { $bad = @($lines | Where-Object { $_ -match '^FAIL|FAILED|xception' }); if (-not $bad) { $bad = $lines | Select-Object -Last 5 }; foreach ($l in $bad) { "::error title=$name::$l" } }
+    }
+}
+# Every file of the folder with its checksum.
+function Get-Sums([string]$dir) { $full = (Resolve-Path $dir).Path; Get-ChildItem $full -Recurse -File | ForEach-Object { $_.FullName.Substring($full.Length + 1).Replace('\', '/') + ' ' + (Get-FileHash $_.FullName).Hash } | Sort-Object }
+
+function Test-Generator {
+    $config = Get-Content "$root/examples/project.json" -Raw -Encoding UTF8 | ConvertFrom-Json
+    $builds = @{ new = Program authgen }; if ($windows) { $builds.old = "$root/flutter_auth_gen/dist/authgen.exe" }
+    $bad = 0
+    foreach ($language in 'ar', 'en') {
+        $env:FDT_LANG = $language; $sums = @{}
+        foreach ($b in $builds.Keys) {
+            $out = "$work/$b-$language"; New-Item -ItemType Directory $out | Out-Null
+            $config.OutputDir = $out; [IO.File]::WriteAllText("$out.json", ($config | ConvertTo-Json -Depth 9))
+            & $builds[$b] preview "$out.json" | Out-Null
+            if ($LASTEXITCODE) { $bad++; "FAIL  $b preview, exit code $LASTEXITCODE" }
+            $sums[$b] = @(Get-Sums $out)
+        }
+        $count = $sums.new.Count
+        if ($count -lt 30) { $bad++; "FAIL  only $count files" } else { "ok    $count files ($language)" }
+        if (Get-ChildItem "$work/new-$language" -Recurse -File | Where-Object { [IO.File]::ReadAllText($_.FullName) -match "`r|\{\{\w+\}\}|^//#" }) { $bad++; 'FAIL  unfinished text or a wrong line end' }
+        if ($sums.old) { if (Compare-Object $sums.old $sums.new) { $bad++; 'FAIL  different from the Windows program' } else { 'ok    the same as the Windows program' } }
+    }
+    $env:FDT_LANG = 'ar'; $global:LASTEXITCODE = $bad
+}
+
+function Test-Json {
+    $new = @(& (Program JsonCases)); "$($new.Count) lines"
+    if (-not $windows) { $global:LASTEXITCODE = [int]($new.Count -lt 90); return }
+    . "$root/shared/Build.ps1"
+    Invoke-Csc "$work\JsonOld.exe" @("$root\shared\tests\JsonCases.cs") @{} @('/target:exe', '/r:System.Web.Extensions.dll')
+    $different = @(Compare-Object @(& "$work\JsonOld.exe") $new -CaseSensitive); $different | ForEach-Object { "FAIL  $($_.SideIndicator) $($_.InputObject)" }
+    $global:LASTEXITCODE = $different.Count
+}
+
+function Test-SdkProgram {
+    $ErrorActionPreference = 'Continue' # Windows PowerShell stops at the error text of a program
+    $p = Program androidsdk; $bad = 0; $sdk = "$work/an sdk"
+    & $p help | Out-Null; if ($LASTEXITCODE -ne 0) { $bad++; 'FAIL  help' }
+    & $p status --sdk $sdk; if ($LASTEXITCODE -ne 0) { $bad++; 'FAIL  status' }
+    & $p status extra words 2>$null | Out-Null; if ($LASTEXITCODE -ne 2) { $bad++; 'FAIL  wrong usage must be 2' }
+    if (Test-Path $sdk) { $bad++; 'FAIL  reading must not create the folder' }
+    $global:LASTEXITCODE = $bad
+}
+
+try {
+    Step 'Build' { & $Dotnet build "$root/FlutterDevToolkit.slnx" -c Release -v q }
+    if ($failed) { throw 'The build failed.' }
+    # The longest test runs beside the others.
+    $core = Start-Process (Program CoreTests) -ArgumentList "`"$work/core`"" -PassThru -NoNewWindow -RedirectStandardOutput "$work/core.log" -RedirectStandardError "$work/core.err"
+    [void]$core.Handle # keeps the exit code
+    Step 'JSON' { Test-Json }
+    Step 'Generator' { Test-Generator }
+    Step 'Android SDK program' { Test-SdkProgram }
+    Step 'Auth Test Servers: HTTP' { & "$root/flutter_auth_gen/tests/servers.ps1" -Exe (Program authserver) }
+    Step 'Android SDK engine' { $core.WaitForExit(); Get-Content "$work/core.log", "$work/core.err" -Encoding UTF8; $global:LASTEXITCODE = $core.ExitCode }
+} finally {
+    if ($core -and -not $core.HasExited) { Stop-Process -Id $core.Id } Remove-Item -Recurse -Force $work -ErrorAction SilentlyContinue }
+if ($failed) { "`nFAILED: $($failed -join ', ')"; exit 1 }
+"`nAll test groups passed."; exit 0

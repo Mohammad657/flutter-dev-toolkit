@@ -1,0 +1,8 @@
+<Solution>
+  <Project Path="core/Core.csproj" />
+  <Project Path="cli/androidsdk/androidsdk.csproj" />
+  <Project Path="cli/authgen/authgen.csproj" />
+  <Project Path="cli/authserver/authserver.csproj" />
+  <Project Path="core/tests/CoreTests.csproj" />
+  <Project Path="core/tests/json/JsonCases.csproj" />
+</Solution>

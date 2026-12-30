@@ -425,7 +425,7 @@ namespace FlutterAuthGen
                 throw new InputException(Lang.T("اختر منصة واحدة على الأقل."));
             var target = Path.Combine(c.OutputDir, c.ProjectName);
             // Windows limits paths to 260 characters, and build folders are deep.
-            if (target.Length > 120) throw new InputException(Lang.T("مسار مجلد الحفظ طويل. اختر مجلدًا أقصر، مثل C:\\projects"));
+            if (Os.Windows && target.Length > 120) throw new InputException(Lang.T("مسار مجلد الحفظ طويل. اختر مجلدًا أقصر، مثل C:\\projects"));
             if (File.Exists(target) || Directory.Exists(target) && Directory.EnumerateFileSystemEntries(target).Any())
                 throw new InputException(Lang.T("المجلد موجود وليس فارغًا، ولن أكتب فوقه: ") + target);
         }
@@ -700,7 +700,7 @@ namespace FlutterAuthGen
         {
             var http = c.BaseUrl.Trim().StartsWith("http://", StringComparison.OrdinalIgnoreCase);
             var utf8 = new UTF8Encoding(false);
-            var manifest = Path.Combine(root, @"android\app\src\main\AndroidManifest.xml");
+            var manifest = Path.Combine(root, "android", "app", "src", "main", "AndroidManifest.xml");
             if (File.Exists(manifest))
             {
                 var x = File.ReadAllText(manifest);
@@ -711,7 +711,7 @@ namespace FlutterAuthGen
                     x = new Regex("<application").Replace(x, "<application\n        android:usesCleartextTraffic=\"true\"", 1);
                 File.WriteAllText(manifest, x, utf8);
             }
-            var plist = Path.Combine(root, @"ios\Runner\Info.plist");
+            var plist = Path.Combine(root, "ios", "Runner", "Info.plist");
             if (http && File.Exists(plist))
             {
                 var x = File.ReadAllText(plist);
@@ -722,23 +722,7 @@ namespace FlutterAuthGen
             if (http) log(Lang.T("تنبيه: رابط الـ API يستخدم http غير المشفّر، فسمحت به في إعدادات Android وiOS. استخدم https قبل النشر."));
         }
 
-        public static string FindFlutter()
-        {
-            var dirs = (Environment.GetEnvironmentVariable("PATH") ?? "").Split(';').ToList();
-            var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-            dirs.AddRange(new[] { @"C:\flutter\bin", @"C:\src\flutter\bin", @"C:\dev\flutter\bin", @"C:\tools\flutter\bin", @"E:\flutter\bin", @"E:\dev\flutter\bin",
-                Path.Combine(home, @"flutter\bin"), Path.Combine(home, @"develop\flutter\bin"), Path.Combine(home, @"fvm\default\bin") });
-            foreach (var d in dirs)
-            {
-                try
-                {
-                    var p = Path.Combine(d.Trim().Trim('"'), "flutter.bat");
-                    if (d.Trim().Length > 0 && File.Exists(p)) return p;
-                }
-                catch (ArgumentException) { } // a malformed PATH entry
-            }
-            return "";
-        }
+        public static string FindFlutter() { return Os.FindFlutter(false) ?? ""; }
 
         /// <summary>Creates the project. Returns true when every check of the new project passed.</summary>
         public static bool Create(GenConfig c, Action<string> log, Runner runner)
@@ -747,23 +731,23 @@ namespace FlutterAuthGen
             var a = Analyzer.Run(c);
             Render(c, a, "package:flutter/material.dart"); // report input errors before touching the disk
             if (string.IsNullOrWhiteSpace(c.FlutterPath) || !File.Exists(c.FlutterPath))
-                throw new InputException(Lang.T("لم أجد Flutter. ثبّته أولًا ثم اختر الملف flutter.bat من مجلد bin."));
+                throw new InputException(Lang.T("لم أجد Flutter. ثبّته أولًا ثم اختر الملف flutter.bat من مجلد bin.").Replace("flutter.bat", Os.Script("flutter")));
             var root = Path.Combine(c.OutputDir, c.ProjectName);
 
             Must(runner, c, c.OutputDir, "create --empty --org " + c.Org + " --platforms " + c.Platforms + " " + c.ProjectName);
             Must(runner, c, root, "pub add dio flutter_secure_storage flutter_bloc get_it go_router");
 
             // New Flutter versions may create apps on the separate material_ui package.
-            var main = Path.Combine(root, @"lib\main.dart");
+            var main = Path.Combine(root, "lib", "main.dart");
             var separate = File.Exists(main) && File.ReadAllText(main).Contains("package:material_ui/material_ui.dart");
             var files = Render(c, a, separate ? "package:material_ui/material_ui.dart" : "package:flutter/material.dart");
             Write(root, files);
-            var counterTest = Path.Combine(root, @"test\widget_test.dart");
+            var counterTest = Path.Combine(root, "test", "widget_test.dart");
             if (File.Exists(counterTest)) File.Delete(counterTest); // tests the template app that was just replaced
             PatchPlatforms(root, c, log);
             log(Lang.T("كُتب ") + files.Count + Lang.T(" ملفًا في ") + root);
 
-            var dart = Path.Combine(Path.GetDirectoryName(c.FlutterPath), "dart.bat");
+            var dart = Path.Combine(Path.GetDirectoryName(c.FlutterPath), Os.Script("dart"));
             if (File.Exists(dart)) runner.Run(dart, "format lib test", root);
             var analyzed = runner.Run(c.FlutterPath, "analyze", root) == 0;
             var tested = runner.Run(c.FlutterPath, "test", root) == 0;
@@ -790,7 +774,7 @@ namespace FlutterAuthGen
         }
     }
 
-    /// <summary>Runs a .bat file and sends its output to the log.</summary>
+    /// <summary>Runs a program of Flutter and sends its output to the log.</summary>
     public class Runner
     {
         readonly Action<string> log;
@@ -800,17 +784,12 @@ namespace FlutterAuthGen
 
         public Runner(Action<string> log) { this.log = log; }
 
-        public int Run(string bat, string args, string dir)
+        public int Run(string script, string args, string dir)
         {
-            log("> " + Path.GetFileNameWithoutExtension(bat) + " " + args);
-            var info = new ProcessStartInfo("cmd.exe", "/d /s /c \"\"" + bat + "\" " + args + "\"")
-            {
-                WorkingDirectory = dir, UseShellExecute = false, CreateNoWindow = true,
-                RedirectStandardOutput = true, RedirectStandardError = true, RedirectStandardInput = true,
-                StandardOutputEncoding = Encoding.UTF8, StandardErrorEncoding = Encoding.UTF8
-            };
-            var git = FindGit();
-            if (git != null) info.EnvironmentVariables["PATH"] = git + ";" + info.EnvironmentVariables["PATH"];
+            log("> " + Path.GetFileNameWithoutExtension(script) + " " + args);
+            var info = Os.Command(script, args);
+            info.WorkingDirectory = dir;
+            Os.AddGit(info);
             using (var p = new Process { StartInfo = info })
             {
                 p.OutputDataReceived += (s, e) => { if (!string.IsNullOrWhiteSpace(e.Data)) log(e.Data); };
@@ -818,7 +797,8 @@ namespace FlutterAuthGen
                 lock (gate)
                 {
                     if (cancelled) throw new InputException(Lang.T("أُلغيت العملية."));
-                    p.Start();
+                    try { p.Start(); }
+                    catch (System.ComponentModel.Win32Exception e) { throw new InputException(Lang.T("تعذّر تشغيل ") + Path.GetFileName(script) + ": " + e.Message); }
                     current = p;
                 }
                 p.StandardInput.Close();
@@ -834,23 +814,14 @@ namespace FlutterAuthGen
             }
         }
 
-        /// <summary>Flutter needs Git. A new Git install is not in the PATH of programs that were already open.</summary>
-        static string FindGit()
-        {
-            var dirs = new[] { Environment.GetEnvironmentVariable("ProgramW6432") + @"\Git\cmd",
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData) + @"\Programs\Git\cmd" };
-            return dirs.FirstOrDefault(d => File.Exists(Path.Combine(d, "git.exe")));
-        }
 
         public void Cancel()
         {
             lock (gate)
             {
                 cancelled = true;
-                if (current == null) return;
-                // flutter.bat starts child processes, so end the whole tree.
-                var info = new ProcessStartInfo("taskkill.exe", "/PID " + current.Id + " /T /F") { UseShellExecute = false, CreateNoWindow = true };
-                using (Process.Start(info)) { }
+                // Flutter starts child processes, so end the whole tree.
+                if (current != null) Os.Kill(current, false);
             }
         }
     }

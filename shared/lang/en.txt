@@ -1477,8 +1477,11 @@ Android Command-line Tools غير مثبتة في هذا المسار. ثبّت�
 انتهت أداة Google دون تنفيذ العملية.
 = Google's tool ended without doing the operation.
 
-لم يُرجع موقع Adoptium أي إصدار لويندوز.
-= Adoptium returned no version for Windows.
+لم يُرجع موقع Adoptium أي إصدار لهذا النظام.
+= Adoptium returned no version for this system.
+
+هذا النظام لا يحفظ المتغيرات للمستخدم. أضف المتغير إلى ملف إعدادات الطرفية:
+= This system does not save variables for the user. Add the variable to the settings file of your shell:
 
 تعذّر الاتصال بموقع Adoptium الرسمي. (
 = Could not reach the official Adoptium site. (

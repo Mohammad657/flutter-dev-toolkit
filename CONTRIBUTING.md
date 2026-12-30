@@ -13,6 +13,16 @@ powershell -ExecutionPolicy Bypass -File test.ps1
 
 The programs are written to the `dist` folder of each tool. If you changed a window, also run `test.ps1 -Gui`. It clicks through the real windows with separate settings, so leave the mouse alone.
 
+### Terminal programs on .NET 10
+
+The same engines also build on .NET 10, as `authgen`, `authserver` and `androidsdk`. You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). On Windows, run `build.ps1` first, because the test compares the results with those programs.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File test-net.ps1
+```
+
+On Linux and macOS, use `pwsh test-net.ps1`. These systems are not supported yet: the code is prepared for them, but the tests have only passed on Windows. The programs are written to `artifacts/bin`. Run `androidsdk help` to see its commands.
+
 ## Find your way around
 
 | Folder | Contents |
@@ -22,6 +32,8 @@ The programs are written to the `dist` folder of each tool. If you changed a win
 | `flutter_auth_gen/feature_templates` | Flutter code of a new feature |
 | `android_sdk_manager/src` | The logic is separate from the window in `App.cs` |
 | `shared` | Theme, icons, installer and build functions |
+| `shared/src/Os.cs` | Everything that is different between Windows, Linux and macOS |
+| `core`, `cli` | The .NET 10 projects. They use the source files of the tools |
 | `shared/lang` | The English texts. The code has the Arabic ones |
 | `docs`, `examples` | Guides, and files for the command line tools |
 
@@ -37,7 +49,8 @@ A push to `main` publishes it. Keep the English guide in `docs/` and the Arabic 
 
 ## Rules of the code
 
-- It must compile as C# 5: no `$""`, `?.` or `nameof`.
+- Files in the `src` folders must compile as C# 5: no `$""`, `?.` or `nameof`. Code that only .NET 10 has goes inside `#if NET`. Files in `core` and `cli` can use new C#.
+- Engines take the names of programs, folders and processes from `Os`. No `.exe`, `\` or registry without `Os.Windows`.
 - Write a text for the user in Arabic inside `Lang.T("...")`, and add its English text to `shared/lang/en.txt`. The tests fail without it.
 - PowerShell files with Arabic text need UTF-8 with BOM.
 - In Arabic text, put `\u200E` before and after code such as `products/{id}`, or it is shown in the wrong order.

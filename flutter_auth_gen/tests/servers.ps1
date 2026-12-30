@@ -1,7 +1,13 @@
-﻿# Starts every auth server on a test port and checks it with real HTTP requests.
+﻿# Starts every auth server on a test port and checks it with real HTTP requests. -Exe tests another build of authserver.
+# Runs in Windows PowerShell, and in PowerShell 7 on every system.
+param([string]$Exe = "$(Split-Path $PSScriptRoot)/dist/authserver.exe")
 $ErrorActionPreference = 'Stop'
+$Exe = (Resolve-Path $Exe).Path
+# The texts of the docs are checked in Arabic.
+$env:FDT_LANG = 'ar'
+$hide = @{}; if ($env:OS -eq 'Windows_NT') { $hide.WindowStyle = 'Hidden' }
 Add-Type -AssemblyName System.Net.Http
-$exe = Join-Path (Split-Path $PSScriptRoot) 'dist\authserver.exe'
+
 $dir = Join-Path ([IO.Path]::GetTempPath()) ('as' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
 New-Item -ItemType Directory $dir | Out-Null
 $script:failed = 0
@@ -22,8 +28,8 @@ function Send($port, $method, $path, $body, $headers = @{}, $type = 'application
 function Bearer($t) { @{ Authorization = "Bearer $t" } }
 function Start-Auth($kind, $port, $cfg = @{}) {
     $cfg.Port = $port
-    $f = "$dir\$kind$port.json"; [IO.File]::WriteAllText($f, ($cfg | ConvertTo-Json -Depth 9))
-    $script:procs += Start-Process $exe -ArgumentList $kind, "`"$f`"" -PassThru -WindowStyle Hidden -RedirectStandardOutput "$dir\$kind$port.log" -RedirectStandardError "$dir\$kind$port.err"
+    $f = "$dir/$kind$port.json"; [IO.File]::WriteAllText($f, ($cfg | ConvertTo-Json -Depth 9))
+    $script:procs += Start-Process $exe -ArgumentList $kind, "`"$f`"" -PassThru @hide -RedirectStandardOutput "$dir/$kind$port.log" -RedirectStandardError "$dir/$kind$port.err"
 }
 try {
     Start-Auth jwt_refresh 18001 @{ TokenSeconds = 2 }
@@ -47,6 +53,8 @@ try {
     foreach ($port in 18001..18010 + 18012) {
         for ($i = 0; $i -lt 50; $i++) { try { (New-Object Net.Sockets.TcpClient('127.0.0.1', $port)).Close(); break } catch { Start-Sleep -Milliseconds 100 } }
     }
+    $dead = @($procs | Where-Object HasExited)
+    if ($dead) { "FAIL  $($dead.Count) servers did not start: " + (Get-Content "$dir/*.err" -TotalCount 3 | Select-Object -First 3); exit 1 }
     $login = '{"email":"user@example.com","password":"secret123"}'
 
     $a = (Send 18001 POST auth/login $login).Json; $t0 = Get-Date
@@ -118,7 +126,7 @@ try {
     $r = Send 18012 POST products '{"price":"x"}' $a
     Check 'custom request is checked' ($r.Status -eq 422 -and $r.Json.errors.title -and $r.Json.errors.price)
     $r = Send 18012 GET 'products/7?page=2' $null $a
-    Check 'path and query values' ($r.Json.id -eq 7 -and $r.Json.id -is [int] -and $r.Json.page -eq 2)
+    Check 'path and query values' ($r.Json.id -eq 7 -and ($r.Json.id -is [int] -or $r.Json.id -is [long]) -and $r.Json.page -eq 2)
     Check 'fixed path wins over a variable' ((Send 18012 GET products/new $null $a).Json.fixed)
     Check 'wrong method on a custom route' ((Send 18012 PUT products '{}' $a).Status -eq 405)
     Check 'chosen error is sent for every request' ((Send 18012 POST broken '' $a).Status -eq 503 -and $last.Json.message -eq 'down')
@@ -167,11 +175,11 @@ try {
     # Bad settings must stop with a message
     $bad = @{ 'busy port' = @{ Port = 18003 }; 'no password field' = @{ Request = '{"email":"a"}' }; 'no token in response' = @{ Response = '{"ok":true}' }; 'bad JSON' = @{ Request = '{' }; 'same path twice' = @{ ProfilePath = 'auth/login' }; "custom route on sign-in" = @{ Apis = @(@{ Method = "POST"; Path = "auth/login" }) }; "custom route twice" = @{ Apis = @(@{ Path = "a/{x}" }, @{ Path = "a/:y" }) }; "bad custom answer" = @{ Apis = @(@{ Path = "a"; Responses = @{ "200" = "{" } }) }; "zero token time" = @{ Kind = "jwt"; TokenSeconds = 0 } }
     foreach ($n in $bad.Keys) {
-        $f = "$dir\bad.json"; $c = @{ Port = 18011 } + @{}; foreach ($k in $bad[$n].Keys) { $c[$k] = $bad[$n][$k] }
+        $f = "$dir/bad.json"; $c = @{ Port = 18011 } + @{}; foreach ($k in $bad[$n].Keys) { $c[$k] = $bad[$n][$k] }
         [IO.File]::WriteAllText($f, ($c | ConvertTo-Json -Depth 9))
-        $p = Start-Process $exe -ArgumentList $(if ($c.Kind) { $c.Kind } else { "permanent" }), "`"$f`"" -PassThru -WindowStyle Hidden -RedirectStandardError "$dir\bad.err"
+        $p = Start-Process $exe -ArgumentList $(if ($c.Kind) { $c.Kind } else { "permanent" }), "`"$f`"" -PassThru @hide -RedirectStandardError "$dir/bad.err"
         $done = $p.WaitForExit(5000); if (-not $done) { Stop-Process -Id $p.Id; [void]$p.WaitForExit(2000) }
-        $e = [IO.File]::ReadAllText("$dir\bad.err")
+        $e = [IO.File]::ReadAllText("$dir/bad.err")
         Check "rejects $n" ($done -and $e.Length -gt 0 -and $e -notmatch '   at ')
     }
 } finally {

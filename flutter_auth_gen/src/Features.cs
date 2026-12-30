@@ -217,7 +217,7 @@ namespace FlutterAuthGen
             try
             {
                 if (string.IsNullOrWhiteSpace(flutter) || !File.Exists(flutter)) { log(Lang.T("لم أجد Flutter، فلم يُفحص الكود. حدّد مساره في صفحة المشروع.")); return false; }
-                var dart = Path.Combine(Path.GetDirectoryName(flutter), "dart.bat");
+                var dart = Path.Combine(Path.GetDirectoryName(flutter), Os.Script("dart"));
                 if (File.Exists(dart)) runner.Run(dart, "format " + string.Join(" ", Created.Keys.Concat(Changed.Keys).Where(p => p.EndsWith(".dart")).Select(p => "\"" + p + "\"")), Root);
                 Remember();
                 var analyzed = runner.Run(flutter, "analyze", Root) == 0;
@@ -364,7 +364,7 @@ namespace FlutterAuthGen
 
         public static FeaturePlan Plan(FeatureConfig c)
         {
-            var root = (c.ProjectDir ?? "").Trim().TrimEnd('\\', '/');
+            var root = Os.Trim((c.ProjectDir ?? "").Trim());
             var features = List(root);
             var plan = new FeaturePlan { Root = root };
             var texts = new Dictionary<string, string>();

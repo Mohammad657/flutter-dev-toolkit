@@ -189,7 +189,7 @@ namespace FlutterAuthGen
                 if (!name.Success) continue;
                 var file = Regex.Match(head, "[;\\s]filename=(?:\"([^\"]*)\"|([^;\\s]+))", RegexOptions.IgnoreCase);
                 var value = part.Substring(at + 4);
-                if (value.EndsWith("\r\n")) value = value.Substring(0, value.Length - 2);
+                if (value.EndsWith("\r\n", StringComparison.Ordinal)) value = value.Substring(0, value.Length - 2);
                 form[name.Groups[1].Value + name.Groups[2].Value] = file.Success ? file.Groups[1].Value + file.Groups[2].Value : Encoding.UTF8.GetString(latin.GetBytes(value));
             }
             return form;

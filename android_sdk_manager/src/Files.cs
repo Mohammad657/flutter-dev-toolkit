@@ -12,36 +12,46 @@ namespace SdkManager
     /// <summary>File work that is safe with long paths, locked files and broken archives.</summary>
     public static class Files
     {
-        static string Long(string p) { p = Path.GetFullPath(p); return p.StartsWith(@"\\") ? p : @"\\?\" + p; }
+        static string Long(string p) { p = Path.GetFullPath(p); return !Os.Windows || p.StartsWith(@"\\") ? p : @"\\?\" + p; }
 
         public static void CheckSpace(string folder, long bytes)
         {
             var root = Path.GetPathRoot(Path.GetFullPath(folder));
             if (root.StartsWith(@"\\")) return; // a network share
+            // Other systems have disks inside folders, and the folder may not exist yet.
+            if (!Os.Windows) for (root = Path.GetFullPath(folder); !Directory.Exists(root);) root = Path.GetDirectoryName(root);
             var free = new DriveInfo(root).AvailableFreeSpace;
             if (free < bytes) throw new UserException(Lang.T("المساحة لا تكفي على القرص ") + root + Lang.T(" المطلوب نحو ") + Format.Size(bytes) + Lang.T(" والمتاح ") + Format.Size(free) + ".");
         }
 
         public static void Extract(string zip, string target, Job job, CancellationToken ct)
         {
+            if (zip.EndsWith(".tar.gz", StringComparison.OrdinalIgnoreCase)) { ExtractTar(zip, target, ct); return; }
             try
             {
                 using (var archive = new ZipReader(zip))
                 {
                     var total = Math.Max(1, archive.Entries.Sum(e => e.Length));
                     CheckSpace(target, total + (50L << 20));
-                    var root = Path.GetFullPath(target).TrimEnd('\\') + "\\";
+                    var root = Os.Trim(Path.GetFullPath(target)) + Path.DirectorySeparatorChar;
                     long done = 0;
+                    var links = new Dictionary<string, string>();
                     var buffer = new byte[1 << 17];
                     foreach (var e in archive.Entries)
                     {
                         ct.ThrowIfCancellationRequested();
-                        var name = e.Name.Replace('/', '\\');
+                        var name = e.Name.Replace('/', Path.DirectorySeparatorChar);
                         var path = Long(Path.Combine(root, name));
                         // Never write outside the target, whatever the archive says.
-                        if (Path.IsPathRooted(name) || name.Split('\\').Contains("..") || name.Contains(":")) throw new UserException(Lang.T("الأرشيف يحتوي مسارًا غير آمن: ") + e.Name);
-                        if (name.EndsWith("\\")) { Directory.CreateDirectory(path); continue; }
+                        if (Path.IsPathRooted(name) || name.Split('/', '\\').Contains("..") || Os.Windows && name.Contains(":")) throw Unsafe(e.Name);
+                        if (name.EndsWith(Path.DirectorySeparatorChar + "")) { Directory.CreateDirectory(path); continue; }
                         Directory.CreateDirectory(Path.GetDirectoryName(path));
+                        if (e.IsLink && !Os.Windows)
+                        {
+                            if (e.Length > 4096) throw Unsafe(e.Name);
+                            using (var text = new MemoryStream()) { archive.CopyTo(e, text, buffer, n => done += n); links[path] = Encoding.UTF8.GetString(text.ToArray()); }
+                            continue;
+                        }
                         using (var to = new FileStream(path, FileMode.Create, FileAccess.Write))
                             archive.CopyTo(e, to, buffer, n =>
                             {
@@ -49,10 +59,34 @@ namespace SdkManager
                                 done += n;
                                 job.ReportPercent(100.0 * done / total);
                             });
+                        Os.SetMode(path, e.Mode);
+                    }
+                    // Links come last and never inside each other, so no file is written through one of them.
+                    foreach (var l in links)
+                    {
+                        var full = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(l.Key), l.Value));
+                        if (Path.IsPathRooted(l.Value) || !(full + "/").StartsWith(root, StringComparison.Ordinal) || links.Keys.Any(k => l.Key.StartsWith(k + "/", StringComparison.Ordinal))) throw Unsafe(l.Key.Substring(root.Length));
+                        Os.Link(l.Key, l.Value);
                     }
                 }
             }
             catch (InvalidDataException e) { throw new UserException(Lang.T("تعذّر فك ضغط الملف ") + Path.GetFileName(zip) + Lang.T(".\nالسبب: ") + e.Message, e); }
+        }
+
+        static UserException Unsafe(string name) { return new UserException(Lang.T("الأرشيف يحتوي مسارًا غير آمن: ") + name); }
+
+        /// <summary>JDK archives for Linux and macOS. The class of .NET refuses paths and links that leave the folder.</summary>
+        static void ExtractTar(string file, string target, CancellationToken ct)
+        {
+#if NET
+            Directory.CreateDirectory(target);
+            using (var from = File.OpenRead(file))
+            using (var unpacked = new System.IO.Compression.GZipStream(from, System.IO.Compression.CompressionMode.Decompress))
+                try { System.Formats.Tar.TarFile.ExtractToDirectoryAsync(unpacked, target, false, ct).GetAwaiter().GetResult(); }
+                catch (Exception e) when (e is InvalidDataException || e is EndOfStreamException || e is IOException) { throw new UserException(Lang.T("تعذّر فك ضغط الملف ") + Path.GetFileName(file) + Lang.T(".\nالسبب: ") + e.Message, e); }
+#else
+            throw new NotSupportedException();
+#endif
         }
 
         /// <summary>Puts a new folder in place of the old one. The old one comes back if anything fails.</summary>
@@ -97,7 +131,8 @@ namespace SdkManager
                 try
                 {
                     if (!Directory.Exists(Long(folder))) return true;
-                    foreach (var f in Directory.EnumerateFiles(Long(folder), "*", SearchOption.AllDirectories))
+                    // Only Windows refuses to delete read-only files. Elsewhere this would follow links out of the folder.
+                    if (Os.Windows) foreach (var f in Directory.EnumerateFiles(Long(folder), "*", SearchOption.AllDirectories))
                         if ((File.GetAttributes(f) & FileAttributes.ReadOnly) != 0) File.SetAttributes(f, FileAttributes.Normal);
                     Directory.Delete(Long(folder), true);
                     return true;
@@ -127,6 +162,7 @@ namespace SdkManager
         public static List<string> LockedBy(string folder)
         {
             var result = new List<string>();
+            if (!Os.Windows) return result; // files in use can be moved there
             uint session;
             if (RmStartSession(out session, 0, new StringBuilder(64)) != 0) return result;
             try
@@ -148,16 +184,20 @@ namespace SdkManager
 
     public static class Folders
     {
-        public static string Local { get { return Environment.GetEnvironmentVariable("LOCALAPPDATA") ?? Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData); } }
-        public static string Roaming { get { return Environment.GetEnvironmentVariable("APPDATA") ?? Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData); } }
+        public static string Local { get { return Os.Local; } }
+        public static string Roaming { get { return Os.Config; } }
     }
 
     /// <summary>The variables of the user. The scope is changed only by tests.</summary>
     public static class UserEnv
     {
-        public static EnvironmentVariableTarget Scope = EnvironmentVariableTarget.User;
+        public static EnvironmentVariableTarget Scope = Os.Windows ? EnvironmentVariableTarget.User : EnvironmentVariableTarget.Process;
         public static string Get(string name) { return Environment.GetEnvironmentVariable(name, Scope); }
-        public static void Set(string name, string value) { Environment.SetEnvironmentVariable(name, value, Scope); }
+        public static void Set(string name, string value)
+        {
+            if (!Os.Windows) throw new UserException(Lang.T("هذا النظام لا يحفظ المتغيرات للمستخدم. أضف المتغير إلى ملف إعدادات الطرفية: ") + name);
+            Environment.SetEnvironmentVariable(name, value, Scope);
+        }
     }
 
     /// <summary>Runs a console program without a window.</summary>
@@ -169,26 +209,23 @@ namespace SdkManager
         /// <summary>.NET Framework takes this encoding for the input of a program. On a computer that uses UTF-8 it would send a byte order mark first, and the program would not understand the answer.</summary>
         static void PlainInput()
         {
+#if !NET
             var f = typeof(Console).GetField("_inputEncoding", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
             if (f != null && f.FieldType == typeof(System.Text.Encoding)) f.SetValue(null, new System.Text.UTF8Encoding(false));
+#endif
         }
 
         public static int Run(string file, string args, string workDir, Action<string> line, CancellationToken ct, string input = null, IDictionary<string, string> env = null)
         {
-            var bat = file.EndsWith(".bat", StringComparison.OrdinalIgnoreCase) || file.EndsWith(".cmd", StringComparison.OrdinalIgnoreCase);
-            var info = bat ? new ProcessStartInfo("cmd.exe", "/d /s /c \"\"" + file + "\" " + args + "\"") : new ProcessStartInfo(file, args);
-            info.UseShellExecute = false; info.CreateNoWindow = true;
-            info.RedirectStandardInput = info.RedirectStandardOutput = info.RedirectStandardError = true;
-            info.StandardOutputEncoding = info.StandardErrorEncoding = Encoding.UTF8;
+            var info = Os.Command(file, args);
             info.WorkingDirectory = workDir ?? Path.GetTempPath();
             // Changes that the user made in this app are not in the variables of this process yet.
-            foreach (var name in new[] { "JAVA_HOME", "CHROME_EXECUTABLE", "ANDROID_HOME" })
+            if (Os.Windows) foreach (var name in new[] { "JAVA_HOME", "CHROME_EXECUTABLE", "ANDROID_HOME" })
             {
-                var v = System.Environment.GetEnvironmentVariable(name, EnvironmentVariableTarget.User) ?? System.Environment.GetEnvironmentVariable(name, EnvironmentVariableTarget.Machine);
+                var v = Os.SavedVariable(name);
                 if (string.IsNullOrEmpty(v)) info.EnvironmentVariables.Remove(name); else info.EnvironmentVariables[name] = v;
             }
-            var git = new[] { System.Environment.GetEnvironmentVariable("ProgramW6432") + @"\Git\cmd", Folders.Local + @"\Programs\Git\cmd" }.FirstOrDefault(d => File.Exists(Path.Combine(d, "git.exe")));
-            if (git != null) info.EnvironmentVariables["PATH"] = git + ";" + info.EnvironmentVariables["PATH"];
+            Os.AddGit(info);
             foreach (var kv in Environment.Concat(env ?? new Dictionary<string, string>())) info.EnvironmentVariables[kv.Key] = kv.Value;
             ct.ThrowIfCancellationRequested();
             using (var p = new Process { StartInfo = info })
@@ -198,7 +235,7 @@ namespace SdkManager
                 catch (System.ComponentModel.Win32Exception e) { throw new UserException(Lang.T("تعذّر تشغيل ") + Path.GetFileName(file) + ": " + e.Message, e); }
                 var gate = new object();
                 var readers = new[] { p.StandardOutput, p.StandardError }.Select(r => { var t = new Thread(() => ReadLines(r, s => { lock (gate) line(s); })) { IsBackground = true }; t.Start(); return t; }).ToList();
-                using (ct.Register(() => Kill(p)))
+                using (ct.Register(() => Os.Kill(p, true)))
                 {
                     try { if (input != null) p.StandardInput.Write(input); p.StandardInput.Close(); }
                     catch (IOException) { } // the program did not want input
@@ -229,14 +266,5 @@ namespace SdkManager
             catch (ObjectDisposedException) { }
         }
 
-        static void Kill(Process p)
-        {
-            try
-            {
-                if (p.HasExited) return;
-                using (var k = Process.Start(new ProcessStartInfo("taskkill.exe", "/PID " + p.Id + " /T /F") { UseShellExecute = false, CreateNoWindow = true })) k.WaitForExit(5000);
-            }
-            catch (InvalidOperationException) { }
-        }
     }
 }
