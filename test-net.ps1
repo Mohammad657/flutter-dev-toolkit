@@ -1,8 +1,7 @@
 ﻿# Builds and tests the terminal programs on .NET 10, on Windows, Linux and macOS. Needs the .NET 10 SDK, and PowerShell 7 outside Windows.
 # -Dotnet is the dotnet program when it is not in the PATH. On Windows, run build.ps1 first: the results are compared with those programs.
 # -Repeat runs the server test several times, to find problems that only happen sometimes.
-# -Parallel runs the longest test beside the others. The small macOS computers of GitHub stop answering under that load.
-param([string]$Dotnet = 'dotnet', [int]$Repeat = 1, [bool]$Parallel = $env:OS -eq 'Windows_NT')
+param([string]$Dotnet = 'dotnet', [int]$Repeat = 1)
 $ErrorActionPreference = 'Stop'
 $windows = $env:OS -eq 'Windows_NT'
 $root = $PSScriptRoot; $exe = if ($windows) { '.exe' } else { '' }
@@ -82,12 +81,12 @@ function Test-DoctorProgram {
     $global:LASTEXITCODE = $bad
 }
 
-if ($env:GITHUB_ACTIONS -and -not $windows) { $watch = Start-Process sh -ArgumentList "`"$root/shared/tests/watchdog.sh`"", $PID, 200 -PassThru }
 try {
     Step 'Build' { & $Dotnet build "$root/FlutterDevToolkit.slnx" -c Release -v q }
     if ($failed) { throw 'The build failed.' }
-    if ($Parallel) { $core = Start-Process (Program CoreTests) -ArgumentList "`"$work/core`"" -PassThru -NoNewWindow -RedirectStandardOutput "$work/core.log" -RedirectStandardError "$work/core.err"
-        [void]$core.Handle } # keeps the exit code
+    # The longest test runs beside the others.
+    $core = Start-Process (Program CoreTests) -ArgumentList "`"$work/core`"" -PassThru -NoNewWindow -RedirectStandardOutput "$work/core.log" -RedirectStandardError "$work/core.err"
+    [void]$core.Handle # keeps the exit code
     Step 'JSON' { Test-Json }
     Step 'Project Doctor' { & (Program DoctorTests) "$work/doctor" }
     Step 'Project Doctor program' { Test-DoctorProgram }
@@ -95,9 +94,8 @@ try {
     Step 'Generator' { Test-Generator }
     Step 'Android SDK program' { Test-SdkProgram }
     foreach ($i in 1..$Repeat) { Step 'Auth Test Servers: HTTP' { & "$root/flutter_auth_gen/tests/servers.ps1" -Exe (Program authserver) } }
-    Step 'Android SDK engine' { if (-not $Parallel) { & (Program CoreTests) "$work/core"; return }; $core.WaitForExit(); Get-Content "$work/core.log", "$work/core.err" -Encoding UTF8; $global:LASTEXITCODE = $core.ExitCode }
+    Step 'Android SDK engine' { $core.WaitForExit(); Get-Content "$work/core.log", "$work/core.err" -Encoding UTF8; $global:LASTEXITCODE = $core.ExitCode }
 } finally {
-    if ($core -and -not $core.HasExited) { Stop-Process -Id $core.Id }
-    if ($watch) { Stop-Process -Id $watch.Id -ErrorAction SilentlyContinue } Remove-Item -Recurse -Force $work -ErrorAction SilentlyContinue }
+    if ($core -and -not $core.HasExited) { Stop-Process -Id $core.Id } Remove-Item -Recurse -Force $work -ErrorAction SilentlyContinue }
 if ($failed) { "`nFAILED: $($failed -join ', ')"; exit 1 }
 "`nAll test groups passed."; exit 0
