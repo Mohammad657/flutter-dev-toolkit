@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: [tree ping, tree sleep, one ping, CoreTests]
+        test: [tree sleep, one sleep, tree ping, CoreTests]
     runs-on: macos-latest
     timeout-minutes: 4
     steps:
@@ -33,5 +33,7 @@ jobs:
           id=$(gh api "repos/$GITHUB_REPOSITORY/check-runs" -f name="live ${{ matrix.test }}" -f head_sha="${{ github.event.pull_request.head.sha }}" -f status=in_progress --jq .id)
           perl -e 'use POSIX; exit if fork; setsid(); open STDOUT, ">/dev/null"; open STDERR, ">/dev/null"; exec @ARGV' sh shared/tests/watch.sh "$log" "$id"
           sleep 5
+          # Many programs that end at once, as in the real tests
+          (while :; do date; done > /dev/null) & busy=$!
           if [ "${{ matrix.test }}" = CoreTests ]; then artifacts/bin/CoreTests/release/CoreTests "$RUNNER_TEMP/t" >> "$log" 2>&1; else "$RUNNER_TEMP/k/out/killer" ${{ matrix.test }} >> "$log" 2>&1; fi
-          echo "done $?" >> "$log"; sleep 6; cat "$log"
+          echo "done $?" >> "$log"; kill $busy; sleep 6; cat "$log"
