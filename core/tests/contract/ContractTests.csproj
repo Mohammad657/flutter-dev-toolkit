@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="shop.yaml" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

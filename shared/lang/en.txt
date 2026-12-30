@@ -2712,3 +2712,107 @@ Flutter يبحث عن Chrome فقط. لاستخدام متصفح آخر مبني
 = No conditional answers. Every request gets the normal one.
 الشروط
 = Conditions
+
+# API contracts
+غير موجود في العقد الحقيقي
+= Not in the real contract
+يحتاج تسجيل الدخول في العقد الحقيقي فقط
+= Needs a sign-in only in the real contract
+لا يحتاج تسجيل الدخول في العقد الحقيقي
+= Needs no sign-in in the real contract
+مطلوب في العقد الحقيقي فقط
+= Required only in the real contract
+موجود في العقد الحقيقي فقط
+= Only in the real contract
+هذه الحالة غير موجودة في العقد الحقيقي:
+= This status is not in the real contract:
+لا يصف العقد الحقيقي هذا الرد
+= The real contract does not describe this answer
+قد يكون null في العقد الحقيقي
+= May be null in the real contract
+قد يغيب في العقد الحقيقي
+= May be missing in the real contract
+القيمة null، والعقد لا يسمح بها
+= The value is null, and the contract does not allow it
+النوع في العقد
+= The type in the contract is
+، وفي الرد
+= , and in the answer
+قيمة ليست في قائمة العقد
+= A value that is not in the list of the contract
+مطلوب في العقد وغير موجود في الرد
+= Required in the contract, but not in the answer
+موجود في الرد وغير موجود في العقد
+= In the answer, but not in the contract
+رابط السيرفر غير صحيح:
+= The address of the backend is not valid:
+لم يُرسل، لأنه قد يغيّر بيانات
+= Not sent, because it may change data
+لا توجد قيمة لمتغيّر المسار
+= No value for the variable in the path
+رفع الملفات لا يُجرَّب تلقائيًا
+= Uploads are not tried automatically
+لم يصل رد:
+= No answer:
+هذه الحالة غير موجودة في العقد:
+= This status is not in the contract:
+وصل رد خطأ، فلم يُفحص الرد الناجح
+= An error came back, so the successful answer was not checked
+الرد ليس JSON
+= The answer is not JSON
+مسار لا يمكن إنشاؤه:
+= A route that cannot be made:
+الطلب موجود أكثر من مرة، ويُستخدم الأول:
+= The request is there more than once, and the first one is used:
+هذا الملف ليس عقد API:
+= This file is not an API contract:
+لم أتعرف على الصيغة. المدعوم: OpenAPI 3 وSwagger 2 وPostman 2:
+= The format is unknown. Supported: OpenAPI 3, Swagger 2 and Postman 2:
+لا توجد طلبات في هذا العقد:
+= There are no requests in this contract:
+ملف YAML متداخل أكثر من اللازم.
+= The YAML file is nested too deeply.
+مرجع يدور حول نفسه:
+= A reference that points to itself:
+مرجع خارج الملف أو غير موجود:
+= A reference to another file, or to something that does not exist:
+جزء غير مدعوم:
+= Not supported:
+نوع طلب غير مدعوم:
+= Request method not supported:
+نوع مصادقة غير مدعوم:
+= Kind of sign-in not supported:
+حالة رد غير مدعومة:
+= Answer status not supported:
+نوع محتوى غير مدعوم:
+= Kind of content not supported:
+أكثر من نوع لقيمة واحدة، فتُقرأ كأي قيمة:
+= More than one type for one value, so it is read as any value:
+يُستخدم الخيار الأول فقط من
+= Only the first choice is used of
+لا يوجد رد محفوظ في Postman لهذا الطلب:
+= Postman has no saved answer for this request:
+محتوى ليس JSON، فلم يُقرأ:
+= Content that is not JSON was not read:
+المصادقة:
+= Sign-in:
+طلب. العلامة * تعني أنه محمي.
+= requests. The sign * means that a sign-in is needed.
+جديد:
+= New:
+، مستبدل:
+= , replaced:
+، باقٍ كما كان:
+= , kept:
+لا يوجد فرق يكسر التطبيق.
+= No difference that breaks an app.
+فروق قد تكسر التطبيق:
+= Differences that can break an app:
+ملاحظات:
+= Notes:
+المتغير فارغ أو غير موجود:
+= The variable is empty or does not exist:
+الردود التي وصلت تطابق العقد.
+= The answers that came fit the contract.
+لم تُفحص:
+= Not checked:

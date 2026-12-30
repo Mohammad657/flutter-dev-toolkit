@@ -3,6 +3,7 @@
   <Project Path="cli/androidsdk/androidsdk.csproj" />
   <Project Path="cli/authgen/authgen.csproj" />
   <Project Path="cli/authserver/authserver.csproj" />
+  <Project Path="cli/apicontract/apicontract.csproj" />
   <Project Path="cli/projectdoctor/projectdoctor.csproj" />
   <Project Path="ui/common/Common.csproj" />
   <Project Path="ui/doctor/ProjectDoctorApp.csproj" />
@@ -14,6 +15,7 @@
   <Project Path="ui/sdk/AndroidSdkApp.csproj" />
   <Project Path="ui/sdk/tests/SdkWindowTests.csproj" />
   <Project Path="core/tests/CoreTests.csproj" />
+  <Project Path="core/tests/contract/ContractTests.csproj" />
   <Project Path="core/tests/doctor/DoctorTests.csproj" />
   <Project Path="core/tests/json/JsonCases.csproj" />
 </Solution>

@@ -221,6 +221,11 @@ namespace FlutterAuthGen
             return paths;
         }
 
+        /// <summary>The routes that belong to signing in, such as POST /auth/login.</summary>
+        public IEnumerable<string> OwnRoutes() { foreach (var p in Routes()) yield return (p == Route(Config.ProfilePath) ? "GET " : "POST ") + p; }
+        /// <summary>The description of all routes, without starting the server.</summary>
+        public string OpenApiText() { return Serialize(OpenApi("")); }
+
         static string Route(string path) { return "/" + (path ?? "").Trim().Trim('/'); }
 
         // ---- Requests ----

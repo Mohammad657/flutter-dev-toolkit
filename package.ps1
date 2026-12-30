@@ -7,7 +7,7 @@ $env:DOTNET_CLI_TELEMETRY_OPTOUT = '1'; $env:DOTNET_NOLOGO = '1'; $env:AVALONIA_
 $arm = "$([Runtime.InteropServices.RuntimeInformation]::OSArchitecture)" -eq 'Arm64'
 $rid = $(if ($windows) { 'win' } elseif ($IsMacOS) { 'osx' } else { 'linux' }) + $(if ($arm) { '-arm64' } else { '-x64' })
 $name = "FlutterDevToolkit-$rid"
-$programs = 'authgen', 'authserver', 'androidsdk', 'projectdoctor'
+$programs = 'authgen', 'authserver', 'androidsdk', 'projectdoctor', 'apicontract'
 $windowApps = [ordered]@{ AuthGeneratorApp = 'generator'; AuthServersApp = 'servers'; AndroidSdkApp = 'sdk'; ProjectDoctorApp = 'doctor' }
 $work = Join-Path ([IO.Path]::GetTempPath()) ('fdp' + [Guid]::NewGuid().ToString('N').Substring(0, 6)); $folder = "$work/$name"
 New-Item -ItemType Directory $folder, $Out -Force | Out-Null
@@ -22,7 +22,7 @@ function Test-Package {
     $config = Get-Content "$PSScriptRoot/examples/project.json" -Raw -Encoding UTF8 | ConvertFrom-Json; $config.OutputDir = "$work/made"; New-Item -ItemType Directory "$work/made" | Out-Null
     [IO.File]::WriteAllText("$work/project.json", ($config | ConvertTo-Json -Depth 9))
     $ErrorActionPreference = 'Continue'
-    foreach ($t in @(@('authgen', 0, 'preview', "$work/project.json"), @('authserver', 2), @('androidsdk', 0, 'help'), @('projectdoctor', 0, '--help'))) {
+    foreach ($t in @(@('authgen', 0, 'preview', "$work/project.json"), @('authserver', 2), @('androidsdk', 0, 'help'), @('projectdoctor', 0, '--help'), @('apicontract', 0, 'help'))) {
         $o = @{ FilePath = "$place/$name/$($t[0])$exe"; PassThru = $true; NoNewWindow = $true; RedirectStandardOutput = "$work/out.txt"; RedirectStandardError = "$work/err.txt" }
         if ($t.Count -gt 2) { $o.ArgumentList = @($t | Select-Object -Skip 2) }
         $p = Start-Process @o; [void]$p.Handle

@@ -13,6 +13,10 @@
     <EmbeddedResource Include="../shared/lang/en.txt" LogicalName="en.txt" />
     <EmbeddedResource Include="doctor/versions.txt" LogicalName="versions.txt" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- API contracts are often YAML. -->
+    <PackageReference Include="YamlDotNet" Version="16.3.0" />
+  </ItemGroup>
   <!-- The names use "/" on every system. -->
   <Target Name="Templates" BeforeTargets="AssignTargetPaths">
     <ItemGroup>

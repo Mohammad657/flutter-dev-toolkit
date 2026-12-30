@@ -81,6 +81,27 @@ function Test-DoctorProgram {
     $global:LASTEXITCODE = $bad
 }
 
+function Test-ContractProgram {
+    $ErrorActionPreference = 'Continue'
+    $p = Program apicontract; $bad = 0; $dir = "$work/contracts"; New-Item -ItemType Directory $dir | Out-Null; $shop = "$root/core/tests/contract/shop.yaml"
+    function Expect([int]$code, [string[]]$arguments) { $script:said = (& $p $arguments 2>&1) -join "`n"; if ($LASTEXITCODE -ne $code) { "FAIL  $($arguments[0]) gave exit code $LASTEXITCODE, not ${code}: $script:said" } else { "ok    $($arguments -join ' ')".Replace($root, '').Replace($work, '') } }
+    $lines = @(
+        Expect 0 'show', $shop
+        Expect 0 'convert', $shop, '--to', 'postman', '--out', "$dir/shop.json"
+        Expect 1 'convert', $shop, '--to', 'postman', '--out', "$dir/shop.json"
+        Expect 0 'mock', "$dir/shop.json", '--project', "$dir/servers.json", '--kind', 'jwt_refresh'
+        Expect 0 'convert', "$dir/servers.json", '--to', 'swagger', '--out', "$dir/mock.json"
+        Expect 0 'compare', $shop, $shop
+        Expect 3 'compare', $shop, "$root/examples/servers-project.json"
+        Expect 1 'check', $shop, '--url', 'http://127.0.0.1:9', '--token-env', 'NOT_THERE_AT_ALL'
+        Expect 3 'check', $shop, '--url', 'http://127.0.0.1:9'
+        Expect 2 'check', $shop
+        Expect 1 'show', "$dir/nothing.yaml"
+    )
+    $lines; $global:LASTEXITCODE = @($lines | Where-Object { $_ -match '^FAIL' }).Count
+}
+
+
 try {
     Step 'Build' { & $Dotnet build "$root/FlutterDevToolkit.slnx" -c Release -v q }
     if ($failed) { throw 'The build failed.' }
@@ -94,6 +115,8 @@ try {
     Step 'JSON' { Test-Json }
     Step 'Project Doctor' { & (Program DoctorTests) "$work/doctor" }
     Step 'Project Doctor program' { Test-DoctorProgram }
+    Step 'API contracts' { & (Program ContractTests) "$work/contract" }
+    Step 'API contract program' { Test-ContractProgram }
     Step 'Generator' { Test-Generator }
     Step 'Android SDK program' { Test-SdkProgram }
     foreach ($i in 1..$Repeat) { Step 'Auth Test Servers: HTTP' { & "$root/flutter_auth_gen/tests/servers.ps1" -Exe (Program authserver) } }
