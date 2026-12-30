@@ -1,0 +1,28 @@
+name: Hang
+on:
+  pull_request:
+jobs:
+  stress:
+    strategy:
+      fail-fast: false
+      matrix:
+        way: [old, new]
+        try: [1, 2]
+    runs-on: macos-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet build core/tests/CoreTests.csproj -c Release -v q
+      - name: Stress
+        run: |
+          if [ "${{ matrix.way }}" = old ]; then export FDT_OLD_KILL=1; fi
+          # In a session of its own, so that it is not in the group of the test.
+          perl -MPOSIX -e 'POSIX::setsid(); exec @ARGV' sh shared/tests/watchdog.sh $$ 150 > watch.txt 2>&1 &
+          for i in 1 2 3; do artifacts/bin/CoreTests/release/CoreTests kill "$RUNNER_TEMP/k"; done
+      - if: always()
+        run: |
+          cat watch.txt
+          grep -E '^FAIL|T[a-z+]* ' watch.txt | head -8 | while read -r l; do echo "::warning title=watchdog::$l"; done

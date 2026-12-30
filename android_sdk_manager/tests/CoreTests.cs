@@ -136,6 +136,7 @@ static class CoreTests
     {
         Console.OutputEncoding = new UTF8Encoding(false);
         if (a[0] == "zip") { RealZip(a[1], a[2]); return failed; }
+        if (a[0] == "kill") { KillStress(a[1]); return failed; }
         if (a[0] == "serve") { ServeForever(a[1]); return 0; }
         if (a[0] == "tools" || a[0] == "flutter") { if (a[0] == "tools") Tools(a[1], a[2]); else FlutterReal(a[1], a[2]); Console.WriteLine("\n" + passed + " passed, " + failed + " failed"); return failed; }
         var work = Path.GetFullPath(a[0]);
@@ -265,6 +266,22 @@ static class CoreTests
         if (a.Length > 2) Online(work);
         Console.WriteLine("\n" + passed + " passed, " + failed + " failed");
         return failed;
+    }
+
+    /// <summary>Cancels many small trees of programs. Nothing else on the computer may be touched.</summary>
+    static void KillStress(string work)
+    {
+        Directory.CreateDirectory(work);
+        var script = Path.Combine(work, Os.Script("kill"));
+        File.WriteAllText(script, Os.Windows ? "@echo off\r\nping -n 30 127.0.0.1 >nul\r\n" : "#!/bin/sh\nfor i in 1 2 3 4 5 6 7 8 9; do sh -c 'sleep 0.02'; done\nsh -c 'sleep 30' &\nsleep 30\n");
+        Os.SetMode(script, 0x1ED);
+        for (var i = 0; i < 60; i++)
+        {
+            var clock = Stopwatch.StartNew();
+            var e = Error(() => Proc.Run(script, "", null, l => { }, new CancellationTokenSource(40 + i * 5).Token));
+            if (!(e is OperationCanceledException) || clock.ElapsedMilliseconds > 6000) Check("cancel " + i, false, clock.ElapsedMilliseconds + " ms " + e); else passed++;
+        }
+        Console.WriteLine(passed + " trees ended, " + failed + " failed");
     }
 
     /// <summary>Cancel ends the programs that a script started too.</summary>

@@ -132,7 +132,7 @@ public static class Os
         {
             if (p.HasExited) return;
 #if NET
-            p.Kill(true);
+            if (Windows || Environment.GetEnvironmentVariable("FDT_OLD_KILL") != null) p.Kill(true); else KillTree(p.Id);
             if (wait) p.WaitForExit(5000);
 #else
             using (var k = Process.Start(new ProcessStartInfo("taskkill.exe", "/PID " + p.Id + " /T /F") { UseShellExecute = false, CreateNoWindow = true })) if (wait) k.WaitForExit(5000);
@@ -144,6 +144,48 @@ public static class Os
         catch (AggregateException) { }
 #endif
     }
+
+#if NET
+    static void KillTree(int id)
+    {
+        if (id <= 1) return; // 0 and below would mean a whole group of programs
+        var parents = Parents(); var tree = new List<int> { id };
+        for (var i = 0; i < tree.Count; i++) tree.AddRange(parents.Where(x => x.Value == tree[i] && x.Key > 1 && !tree.Contains(x.Key)).Select(x => x.Key).ToList());
+        // From the top, so that a script cannot start its next program.
+        foreach (var x in tree)
+            try { using (var p = Process.GetProcessById(x)) p.Kill(); }
+            catch (ArgumentException) { } // it ended in the meantime
+            catch (InvalidOperationException) { }
+            catch (System.ComponentModel.Win32Exception) { }
+    }
+
+    /// <summary>The parent of every program on Linux and macOS.</summary>
+    static Dictionary<int, int> Parents()
+    {
+        var result = new Dictionary<int, int>(); int id, parent;
+        if (Directory.Exists("/proc/self"))
+        {
+            foreach (var d in Directory.GetDirectories("/proc"))
+                try
+                {
+                    if (!int.TryParse(Path.GetFileName(d), out id)) continue;
+                    // 12 (name of the program) S 1 ... The name can have spaces and brackets.
+                    var s = File.ReadAllText(d + "/stat"); var f = s.Substring(s.LastIndexOf(')') + 2).Split(' ');
+                    if (int.TryParse(f[1], out parent)) result[id] = parent;
+                }
+                catch (IOException) { }
+                catch (UnauthorizedAccessException) { }
+            return result;
+        }
+        using (var p = Process.Start(new ProcessStartInfo("/bin/ps", "-axo pid=,ppid=") { UseShellExecute = false, RedirectStandardOutput = true }))
+            for (string line; (line = p.StandardOutput.ReadLine()) != null;)
+            {
+                var f = line.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+                if (f.Length == 2 && int.TryParse(f[0], out id) && int.TryParse(f[1], out parent)) result[id] = parent;
+            }
+        return result;
+    }
+#endif
 
     // ---- Files ----
 
