@@ -1,10 +1,5 @@
 #!/bin/sh
-# Runs beside the tests on macOS in CI. A computer that has no memory left stops answering, and then its log is lost. So this ends a program before that and says which one.
-# Usage: watch.sh <log file> <limit in MB>
-while :; do
-  { date +%H:%M:%S; vm_stat | grep -E 'free|compressor' | tr -s ' ' | tr '\n' ' '; echo; ps -axo rss=,pcpu=,pid=,comm= | sort -rn | head -6; netstat -an | awk '/tcp/ {n[$6]++} END {for (s in n) printf "%s=%d ", s, n[s]; print ""}'; } >> "$1"
-  ps -axo rss=,pid=,comm= | grep 'artifacts/bin' | while read -r rss pid name; do
-    if [ "$rss" -gt $(($2 * 1024)) ]; then echo "ENDED $name, it used $((rss / 1024)) MB" >> "$1"; kill -9 "$pid"; fi
-  done
-  sleep 2
-done
+# Only for the search on macOS. Runs in a session of its own, so it still answers when every program of the job is stopped.
+# Usage: watch.sh <log file> <check id>
+send() { { echo '```'; tail -14 "$1"; echo; ps -axo pid=,ppid=,pgid=,stat=,comm= | grep -E 'Runner|bash|dotnet|kill|ping|sleep|CoreTests' | grep -v grep | cut -c1-110 | tail -30; echo; echo "stopped:"; ps -axo pid=,pgid=,stat=,comm= | awk '$3 ~ /T/' | cut -c1-100 | head; vm_stat | grep free; echo '```'; } > "$1.out"; jq -Rs '{output:{title:"live",summary:.}}' < "$1.out" | gh api -X PATCH "repos/$GITHUB_REPOSITORY/check-runs/$2" --input - > /dev/null; }
+for i in $(seq 1 45); do send "$1" "$2"; sleep 2; done

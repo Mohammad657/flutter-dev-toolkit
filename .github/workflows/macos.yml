@@ -7,30 +7,31 @@ permissions:
   checks: write
 jobs:
   only:
-    name: only ${{ matrix.test }} ${{ matrix.try }}
+    name: search ${{ matrix.test }}
     strategy:
       fail-fast: false
       matrix:
-        test: [CoreTests]
-        try: [1, 2, 3, 4]
+        test: [tree ping, tree sleep, one ping, CoreTests]
     runs-on: macos-latest
-    timeout-minutes: 5
+    timeout-minutes: 4
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: 10.0.x
-      - run: dotnet build core/tests/CoreTests.csproj -c Release -v q
+      - run: |
+          mkdir -p "$RUNNER_TEMP/k" && cp shared/tests/killer.cs "$RUNNER_TEMP/k/"
+          if [ "${{ matrix.test }}" = CoreTests ]; then dotnet build core/tests/CoreTests.csproj -c Release -v q; else cd "$RUNNER_TEMP/k" && dotnet build killer.cs -c Release -o out; fi
+          sw_vers -productVersion; dotnet --version
       - name: Run
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          FDT_LANG: ar
         run: |
-          log="$RUNNER_TEMP/test.log"; nohup sh shared/tests/watch.sh "$RUNNER_TEMP/watch.log" 2500 > /dev/null 2>&1 &
-          # The log of a computer that stops is lost, so its last lines are written to a check while it still answers.
-          id=$(gh api "repos/$GITHUB_REPOSITORY/check-runs" -f name="live ${{ matrix.test }} ${{ matrix.try }}" -f head_sha="${{ github.event.pull_request.head.sha }}" -f status=in_progress --jq .id)
-          live() { { tail -12 "$log"; echo; tail -9 "$RUNNER_TEMP/watch.log"; } | jq -Rs '{output:{title:"live",summary:.}}' | gh api -X PATCH "repos/$GITHUB_REPOSITORY/check-runs/$id" --input - > /dev/null; }
-          export FDT_LANG=ar
-          "artifacts/bin/${{ matrix.test }}/release/${{ matrix.test }}" "$RUNNER_TEMP/t" 2>&1 | while IFS= read -r line; do echo "$(date +%H:%M:%S) $line"; done > "$log" &
-          p=$!; for i in $(seq 1 60); do live; kill -0 $p 2> /dev/null || break; sleep 1; done; live
-          cat "$log"; gh api -X PATCH "repos/$GITHUB_REPOSITORY/check-runs/$id" -f status=completed -f conclusion=neutral > /dev/null
+          log="$RUNNER_TEMP/test.log"; echo start > "$log"
+          id=$(gh api "repos/$GITHUB_REPOSITORY/check-runs" -f name="live ${{ matrix.test }}" -f head_sha="${{ github.event.pull_request.head.sha }}" -f status=in_progress --jq .id)
+          perl -e 'use POSIX; exit if fork; setsid(); open STDOUT, ">/dev/null"; open STDERR, ">/dev/null"; exec @ARGV' sh shared/tests/watch.sh "$log" "$id"
+          sleep 5
+          if [ "${{ matrix.test }}" = CoreTests ]; then artifacts/bin/CoreTests/release/CoreTests "$RUNNER_TEMP/t" >> "$log" 2>&1; else "$RUNNER_TEMP/k/out/killer" ${{ matrix.test }} >> "$log" 2>&1; fi
+          echo "done $?" >> "$log"; sleep 6; cat "$log"
