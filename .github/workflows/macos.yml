@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: [tree sleep, one sleep, tree ping, CoreTests]
+        test: [plain, netstat, gh, netstat gh]
     runs-on: macos-latest
     timeout-minutes: 4
     steps:
@@ -20,8 +20,7 @@ jobs:
         with:
           dotnet-version: 10.0.x
       - run: |
-          mkdir -p "$RUNNER_TEMP/k" && cp shared/tests/killer.cs "$RUNNER_TEMP/k/"
-          if [ "${{ matrix.test }}" = CoreTests ]; then dotnet build core/tests/CoreTests.csproj -c Release -v q; else cd "$RUNNER_TEMP/k" && dotnet build killer.cs -c Release -o out; fi
+          dotnet build core/tests/CoreTests.csproj -c Release -v q
           sw_vers -productVersion; dotnet --version
       - name: Run
         shell: bash
@@ -29,11 +28,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           FDT_LANG: ar
         run: |
-          log="$RUNNER_TEMP/test.log"; echo start > "$log"
-          id=$(gh api "repos/$GITHUB_REPOSITORY/check-runs" -f name="live ${{ matrix.test }}" -f head_sha="${{ github.event.pull_request.head.sha }}" -f status=in_progress --jq .id)
+          log="$RUNNER_TEMP/test.log"; echo start > "$log"; what="${{ matrix.test }}"
+          id=$(gh api "repos/$GITHUB_REPOSITORY/check-runs" -f name="live $what" -f head_sha="${{ github.event.pull_request.head.sha }}" -f status=in_progress --jq .id)
           perl -e 'use POSIX; exit if fork; setsid(); open STDOUT, ">/dev/null"; open STDERR, ">/dev/null"; exec @ARGV' sh shared/tests/watch.sh "$log" "$id"
-          sleep 5
-          # Many programs that end at once, as in the real tests
-          (while :; do date; done > /dev/null) & busy=$!
-          if [ "${{ matrix.test }}" = CoreTests ]; then artifacts/bin/CoreTests/release/CoreTests "$RUNNER_TEMP/t" >> "$log" 2>&1; else "$RUNNER_TEMP/k/out/killer" ${{ matrix.test }} >> "$log" 2>&1; fi
-          echo "done $?" >> "$log"; kill $busy; sleep 6; cat "$log"
+          case "$what" in *netstat*) nohup sh shared/tests/old-watch.sh "$RUNNER_TEMP/watch.log" 2500 > /dev/null 2>&1 & esac
+          case "$what" in *gh*) (for i in $(seq 1 60); do gh api "repos/$GITHUB_REPOSITORY/check-runs/$id" > /dev/null; sleep 1; done) & esac
+          artifacts/bin/CoreTests/release/CoreTests "$RUNNER_TEMP/t" 2>&1 | while IFS= read -r line; do echo "$(date +%H:%M:%S) $line"; done >> "$log" &
+          p=$!; for i in $(seq 1 60); do kill -0 $p 2> /dev/null || break; sleep 1; done
+          echo "done" >> "$log"; sleep 5; cat "$log"
