@@ -58,59 +58,29 @@ jobs:
         with:
           name: package-${{ runner.os }}
           path: dist
-  # The macOS computers of GitHub sometimes stop answering in the middle of a job, also with the network tests of other projects:
-  # https://github.com/actions/runner-images/issues/13452. Then a second computer tries. A real error fails on both.
+  # The macOS computers of GitHub sometimes disappear in the middle of a job, also in other projects, and take the log with them:
+  # https://github.com/actions/runner-images/issues/13452. So two of them do the same work, and one that finishes is enough. A real error fails on both.
   macos:
-    name: Terminal programs (macOS)
+    name: Terminal programs (macOS, ${{ matrix.computer }})
+    strategy:
+      fail-fast: false
+      matrix:
+        computer: [1, 2]
     runs-on: macos-latest
-    timeout-minutes: 12
+    timeout-minutes: 10
     continue-on-error: true
-    outputs:
-      passed: ${{ steps.test.outputs.passed }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: 10.0.x
       - name: Build and test
-        id: test
         shell: pwsh
-        run: |
-          ./test-net.ps1
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          'passed=yes' >> $env:GITHUB_OUTPUT
+        run: ./test-net.ps1
       - name: Package
         shell: pwsh
         run: ./package.ps1 -Test
-      - uses: actions/upload-artifact@v7
-        with:
-          name: package-macOS
-          path: dist
-          overwrite: true
-  macos-again:
-    name: Terminal programs (macOS, second computer)
-    needs: macos
-    if: always() && needs.macos.outputs.passed != 'yes'
-    runs-on: macos-latest
-    timeout-minutes: 12
-    continue-on-error: true
-    outputs:
-      passed: ${{ steps.test.outputs.passed }}
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-dotnet@v5
-        with:
-          dotnet-version: 10.0.x
-      - name: Build and test
-        id: test
-        shell: pwsh
-        run: |
-          ./test-net.ps1
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          'passed=yes' >> $env:GITHUB_OUTPUT
-      - name: Package
-        shell: pwsh
-        run: ./package.ps1 -Test
+      # Only a computer that passed everything gets here.
       - uses: actions/upload-artifact@v7
         with:
           name: package-macOS
@@ -134,11 +104,14 @@ jobs:
           test "$(docker exec servers id -u)" != 0
   macos-result:
     name: macOS result
-    needs: [macos, macos-again]
+    needs: macos
     if: always()
     runs-on: ubuntu-latest
     steps:
-      - run: test "${{ needs.macos.outputs.passed }}${{ needs.macos-again.outputs.passed }}" = yes
+      - uses: actions/download-artifact@v8
+        with:
+          name: package-macOS
+      - run: ls -l FlutterDevToolkit-osx-*.tar.gz
   release:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: [build, programs, macos-result, docker]
