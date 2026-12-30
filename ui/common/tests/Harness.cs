@@ -48,7 +48,7 @@ static class Harness
     }
 
     public static async Task Until(Func<bool> done, string what) { for (var i = 0; i < 400 && !done(); i++) await Task.Delay(25); if (!done()) throw new TimeoutException(what); }
-    public static async Task Settle(Window w) { for (var i = 0; i < 4; i++) { Dispatcher.UIThread.RunJobs(); await Task.Delay(10); } }
+    public static async Task Settle(Window w) { for (var i = 0; i < 4; i++) { Dispatcher.UIThread.RunJobs(); w.UpdateLayout(); await Task.Delay(10); } }
     public static bool Shown(Control c) { return c.IsEffectivelyVisible && c.Bounds.Width > 0; }
 
     /// <summary>By name or by the id for automation. A visible one is better than a hidden one.</summary>
@@ -63,7 +63,12 @@ static class Harness
     {
         c.BringIntoView(); await Settle(w);
         if (!Shown(c) || !c.IsEffectivelyEnabled) throw new InvalidOperationException("cannot be clicked: " + c.Name + " " + AutomationProperties.GetAutomationId(c));
-        var at = c.TranslatePoint(new Point(c.Bounds.Width / 2, c.Bounds.Height / 2), w).Value;
+        // The tip of the button under the mouse opens after a moment and can cover its neighbor. It closes when the mouse leaves.
+        w.MouseMove(new Point(1, 1)); await Settle(w);
+        Point Middle() => c.TranslatePoint(new Point(c.Bounds.Width / 2, c.Bounds.Height / 2), w).Value;
+        bool There(Point p) => w.InputHitTest(p) is Visual v && (v == c || c.IsVisualAncestorOf(v));
+        var at = Middle(); for (var i = 0; i < 80 && !There(at); i++) { await Task.Delay(25); await Settle(w); at = Middle(); }
+        if (!There(at)) throw new InvalidOperationException("covered or moving: " + c.Name + " " + AutomationProperties.GetAutomationId(c) + " at " + at);
         w.MouseMove(at); w.MouseDown(at, MouseButton.Left); w.MouseUp(at, MouseButton.Left); await Settle(w);
     }
     public static Task Click(Window w, string name) { return Click(w, Get<Control>(w, name)); }
