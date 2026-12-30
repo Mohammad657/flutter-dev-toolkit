@@ -13,7 +13,7 @@ New-Item -ItemType Directory $dir | Out-Null
 $script:failed = 0
 $procs = @()
 $handler = New-Object Net.Http.HttpClientHandler; $handler.UseCookies = $false
-$client = New-Object Net.Http.HttpClient($handler)
+$client = New-Object Net.Http.HttpClient($handler); $client.Timeout = [TimeSpan]::FromSeconds(20)
 function Check($name, $ok) { if ($ok) { "ok    $name" } else { $script:failed++; "FAIL  $name   last: $($script:last.Status) $($script:last.Text)" } }
 function Send($port, $method, $path, $body, $headers = @{}, $type = 'application/json') {
     $m = New-Object Net.Http.HttpRequestMessage((New-Object Net.Http.HttpMethod($method)), "http://127.0.0.1:$port/$path")
@@ -25,11 +25,17 @@ function Send($port, $method, $path, $body, $headers = @{}, $type = 'application
     $script:last = [pscustomobject]@{ Status = [int]$r.StatusCode; Text = $text; Json = $(if ($text) { $text | ConvertFrom-Json }); Headers = $h }
     $script:last
 }
+# Outside Windows, PowerShell itself would copy the output of every program into its file, and a program waits while nobody reads. The shell gives it the file.
+[IO.File]::WriteAllText("$dir/run.sh", "exec `"`$1`" `"`$2`" `"`$3`" > `"`$4`" 2> `"`$5`"`n")
+function Start-Server($kind, $config, $log, $err) {
+    if ($hide.Count) { Start-Process $exe -ArgumentList $kind, "`"$config`"" -PassThru @hide -RedirectStandardOutput $log -RedirectStandardError $err }
+    else { Start-Process sh -ArgumentList "`"$dir/run.sh`"", "`"$exe`"", $kind, "`"$config`"", "`"$log`"", "`"$err`"" -PassThru }
+}
 function Bearer($t) { @{ Authorization = "Bearer $t" } }
 function Start-Auth($kind, $port, $cfg = @{}) {
     $cfg.Port = $port
     $f = "$dir/$kind$port.json"; [IO.File]::WriteAllText($f, ($cfg | ConvertTo-Json -Depth 9))
-    $script:procs += Start-Process $exe -ArgumentList $kind, "`"$f`"" -PassThru @hide -RedirectStandardOutput "$dir/$kind$port.log" -RedirectStandardError "$dir/$kind$port.err"
+    $script:procs += Start-Server $kind $f "$dir/$kind$port.log" "$dir/$kind$port.err"
 }
 try {
     Start-Auth jwt_refresh 18001 @{ TokenSeconds = 2 }
@@ -163,11 +169,11 @@ try {
     Check 'POST on a docs page is a normal route' ((Send 18001 POST swagger '{}').Status -eq 401)
 
     # Raw socket: chunked body, garbage, and many clients at once
-    $s = New-Object Net.Sockets.TcpClient('127.0.0.1', 18003); $st = $s.GetStream()
+    $s = New-Object Net.Sockets.TcpClient('127.0.0.1', 18003); $s.ReceiveTimeout = 20000; $st = $s.GetStream()
     $raw = "POST /auth/login HTTP/1.1`r`nHost: x`r`nContent-Type: application/json`r`nTransfer-Encoding: chunked`r`n`r`n" + ('{0:x}' -f 10) + "`r`n" + $login.Substring(0, 10) + "`r`n" + ('{0:x}' -f ($login.Length - 10)) + "`r`n" + $login.Substring(10) + "`r`n0`r`n`r`n"
     $bytes = [Text.Encoding]::ASCII.GetBytes($raw); $st.Write($bytes, 0, $bytes.Length)
     Check 'chunked body' ((New-Object IO.StreamReader($st)).ReadToEnd().StartsWith('HTTP/1.1 200')); $s.Close()
-    $s = New-Object Net.Sockets.TcpClient('127.0.0.1', 18003); $st = $s.GetStream(); $bytes = [Text.Encoding]::ASCII.GetBytes("garbage`r`n`r`n"); $st.Write($bytes, 0, $bytes.Length); $s.Close()
+    $s = New-Object Net.Sockets.TcpClient('127.0.0.1', 18003); $s.ReceiveTimeout = 20000; $st = $s.GetStream(); $bytes = [Text.Encoding]::ASCII.GetBytes("garbage`r`n`r`n"); $st.Write($bytes, 0, $bytes.Length); $s.Close()
     $all = 1..100 | ForEach-Object { $client.PostAsync('http://127.0.0.1:18003/auth/login', (New-Object Net.Http.StringContent($login, [Text.Encoding]::UTF8, 'application/json'))) }
     Check '100 parallel sign-ins' (@($all | Where-Object { [int]$_.Result.StatusCode -eq 200 }).Count -eq 100)
     Check 'all servers still run' (@($procs | Where-Object { $_.HasExited }).Count -eq 0)
@@ -177,7 +183,7 @@ try {
     foreach ($n in $bad.Keys) {
         $f = "$dir/bad.json"; $c = @{ Port = 18011 } + @{}; foreach ($k in $bad[$n].Keys) { $c[$k] = $bad[$n][$k] }
         [IO.File]::WriteAllText($f, ($c | ConvertTo-Json -Depth 9))
-        $p = Start-Process $exe -ArgumentList $(if ($c.Kind) { $c.Kind } else { "permanent" }), "`"$f`"" -PassThru @hide -RedirectStandardError "$dir/bad.err"
+        $p = Start-Server $(if ($c.Kind) { $c.Kind } else { "permanent" }) $f "$dir/bad.log" "$dir/bad.err"
         $done = $p.WaitForExit(5000); if (-not $done) { Stop-Process -Id $p.Id; [void]$p.WaitForExit(2000) }
         $e = [IO.File]::ReadAllText("$dir/bad.err")
         Check "rejects $n" ($done -and $e.Length -gt 0 -and $e -notmatch '   at ')

@@ -1,6 +1,7 @@
 ﻿# Builds and tests the terminal programs on .NET 10, on Windows, Linux and macOS. Needs the .NET 10 SDK, and PowerShell 7 outside Windows.
 # -Dotnet is the dotnet program when it is not in the PATH. On Windows, run build.ps1 first: the results are compared with those programs.
-param([string]$Dotnet = 'dotnet')
+# -Repeat runs the server test several times, to find problems that only happen sometimes.
+param([string]$Dotnet = 'dotnet', [int]$Repeat = 1)
 $ErrorActionPreference = 'Stop'
 $windows = $env:OS -eq 'Windows_NT'
 $root = $PSScriptRoot; $exe = if ($windows) { '.exe' } else { '' }
@@ -13,7 +14,9 @@ New-Item -ItemType Directory $work | Out-Null
 $failed = @()
 function Program([string]$name) { "$root/artifacts/bin/$name/release/$name$exe" }
 function Step([string]$name, [scriptblock]$run) {
-    "`n== $name"; $global:LASTEXITCODE = 0; $lines = @(& $run); $lines
+    "`n== $name"; $global:LASTEXITCODE = 0
+    # Each line is shown at once, so the log of a test that hangs tells where.
+    $lines = New-Object 'Collections.Generic.List[string]'; & $run | ForEach-Object { $lines.Add("$_"); $_ }
     if ($LASTEXITCODE) {
         $script:failed += $name
         if ($env:GITHUB_ACTIONS) { $bad = @($lines | Where-Object { $_ -match '^FAIL|FAILED|xception' }); if (-not $bad) { $bad = $lines | Select-Object -Last 5 }; foreach ($l in $bad) { "::error title=$name::$l" } }
@@ -71,7 +74,7 @@ try {
     Step 'JSON' { Test-Json }
     Step 'Generator' { Test-Generator }
     Step 'Android SDK program' { Test-SdkProgram }
-    Step 'Auth Test Servers: HTTP' { & "$root/flutter_auth_gen/tests/servers.ps1" -Exe (Program authserver) }
+    foreach ($i in 1..$Repeat) { Step 'Auth Test Servers: HTTP' { & "$root/flutter_auth_gen/tests/servers.ps1" -Exe (Program authserver) } }
     Step 'Android SDK engine' { $core.WaitForExit(); Get-Content "$work/core.log", "$work/core.err" -Encoding UTF8; $global:LASTEXITCODE = $core.ExitCode }
 } finally {
     if ($core -and -not $core.HasExited) { Stop-Process -Id $core.Id } Remove-Item -Recurse -Force $work -ErrorAction SilentlyContinue }
