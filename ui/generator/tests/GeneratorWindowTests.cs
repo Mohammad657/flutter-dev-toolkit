@@ -50,7 +50,7 @@ static class GeneratorWindowTests
         await Click(w, "PreviewButton"); await Until(() => model.Idle, "preview"); await Settle(w); var demo = Path.Combine(folder, "out", "gui_demo"); var files = Directory.GetFiles(demo, "*.dart", SearchOption.AllDirectories);
         Check("the preview writes the code of the project", model.StatusOk && files.Length > 20 && files.Any(f => f.Contains("sign_up")) && files.Any(f => File.ReadAllText(f).Contains("auth/refresh")) && model.Log.Text.Length > 10, model.Status);
         Check("the language of the app is in the code", files.Any(f => Regex.IsMatch(File.ReadAllText(f), "[\u0600-\u06FF]")) == (language == "ar")); Page(w, "5-create", language, dark);
-        await Click(w, "OpenButton"); Check("the folder opens", opened == demo);
+        await Click(w, "OpenButton"); for (var i = 0; i < 40 && opened == null; i++) await Task.Delay(25); Check("the folder opens", opened == demo, "opened " + opened + ", can open " + model.CanOpen + ", button " + Get<Button>(w, "OpenButton").Bounds + " " + Get<Button>(w, "OpenButton").IsEffectivelyEnabled + " " + Shown(Get<Button>(w, "OpenButton")));
         await Click(w, "CreateButton"); await Until(() => model.Idle, "used folder"); Check("a folder that is not empty is not touched", model.StatusBad && Directory.GetFiles(demo, "*.dart", SearchOption.AllDirectories).Length == files.Length);
 
         // A project with the pretend Flutter

@@ -58,34 +58,23 @@ jobs:
         with:
           name: package-${{ runner.os }}
           path: dist
-  # The macOS computers of GitHub sometimes disappear in the middle of a job, also in other projects, and take the log with them:
-  # https://github.com/actions/runner-images/issues/13452. So two of them do the same work, and one that finishes is enough. A real error fails on both.
   macos:
-    name: Terminal programs (macOS, ${{ matrix.computer }})
-    strategy:
-      fail-fast: false
-      matrix:
-        computer: [1, 2]
+    name: Terminal programs (macOS)
     runs-on: macos-latest
-    timeout-minutes: 10
-    continue-on-error: true
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: 10.0.x
       - name: Build and test
-        shell: pwsh
-        run: ./test-net.ps1
+        run: sh shared/tests/apart.sh 8 pwsh -File ./test-net.ps1
       - name: Package
-        shell: pwsh
-        run: ./package.ps1 -Test
-      # Only a computer that passed everything gets here.
+        run: sh shared/tests/apart.sh 4 pwsh -File ./package.ps1 -Test
       - uses: actions/upload-artifact@v7
         with:
           name: package-macOS
           path: dist
-          overwrite: true
   docker:
     name: Auth Test Servers in Docker
     runs-on: ubuntu-latest
@@ -102,19 +91,9 @@ jobs:
           curl -sf http://localhost:8001/openapi.json > /dev/null
           docker logs servers
           test "$(docker exec servers id -u)" != 0
-  macos-result:
-    name: macOS result
-    needs: macos
-    if: always()
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/download-artifact@v8
-        with:
-          name: package-macOS
-      - run: ls -l FlutterDevToolkit-osx-*.tar.gz
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [build, programs, macos-result, docker]
+    needs: [build, programs, macos, docker]
     runs-on: ubuntu-latest
     permissions:
       contents: write
