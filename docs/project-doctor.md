@@ -1,6 +1,6 @@
 # Project Doctor
 
-Tells you whether an existing Flutter project fits the tools on your computer, before a build fails with a long error. It reads files only and changes nothing in the project.
+Tells you whether an existing Flutter project fits the tools on your computer, before a build fails with a long error. The check reads files only and changes nothing in the project. Fixes and profiles are separate commands.
 
 > [!NOTE]
 > Project Doctor is a terminal program that is not in the installers yet. A window for it is planned. Until then, build it from the source with the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
@@ -45,11 +45,33 @@ Each problem comes with the reason, a fix, the official source, and versions on 
 
 Exit codes: `0` nothing is incompatible or missing, `1` the check failed, `2` wrong usage, `3` something is incompatible or missing.
 
+## Fix the project files
+
+`projectdoctor fix <folder>` suggests versions of Gradle, Android Gradle Plugin and Kotlin that work together, and corrects `compileSdk` and `minSdk` when they cause a problem. It shows every changed line and asks before it writes. A copy of the files is kept outside the project.
+
+`projectdoctor undo <folder>` puts the files back. It stops when you edited one of them after the fix.
+
+Only versions that are written as plain text are changed. For the rest, you see what to do yourself.
+
+## Different tools for each project
+
+A profile gives one project its own Flutter, JDK or Android SDK:
+
+```powershell
+projectdoctor profile C:\apps\old_app --flutter C:\flutter_3_22 --jdk C:\jdk-17
+projectdoctor run C:\apps\old_app -- flutter build apk
+```
+
+Only programs that you start with `projectdoctor run` use the profile. `JAVA_HOME`, the `PATH` and `flutter config` stay as they are, so two projects can run at the same time with different versions. Flutter itself still writes its paths into `android/local.properties` of the project, as it always does.
+
+`--clear` removes the profile.
+
 ## Limits
 
 - A good result does not promise that the build works. Plugins and your code are not checked.
 - Gradle files are programs. A value that is computed is Unknown, and values that a flavor changes are not read.
 - The version tables come from the official pages of Gradle, Android and Kotlin, read on 2026-12-30. A newer version than the tables is Unknown.
+- Android Studio and other editors do not know the profile when you start a build inside them.
 - Only the versions for Android are compared. iOS, web and desktop projects are checked for Flutter and Dart.
 
 Nothing about your project is sent anywhere. The only connection is the download of Flutter's public release list, at most once a day.

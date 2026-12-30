@@ -71,7 +71,7 @@ namespace SdkManager
         // ---- Settings ----
 
         /// <summary>The same rules as in packages/flutter_tools/lib/src/base/config.dart.</summary>
-        static string SettingsFile
+        public static string SettingsFile
         {
             get
             {
@@ -79,8 +79,9 @@ namespace SdkManager
                 if (Os.Windows) return Path.Combine(Proc.Environment.TryGetValue("APPDATA", out folder) ? folder : Folders.Roaming, ".flutter_settings");
                 var old = Path.Combine(Os.Home, ".flutter_settings");
                 if (File.Exists(old)) return old;
-                if (!Proc.Environment.TryGetValue("XDG_CONFIG_HOME", out folder)) folder = Environment.GetEnvironmentVariable("XDG_CONFIG_HOME") ?? Path.Combine(Os.Home, ".config");
-                return Path.Combine(folder, "flutter", "settings");
+                // Flutter puts its file directly into this folder, without a folder of its own.
+                if (!Proc.Environment.TryGetValue("XDG_CONFIG_HOME", out folder)) folder = Environment.GetEnvironmentVariable("XDG_CONFIG_HOME") ?? Path.Combine(Os.Home, ".config", "flutter");
+                return Path.Combine(folder, "settings");
             }
         }
 

@@ -214,7 +214,115 @@ static class DoctorTests
         Check("no problem", FlutterChecks.Parse(0, new[] { "│ [√] Java/Gradle/KGP/Android Gradle Plugin: compatible java/gradle/agp/kgp │", "└──┘" }).Status == Status.Compatible);
         Check("a version without this option", FlutterChecks.Parse(64, new[] { "Could not find an option named \"suggestions\"." }).Status == Status.Unknown);
 
+        FixerTests();
+        ProfileTests();
         Console.WriteLine("\n" + passed + " passed, " + failed + " failed");
         return failed;
     }
+
+    static Exception Error(Action run) { try { run(); return null; } catch (Exception e) { return e; } }
+    static Report Look(string root, Machine m = null) { return Doctor.Check(ProjectInfo.Load(root), m ?? Computer()); }
+
+    static void FixerTests()
+    {
+        Console.WriteLine("-- fixes");
+        var fixer = new ProjectFixer(Path.Combine(work, "backups"));
+        var root = Write(Kts("8.7.3", "2.1.0", "8.10.2")); var before = Sums(root);
+        var plan = ProjectFixer.Plan(Look(root));
+        Check("all three versions together", string.Join(", ", plan.Edits.OrderBy(e => e.Item).Select(e => e.Item + " " + e.To)) == "agp 9.3.1, gradle 9.5.0, kotlin 2.4.20", string.Join(", ", plan.Edits));
+        Check("planning changes nothing", before == Sums(root));
+        Check("the difference shows only these lines", plan.Files.Sum(f => f.Diff().Count) == 6 && plan.Files.SelectMany(f => f.Diff()).Any(l => l.StartsWith("+ 3: ") && l.Contains("version \"9.3.1\" apply false")), string.Join("|", plan.Files.SelectMany(f => f.Diff())));
+        Check("a large step is mentioned", plan.Notes.Any(n => n.Contains("8.7.3") && n.Contains("9.3.1")));
+        fixer.Apply(plan);
+        Check("after the fix everything fits", Look(root).Items.All(i => i.Status == Status.Compatible), All(Look(root)));
+        fixer.Undo(root);
+        Check("undo gives the same bytes back", Contents(root) == Contents(Write(Kts("8.7.3", "2.1.0", "8.10.2"))) && fixer.Backups(root).Count == 0);
+        Check("nothing to undo twice", Error(() => fixer.Undo(root)) is UserException);
+
+        var odd = Write(Kts(gradle: "9.4.0")); var file = Os.Join(odd, "android/gradle/wrapper/gradle-wrapper.properties");
+        var bytes = new byte[] { 0xEF, 0xBB, 0xBF }.Concat(Encoding.UTF8.GetBytes("# ملاحظة\r\ndistributionUrl=https\\://services.gradle.org/distributions/gradle-9.4.0-bin.zip\r\nlast=1")).ToArray();
+        File.WriteAllBytes(file, bytes);
+        var p2 = ProjectFixer.Plan(Look(odd)); fixer.Apply(p2);
+        Check("encoding, line ends and the kind of archive stay", Encoding.UTF8.GetString(File.ReadAllBytes(file)) == Encoding.UTF8.GetString(bytes).Replace("9.4.0", "9.5.0"));
+        File.AppendAllText(file, "\r\nmine=1");
+        Check("undo does not overwrite a later edit", Error(() => fixer.Undo(odd)) is UserException && File.ReadAllText(file).Contains("mine=1"));
+        fixer.Undo(odd, true); Check("undo with force", File.ReadAllBytes(file).SequenceEqual(bytes));
+        var stale = ProjectFixer.Plan(Look(odd)); File.AppendAllText(file, "\n#");
+        Check("a file that changed since the preview is not touched", Error(() => fixer.Apply(stale)) is UserException && File.ReadAllText(file).Contains("9.4.0"));
+
+        var sum = Write(With(Kts(gradle: "9.4.0"), "android/gradle/wrapper/gradle-wrapper.properties", "distributionUrl=https\\://services.gradle.org/distributions/gradle-9.4.0-bin.zip\ndistributionSha256Sum=abc\n"));
+        var withSum = ProjectFixer.Plan(Look(sum));
+        Check("a stored checksum is not broken", withSum.Files.Count == 0 && withSum.Notes.Any(n => n.Contains("sha256")));
+        var old = Computer("11.0.20"); old.Flutters = new() { Old() };
+        var groovy = Groovy(); groovy["android/build.gradle"] = groovy["android/build.gradle"].Replace("1.7.10", "2.1.0"); var g = Write(groovy);
+        var gp = ProjectFixer.Plan(Look(g, old));
+        Check("a variable is changed where it is written, with names that Gradle uses", gp.Edits.Any(e => e.Item == "agp" && e.From == "7.2.0" && e.To == "7.3.1") && gp.Edits.Any(e => e.Item == "gradle" && e.To == "7.6.3"), string.Join(", ", gp.Edits));
+        var min = Write(App("android {\n compileSdk = 35\n defaultConfig {\n minSdk = 21\n targetSdk = 36\n }\n}")); var mp = ProjectFixer.Plan(Look(min)); fixer.Apply(mp);
+        Check("minSdk and compileSdk", File.ReadAllText(Os.Join(min, "android/app/build.gradle.kts")) == "android {\n compileSdk = 36\n defaultConfig {\n minSdk = 24\n targetSdk = 36\n }\n}", string.Join(", ", mp.Edits));
+        var twice = Write(With(Kts(), "android/settings.gradle.kts", "plugins { id(\"com.android.application\") version \"8.7.3\"; id(\"com.android.library\") version \"8.7.3\" }\n"));
+        var tp = ProjectFixer.Plan(Look(twice));
+        Check("a line with the value twice is left to the person", !tp.Edits.Any(e => e.Item == "agp") && tp.Notes.Any(n => n.Contains("settings.gradle.kts:1")));
+        Check("nothing to do", ProjectFixer.Plan(Look(Write(Kts()))).Files.Count == 0 && Error(() => fixer.Apply(new FixPlan())) is UserException);
+    }
+    static string Contents(string root) { return string.Join("\n", Directory.GetFiles(root, "*", SearchOption.AllDirectories).OrderBy(f => f, StringComparer.Ordinal).Select(f => Path.GetRelativePath(root, f) + Convert.ToHexString(File.ReadAllBytes(f)))); }
+
+    /// <summary>A pretend Flutter that writes which tools it was given.</summary>
+    static string FakeFlutter(string version)
+    {
+        var root = Path.Combine(work, "tools", "flutter " + version); Directory.CreateDirectory(Path.Combine(root, "bin"));
+        File.WriteAllText(Path.Combine(root, "version"), version);
+        var program = Path.Combine(root, "bin", Os.Script("flutter"));
+        File.WriteAllText(program, Os.Windows ? "@echo off\r\n(echo " + version + "& echo %JAVA_HOME%& type \"%APPDATA%\\.flutter_settings\") > \"%~1\"\r\nping -n 2 127.0.0.1 >nul\r\nexit /b 7\r\n"
+            : "#!/bin/sh\n{ echo " + version + "; echo \"$JAVA_HOME\"; cat \"$XDG_CONFIG_HOME/settings\"; } > \"$1\"\nsleep 1\nexit 7\n");
+        Os.SetMode(program, 0x1ED);
+        Directory.CreateDirectory(Path.Combine(root, "packages", "flutter_tools")); File.WriteAllText(Path.Combine(root, "packages", "flutter_tools", "pubspec.yaml"), "");
+        return root;
+    }
+    static string FakeJdk(string version)
+    {
+        var root = Path.Combine(work, "tools", "jdk-" + version); Directory.CreateDirectory(Path.Combine(root, "bin"));
+        File.WriteAllText(Path.Combine(root, "release"), "JAVA_VERSION=\"" + version + "\"\nIMPLEMENTOR=\"Test\"\n"); File.WriteAllText(Path.Combine(root, "bin", Os.Program("javac")), "");
+        return root;
+    }
+
+    static void ProfileTests()
+    {
+        Console.WriteLine("-- profiles");
+        // The real settings of this account are out of reach.
+        var home = Path.Combine(work, "account"); Directory.CreateDirectory(Path.Combine(home, "dart")); File.WriteAllText(Path.Combine(home, "dart", "pub-tokens.json"), "{}");
+        Environment.SetEnvironmentVariable(Os.Windows ? "APPDATA" : "XDG_CONFIG_HOME", home);
+        var settings = Flutter.SettingsFile;
+        if (!settings.StartsWith(home)) { Console.WriteLine("      skipped: this account has an older settings file of Flutter"); return; }
+        File.WriteAllText(settings, "{\"jdk-dir\": \"/global/jdk\", \"enable-web\": true}");
+        var store = new Profiles(Path.Combine(work, "profiles"));
+        string one = Write(Kts()), two = Write(Kts()), f1 = FakeFlutter("3.50.4"), f2 = FakeFlutter("3.22.0"), j1 = FakeJdk("21.0.5"), j2 = FakeJdk("17.0.9");
+        Check("without a choice nothing is special", store.Get(one).Empty && store.Variables(store.Get(one)).Count == 0);
+        store.Save(new Profile { Project = one, Flutter = f1, Jdk = j1 }); store.Save(new Profile { Project = two + Path.DirectorySeparatorChar, Flutter = f2, Jdk = j2 });
+        Check("each project keeps its own", store.Get(one).Jdk == j1 && store.Get(two).Flutter == f2 && !store.Get(one).Empty);
+        Check("a folder without the tool is refused", Error(() => store.Save(new Profile { Project = one, Jdk = work })) is UserException && Error(() => store.Save(new Profile { Project = one, Flutter = work })) is UserException && store.Get(one).Jdk == j1);
+
+        string globalBefore = File.ReadAllText(settings), javaBefore = Environment.GetEnvironmentVariable("JAVA_HOME"), projectBefore = Sums(one);
+        string out1 = Path.Combine(work, "o1.txt"), out2 = Path.Combine(work, "o2.txt"); int code1 = 0, code2 = 0;
+        var t1 = new System.Threading.Thread(() => code1 = store.Run(store.Get(one), "flutter", new[] { out1 })); var t2 = new System.Threading.Thread(() => code2 = store.Run(store.Get(two), "flutter", new[] { out2 }));
+        t1.Start(); t2.Start(); t1.Join(); t2.Join();
+        string r1 = File.ReadAllText(out1), r2 = File.ReadAllText(out2);
+        Check("two projects run at the same time with their own Flutter", r1.StartsWith("3.50.4") && r2.StartsWith("3.22.0") && code1 == 7 && code2 == 7, r1 + r2);
+        Check("and their own JDK, also in the settings of Flutter", r1.Contains(j1) && r1.Contains(JsonName(j1)) && r2.Contains(JsonName(j2)) && !r1.Contains("/global/jdk") && !r2.Contains(JsonName(j1)), r1);
+        Check("other settings of Flutter are kept", r1.Contains("\"enable-web\": true"));
+        Check("nothing global changed", File.ReadAllText(settings) == globalBefore && Environment.GetEnvironmentVariable("JAVA_HOME") == javaBefore && Sums(one) == projectBefore);
+        var own = store.Variables(store.Get(one))[Os.Windows ? "APPDATA" : "XDG_CONFIG_HOME"];
+        Check("sign-ins to package servers are shared", File.Exists(Path.Combine(own, "dart", "pub-tokens.json")));
+        if (Os.Windows) Check("text that cmd.exe would run is refused", Error(() => store.Run(store.Get(one), "flutter", new[] { "a & calc" })) is UserException && Error(() => store.Run(store.Get(one), "flutter", new[] { "%PATH%" })) is UserException);
+        Check("a program that does not exist", Error(() => store.Run(store.Get(one), "no-such-program", Array.Empty<string>())) is UserException);
+
+        var m = Computer("27.0.1"); Profiles.Apply(store.Get(one), m);
+        var r = Look(one, m);
+        Check("the check looks at the tools of the profile", r.Jdk.Path == j1 && r.Flutter.Root == f1 && Of(r, "jdk").Status == Status.Compatible, All(r));
+        Files.TryDelete(j1); var gone = Computer(); Profiles.Apply(store.Get(one), gone);
+        Expect("a folder that was deleted", Look(one, gone), ("profile", Status.Missing));
+        store.Save(new Profile { Project = one }); Check("clear removes only this project", store.Get(one).Empty && !store.Get(two).Empty && !Directory.Exists(own) && File.Exists(Path.Combine(home, "dart", "pub-tokens.json")));
+        File.WriteAllText(Path.Combine(work, "profiles", "profiles.json"), "{broken");
+        Check("a damaged file is not overwritten", Error(() => store.Save(new Profile { Project = one, Jdk = j2 })) is UserException && File.ReadAllText(Path.Combine(work, "profiles", "profiles.json")) == "{broken");
+    }
+    static string JsonName(string path) { return path.Replace("\\", "\\\\"); }
 }

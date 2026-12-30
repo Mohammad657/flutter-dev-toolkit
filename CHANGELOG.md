@@ -13,7 +13,7 @@ For contributors, not in the installers yet:
 
 - The engines, `authgen` and `authserver` also build on .NET 10, from the same source files. Their output is the same as before
 - `androidsdk`, a new terminal program for the Android SDK: status, list, install, update, uninstall, licenses and JDK
-- `projectdoctor`, a new terminal program that compares a Flutter project with the tools on the computer: Flutter, Dart, Gradle, Android Gradle Plugin, Kotlin, JDK and the Android SDK. It changes nothing. See `docs/project-doctor.md`
+- `projectdoctor`, a new terminal program that compares a Flutter project with the tools on the computer: Flutter, Dart, Gradle, Android Gradle Plugin, Kotlin, JDK and the Android SDK. The check changes nothing. `fix` updates versions in the project files after showing them, `undo` goes back, and a profile gives one project its own Flutter, JDK or Android SDK. See `docs/project-doctor.md`
 - `test-net.ps1` builds and tests them. GitHub runs it on Windows, Linux and macOS
 
 ## 1.0.0 (2026-12-30)

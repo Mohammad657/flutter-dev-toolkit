@@ -119,7 +119,13 @@ namespace ProjectDoctor
             else i.Required = ranges + (fits.Count == 0 || limits.Count == 0 ? "" : fits.Count == 1 ? " (Flutter " + fits[0] + ")" : F(Lang.T(" (إصدارات Flutter المستقرة من {0} إلى {1})"), fits[0], fits[^1]));
 
             FlutterSdk used;
-            if (pin != null)
+            if (m.BrokenProfile.Count > 0) Item("profile", "Environment Profile").Add(Status.Missing, Lang.T("مجلد اختاره Profile لم يعد موجودًا: ") + string.Join(", ", m.BrokenProfile), Lang.T("اختر الأدوات من جديد لهذا المشروع."));
+            if (m.ProfileFlutter != null)
+            {
+                used = m.ProfileFlutter;
+                if (pin != null && !IsPin(used, pin)) i.Add(Status.Warning, F(Lang.T("يثبّت المشروع Flutter {0} عبر FVM، واختار Profile إصدارًا آخر."), pin));
+            }
+            else if (pin != null)
             {
                 used = m.Flutters.FirstOrDefault(f => IsPin(f, pin));
                 if (used == null)
@@ -305,7 +311,7 @@ namespace ProjectDoctor
 
         void CheckSdk()
         {
-            var local = p.LocalSdk?.Value; var exists = local != null && Directory.Exists(local);
+            var local = m.ProfileSdk ? null : p.LocalSdk?.Value; var exists = local != null && Directory.Exists(local);
             var i = Item("android-sdk", "Android SDK"); i.Place = p.LocalSdk?.Place ?? "";
             r.AndroidSdk = exists ? Os.Trim(Path.GetFullPath(local)) : m.AndroidSdk;
             i.Current = r.AndroidSdk ?? "";

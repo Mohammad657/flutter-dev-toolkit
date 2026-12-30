@@ -66,6 +66,12 @@ namespace ProjectDoctor
         /// <summary>The first one is the one that a new terminal starts.</summary>
         public List<FlutterSdk> Flutters = new();
         public string FvmCache = "";
+        /// <summary>The Flutter that the profile of the project chose, or null.</summary>
+        public FlutterSdk ProfileFlutter;
+        /// <summary>The profile chose the Android SDK, and Flutter writes it into local.properties in the next run.</summary>
+        public bool ProfileSdk;
+        /// <summary>Folders of the profile that do not exist any more.</summary>
+        public readonly List<string> BrokenProfile = new();
         public List<JdkInfo> Jdks = new();
         /// <summary>The JDK that Flutter gives to Gradle, and why.</summary>
         public JdkInfo FlutterJdk; public string FlutterJdkSource = "";

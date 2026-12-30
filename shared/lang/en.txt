@@ -2368,3 +2368,41 @@ Flutter يبحث عن Chrome فقط. اختر Brave أو Edge أو أي متصف
 = This only compares versions. It does not promise that the build works.
 لا يذكر pubspec.yaml مكتبة flutter، فهذا مشروع Dart وليس تطبيق Flutter.
 = pubspec.yaml does not name the flutter package, so this is a Dart project and not a Flutter app.
+مجلد اختاره Profile لم يعد موجودًا:
+= A folder that the profile chose does not exist any more:
+اختر الأدوات من جديد لهذا المشروع.
+= Choose the tools for this project again.
+يثبّت المشروع Flutter {0} عبر FVM، واختار Profile إصدارًا آخر.
+= The project pins Flutter {0} with FVM, and the profile chose another version.
+ملف الإعدادات تالف:
+= The settings file is damaged:
+هذا المجلد لا يحتوي Flutter:
+= This folder has no Flutter:
+هذا المجلد لا يحتوي JDK كاملًا:
+= This folder has no complete JDK:
+هذا المجلد لا يحتوي Android SDK:
+= This folder has no Android SDK:
+يستخدم Flutter ملف إعدادات قديمًا لا يمكن فصله لمشروع واحد:
+= Flutter uses an older settings file that cannot be separated for one project:
+هذه القيمة تحتوي رمزًا لا يمكن تمريره إلى ملف .bat بأمان:
+= This value has a character that cannot be given to a .bat file safely:
+لم أجد البرنامج:
+= The program was not found:
+الانتقال من Android Gradle Plugin {0} إلى {1} تغيير كبير، وقد يحتاج تعديلات أخرى في ملفات البناء والإضافات.
+= Going from Android Gradle Plugin {0} to {1} is a large step. The build files and plugins may need other changes too.
+يحفظ المشروع بصمة ملف Gradle، فيجب تغيير الإصدار إلى {0} مع بصمته معًا: {1}
+= The project stores the checksum of the Gradle file, so the version has to change to {0} together with its checksum: {1}
+غيّر الإصدار بنفسك إلى {0} في {1}، لأنه غير مكتوب كنص بسيط.
+= Change the version to {0} in {1} yourself, because it is not written as plain text.
+لا يوجد تغيير يمكن تطبيقه على الملفات.
+= There is nothing to change in the files.
+تغيّر الملف بعد عرض الفرق. أعد الفحص أولًا:
+= The file changed after the differences were shown. Check again first:
+تعذّرت الكتابة، وأُعيدت الملفات كما كانت:
+= Writing failed, and the files are as they were:
+لا يوجد تغيير محفوظ لهذا المشروع.
+= There is no saved change for this project.
+عُدّل الملف بعد الإصلاح، ولن أكتب فوق تعديلك:
+= The file was edited after the fix, and your edit is not overwritten:
+ما يبقى عليك:
+= Left for you:
