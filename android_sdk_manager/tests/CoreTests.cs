@@ -340,7 +340,7 @@ static class CoreTests
     }
 
     /// <summary>A pretend repository with a long list, for testing the window.</summary>
-    static void ServeForever(string portFile)
+    internal static void ServeForever(string portFile)
     {
         Site["small.zip"] = Zip("p", 300, "small"); Site["big.zip"] = Zip("p", 2500, "big"); Site["img.zip"] = Zip("p", 20, "img");
         slow = 25;

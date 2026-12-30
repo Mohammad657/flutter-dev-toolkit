@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <StartupObject>SdkWindowTests</StartupObject>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../common/tests/Harness.cs" />
+    <!-- Its pretend repository is used here too. -->
+    <Compile Include="../../../android_sdk_manager/tests/CoreTests.cs" />
+    <PackageReference Include="Avalonia.Headless" Version="12.2.2" />
+    <ProjectReference Include="../AndroidSdkApp.csproj" />
+  </ItemGroup>
+</Project>

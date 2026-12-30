@@ -1,0 +1,183 @@
+<c:ToolWindow xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:Toolkit" xmlns:u="using:AndroidSdkApp" xmlns:s="using:SdkManager" x:Class="AndroidSdkApp.MainWindow" x:DataType="u:SdkModel"
+        Title="Android SDK Manager for Flutter" Width="1180" Height="800" MinWidth="980" MinHeight="620" WindowStartupLocation="CenterScreen" Background="{DynamicResource Bg}" FontFamily="{StaticResource TextFont}">
+  <Panel>
+    <Grid x:Name="Main" ColumnDefinitions="248,*">
+      <Border Background="{DynamicResource Side}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0"><DockPanel Margin="14,20">
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="12" Margin="8,0,0,22"><Image Source="/sdk.png" Width="38" Height="38" FlowDirection="LeftToRight" RenderOptions.BitmapInterpolationMode="HighQuality"/><StackPanel VerticalAlignment="Center"><TextBlock Text="Android SDK" Classes="h2"/><TextBlock Text="Manager for Flutter" FontSize="12" Foreground="{DynamicResource Text2}"/></StackPanel></StackPanel>
+        <StackPanel DockPanel.Dock="Bottom"><Button x:Name="ThemeButton" Classes="quiet"/><Button x:Name="LanguageButton" Classes="quiet"/></StackPanel>
+        <ListBox x:Name="Nav" Classes="nav" SelectedIndex="{Binding Page}">
+          <ListBoxItem x:Name="NavHome" AutomationProperties.Name="{c:T 'البداية'}"><StackPanel Orientation="Horizontal" Spacing="12"><Path Classes="icon" Data="{StaticResource IconHome}"/><TextBlock Text="{c:T 'البداية'}" VerticalAlignment="Center"/></StackPanel></ListBoxItem>
+          <ListBoxItem x:Name="NavEssentials" AutomationProperties.Name="ANDROID FLUTTER"><StackPanel Orientation="Horizontal" Spacing="12"><Path Classes="icon" Data="{StaticResource IconStar}"/><TextBlock Text="ANDROID FLUTTER" VerticalAlignment="Center"/></StackPanel></ListBoxItem>
+          <ListBoxItem x:Name="NavPackages" AutomationProperties.Name="{c:T 'كل الحزم'}"><StackPanel Orientation="Horizontal" Spacing="12"><Path Classes="icon" Data="{StaticResource IconBox}"/><TextBlock Text="{c:T 'كل الحزم'}" VerticalAlignment="Center"/></StackPanel></ListBoxItem>
+          <ListBoxItem x:Name="NavJdk" AutomationProperties.Name="JDK"><StackPanel Orientation="Horizontal" Spacing="12"><Path Classes="icon" Data="{StaticResource IconCup}"/><TextBlock Text="JDK" VerticalAlignment="Center"/></StackPanel></ListBoxItem>
+          <ListBoxItem x:Name="NavLicenses" AutomationProperties.Name="{c:T 'التراخيص'}"><StackPanel Orientation="Horizontal" Spacing="12"><Path Classes="icon" Data="{StaticResource IconPage}"/><TextBlock Text="{c:T 'التراخيص'}" VerticalAlignment="Center"/></StackPanel></ListBoxItem>
+          <ListBoxItem x:Name="NavFlutter" AutomationProperties.Name="{c:T 'Flutter والمنصات'}"><StackPanel Orientation="Horizontal" Spacing="12"><Path Classes="icon" Data="{StaticResource IconCode}"/><TextBlock Text="{c:T 'Flutter والمنصات'}" VerticalAlignment="Center"/></StackPanel></ListBoxItem>
+          <ListBoxItem x:Name="NavDownloads" AutomationProperties.Name="{c:T 'التنزيلات'}"><StackPanel Orientation="Horizontal" Spacing="12"><Path Classes="icon" Data="{StaticResource IconDown}"/><TextBlock Text="{c:T 'التنزيلات'}" VerticalAlignment="Center"/><Border x:Name="Badge" Classes="pill count" IsVisible="{Binding HasUnfinished}"><TextBlock Text="{Binding Unfinished}"/></Border></StackPanel></ListBoxItem>
+        </ListBox>
+      </DockPanel></Border>
+
+      <Grid Grid.Column="1" RowDefinitions="Auto,Auto,*" Margin="32,26,32,0">
+        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,18">
+          <StackPanel><TextBlock x:Name="PageTitle" Classes="h1" Text="{Binding PageTitle}"/><TextBlock Classes="muted" Text="{Binding PageHint}" Margin="0,3,0,0"/></StackPanel>
+          <Button x:Name="Refresh" Grid.Column="1" VerticalAlignment="Center" Content="{c:T 'تحديث القائمة'}" IsVisible="{Binding HasRefresh}" IsEnabled="{Binding CanRefresh}" Click="OnRefresh"/>
+        </Grid>
+        <Border x:Name="BannerBar" Grid.Row="1" CornerRadius="10" Padding="16,8" Margin="0,0,0,14" Background="{DynamicResource WarnSoft}" IsVisible="{Binding HasBanner}"><Grid ColumnDefinitions="*,Auto"><TextBlock Text="{Binding Banner}" TextWrapping="Wrap" VerticalAlignment="Center"/><Button x:Name="BannerButton" Grid.Column="1" Classes="quiet" Content="{c:T 'إعادة المحاولة'}" IsVisible="{Binding CanRetry}" Click="OnReload"/></Grid></Border>
+
+        <!-- Home -->
+        <ScrollViewer x:Name="PageHome" Grid.Row="2" IsVisible="{Binding OnHome}" Margin="0,0,-18,0"><StackPanel Margin="0,0,18,24">
+          <Border Classes="card"><Grid ColumnDefinitions="*,Auto">
+            <StackPanel VerticalAlignment="Center" Spacing="3"><TextBlock Classes="h2" Text="{c:T 'مجلد Android SDK'}"/><TextBlock x:Name="SdkPath" Classes="mono" HorizontalAlignment="Left" Text="{Binding SdkPath}"/><TextBlock Classes="muted" Text="{Binding SdkInfo}"/><TextBlock Classes="muted warned" Text="{Binding SdkWarning}" IsVisible="{Binding HasSdkWarning}"/></StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="16,0,0,0"><Button x:Name="OpenSdk" Content="{c:T 'فتح المجلد'}" Click="OnOpenSdk"/><Button x:Name="ChangeSdk" Content="{c:T 'تغيير أو إنشاء'}" Click="OnChangeSdk"/></StackPanel>
+          </Grid></Border>
+          <Grid ColumnDefinitions="*,Auto" Margin="2,12,0,10"><TextBlock Classes="h2" Text="{c:T 'تجهيز Android لـ Flutter'}"/><TextBlock x:Name="ReadyText" Grid.Column="1" Classes="muted" Text="{Binding ReadyText}"/></Grid>
+          <ProgressBar Maximum="5" Value="{Binding Ready}" Height="6" Margin="0,0,0,14"/>
+          <ItemsControl x:Name="Steps" ItemsSource="{Binding Steps}"><ItemsControl.ItemTemplate><DataTemplate x:DataType="u:Step">
+            <Border Classes="card step" Classes.next="{Binding Next}" Padding="18,14"><Grid ColumnDefinitions="Auto,*,Auto">
+              <Border Classes="mark" Classes.ok="{Binding Done}"><TextBlock Classes="on" Text="{Binding Mark}" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="SemiBold"/></Border>
+              <StackPanel Grid.Column="1" Margin="16,0" VerticalAlignment="Center" Spacing="3"><TextBlock Classes="h2" Text="{Binding Title}"/><TextBlock Classes="muted" Text="{Binding Detail}"/></StackPanel>
+              <Button Grid.Column="2" VerticalAlignment="Center" Classes.quiet="{Binding Done}" Classes.primary="{Binding Next}" Content="{Binding Action}" AutomationProperties.AutomationId="{Binding Id}" Click="OnStep"/>
+            </Grid></Border>
+          </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+        </StackPanel></ScrollViewer>
+
+        <!-- Essentials -->
+        <DockPanel x:Name="PageEssentials" Grid.Row="2" IsVisible="{Binding OnEssentials}">
+          <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="0,14,0,18"><Grid ColumnDefinitions="*,Auto"><TextBlock x:Name="EssentialsSummary" Text="{Binding EssentialsSummary}" VerticalAlignment="Center" TextWrapping="Wrap"/><Button x:Name="InstallEssentials" Grid.Column="1" Classes="primary" Padding="26,11" Content="{c:T 'تنزيل المحدد'}" IsEnabled="{Binding CanInstallEssentials}" Click="OnInstallEssentials"/></Grid></Border>
+          <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*" Margin="0,0,0,14"><ListBox x:Name="EssentialsMode" Classes="segments" SelectedIndex="{Binding Mode}"><ListBoxItem x:Name="ModeRecommended" Content="{c:T 'الموصى به لـ Flutter'}" IsVisible="{Binding HasRecommended}"/><ListBoxItem x:Name="ModeLatest" Content="{c:T 'أحدث إصدار مستقر'}"/></ListBox><TextBlock Grid.Column="1" Classes="muted" VerticalAlignment="Center" Margin="16,0,0,0" Text="{Binding EssentialsNote}"/></Grid>
+          <ScrollViewer Margin="0,0,-18,0"><ItemsControl x:Name="EssentialList" ItemsSource="{Binding Essentials}" Margin="0,0,18,8"><ItemsControl.ItemTemplate><DataTemplate x:DataType="u:Essential">
+            <Border Classes="card" Padding="0"><StackPanel>
+              <Grid ColumnDefinitions="Auto,*,170,130,Auto" Margin="18,12">
+                <CheckBox IsChecked="{Binding Checked}" IsEnabled="{Binding CanInstall}" VerticalAlignment="Center" AutomationProperties.Name="{Binding Title}" AutomationProperties.AutomationId="{Binding PickId}"/>
+                <StackPanel Grid.Column="1" Margin="10,0" VerticalAlignment="Center" Spacing="2"><StackPanel Orientation="Horizontal" Spacing="8"><TextBlock Classes="h2" Text="{Binding Title}"/><Border Classes="pill tag" IsVisible="{Binding HasTag}"><TextBlock Text="{Binding Tag}"/></Border></StackPanel><TextBlock Classes="muted" Text="{Binding Description}"/></StackPanel>
+                <StackPanel Grid.Column="2" VerticalAlignment="Center"><TextBlock Classes="label" Text="{Binding VersionText}"/><TextBlock Classes="muted" FontSize="12" Text="{Binding VersionNote}"/></StackPanel>
+                <Border Grid.Column="3" Classes="pill" HorizontalAlignment="Left" Classes.ok="{Binding Ok}" Classes.warn="{Binding Warn}"><TextBlock Classes="on" Text="{Binding StateText}"/></Border>
+                <ToggleButton Grid.Column="4" Classes="more" VerticalAlignment="Center" IsChecked="{Binding Expanded}" Content="{c:T 'الإصدارات'}" ToolTip.Tip="{c:T 'إظهار كل الإصدارات'}" AutomationProperties.AutomationId="{Binding MoreId}"/>
+              </Grid>
+              <Border IsVisible="{Binding Expanded}" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Background="{DynamicResource Bg}" CornerRadius="0,0,12,12" Padding="10,6">
+                <ListBox Classes="rows" MaxHeight="232" ItemsSource="{Binding Versions}" SelectedItem="{Binding Chosen}"><ListBox.ItemTemplate><DataTemplate x:DataType="u:VersionOption">
+                  <Grid ColumnDefinitions="*,Auto" Margin="4,2"><StackPanel Orientation="Horizontal" Spacing="8"><TextBlock Text="{Binding Label}" VerticalAlignment="Center"/><Border Classes="pill tag" IsVisible="{Binding HasTag}"><TextBlock Text="{Binding Tag}"/></Border><Border Classes="pill" IsVisible="{Binding Local}" Classes.ok="{Binding Ok}" Classes.warn="{Binding Warn}"><TextBlock Classes="on" Text="{Binding StateText}"/></Border></StackPanel><TextBlock Grid.Column="1" Classes="muted" VerticalAlignment="Center" Text="{Binding SizeText}"/></Grid>
+                </DataTemplate></ListBox.ItemTemplate></ListBox>
+              </Border>
+            </StackPanel></Border>
+          </DataTemplate></ItemsControl.ItemTemplate></ItemsControl></ScrollViewer>
+        </DockPanel>
+
+        <!-- All packages -->
+        <DockPanel x:Name="PagePackages" Grid.Row="2" IsVisible="{Binding OnPackages}">
+          <Border DockPanel.Dock="Bottom" Padding="0,14,0,18"><Grid ColumnDefinitions="*,Auto"><TextBlock x:Name="PackagesSummary" Text="{Binding PackagesSummary}" VerticalAlignment="Center"/><StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8"><Button x:Name="RemovePackages" Classes="danger" Content="{c:T 'حذف المحدد'}" IsEnabled="{Binding CanRemovePackages}" Click="OnRemovePackages"/><Button x:Name="InstallPackages" Classes="primary" Content="{c:T 'تثبيت أو تحديث المحدد'}" IsEnabled="{Binding CanInstallPackages}" Click="OnInstallPackages"/></StackPanel></Grid></Border>
+          <StackPanel DockPanel.Dock="Top" Spacing="10" Margin="0,0,0,12">
+            <Grid ColumnDefinitions="*,170,240" ColumnSpacing="10">
+              <TextBox x:Name="Search" Text="{Binding Search}" PlaceholderText="{c:T 'ابحث بالاسم أو المسار، مثل android-36'}" AutomationProperties.Name="{c:T 'بحث'}"/>
+              <ComboBox x:Name="StateFilter" Grid.Column="1" SelectedIndex="{Binding StateFilter}" AutomationProperties.Name="{c:T 'الحالة'}"><ComboBoxItem Content="{c:T 'كل الحالات'}"/><ComboBoxItem Content="{c:T 'المثبتة'}"/><ComboBoxItem Content="{c:T 'لها تحديث'}"/><ComboBoxItem Content="{c:T 'المتاحة'}"/></ComboBox>
+              <ComboBox x:Name="Engine" Grid.Column="2" SelectedIndex="{Binding Engine}" AutomationProperties.Name="{c:T 'المحرك'}" ToolTip.Tip="{c:T 'المستودع الرسمي مباشرة يعرض تقدم كل ملف ولا يحتاج Java. أداة Google تستخدم Android CLI أو sdkmanager المثبت لديك.'}"><ComboBoxItem Content="{c:T 'المستودع الرسمي مباشرة'}"/><ComboBoxItem Content="{c:T 'أداة Google (CLI)'}"/></ComboBox>
+            </Grid>
+            <Grid ColumnDefinitions="*,Auto"><ListBox x:Name="CategoryFilter" Classes="segments" HorizontalAlignment="Left" SelectedIndex="{Binding CategoryFilter}"><ListBoxItem Content="{c:T 'الكل'}"/><ListBoxItem Content="SDK Platforms"/><ListBoxItem Content="SDK Tools"/><ListBoxItem Content="System Images"/><ListBoxItem Content="{c:T 'إضافات'}"/></ListBox>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="14"><CheckBox x:Name="ShowPreviews" Content="{c:T 'التجريبية'}" IsChecked="{Binding ShowPreviews}"/><CheckBox x:Name="ShowObsolete" Content="{c:T 'القديمة'}" IsChecked="{Binding ShowObsolete}"/></StackPanel></Grid>
+          </StackPanel>
+          <Border Classes="card" Padding="4" Margin="0"><Panel>
+            <ListBox x:Name="Packages" Classes="rows" ItemsSource="{Binding Packages}" AutomationProperties.Name="{c:T 'الحزم'}"><ListBox.ItemTemplate><DataTemplate x:DataType="u:PackageRow">
+              <Grid ColumnDefinitions="Auto,*,180,90,120" Height="46">
+                <CheckBox IsChecked="{Binding Selected}" Focusable="False" VerticalAlignment="Center" AutomationProperties.Name="{Binding Path}" AutomationProperties.AutomationId="{Binding Path}"/>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="6,0,14,0"><StackPanel Orientation="Horizontal" Spacing="8"><TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" MaxWidth="420" ToolTip.Tip="{Binding Name}"/><Border Classes="pill tag" IsVisible="{Binding HasTag}"><TextBlock Text="{Binding Tag}"/></Border></StackPanel><TextBlock Classes="mono" HorizontalAlignment="Left" FontSize="12" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Path}" Text="{Binding Path}"/></StackPanel>
+                <TextBlock Grid.Column="2" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{Binding VersionText}"/><TextBlock Grid.Column="3" Classes="muted" VerticalAlignment="Center" Text="{Binding SizeText}"/>
+                <Border Grid.Column="4" Classes="pill" HorizontalAlignment="Left" Classes.ok="{Binding Ok}" Classes.warn="{Binding Warn}"><TextBlock Classes="on" Text="{Binding StateText}"/></Border>
+              </Grid>
+            </DataTemplate></ListBox.ItemTemplate></ListBox>
+            <TextBlock x:Name="PackagesEmptyText" Classes="muted" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" Text="{Binding PackagesEmpty}" IsVisible="{Binding HasNoPackages}"/>
+          </Panel></Border>
+        </DockPanel>
+
+        <!-- JDK -->
+        <ScrollViewer x:Name="PageJdk" Grid.Row="2" IsVisible="{Binding OnJdk}" Margin="0,0,-18,0"><StackPanel Margin="0,0,18,24">
+          <ItemsControl x:Name="JdkReleases" ItemsSource="{Binding JdkReleases}" Margin="0,0,-12,4"><ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="3"/></ItemsPanelTemplate></ItemsControl.ItemsPanel><ItemsControl.ItemTemplate><DataTemplate x:DataType="u:JdkCard">
+            <Border Classes="card" Margin="0,0,12,10"><DockPanel>
+              <Button DockPanel.Dock="Bottom" Classes="primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="0,12,0,0" Content="{Binding ButtonText}" IsEnabled="{Binding CanDownload}" Click="OnDownloadJdk"/>
+              <StackPanel><StackPanel Orientation="Horizontal" Spacing="8"><TextBlock FontSize="20" FontWeight="SemiBold" Text="{Binding Title}"/><Border Classes="pill tag" IsVisible="{Binding HasTag}"><TextBlock Text="{Binding Tag}"/></Border></StackPanel><TextBlock Classes="muted" Margin="0,2,0,10" Text="{Binding Detail}"/><TextBlock FontSize="13" TextWrapping="Wrap" Text="{Binding Note}"/></StackPanel>
+            </DockPanel></Border>
+          </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+          <TextBlock x:Name="JdkMessage" Classes="muted" Margin="0,0,0,14" Text="{Binding JdkMessage}" IsVisible="{Binding HasJdkMessage}"/>
+          <Border Classes="card" Padding="20,16,20,6"><StackPanel>
+            <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,14"><TextBlock Classes="h2" VerticalAlignment="Center" Text="{c:T 'الموجود على جهازك'}"/><Button x:Name="AddJdk" Grid.Column="1" Content="{c:T 'اختيار مجلد JDK'}" Click="OnAddJdk"/></Grid>
+            <ItemsControl x:Name="Jdks" ItemsSource="{Binding Jdks}"><ItemsControl.ItemTemplate><DataTemplate x:DataType="u:JdkRow"><Border Classes="line"><Grid ColumnDefinitions="*,Auto">
+              <StackPanel VerticalAlignment="Center" Spacing="2"><StackPanel Orientation="Horizontal" Spacing="8"><TextBlock Classes="h2" Text="{Binding Title}"/><Border Classes="pill tag" IsVisible="{Binding Home}"><TextBlock Text="JAVA_HOME"/></Border><Border Classes="pill tag" IsVisible="{Binding Linked}"><TextBlock Text="{c:T 'مرتبط بـ Flutter'}"/></Border></StackPanel><TextBlock Classes="muted" Text="{Binding Vendor}"/><TextBlock Classes="mono" HorizontalAlignment="Left" Text="{Binding Path}"/></StackPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="14,0,0,0"><!-- In a plain text, the underscore would mark a key. --><Button IsVisible="{Binding CanSetHome}" Click="OnJavaHome"><TextBlock Text="{c:T 'ضبط JAVA_HOME'}"/></Button><Button Tag="link" Content="{c:T 'ربط بـ Flutter'}" IsEnabled="{Binding CanLink}" Click="OnLinkJdk"/></StackPanel>
+            </Grid></Border></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+            <TextBlock Classes="muted" Margin="0,0,0,14" IsVisible="{Binding HasNoJdks}" Text="{c:T 'لم أجد أي JDK. نزّل Temurin 21 من الأعلى، أو اختر مجلدًا موجودًا.'}"/>
+          </StackPanel></Border>
+          <Grid ColumnDefinitions="*,Auto"><TextBlock Classes="muted" VerticalAlignment="Center" Text="{Binding JdkRoot}"/><Button x:Name="ChangeJdkRoot" Grid.Column="1" Classes="quiet" Content="{c:T 'تغيير'}" Click="OnChangeJdkRoot"/></Grid>
+        </StackPanel></ScrollViewer>
+
+        <!-- Licenses -->
+        <Grid x:Name="PageLicenses" Grid.Row="2" IsVisible="{Binding OnLicenses}" ColumnDefinitions="280,*" ColumnSpacing="14" Margin="0,0,0,22">
+          <Border Classes="card" Padding="6" Margin="0"><ListBox x:Name="Licenses" Classes="rows" ItemsSource="{Binding Licenses}" SelectedItem="{Binding License}" AutomationProperties.Name="{c:T 'التراخيص'}"><ListBox.ItemTemplate><DataTemplate x:DataType="u:LicenseRow"><Grid ColumnDefinitions="*,Auto" Margin="4,5"><TextBlock FontSize="13" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Id}" Text="{Binding Id}"/><TextBlock Grid.Column="1" Classes="muted" Classes.good="{Binding Accepted}" FontWeight="SemiBold" Text="{Binding Mark}"/></Grid></DataTemplate></ListBox.ItemTemplate></ListBox></Border>
+          <Border Grid.Column="1" Classes="card" Margin="0" IsVisible="{Binding HasLicense}"><DockPanel>
+            <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto" Margin="0,16,0,0"><TextBlock x:Name="LicenseState" Classes="muted" VerticalAlignment="Center" Text="{Binding LicenseState}"/><StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8"><Button x:Name="RejectLicense" Classes="danger" Content="{Binding RejectText}" Click="OnRejectLicense"/><Button x:Name="AcceptLicense" Classes="primary" Content="{c:T 'قرأته وأوافق'}" IsVisible="{Binding CanAccept}" Click="OnAcceptLicense"/></StackPanel></Grid>
+            <TextBlock DockPanel.Dock="Top" Classes="h2" Margin="0,0,0,12" Text="{Binding LicenseTitle}"/>
+            <TextBox x:Name="LicenseText" FlowDirection="LeftToRight" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top" Padding="14,12" Background="{DynamicResource Bg}" Text="{Binding LicenseText, Mode=OneWay}" AutomationProperties.Name="{c:T 'نص الترخيص'}"/>
+          </DockPanel></Border>
+        </Grid>
+
+        <!-- Flutter -->
+        <ScrollViewer x:Name="PageFlutter" Grid.Row="2" IsVisible="{Binding OnFlutter}" Margin="0,0,-18,0"><StackPanel Margin="0,0,18,24">
+          <Border Classes="card"><StackPanel Spacing="16">
+            <Grid ColumnDefinitions="*,Auto"><StackPanel Spacing="4"><TextBlock x:Name="FlutterTitle" Classes="h2" Text="{Binding FlutterTitle}"/><TextBlock Classes="mono" HorizontalAlignment="Left" Text="{Binding FlutterPath}" IsVisible="{Binding HasFlutter}"/><TextBlock Classes="muted" Text="{Binding FlutterMissing}" IsVisible="{Binding NoFlutter}"/></StackPanel><Button x:Name="ChangeFlutter" Grid.Column="1" VerticalAlignment="Center" Margin="14,0,0,0" Content="{Binding ChangeFlutterText}" Click="OnChangeFlutter"/></Grid>
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="14" IsVisible="{Binding HasFlutter}">
+              <Border Classes="cell"><Grid ColumnDefinitions="*,Auto"><StackPanel><TextBlock Classes="label" Text="Android SDK"/><TextBlock x:Name="LinkedSdk" Classes="muted" FontSize="12" Text="{Binding LinkedSdk}"/></StackPanel><Button x:Name="LinkSdk" Grid.Column="1" VerticalAlignment="Center" Margin="10,0,0,0" Content="{Binding LinkSdkText}" IsEnabled="{Binding CanLinkSdk}" Click="OnLinkSdk"/></Grid></Border>
+              <Border Grid.Column="1" Classes="cell"><Grid ColumnDefinitions="*,Auto"><StackPanel><TextBlock Classes="label" Text="JDK"/><TextBlock Classes="muted" FontSize="12" Text="{Binding LinkedJdk}"/></StackPanel><Button x:Name="OpenJdk" Grid.Column="1" VerticalAlignment="Center" Margin="10,0,0,0" Content="{c:T 'صفحة JDK'}" Click="OnOpenJdk"/></Grid></Border>
+            </Grid>
+          </StackPanel></Border>
+          <Border Classes="card" Padding="20,18,10,8" IsVisible="{Binding HasFlutter}"><StackPanel><TextBlock Classes="h2" Text="{c:T 'منصات Flutter'}"/><TextBlock Classes="muted" Margin="0,4,10,14" Text="{c:T 'إيقاف منصة يخفي فحصها من flutter doctor وأجهزتها من القائمة. لا يحذف شيئًا من مشاريعك، ويمكنك إعادتها في أي وقت.'}"/>
+            <ItemsControl x:Name="Platforms" ItemsSource="{Binding Platforms}" IsEnabled="{Binding CanToggle}"><ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="3"/></ItemsPanelTemplate></ItemsControl.ItemsPanel><ItemsControl.ItemTemplate><DataTemplate x:DataType="s:FlutterPlatform">
+              <Border Classes="cell" Margin="0,0,10,10"><Grid ColumnDefinitions="*,Auto"><StackPanel><TextBlock Classes="h2" Text="{Binding Title}"/><TextBlock Classes="muted" FontSize="12" Text="{Binding Description}"/></StackPanel><ToggleSwitch Grid.Column="1" OnContent="" OffContent="" MinWidth="0" VerticalAlignment="Center" IsChecked="{Binding Enabled, Mode=OneTime}" AutomationProperties.Name="{Binding Title}" AutomationProperties.AutomationId="{Binding Title, StringFormat=platform_{0}}" Click="OnPlatform"/></Grid></Border>
+            </DataTemplate></ItemsControl.ItemTemplate></ItemsControl></StackPanel></Border>
+          <Border x:Name="BrowserCard" Classes="card" Padding="20,18,20,8"><StackPanel>
+            <Grid ColumnDefinitions="*,Auto"><TextBlock Classes="h2" VerticalAlignment="Center" Text="{c:T 'متصفح Flutter Web'}"/><StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" IsVisible="{Binding SavesVariables}"><Button x:Name="ResetBrowser" Classes="quiet" Content="{c:T 'إعادة للافتراضي'}" IsEnabled="{Binding CanResetBrowser}" Click="OnResetBrowser"/><Button x:Name="PickBrowser" Content="{c:T 'متصفح آخر'}" Click="OnPickBrowser"/></StackPanel></Grid>
+            <TextBlock Classes="muted" Margin="0,6,0,14" IsVisible="{Binding SavesVariables}" Text="{c:T 'Flutter يبحث عن Chrome فقط. اختر Brave أو Edge أو أي متصفح مبني على Chromium ليعمل بدلًا منه. يُحفظ في CHROME_EXECUTABLE لحسابك فقط.'}"/>
+            <TextBlock Classes="muted" Margin="0,6,0,14" IsVisible="{Binding OtherSystem}" Text="{c:T 'Flutter يبحث عن Chrome فقط. لاستخدام متصفح آخر مبني على Chromium، اكتب مساره في المتغير CHROME_EXECUTABLE داخل ملف إعدادات الطرفية.'}"/>
+            <ItemsControl x:Name="Browsers" ItemsSource="{Binding Browsers}" IsVisible="{Binding SavesVariables}"><ItemsControl.ItemTemplate><DataTemplate x:DataType="u:BrowserRow"><Border Classes="line"><Grid ColumnDefinitions="*,Auto"><StackPanel><TextBlock Classes="h2" Text="{Binding Name}"/><TextBlock Classes="mono" HorizontalAlignment="Left" Text="{Binding Path}"/></StackPanel><Button Grid.Column="1" VerticalAlignment="Center" Content="{c:T 'استخدام'}" IsVisible="{Binding Other}" AutomationProperties.Name="{Binding Name}" Click="OnUseBrowser"/><Border Grid.Column="1" Classes="pill ok" IsVisible="{Binding Active}"><TextBlock Classes="on" Text="{c:T 'المستخدم مع Flutter'}"/></Border></Grid></Border></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+          </StackPanel></Border>
+          <Border Classes="card" Padding="20,18,20,10" IsVisible="{Binding HasFlutter}"><StackPanel>
+            <Grid ColumnDefinitions="*,Auto"><StackPanel><TextBlock Classes="h2" Text="{c:T 'فحص البيئة'}"/><TextBlock x:Name="DoctorState" Classes="muted" Margin="0,4,14,0" Text="{Binding DoctorState}"/></StackPanel><Button x:Name="RunDoctor" Grid.Column="1" Classes="primary" VerticalAlignment="Center" Content="{c:T 'تشغيل flutter doctor -v'}" IsEnabled="{Binding CanRunDoctor}" Click="OnRunDoctor"/></Grid>
+            <ProgressBar IsIndeterminate="{Binding Checking}" IsVisible="{Binding Checking}" Height="4" Margin="0,16,0,8"/>
+            <ItemsControl x:Name="Doctor" ItemsSource="{Binding Doctor}" Margin="0,14,0,0"><ItemsControl.ItemTemplate><DataTemplate x:DataType="u:DoctorRow"><Border Classes="line"><Grid ColumnDefinitions="30,*,Auto">
+              <Border Classes="flag" Classes.ok="{Binding Ok}" Classes.warn="{Binding Warn}" Classes.bad="{Binding Bad}"><TextBlock Classes="on" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" Text="{Binding Mark}"/></Border>
+              <StackPanel Grid.Column="1" Spacing="4"><TextBlock Classes="label" FlowDirection="LeftToRight" HorizontalAlignment="Left" TextWrapping="Wrap" Text="{Binding Title}"/><TextBlock Classes="mono" HorizontalAlignment="Left" Text="{Binding Details}" IsVisible="{Binding HasDetails}"/></StackPanel>
+              <Button Grid.Column="2" Margin="14,0,0,0" VerticalAlignment="Top" Content="{Binding FixText}" IsVisible="{Binding HasFix}" AutomationProperties.AutomationId="{Binding Fix, StringFormat=fix_{0}}" Click="OnFixDoctor"/>
+            </Grid></Border></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+            <StackPanel IsVisible="{Binding HasDoctorLog}"><CheckBox x:Name="ShowRaw" Content="{c:T 'إظهار المخرجات الكاملة'}" IsChecked="{Binding ShowRaw}" Margin="0,8"/><TextBox x:Name="DoctorLog" Classes="log" Height="260" Margin="0,0,0,10" IsReadOnly="True" AcceptsReturn="True" Text="{Binding DoctorLog, Mode=OneWay}" IsVisible="{Binding ShowRaw}"/></StackPanel>
+          </StackPanel></Border>
+        </StackPanel></ScrollViewer>
+
+        <!-- Downloads -->
+        <DockPanel x:Name="PageDownloads" Grid.Row="2" IsVisible="{Binding OnDownloads}">
+          <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,14"><TextBlock x:Name="JobsSummary" VerticalAlignment="Center" Text="{Binding JobsSummary}"/><StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8"><Button x:Name="ClearJobs" Content="{c:T 'مسح المنتهية'}" IsEnabled="{Binding HasFinished}" Click="OnClearJobs"/><Button x:Name="CancelJobs" Classes="danger" Content="{c:T 'إلغاء الكل'}" IsEnabled="{Binding HasUnfinished}" Click="OnCancelJobs"/></StackPanel></Grid>
+          <Panel>
+            <ScrollViewer Margin="0,0,-18,0"><ItemsControl x:Name="Jobs" ItemsSource="{Binding Jobs}" Margin="0,0,18,20"><ItemsControl.ItemTemplate><DataTemplate x:DataType="u:JobRow"><Border Classes="card" Padding="18,14"><Grid ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="6"><Grid ColumnDefinitions="*,Auto"><TextBlock Classes="h2" TextTrimming="CharacterEllipsis" Text="{Binding Title}"/><TextBlock Grid.Column="1" Classes="state" Classes.fine="{Binding Ok}" Classes.failed="{Binding Bad}" Text="{Binding StateText}"/></Grid><TextBlock Classes="mono" HorizontalAlignment="Left" Text="{Binding FileName}"/><ProgressBar Height="6" Value="{Binding BarValue}" IsIndeterminate="{Binding Indeterminate}" IsVisible="{Binding HasBar}"/><TextBlock Classes="muted" Text="{Binding Detail}" IsVisible="{Binding HasDetail}"/></StackPanel>
+              <Panel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center"><Button Content="{c:T 'إلغاء'}" IsVisible="{Binding CanStop}" Click="OnCancelJob"/><Button Classes="primary" Content="{c:T 'إعادة المحاولة'}" IsVisible="{Binding CanRetry}" AutomationProperties.AutomationId="{Binding RetryId}" Click="OnRetryJob"/></Panel>
+            </Grid></Border></DataTemplate></ItemsControl.ItemTemplate></ItemsControl></ScrollViewer>
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="4" IsVisible="{Binding HasNoJobs}"><TextBlock Classes="h2" HorizontalAlignment="Center" Text="{c:T 'لا توجد تنزيلات'}"/><TextBlock Classes="muted" Text="{c:T 'اختر ما تحتاجه من صفحة ANDROID FLUTTER.'}"/></StackPanel>
+          </Panel>
+        </DockPanel>
+      </Grid>
+      <Border x:Name="ToastBar" Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="24,0,24,86" MaxWidth="620" CornerRadius="10" Background="{DynamicResource Text}" Padding="20,12" IsHitTestVisible="False" IsVisible="{Binding HasToast}"><TextBlock x:Name="ToastText" Foreground="{DynamicResource Bg}" TextWrapping="Wrap" Text="{Binding Toast}"/></Border>
+    </Grid>
+
+    <c:Questions x:Name="Questions"/>
+  </Panel>
+  <c:ToolWindow.Styles>
+    <Style Selector="Border.tag"><Setter Property="Background" Value="{DynamicResource AccentSoft}"/></Style><Style Selector="Border.tag TextBlock"><Setter Property="Foreground" Value="{DynamicResource Accent}"/></Style>
+    <Style Selector="Border.count"><Setter Property="Background" Value="{DynamicResource Accent}"/><Setter Property="Padding" Value="7,0,7,1"/></Style><Style Selector="ListBox.nav ListBoxItem Border.count TextBlock"><Setter Property="Foreground" Value="{DynamicResource OnAccent}"/><Setter Property="FontSize" Value="12"/></Style>
+    <Style Selector="Border.step.next"><Setter Property="BorderBrush" Value="{DynamicResource Accent}"/></Style>
+    <Style Selector="Border.mark"><Setter Property="Width" Value="34"/><Setter Property="Height" Value="34"/><Setter Property="CornerRadius" Value="17"/><Setter Property="Background" Value="{DynamicResource Sunken}"/></Style><Style Selector="Border.mark.ok"><Setter Property="Background" Value="{DynamicResource OkSoft}"/></Style>
+    <Style Selector="Border.flag"><Setter Property="Width" Value="20"/><Setter Property="Height" Value="20"/><Setter Property="CornerRadius" Value="10"/><Setter Property="HorizontalAlignment" Value="Left"/><Setter Property="VerticalAlignment" Value="Top"/></Style>
+    <Style Selector="Border.line"><Setter Property="BorderBrush" Value="{DynamicResource Line}"/><Setter Property="BorderThickness" Value="0,1,0,0"/><Setter Property="Padding" Value="0,12"/></Style>
+    <Style Selector="Border.cell"><Setter Property="BorderBrush" Value="{DynamicResource Line}"/><Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="10"/><Setter Property="Padding" Value="16,12"/></Style>
+    <Style Selector="TextBlock.muted.warned"><Setter Property="Foreground" Value="{DynamicResource Warn}"/></Style><Style Selector="TextBlock.state"><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Foreground" Value="{DynamicResource Text2}"/></Style>
+    <Style Selector="TextBlock.state.fine"><Setter Property="Foreground" Value="{DynamicResource Ok}"/></Style><Style Selector="TextBlock.state.failed"><Setter Property="Foreground" Value="{DynamicResource Bad}"/></Style>
+    <Style Selector="ListBox.rows"><Setter Property="Background" Value="Transparent"/></Style><Style Selector="ListBox.rows ListBoxItem"><Setter Property="CornerRadius" Value="8"/><Setter Property="Padding" Value="10,4"/></Style>
+    <Style Selector="ListBox.rows ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource AccentSoft}"/></Style><Style Selector="ListBox.rows ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource Hover}"/></Style>
+    <Style Selector="ToggleButton.more"><Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="{DynamicResource Accent}"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="CornerRadius" Value="8"/><Setter Property="Padding" Value="12,7"/><Setter Property="FontSize" Value="13"/></Style>
+    <Style Selector="ToggleButton.more:checked /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource AccentSoft}"/><Setter Property="Foreground" Value="{DynamicResource Accent}"/></Style>
+  </c:ToolWindow.Styles>
+</c:ToolWindow>

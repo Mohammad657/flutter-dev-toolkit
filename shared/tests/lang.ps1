@@ -11,7 +11,7 @@ foreach ($line in [IO.File]::ReadAllLines("$root\shared\lang\en.txt")) {
     elseif ($line -and $line[0] -ne '#') { if ($key) { $bad++; "FAIL  no English line after: $key" }; $key = $line }
 }
 $used = New-Object 'Collections.Generic.List[string]'
-$files = Get-ChildItem "$root\shared\src", "$root\flutter_auth_gen\src", "$root\android_sdk_manager\src", "$root\core", "$root\core\doctor", "$root\cli\androidsdk", "$root\cli\projectdoctor", "$root\ui\common", "$root\ui\doctor", "$root\ui\servers", "$root\ui\generator" -File
+$files = Get-ChildItem "$root\shared\src", "$root\flutter_auth_gen\src", "$root\android_sdk_manager\src", "$root\core", "$root\core\doctor", "$root\cli\androidsdk", "$root\cli\projectdoctor", "$root\ui\common", "$root\ui\doctor", "$root\ui\servers", "$root\ui\generator", "$root\ui\sdk" -File
 foreach ($f in $files | Where-Object Extension -eq '.cs') {
     $n = 0
     foreach ($line in [IO.File]::ReadAllLines($f.FullName)) {

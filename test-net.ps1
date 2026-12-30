@@ -85,7 +85,7 @@ try {
     Step 'Build' { & $Dotnet build "$root/FlutterDevToolkit.slnx" -c Release -v q }
     if ($failed) { throw 'The build failed.' }
     # The long tests run beside each other. The macOS computers of GitHub are small and stopped answering with all of them at once, so there only one does.
-    $windowTests = 'DoctorWindowTests', 'ServersWindowTests', 'GeneratorWindowTests'
+    $windowTests = 'DoctorWindowTests', 'ServersWindowTests', 'GeneratorWindowTests', 'SdkWindowTests'
     $beside = [ordered]@{}
     foreach ($name in @('CoreTests') + $(if (-not $IsMacOS) { $windowTests })) {
         $beside[$name] = Start-Process (Program $name) -ArgumentList "`"$work/$name`"" -PassThru -NoNewWindow -RedirectStandardOutput "$work/$name.log" -RedirectStandardError "$work/$name.err"

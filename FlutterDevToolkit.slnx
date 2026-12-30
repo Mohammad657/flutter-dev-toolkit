@@ -11,6 +11,8 @@
   <Project Path="ui/servers/tests/ServersWindowTests.csproj" />
   <Project Path="ui/generator/AuthGeneratorApp.csproj" />
   <Project Path="ui/generator/tests/GeneratorWindowTests.csproj" />
+  <Project Path="ui/sdk/AndroidSdkApp.csproj" />
+  <Project Path="ui/sdk/tests/SdkWindowTests.csproj" />
   <Project Path="core/tests/CoreTests.csproj" />
   <Project Path="core/tests/doctor/DoctorTests.csproj" />
   <Project Path="core/tests/json/JsonCases.csproj" />

@@ -74,6 +74,9 @@
     <Style Selector="TextBlock.field"><Setter Property="Margin" Value="0,0,0,6"/></Style>
     <Style Selector="TextBlock.check"><Setter Property="FontSize" Value="12.5"/></Style><Style Selector="TextBlock.status"><Setter Property="Foreground" Value="{DynamicResource Ok}"/></Style>
     <Style Selector="TextBlock.good"><Setter Property="Foreground" Value="{DynamicResource Ok}"/></Style><Style Selector="TextBlock.check.wrong"><Setter Property="Foreground" Value="{DynamicResource Warn}"/></Style><Style Selector="TextBlock.muted.wrong"><Setter Property="Foreground" Value="{DynamicResource Bad}"/></Style><Style Selector="TextBlock.status.wrong"><Setter Property="Foreground" Value="{DynamicResource Bad}"/></Style>
+    <Style Selector="ProgressBar"><Setter Property="Foreground" Value="{DynamicResource Accent}"/><Setter Property="Background" Value="{DynamicResource Sunken}"/></Style>
+    <Style Selector="ToggleSwitch:checked /template/ Border#SwitchKnobBounds"><Setter Property="Background" Value="{DynamicResource Accent}"/><Setter Property="BorderBrush" Value="{DynamicResource Accent}"/></Style>
+    <Style Selector="ToggleSwitch:checked:pointerover /template/ Border#SwitchKnobBounds"><Setter Property="Background" Value="{DynamicResource Accent}"/></Style>
     <!-- Two or more pages next to each other -->
     <Style Selector="ListBox.segments"><Setter Property="Background" Value="{DynamicResource Sunken}"/><Setter Property="CornerRadius" Value="9"/><Setter Property="Padding" Value="3"/><Setter Property="ItemsPanel"><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></Setter></Style>
     <Style Selector="ListBox.segments ListBoxItem"><Setter Property="CornerRadius" Value="7"/><Setter Property="Padding" Value="16,7"/><Setter Property="FontSize" Value="13"/><Setter Property="Foreground" Value="{DynamicResource Text2}"/><Setter Property="Cursor" Value="Hand"/></Style>

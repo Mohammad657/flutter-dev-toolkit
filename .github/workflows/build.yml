@@ -50,12 +50,20 @@ jobs:
       - name: Build and test
         shell: pwsh
         run: ./test-net.ps1 -Repeat 2
+      - name: Package
+        shell: pwsh
+        # The windows need a screen, and Linux gets a pretend one.
+        run: ${{ runner.os == 'Linux' && 'xvfb-run -a pwsh ./package.ps1 -Test' || './package.ps1 -Test' }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package-${{ runner.os }}
+          path: dist
   # The macOS computers of GitHub sometimes stop answering in the middle of a job, also with the network tests of other projects:
   # https://github.com/actions/runner-images/issues/13452. Then a second computer tries. A real error fails on both.
   macos:
     name: Terminal programs (macOS)
     runs-on: macos-latest
-    timeout-minutes: 8
+    timeout-minutes: 12
     continue-on-error: true
     outputs:
       passed: ${{ steps.test.outputs.passed }}
@@ -71,12 +79,20 @@ jobs:
           ./test-net.ps1
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           'passed=yes' >> $env:GITHUB_OUTPUT
+      - name: Package
+        shell: pwsh
+        run: ./package.ps1 -Test
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package-macOS
+          path: dist
+          overwrite: true
   macos-again:
     name: Terminal programs (macOS, second computer)
     needs: macos
     if: always() && needs.macos.outputs.passed != 'yes'
     runs-on: macos-latest
-    timeout-minutes: 8
+    timeout-minutes: 12
     continue-on-error: true
     outputs:
       passed: ${{ steps.test.outputs.passed }}
@@ -92,6 +108,14 @@ jobs:
           ./test-net.ps1
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           'passed=yes' >> $env:GITHUB_OUTPUT
+      - name: Package
+        shell: pwsh
+        run: ./package.ps1 -Test
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package-macOS
+          path: dist
+          overwrite: true
   macos-result:
     name: macOS result
     needs: [macos, macos-again]

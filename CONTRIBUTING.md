@@ -25,6 +25,10 @@ The windows in `ui` use [Avalonia](https://avaloniaui.net), and the first build 
 
 On Linux and macOS, use `pwsh test-net.ps1`. GitHub runs the same tests on all three systems. They do not create a project with a real Flutter or install real Android packages there, and there is no release for these systems yet. The programs are written to `artifacts/bin`. Run `androidsdk help` to see its commands.
 
+`package.ps1 -Test` makes one archive for the system it runs on, in `dist`, then unpacks it and starts every program and window for a moment. Give programs different names also when upper and lower case do not count, because Windows and macOS see them as the same file.
+
+To build real apps from the window of Project Doctor, each with its own JDK, run `DoctorWindowTests <work folder> --real <project> <JDK> [<project> <JDK>]`. It needs Flutter and the Android SDK, and Gradle may download files.
+
 ## Find your way around
 
 | Folder | Contents |
@@ -36,7 +40,7 @@ On Linux and macOS, use `pwsh test-net.ps1`. GitHub runs the same tests on all t
 | `shared` | Theme, icons, installer and build functions |
 | `shared/src/Os.cs` | Everything that is different between Windows, Linux and macOS |
 | `core`, `cli` | The .NET 10 projects. They use the source files of the tools |
-| `ui` | The windows for every system: `doctor` for Project Doctor, `servers` for Auth Test Servers and `generator` for Flutter Auth Generator, with the shared look in `common`. The `tests` folders use them without a screen. Texts are written as `{c:T 'Arabic text'}` |
+| `ui` | The windows for every system: `doctor` for Project Doctor, `servers` for Auth Test Servers, `generator` for Flutter Auth Generator and `sdk` for Android SDK Manager, with the shared look in `common`. The `tests` folders use them without a screen. Texts are written as `{c:T 'Arabic text'}` |
 | `core/doctor` | Project Doctor. `versions.txt` has the official version tables with their source and date |
 | `shared/lang` | The English texts. The code has the Arabic ones |
 | `docs`, `examples` | Guides, and files for the command line tools |

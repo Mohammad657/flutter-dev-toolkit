@@ -2528,3 +2528,11 @@ Flutter يبحث عن Chrome فقط. اختر Brave أو Edge أو أي متصف
 
 قد يسألك جدار الحماية عن السماح. فعّله على شبكتك الخاصة فقط. المحاكي لا يحتاجه.
 = The firewall may ask for permission. Use this only on your own network. The emulator does not need it.
+
+# Android SDK Manager for every system
+الإصدارات
+= Versions
+Flutter يبحث عن Chrome فقط. لاستخدام متصفح آخر مبني على Chromium، اكتب مساره في المتغير CHROME_EXECUTABLE داخل ملف إعدادات الطرفية.
+= Flutter looks only for Chrome. To use another browser made from Chromium, write its path in the variable CHROME_EXECUTABLE in the settings file of your terminal.
+تحديث القائمة
+= Refresh
