@@ -13,7 +13,7 @@ For contributors, not in the installers yet:
 
 - The engines, `authgen` and `authserver` also build on .NET 10, from the same source files. Their output is the same as before
 - `androidsdk`, a new terminal program for the Android SDK: status, list, install, update, uninstall, licenses and JDK
-- `test-net.ps1` builds and tests them. The code is prepared for Linux and macOS, but it has only been run on Windows so far
+- `test-net.ps1` builds and tests them. GitHub runs it on Windows, Linux and macOS
 
 ## 1.0.0 (2026-12-30)
 

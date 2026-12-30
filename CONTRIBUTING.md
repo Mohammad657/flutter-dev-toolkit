@@ -21,7 +21,7 @@ The same engines also build on .NET 10, as `authgen`, `authserver` and `androids
 powershell -ExecutionPolicy Bypass -File test-net.ps1
 ```
 
-On Linux and macOS, use `pwsh test-net.ps1`. These systems are not supported yet: the code is prepared for them, but the tests have only passed on Windows. The programs are written to `artifacts/bin`. Run `androidsdk help` to see its commands.
+On Linux and macOS, use `pwsh test-net.ps1`. GitHub runs the same tests on all three systems. They do not create a project with a real Flutter or install real Android packages there, and there is no release for these systems yet. The programs are written to `artifacts/bin`. Run `androidsdk help` to see its commands.
 
 ## Find your way around
 
