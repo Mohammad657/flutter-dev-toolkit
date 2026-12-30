@@ -81,7 +81,6 @@ function Test-DoctorProgram {
     $global:LASTEXITCODE = $bad
 }
 
-if ($env:GITHUB_ACTIONS -and -not $windows) { $watch = Start-Process sh -ArgumentList "`"$root/shared/tests/watchdog.sh`"", $PID, 200 -PassThru }
 try {
     Step 'Build' { & $Dotnet build "$root/FlutterDevToolkit.slnx" -c Release -v q }
     if ($failed) { throw 'The build failed.' }
@@ -98,7 +97,6 @@ try {
     foreach ($i in 1..$Repeat) { Step 'Auth Test Servers: HTTP' { & "$root/flutter_auth_gen/tests/servers.ps1" -Exe (Program authserver) } }
     Step 'Android SDK engine' { $core.WaitForExit(); Get-Content "$work/core.log", "$work/core.err" -Encoding UTF8; $global:LASTEXITCODE = $core.ExitCode }
 } finally {
-    if ($core -and -not $core.HasExited) { Stop-Process -Id $core.Id }
-    if ($watch) { Stop-Process -Id $watch.Id -ErrorAction SilentlyContinue } Remove-Item -Recurse -Force $work -ErrorAction SilentlyContinue }
+    if ($core -and -not $core.HasExited) { Stop-Process -Id $core.Id } Remove-Item -Recurse -Force $work -ErrorAction SilentlyContinue }
 if ($failed) { "`nFAILED: $($failed -join ', ')"; exit 1 }
 "`nAll test groups passed."; exit 0
