@@ -1,0 +1,260 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+using FlutterAuthGen;
+using Toolkit;
+
+namespace AuthGeneratorApp
+{
+    /// <summary>Lines of a running program, shown a few times a second.</summary>
+    public class LogText : Notify
+    {
+        readonly StringBuilder all = new(); readonly GeneratorModel model; string text = "";
+        public LogText(GeneratorModel model) { this.model = model; }
+        public string Text { get => text; private set => Set(ref text, value); }
+        bool waiting;
+        public void Clear() { lock (all) all.Clear(); Text = ""; }
+        public void Add(string line)
+        {
+            lock (all) { all.Append(line).Append('\n'); if (waiting) return; waiting = true; }
+            Task.Delay(100).ContinueWith(_ => model.OnWindow(Show));
+        }
+        public void Show() { string s; lock (all) { waiting = false; s = all.ToString(); } Text = s; }
+    }
+
+    /// <summary>Everything the window of the generator does.</summary>
+    public class GeneratorModel : Notify
+    {
+        public Action<Action> OnWindow = a => a();
+        public Func<string, Task<string>> PickFolder = _ => Task.FromResult<string>(null); public Func<Task<string>> PickFlutter = () => Task.FromResult<string>(null);
+        public Func<string, Task> OpenFolder = _ => Task.CompletedTask;
+        public FeatureModel Feature { get; } public LogText Log { get; }
+        Runner runner; string lastRoot = "";
+
+        public GeneratorModel(string settings = null, string flutter = null)
+        {
+            Log = new LogText(this);
+            outputDir = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments); flutterPath = flutter ?? Generator.FindFlutter(); found = flutterPath.Length > 0;
+            language = Lang.Arabic ? 0 : 1;
+            SignInRequest.Text = "{\n  \"email\": \"user@example.com\",\n  \"password\": \"secret\"\n}";
+            Feature = new FeatureModel(this, Path.Combine(settings ?? Path.Combine(Os.Config, "FlutterAuthGen"), "project.txt"));
+        }
+
+        // ---- Pages ----
+
+        int page;
+        public int Page
+        {
+            get => page;
+            set
+            {
+                if (value < 0 || value > 5 || !Set(ref page, value)) return;
+                ShowStatus("", true); ShowPage();
+                if (OnCreate) Analyze();
+                Feature.SetShown(OnFeature);
+            }
+        }
+        void ShowPage() { Raise(nameof(PageTitle), nameof(PageHint), nameof(OnProject), nameof(OnSignIn), nameof(OnSignUp), nameof(OnToken), nameof(OnCreate), nameof(OnFeature), nameof(CanNext), nameof(CanBack)); }
+        /// <summary>After a change of the language.</summary>
+        public void Translate() { ShowStatus("", true); ShowPage(); Raise(nameof(TokenHint), nameof(FlutterHint)); if (OnCreate) Analyze(); Feature.Translate(); }
+        public string PageTitle => page switch { 0 => Lang.T("المشروع"), 1 => Lang.T("تسجيل الدخول"), 2 => Lang.T("إنشاء حساب"), 3 => Lang.T("التوكن والجلسة"), 4 => Lang.T("المراجعة والإنشاء"), _ => Lang.T("إضافة ميزة أو API") };
+        public string PageHint => page switch
+        {
+            0 => Lang.T("اسم المشروع ومكانه والمنصات التي تحتاجها."), 1 => Lang.T("الصق مثالًا من الطلب والرد، والأداة تبني الصفحة وطبقات الكود منهما."), 2 => Lang.T("صفحة اختيارية لتسجيل مستخدم جديد."),
+            3 => Lang.T("كيف تبقى الجلسة، وماذا يحدث عند انتهاء التوكن."), 4 => Lang.T("راجع ما اكتشفته الأداة ثم أنشئ المشروع."), _ => Lang.T("أضف إلى مشروع أنشأته الأداة: الصق مثال الرد، وتُكتب كل طبقات الـ Clean Architecture.")
+        };
+        public bool OnProject => page == 0; public bool OnSignIn => page == 1; public bool OnSignUp => page == 2; public bool OnToken => page == 3; public bool OnCreate => page == 4; public bool OnFeature => page == 5;
+        public bool CanNext => page < 4; public bool CanBack => page is > 0 and < 5;
+        public void Next() { Page++; } public void Back() { Page--; }
+
+        string status = ""; bool statusOk = true, busy;
+        public string Status { get => status; private set => Set(ref status, value); }
+        public bool StatusOk { get => statusOk; private set { if (Set(ref statusOk, value)) Raise(nameof(StatusBad)); } } public bool StatusBad => !statusOk;
+        internal void ShowStatus(string text, bool ok) { Status = text; StatusOk = ok; }
+        /// <summary>One of the two pages works with files.</summary>
+        public bool Busy { get => busy; internal set { if (Set(ref busy, value)) Raise(nameof(Idle), nameof(Creating), nameof(CanOpen)); } } public bool Idle => !busy;
+        public bool Creating => busy && runner != null; public bool CanOpen => !busy && lastRoot.Length > 0 && Directory.Exists(lastRoot);
+
+        // ---- Fields ----
+
+        string projectName = "my_app", org = "com.example", baseUrl = "https://", outputDir, flutterPath, signInPath = "auth/login", signUpPath = "auth/register", refreshPath = "", logoutPath = "", accessPath = "", refreshTokenPath = "", userPath = "", summary = "";
+        bool android = true, ios = true, web, windows, signInForm, signUp, signUpForm, fixPaths, found; int language, tokenMode;
+        public string ProjectName { get => projectName; set => Set(ref projectName, value); } public string Org { get => org; set => Set(ref org, value); } public string BaseUrl { get => baseUrl; set => Set(ref baseUrl, value); }
+        public string OutputDir { get => outputDir; set => Set(ref outputDir, value); } public string FlutterPath { get => flutterPath; set => Set(ref flutterPath, value); }
+        public string FlutterHint => found ? Lang.T("عُثر على Flutter تلقائيًا.") : Lang.T("لم أجد Flutter على الجهاز. ثبّته مع Git ثم اختر flutter.bat من مجلد bin. المعاينة تعمل بدونه.").Replace("flutter.bat", Os.Script("flutter"));
+        public string FlutterExample => Os.Windows ? @"...\flutter\bin\flutter.bat" : ".../flutter/bin/flutter";
+        public bool Android { get => android; set => Set(ref android, value); } public bool Ios { get => ios; set => Set(ref ios, value); } public bool Web { get => web; set => Set(ref web, value); } public bool Windows { get => windows; set => Set(ref windows, value); }
+        public int AppLanguage { get => language; set { if (value >= 0) Set(ref language, value); } }
+        public string SignInPath { get => signInPath; set => Set(ref signInPath, value); } public JsonText SignInRequest { get; } = new(); public JsonText SignInResponse { get; } = new(); public bool SignInForm { get => signInForm; set => Set(ref signInForm, value); }
+        public bool SignUpEnabled { get => signUp; set => Set(ref signUp, value); } public string SignUpPath { get => signUpPath; set => Set(ref signUpPath, value); } public JsonText SignUpRequest { get; } = new(); public JsonText SignUpResponse { get; } = new(); public bool SignUpForm { get => signUpForm; set => Set(ref signUpForm, value); }
+        public int TokenMode { get => tokenMode; set { if (value >= 0 && Set(ref tokenMode, value)) Raise(nameof(TokenHint), nameof(HasRefresh)); } }
+        public bool HasRefresh => tokenMode != 2;
+        public string TokenHint => tokenMode switch { 0 => Lang.T("تتحدد من بياناتك: إذا كتبت مسار التحديث تُحدَّث الجلسة، وإلا فالتوكن ثابت."), 1 => Lang.T("عند انتهاء التوكن يطلب التطبيق توكنًا جديدًا ثم يعيد الطلب."), _ => Lang.T("لا يوجد تحديث. رد 401 يخرج المستخدم.") };
+        public string RefreshPath { get => refreshPath; set => Set(ref refreshPath, value); } public JsonText RefreshRequest { get; } = new(); public JsonText RefreshResponse { get; } = new(); public string LogoutPath { get => logoutPath; set => Set(ref logoutPath, value); }
+        public bool FixPaths { get => fixPaths; set => Set(ref fixPaths, value); } public string AccessTokenPath { get => accessPath; set => Set(ref accessPath, value); } public string RefreshTokenPath { get => refreshTokenPath; set => Set(ref refreshTokenPath, value); } public string UserPath { get => userPath; set => Set(ref userPath, value); }
+        public string Summary { get => summary; private set => Set(ref summary, value); }
+
+        internal static string Trim(string s) { return (s ?? "").Trim(); }
+
+        GenConfig Read()
+        {
+            var platforms = new[] { (Android, "android"), (Ios, "ios"), (Web, "web"), (Windows, "windows") }.Where(p => p.Item1).Select(p => p.Item2);
+            return new GenConfig
+            {
+                ProjectName = Trim(ProjectName), Org = Trim(Org), OutputDir = Trim(OutputDir), FlutterPath = Trim(FlutterPath), BaseUrl = Trim(BaseUrl), Platforms = string.Join(",", platforms), Language = AppLanguage == 0 ? "ar" : "en",
+                SignInPath = Trim(SignInPath), SignInRequest = SignInRequest.Text.Trim(), SignInResponse = SignInResponse.Text.Trim(), SignInForm = SignInForm,
+                SignUpEnabled = SignUpEnabled, SignUpPath = Trim(SignUpPath), SignUpRequest = SignUpRequest.Text.Trim(), SignUpResponse = SignUpResponse.Text.Trim(), SignUpForm = SignUpForm,
+                TokenMode = new[] { "auto", "refresh", "permanent" }[TokenMode], RefreshPath = Trim(RefreshPath), RefreshRequest = RefreshRequest.Text.Trim(), RefreshResponse = RefreshResponse.Text.Trim(), LogoutPath = Trim(LogoutPath),
+                AccessTokenPath = FixPaths ? Trim(AccessTokenPath) : "", RefreshTokenPath = FixPaths ? Trim(RefreshTokenPath) : "", UserPath = FixPaths ? Trim(UserPath) : ""
+            };
+        }
+
+        // ---- Review and create ----
+
+        public void Analyze()
+        {
+            try { Summary = Analyzer.Run(Read()).Summary().Trim(); ShowStatus("", true); }
+            catch (InputException e) { Summary = Lang.T("أكمل البيانات أولًا."); ShowStatus(e.Message, false); }
+        }
+
+        public async Task Start(bool preview)
+        {
+            if (busy) return;
+            var config = Read(); var r = runner = new Runner(Log.Add); Log.Clear(); Busy = true; ShowStatus(Lang.T("جارٍ العمل..."), true);
+            var (message, ok) = await Task.Run(() =>
+            {
+                try
+                {
+                    if (preview) { Generator.Preview(config, Log.Add); return (Lang.T("كُتب كود المعاينة (lib وtest فقط)."), true); }
+                    return Generator.Create(config, Log.Add, r) ? (Lang.T("المشروع جاهز، والفحص والاختبارات ناجحة."), true) : (Lang.T("أُنشئ المشروع، لكن الفحص أظهر مشاكل. راجع السجل."), false);
+                }
+                catch (InputException e) { return (e.Message, false); }
+                catch (Exception e) { Log.Add(e.ToString()); return (Lang.T("خطأ غير متوقع: ") + e.Message, false); }
+            });
+            runner = null; Log.Show();
+            lastRoot = config.OutputDir.Length > 0 && config.ProjectName.Length > 0 ? Path.Combine(config.OutputDir, config.ProjectName) : "";
+            Busy = false; ShowStatus(message, ok);
+            if (!preview && CanOpen) Feature.Project = lastRoot;
+        }
+
+        public void Cancel() { runner?.Cancel(); Feature.Cancel(); }
+        public Task Open() { return CanOpen ? OpenFolder(lastRoot) : Task.CompletedTask; }
+        public async Task BrowseOutput() { var p = await PickFolder(Trim(OutputDir)); if (p != null) OutputDir = p; }
+        public async Task BrowseFlutter() { var p = await PickFlutter(); if (p != null) FlutterPath = p; }
+    }
+
+    /// <summary>The page that adds a feature or a request to an existing project.</summary>
+    public class FeatureModel : Notify
+    {
+        static readonly string[] Methods = { "GET", "POST", "PUT", "PATCH", "DELETE" }, BodyTypes = { "json", "multipart", "urlencoded" };
+        readonly GeneratorModel model; readonly string savedPath; public LogText Log { get; }
+        FeaturePlan last; Runner runner; bool shown, failed; int waits;
+
+        public FeatureModel(GeneratorModel model, string savedPath)
+        {
+            this.model = model; this.savedPath = savedPath; Log = new LogText(model);
+            Request.PropertyChanged += (s, e) => Later(); Response.PropertyChanged += (s, e) => Later();
+            try { if (File.Exists(savedPath)) project = File.ReadAllText(savedPath).Trim(); } catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { }
+            Load();
+        }
+
+        string project = "", hint = "", name = "", path = "", title = "", action = "", modelName = "", data = "", summary = "", chosen; bool hintBad, page = true, names; int target, method, body; List<string> list = new();
+        public string Project { get => project; set { if (Set(ref project, value)) Load(); } }
+        public string Hint { get => hint; private set => Set(ref hint, value); } public bool HintBad { get => hintBad; private set => Set(ref hintBad, value); }
+        public string ProjectExample => Os.Windows ? @"C:\projects\my_app" : "/home/me/projects/my_app";
+        /// <summary>0: a new feature. 1: one that exists.</summary>
+        public int Target { get => target; set { if (value >= 0 && Set(ref target, value)) { Raise(nameof(IsNew), nameof(IsOld), nameof(NameLabel)); Later(); } } }
+        public bool IsNew => target == 0; public bool IsOld => target == 1; public string NameLabel => IsOld ? Lang.T("الميزة") : Lang.T("اسم الميزة بالإنجليزية");
+        public string Name { get => name; set => Change(ref name, value); }
+        public List<string> List { get => list; private set => Set(ref list, value); } public string Chosen { get => chosen; set { if (Set(ref chosen, value)) Later(); } }
+        public int Method { get => method; set { if (value >= 0 && Set(ref method, value)) { Raise(nameof(HasBody), nameof(Columns), nameof(ResponseLabel), nameof(CanPage)); Later(); } } }
+        public bool HasBody => method is > 0 and < 4; public int Columns => HasBody ? 2 : 1; public bool CanPage => method != 4; public string ResponseLabel => method == 0 ? Lang.T("مثال الرد") : Lang.T("مثال الرد (اختياري)");
+        public string Path { get => path; set => Change(ref path, value); } public JsonText Request { get; } = new(); public JsonText Response { get; } = new();
+        public int Body { get => body; set { if (value >= 0 && Set(ref body, value)) Later(); } }
+        public bool Page { get => page; set { if (Set(ref page, value)) Later(); } } public string Title { get => title; set => Change(ref title, value); }
+        public bool Names { get => names; set { if (Set(ref names, value)) Later(); } } public string Action { get => action; set => Change(ref action, value); } public string ModelName { get => modelName; set => Change(ref modelName, value); } public string Data { get => data; set => Change(ref data, value); }
+        public string Summary { get => summary; private set => Set(ref summary, value); }
+        public bool Working => runner != null; public bool CanUndo => runner == null && last != null;
+        void Change(ref string field, string value, [System.Runtime.CompilerServices.CallerMemberName] string property = null) { if (Set(ref field, value, property)) Later(); }
+
+        public void SetShown(bool on) { shown = on; if (on) { Load(); Update(); } }
+        public void Translate() { Raise(nameof(NameLabel), nameof(ResponseLabel)); Load(); if (shown) Update(); }
+
+        /// <summary>The summary follows the fields, but not after every single key.</summary>
+        async void Later() { var mine = ++waits; await Task.Delay(350); if (mine == waits && shown) Update(); }
+        void Update() { if (runner == null) Plan(false); }
+
+        void Load()
+        {
+            var before = chosen;
+            try
+            {
+                var features = Features.List(GeneratorModel.Trim(project));
+                Hint = Lang.T("الميزات الموجودة: ") + (features.Count == 0 ? Lang.T("لا شيء") : "\u200E" + string.Join(", ", features) + "\u200E"); HintBad = false;
+                List = features; Chosen = features.Contains(before) ? before : null;
+            }
+            catch (Exception e) when (e is InputException || e is IOException || e is UnauthorizedAccessException || e is ArgumentException)
+            {
+                var empty = GeneratorModel.Trim(project).Length == 0;
+                Hint = empty ? Lang.T("اختر مشروعًا أنشأته بهذه الأداة.") : e.Message; HintBad = !empty; List = new(); Chosen = null;
+            }
+            Later();
+        }
+
+        FeatureConfig Read()
+        {
+            static string T(string s) { return GeneratorModel.Trim(s); }
+            return new FeatureConfig
+            {
+                ProjectDir = T(Project), FlutterPath = T(model.FlutterPath), NewFeature = IsNew, Feature = IsOld ? Chosen ?? "" : T(Name), Method = Methods[Method], Path = T(Path), Request = Request.Text.Trim(), Response = Response.Text.Trim(),
+                BodyType = BodyTypes[Body], Page = Page, PageTitle = T(Title), ActionName = Names ? T(Action) : "", ModelName = Names ? T(ModelName) : "", DataPath = Names ? T(Data) : ""
+            };
+        }
+
+        FeaturePlan Plan(bool report)
+        {
+            try { var p = Features.Plan(Read()); Summary = p.Summary; if (failed) { failed = false; model.ShowStatus("", true); } return p; }
+            catch (Exception e) when (e is InputException || e is IOException || e is UnauthorizedAccessException) { Summary = e.Message; if (report) { model.ShowStatus(e.Message, false); failed = true; } return null; }
+        }
+
+        public async Task Add()
+        {
+            if (model.Busy) return;
+            var plan = Plan(true); if (plan == null) return;
+            try { Directory.CreateDirectory(System.IO.Path.GetDirectoryName(savedPath)); File.WriteAllText(savedPath, plan.Root); } catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { }
+            var flutter = GeneratorModel.Trim(model.FlutterPath); var r = runner = new Runner(Log.Add); Log.Clear(); model.Busy = true; Raise(nameof(Working), nameof(CanUndo)); model.ShowStatus(Lang.T("جارٍ الإضافة والفحص..."), true);
+            var (message, ok, written) = await Task.Run(() =>
+            {
+                try { return plan.Apply(flutter, Log.Add, r) ? (Lang.T("أُضيف الطلب، والفحص ناجح."), true, true) : (Lang.T("أُضيف الطلب، لكن الفحص لم ينجح كله. راجع السجل."), false, true); }
+                catch (InputException e) { return (plan.Written ? e.Message + Lang.T(" الملفات أُضيفت، ويمكنك التراجع.") : e.Message, false, plan.Written); }
+                catch (Exception e) { Log.Add(e.ToString()); return (Lang.T("خطأ غير متوقع: ") + e.Message, false, plan.Written); }
+            });
+            runner = null;
+            if (written)
+            {
+                last = plan; if (plan.Route != null) Log.Add(Lang.T("لفتح الصفحة: ") + plan.Route);
+                // The next request usually goes into the same feature.
+                Load(); Target = 1; Chosen = List.FirstOrDefault(f => plan.Created.Keys.Any(k => k.StartsWith("lib/features/" + f + "/")));
+                Path = Title = Action = ModelName = Data = ""; Request.Text = Response.Text = "";
+            }
+            Log.Show(); model.Busy = false; Raise(nameof(Working), nameof(CanUndo));
+            model.ShowStatus(message + (written && plan.Route != null ? Lang.T("\nلفتح الصفحة: \u200E") + plan.Route + "\u200E" : ""), ok);
+        }
+
+        public void Undo()
+        {
+            if (last == null || model.Busy) return;
+            try { last.Undo(); }
+            catch (InputException e) { model.ShowStatus(Lang.T("لم أتراجع. راجع السجل."), false); Log.Add(e.Message); return; }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { model.ShowStatus(e.Message, false); return; }
+            last = null; Raise(nameof(CanUndo)); Load(); model.ShowStatus(Lang.T("أُزيلت الإضافة، وعاد المشروع كما كان."), true);
+        }
+
+        public void Cancel() { runner?.Cancel(); }
+        public async Task Browse() { var p = await model.PickFolder(GeneratorModel.Trim(project)); if (p != null) Project = p; }
+    }
+}

@@ -1,0 +1,81 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text.RegularExpressions;
+using System.Threading.Tasks;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Media;
+using AuthGeneratorApp;
+using static Harness;
+
+/// <summary>The same checks as in gui.ps1 -Part gen and -Part feature, and more, on every system. A pretend Flutter stands in for the real one.</summary>
+static class GeneratorWindowTests
+{
+    class Setup { public static AppBuilder BuildAvaloniaApp() { return Without<App>(); } }
+    static Task Main(string[] a) { return Run(a, typeof(Setup), Window); }
+
+    const string SignIn = "{\n  \"data\": {\n    \"access_token\": \"eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.abc\",\n    \"refresh_token\": \"r1\",\n    \"user\": { \"id\": 1, \"name\": \"Test\" }\n  }\n}";
+
+    /// <summary>create makes the folders that the real one makes. A file named slow.txt or fail.txt next to it changes the answer.</summary>
+    static string Flutter(string folder)
+    {
+        var bin = Path.Combine(folder, "flutter sdk", "bin"); Directory.CreateDirectory(bin); var file = Path.Combine(bin, Os.Script("flutter"));
+        File.WriteAllText(file, Os.Windows
+            ? "@echo off\r\nif exist \"%~dp0slow.txt\" ping -n 30 127.0.0.1 >nul\r\nif \"%1\"==\"analyze\" if exist \"%~dp0fail.txt\" exit /b 1\r\nif not \"%1\"==\"create\" exit /b 0\r\n:next\r\nset last=%~1\r\nshift\r\nif not \"%~1\"==\"\" goto next\r\nmd \"%last%\\lib\" \"%last%\\test\" \"%last%\\android\\app\\src\\main\"\r\necho name: %last%> \"%last%\\pubspec.yaml\"\r\necho void main() {}> \"%last%\\lib\\main.dart\"\r\n"
+            : "#!/bin/sh\nhere=$(dirname \"$0\")\n[ -f \"$here/slow.txt\" ] && sleep 30\n[ \"$1\" = analyze ] && [ -f \"$here/fail.txt\" ] && exit 1\n[ \"$1\" = create ] || exit 0\nfor last; do :; done\nmkdir -p \"$last/lib\" \"$last/test\" \"$last/android/app/src/main\"\necho \"name: $last\" > \"$last/pubspec.yaml\"\necho 'void main() {}' > \"$last/lib/main.dart\"\n");
+        Os.SetMode(file, 0x1ED); return file;
+    }
+    static string Tree(string root) { return string.Join("\n", Directory.GetFiles(root, "*", SearchOption.AllDirectories).OrderBy(f => f, StringComparer.Ordinal).Select(f => f + Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(f))))); }
+
+    static async Task Window(string language, bool dark)
+    {
+        var folder = Path.Combine(Work, language + (dark ? "-dark" : "-light")); Directory.CreateDirectory(Path.Combine(folder, "out")); Environment.SetEnvironmentVariable(Os.Windows ? "APPDATA" : "XDG_CONFIG_HOME", Path.Combine(folder, "account"));
+        var flutter = Flutter(folder); var model = new GeneratorModel(Path.Combine(folder, "settings"), flutter); var w = new MainWindow(model); w.Show(); await Settle(w);
+        string opened = null; model.OpenFolder = p => { opened = p; return Task.CompletedTask; }; model.PickFolder = _ => Task.FromResult(Path.Combine(folder, "out"));
+        Check("the direction and the language of the app follow the window", w.FlowDirection == (language == "ar" ? FlowDirection.RightToLeft : FlowDirection.LeftToRight) && model.AppLanguage == (language == "ar" ? 0 : 1));
+        await Type(w, "ProjectName", "gui_demo"); await Type(w, "BaseUrl", "https://api.example.com/"); await Click(w, "BrowseOutput"); Check("the folder is chosen", model.OutputDir == Path.Combine(folder, "out")); Page(w, "1-project", language, dark);
+
+        await Click(w, "NextButton"); await Type(w, "SignInResponse", "{\"data\": {"); Check("broken JSON is noticed", model.SignInResponse.Bad && Get<TextBlock>(w, "SignInResponseCheck").Text.Length > 3);
+        await Click(w, "NavCreate"); Check("the review explains what is wrong", model.StatusBad && Get<TextBlock>(w, "Status").Text.Length > 5);
+        await Click(w, "CreateButton"); await Until(() => model.Idle, "refused"); Check("nothing is made from wrong data", model.StatusBad && Directory.GetFileSystemEntries(Path.Combine(folder, "out")).Length == 0);
+        await Click(w, "NavSignIn"); await Type(w, "SignInResponse", SignIn); Check("valid JSON is noticed", model.SignInResponse.Good); Page(w, "2-sign-in", language, dark);
+        await Click(w, "NavSignUp"); Check("sign up is optional", !Shown(Get<Control>(w, "SignUpPanel"))); await Click(w, "SignUpEnabled"); await Type(w, "SignUpRequest", "{\"name\": \"Test\", \"email\": \"a@b.co\", \"password\": \"secret\"}"); await Type(w, "SignUpResponse", "{\"message\": \"ok\"}"); Page(w, "3-sign-up", language, dark);
+        await Click(w, "NavToken"); await Click(w, "TokenPermanent"); Check("a permanent token has no refresh", !Shown(Get<Control>(w, "RefreshPanel"))); model.TokenMode = 0; await Settle(w); await Type(w, "RefreshPath", "auth/refresh");
+        await Click(w, "FixPaths"); await Type(w, "AccessTokenPath", "data.nothing"); Page(w, "4-token", language, dark); await Click(w, "NavCreate"); Check("a wrong place of the token is explained", model.StatusBad, model.Summary);
+        await Click(w, "NavToken"); await Click(w, "FixPaths"); await Click(w, "NavCreate"); Check("the review shows the found token", model.StatusOk && model.Summary.Contains("data.access_token"), model.Summary + model.Status);
+
+        await Click(w, "PreviewButton"); await Until(() => model.Idle, "preview"); await Settle(w); var demo = Path.Combine(folder, "out", "gui_demo"); var files = Directory.GetFiles(demo, "*.dart", SearchOption.AllDirectories);
+        Check("the preview writes the code of the project", model.StatusOk && files.Length > 20 && files.Any(f => f.Contains("sign_up")) && files.Any(f => File.ReadAllText(f).Contains("auth/refresh")) && model.Log.Text.Length > 10, model.Status);
+        Check("the language of the app is in the code", files.Any(f => Regex.IsMatch(File.ReadAllText(f), "[\u0600-\u06FF]")) == (language == "ar")); Page(w, "5-create", language, dark);
+        await Click(w, "OpenButton"); Check("the folder opens", opened == demo);
+        await Click(w, "CreateButton"); await Until(() => model.Idle, "used folder"); Check("a folder that is not empty is not touched", model.StatusBad && Directory.GetFiles(demo, "*.dart", SearchOption.AllDirectories).Length == files.Length);
+
+        // A project with the pretend Flutter
+        await Click(w, "NavProject"); await Type(w, "ProjectName", "real_demo"); await Click(w, "NavCreate");
+        var slow = Path.Combine(Path.GetDirectoryName(flutter), "slow.txt"); File.WriteAllText(slow, ""); var clock = System.Diagnostics.Stopwatch.StartNew();
+        await Click(w, "CreateButton"); Check("other pages wait while it works", !Get<Control>(w, "Nav").IsEffectivelyEnabled && Shown(Get<Control>(w, "CancelButton"))); await Task.Delay(300); await Click(w, "CancelButton"); await Until(() => model.Idle, "cancel"); File.Delete(slow);
+        Check("creating can be canceled", clock.Elapsed.TotalSeconds < 10 && model.StatusBad, model.Status);
+        await Click(w, "CreateButton"); await Until(() => model.Idle, "create"); await Settle(w); var root = Path.Combine(folder, "out", "real_demo");
+        Check("the project is created and checked", model.StatusOk && File.ReadAllText(Path.Combine(root, "lib", "main.dart")).Length > 50 && model.Log.Text.Contains("> flutter analyze"), model.Status + model.Log.Text);
+
+        // A feature in it
+        await Click(w, "NavFeature"); var f = model.Feature; Check("the new project is chosen for features", f.Project == root && !f.HintBad && f.Hint.Contains("auth, home"), f.Hint);
+        await Type(w, "FProject", folder); Check("a folder that is no project is explained", f.HintBad && f.Hint.Contains("pubspec"), f.Hint); await Type(w, "FProject", root);
+        var start = Tree(root); await Type(w, "FName", "products"); await Type(w, "FPath", "products?page=1"); await Type(w, "FResponse", "{\"data\": ["); await Click(w, "FAdd"); await Until(() => model.Idle, "refused");
+        Check("broken JSON changes nothing", Tree(root) == start && model.StatusBad && model.Status.Contains("JSON"), model.Status);
+        await Type(w, "FResponse", "{\"data\": [{\"id\": 1, \"title\": \"Phone\", \"price\": 10.5}]}"); await Until(() => f.Summary.Contains("List<Product>"), "summary"); Check("the summary shows the model", true); Page(w, "6-feature", language, dark);
+        await Click(w, "FAdd"); await Until(() => model.Idle, "add"); await Settle(w); var first = Tree(root);
+        Check("the feature is added and checked", model.StatusOk && first != start && File.Exists(Os.Join(root, "lib/features/products/domain/entities/product.dart")) | Directory.Exists(Os.Join(root, "lib/features/products")) && model.Status.Contains("context.push"), model.Status + f.Log.Text);
+        Check("the feature is chosen for the next request", f.IsOld && f.Chosen == "products" && f.Path == "" && f.CanUndo);
+        await Click(w, "FPost"); await Type(w, "FPath", "products"); await Type(w, "FRequest", "{\"title\": \"Phone\", \"price\": 10.5}"); await Until(() => f.Summary.Contains("price: double"), "summary of the request"); Page(w, "7-request", language, dark);
+        File.WriteAllText(Path.Combine(Path.GetDirectoryName(flutter), "fail.txt"), ""); await Click(w, "FAdd"); await Until(() => model.Idle, "add request"); await Settle(w); Check("a failed check is not hidden", model.StatusBad && f.CanUndo && Tree(root) != first, model.Status);
+        await Click(w, "FUndo"); Check("undo gives back every file", Tree(root) == first && !f.CanUndo, model.Status);
+        var next = await OtherLanguage<MainWindow>(w); Check("the language changes and the fields stay", next.FlowDirection != w.FlowDirection && Get<TextBlock>(next, "PageTitle").Text == model.PageTitle && f.Project == root && model.ProjectName == "real_demo"); w = (MainWindow)next;
+        w.Width = 920; w.Height = 620; Lang.Use(language == "ar" ? "en" : "ar"); await Settle(w); foreach (var p in new[] { 0, 3, 5 }) { model.Page = p; await Settle(w); Page(w, "8-small-" + p, language == "ar" ? "en" : "ar", dark); }
+        Check("the project is remembered", new GeneratorModel(Path.Combine(folder, "settings"), flutter).Feature.Project == root);
+        w.Close(); await Settle(w);
+    }
+}

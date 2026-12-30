@@ -55,7 +55,7 @@ jobs:
   macos:
     name: Terminal programs (macOS)
     runs-on: macos-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     continue-on-error: true
     outputs:
       passed: ${{ steps.test.outputs.passed }}
@@ -76,7 +76,7 @@ jobs:
     needs: macos
     if: always() && needs.macos.outputs.passed != 'yes'
     runs-on: macos-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     continue-on-error: true
     outputs:
       passed: ${{ steps.test.outputs.passed }}

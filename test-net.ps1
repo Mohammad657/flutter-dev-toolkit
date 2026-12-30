@@ -84,19 +84,20 @@ function Test-DoctorProgram {
 try {
     Step 'Build' { & $Dotnet build "$root/FlutterDevToolkit.slnx" -c Release -v q }
     if ($failed) { throw 'The build failed.' }
-    # The longest test runs beside the others.
-    $core = Start-Process (Program CoreTests) -ArgumentList "`"$work/core`"" -PassThru -NoNewWindow -RedirectStandardOutput "$work/core.log" -RedirectStandardError "$work/core.err"
-    [void]$core.Handle # keeps the exit code
+    # The long tests run beside each other.
+    $beside = [ordered]@{}
+    foreach ($name in 'CoreTests', 'DoctorWindowTests', 'ServersWindowTests', 'GeneratorWindowTests') {
+        $beside[$name] = Start-Process (Program $name) -ArgumentList "`"$work/$name`"" -PassThru -NoNewWindow -RedirectStandardOutput "$work/$name.log" -RedirectStandardError "$work/$name.err"
+        [void]$beside[$name].Handle # keeps the exit code
+    }
     Step 'JSON' { Test-Json }
     Step 'Project Doctor' { & (Program DoctorTests) "$work/doctor" }
     Step 'Project Doctor program' { Test-DoctorProgram }
-    Step 'Project Doctor window' { & (Program DoctorWindowTests) "$work/window" }
-    Step 'Auth Test Servers window' { & (Program ServersWindowTests) "$work/window2" }
     Step 'Generator' { Test-Generator }
     Step 'Android SDK program' { Test-SdkProgram }
     foreach ($i in 1..$Repeat) { Step 'Auth Test Servers: HTTP' { & "$root/flutter_auth_gen/tests/servers.ps1" -Exe (Program authserver) } }
-    Step 'Android SDK engine' { $core.WaitForExit(); Get-Content "$work/core.log", "$work/core.err" -Encoding UTF8; $global:LASTEXITCODE = $core.ExitCode }
+    foreach ($name in $beside.Keys) { Step $name { $beside[$name].WaitForExit(); Get-Content "$work/$name.log", "$work/$name.err" -Encoding UTF8; $global:LASTEXITCODE = $beside[$name].ExitCode } }
 } finally {
-    if ($core -and -not $core.HasExited) { Stop-Process -Id $core.Id } Remove-Item -Recurse -Force $work -ErrorAction SilentlyContinue }
+    if ($beside) { foreach ($p in $beside.Values) { if (-not $p.HasExited) { Stop-Process -Id $p.Id } } } Remove-Item -Recurse -Force $work -ErrorAction SilentlyContinue }
 if ($failed) { "`nFAILED: $($failed -join ', ')"; exit 1 }
 "`nAll test groups passed."; exit 0

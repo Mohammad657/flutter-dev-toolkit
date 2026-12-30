@@ -36,7 +36,7 @@ On Linux and macOS, use `pwsh test-net.ps1`. GitHub runs the same tests on all t
 | `shared` | Theme, icons, installer and build functions |
 | `shared/src/Os.cs` | Everything that is different between Windows, Linux and macOS |
 | `core`, `cli` | The .NET 10 projects. They use the source files of the tools |
-| `ui` | The windows for every system: `doctor` for Project Doctor and `servers` for Auth Test Servers, with the shared look in `common`. The `tests` folders use them without a screen. Texts are written as `{c:T 'Arabic text'}` |
+| `ui` | The windows for every system: `doctor` for Project Doctor, `servers` for Auth Test Servers and `generator` for Flutter Auth Generator, with the shared look in `common`. The `tests` folders use them without a screen. Texts are written as `{c:T 'Arabic text'}` |
 | `core/doctor` | Project Doctor. `versions.txt` has the official version tables with their source and date |
 | `shared/lang` | The English texts. The code has the Arabic ones |
 | `docs`, `examples` | Guides, and files for the command line tools |
