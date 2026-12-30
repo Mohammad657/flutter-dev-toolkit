@@ -2406,3 +2406,120 @@ Flutter يبحث عن Chrome فقط. اختر Brave أو Edge أو أي متصف
 = The file was edited after the fix, and your edit is not overwritten:
 ما يبقى عليك:
 = Left for you:
+
+# The window of Project Doctor
+
+تنزيل JDK {0}
+= Download JDK {0}
+تبديل JDK
+= Switch JDK
+تبديل Flutter
+= Switch Flutter
+اختيار Android SDK
+= Select Android SDK
+قراءة الترخيص
+= Read the license
+تثبيت الحزمة
+= Install the package
+الإصدارات تناسب هذا الجهاز
+= The versions fit this computer
+يمكن البناء على الأغلب، مع نقاط تحتاج انتباهًا
+= The build will probably work, but some points need attention
+بعض القيم تعذّر التحقق منها
+= Some values could not be checked
+ينقص هذا الجهاز شيء يحتاجه المشروع
+= This computer is missing something that the project needs
+توجد إصدارات لا تعمل معًا
+= Some versions do not work together
+يُفحص المشروع…
+= Checking the project…
+يعمل flutter doctor…
+= flutter doctor is running…
+تطبيق هذه التغييرات؟
+= Apply these changes?
+تُحفظ نسخة من الملفات قبل الكتابة، ويمكنك التراجع.
+= A copy of the files is saved before writing, and you can undo this.
+تُكتب الملفات…
+= Writing the files…
+التراجع عن آخر إصلاح؟
+= Undo the last fix?
+تراجع
+= Undo
+اقرأ الترخيص. لن تُثبّت الحزمة إلا إذا قبلته.
+= Read the license. The package is installed only if you accept it.
+أقبل الترخيص
+= I accept the license
+لا أقبل
+= I do not accept
+يُقرأ المستودع الرسمي…
+= Reading the official repository…
+هذه الحزمة غير موجودة في المستودع الرسمي:
+= This package is not in the official repository:
+تنزيل هذه الحزم؟
+= Download this?
+يُقرأ موقع Adoptium…
+= Reading the Adoptium site…
+المعتاد على هذا الجهاز
+= The normal one of this computer
+بدء بناء حقيقي؟
+= Start a real build?
+قد يستغرق عدة دقائق، وقد ينزّل Gradle مكتبات وحزمًا ناقصة. يكتب في مجلد build وملفات Flutter المؤقتة داخل المشروع.
+= It can take several minutes, and Gradle may download libraries and missing packages. It writes into the build folder and the temporary Flutter files of the project.
+ابدأ البناء
+= Start the build
+يعمل البناء…
+= The build is running…
+نجح البناء الحقيقي
+= The real build succeeded
+فشل البناء الحقيقي (الرمز {0}). السبب في السجل.
+= The real build failed (code {0}). The log shows the reason.
+فحص مشاريع Flutter
+= Checks Flutter projects
+الفحص
+= Check
+أدوات المشروع
+= Project tools
+تجربة البناء
+= Try the build
+مشروع آخر
+= Another project
+إعادة الفحص
+= Check again
+هل يناسب المشروع هذا الجهاز؟
+= Does the project fit this computer?
+اختر مجلد مشروع Flutter. تُقرأ ملفاته وتُقارن إصداراتها مع الأدوات المثبتة، ولا يتغير فيه شيء.
+= Choose the folder of a Flutter project. Its files are read and compared with the installed tools. Nothing in it changes.
+مشاريع سابقة
+= Recent projects
+تراجع عن الإصلاح
+= Undo the fix
+إصلاح التوافق
+= Fix compatibility
+إظهار ما يحتاج انتباهًا فقط
+= Show only what needs attention
+اسأل Flutter أيضًا
+= Ask Flutter too
+البدائل المثبتة
+= Installed alternatives
+اختر أدوات لهذا المشروع وحده. لا يتغير JAVA_HOME ولا إعدادات Flutter العامة، فتعمل مشاريع أخرى بإصداراتها في الوقت نفسه.
+= Choose tools for this project only. JAVA_HOME and the global Flutter settings do not change, so other projects can use their own versions at the same time.
+مجلد آخر…
+= Other folder…
+العلامة ✓ تعني أن الإصدار يناسب المشروع.
+= The mark ✓ means that the version fits the project.
+حفظ وإعادة الفحص
+= Save and check again
+العودة إلى المعتاد
+= Back to normal
+تستخدم هذه النافذة الأدوات المختارة عند تجربة البناء. من الطرفية، شغّل أوامر المشروع هكذا:
+= This window uses the chosen tools when it tries the build. In a terminal, start commands for the project like this:
+لا يعرف Android Studio والمحررات الأخرى هذا الاختيار عندما تبدأ البناء من داخلها.
+= Android Studio and other editors do not know this choice when you start a build inside them.
+بناء حقيقي للتأكد
+= A real build to be sure
+يبني نسخة debug لنظام Android بأدوات هذا المشروع. نتيجته منفصلة عن نتيجة الفحص، ولا يبدأ إلا بموافقتك.
+= Builds a debug version for Android with the tools of this project. Its result is separate from the check, and it starts only when you agree.
+الحل
+= Fix
+نسخ السجل
+= Copy the log

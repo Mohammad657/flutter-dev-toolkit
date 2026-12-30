@@ -11,7 +11,7 @@ foreach ($line in [IO.File]::ReadAllLines("$root\shared\lang\en.txt")) {
     elseif ($line -and $line[0] -ne '#') { if ($key) { $bad++; "FAIL  no English line after: $key" }; $key = $line }
 }
 $used = New-Object 'Collections.Generic.List[string]'
-$files = Get-ChildItem "$root\shared\src", "$root\flutter_auth_gen\src", "$root\android_sdk_manager\src", "$root\core", "$root\core\doctor", "$root\cli\androidsdk", "$root\cli\projectdoctor" -File
+$files = Get-ChildItem "$root\shared\src", "$root\flutter_auth_gen\src", "$root\android_sdk_manager\src", "$root\core", "$root\core\doctor", "$root\cli\androidsdk", "$root\cli\projectdoctor", "$root\ui" -File
 foreach ($f in $files | Where-Object Extension -eq '.cs') {
     $n = 0
     foreach ($line in [IO.File]::ReadAllLines($f.FullName)) {
@@ -31,6 +31,12 @@ foreach ($f in $files | Where-Object Extension -eq '.xaml') {
     $text = [IO.File]::ReadAllText($f.FullName)
     foreach ($m in [regex]::Matches($text, '="([^"]*[\u0600-\u06FF][^"]*)"')) { $used.Add((Get-Key ([Net.WebUtility]::HtmlDecode($m.Groups[1].Value)))) }
     if ($text -match '>[^<"]*[\u0600-\u06FF][^<"]*<') { $bad++; "FAIL  $($f.Name) has text between tags. Use an attribute." }
+}
+# The windows for every system write {u:T 'text'}.
+foreach ($f in $files | Where-Object Extension -eq '.axaml') {
+    $text = [IO.File]::ReadAllText($f.FullName)
+    foreach ($m in [regex]::Matches($text, "\{u:T '([^']*)'\}")) { $used.Add((Get-Key $m.Groups[1].Value)) }
+    if (($text -replace "\{u:T '[^']*'\}", '') -match $arabic) { $bad++; "FAIL  $($f.Name) has Arabic text outside {u:T '...'}." }
 }
 foreach ($f in Get-ChildItem "$root\*\setup.txt") { foreach ($line in [IO.File]::ReadAllLines($f.FullName)) { if ($line -match $arabic) { $used.Add((Get-Key $line.Substring($line.IndexOf('=') + 1))) } } }
 $missing = @($used | Select-Object -Unique | Where-Object { -not $have.ContainsKey($_) })

@@ -6,6 +6,8 @@ $ErrorActionPreference = 'Stop'
 $windows = $env:OS -eq 'Windows_NT'
 $root = $PSScriptRoot; $exe = if ($windows) { '.exe' } else { '' }
 $env:DOTNET_CLI_TELEMETRY_OPTOUT = '1'; $env:DOTNET_NOLOGO = '1'
+# The build tasks of Avalonia would send statistics.
+$env:AVALONIA_TELEMETRY_OPTOUT = '1'
 if ($Dotnet -ne 'dotnet') { $env:DOTNET_ROOT = Split-Path $Dotnet }
 $env:FDT_LANG = 'ar'
 [Console]::OutputEncoding = New-Object Text.UTF8Encoding $false
@@ -88,6 +90,7 @@ try {
     Step 'JSON' { Test-Json }
     Step 'Project Doctor' { & (Program DoctorTests) "$work/doctor" }
     Step 'Project Doctor program' { Test-DoctorProgram }
+    Step 'Project Doctor window' { & (Program WindowTests) "$work/window" }
     Step 'Generator' { Test-Generator }
     Step 'Android SDK program' { Test-SdkProgram }
     foreach ($i in 1..$Repeat) { Step 'Auth Test Servers: HTTP' { & "$root/flutter_auth_gen/tests/servers.ps1" -Exe (Program authserver) } }

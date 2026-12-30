@@ -30,6 +30,9 @@ public static class Lang
         catch (UnauthorizedAccessException) { return null; }
     }
 
+    /// <summary>For windows that can be made again in the other language.</summary>
+    public static void Use(string value) { code = Known(value) ?? code; }
+
     /// <summary>For the next start. The running window keeps its language.</summary>
     public static void Save(string value) { Directory.CreateDirectory(Path.GetDirectoryName(FilePath)); File.WriteAllText(FilePath, value); }
 

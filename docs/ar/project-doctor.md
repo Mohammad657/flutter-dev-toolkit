@@ -4,16 +4,32 @@
 
 يخبرك هل يناسب مشروع Flutter موجود الأدوات المثبتة على جهازك، قبل أن يفشل البناء برسالة طويلة. الفحص يقرأ الملفات فقط ولا يغيّر شيئًا في المشروع. الإصلاح والـ Profiles أوامر منفصلة.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../images/ar/project-doctor-dark.png">
+  <img src="../images/ar/project-doctor-light.png" alt="مشروع لا يناسبه إصدارا Gradle وJDK">
+</picture>
+
 > [!NOTE]
-> ‏Project Doctor برنامج طرفية غير موجود في المثبّتات بعد، وله نافذة مخطط لها. حتى ذلك الوقت، ابنه من المصدر باستخدام [‎.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
+> ‏Project Doctor نسخة أولية غير موجودة في المثبّتات بعد. ابنها من المصدر باستخدام [‎.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). ينزّل أول بناء حزم Avalonia من nuget.org.
 
 </div>
 
 ```powershell
-dotnet run --project cli/projectdoctor -- C:\path\to\my_app
+dotnet run --project ui                                          # the window
+dotnet run --project cli/projectdoctor -- C:\path\to\my_app      # the terminal program
 ```
 
 <div dir="rtl">
+
+## النافذة
+
+| الصفحة | ماذا تفعل |
+|---|---|
+| الفحص | نتيجة كل جزء. الأزرار تبدّل JDK أو Flutter، أو تثبّت حزمة ناقصة، أو تصلح الإصدارات في المشروع |
+| أدوات المشروع | نسخة أخرى من Flutter أو JDK أو Android SDK لهذا المشروع وحده |
+| تجربة البناء | بناء حقيقي بالأمر `flutter build apk --debug` بعد موافقتك فقط، ونتيجته منفصلة عن الفحص |
+
+قبل الإصلاح ترى كل سطر سيتغير، وقبل التنزيل ترى الحزمة وحجمها وترخيصها.
 
 ## ماذا يقارن؟
 

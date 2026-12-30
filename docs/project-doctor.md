@@ -2,12 +2,28 @@
 
 Tells you whether an existing Flutter project fits the tools on your computer, before a build fails with a long error. The check reads files only and changes nothing in the project. Fixes and profiles are separate commands.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/project-doctor-dark.png">
+  <img src="images/project-doctor-light.png" alt="A project whose Gradle and JDK do not fit">
+</picture>
+
 > [!NOTE]
-> Project Doctor is a terminal program that is not in the installers yet. A window for it is planned. Until then, build it from the source with the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
+> Project Doctor is a preview and not in the installers yet. Build it from the source with the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). The first build downloads the packages of Avalonia from nuget.org.
 
 ```powershell
-dotnet run --project cli/projectdoctor -- C:\path\to\my_app
+dotnet run --project ui                                          # the window
+dotnet run --project cli/projectdoctor -- C:\path\to\my_app      # the terminal program
 ```
+
+## The window
+
+| Page | What it does |
+|---|---|
+| Check | The result of each part. Buttons switch the JDK or Flutter, install a missing package, or fix the versions in the project |
+| Project tools | Another Flutter, JDK or Android SDK for this project only |
+| Try the build | A real `flutter build apk --debug`, only after you agree. Its result is separate from the check |
+
+Before a fix you see every changed line. Before a download you see the package, its size and its license.
 
 ## What it compares
 
