@@ -2,39 +2,33 @@
 name: macOS search
 on:
   pull_request:
-permissions:
-  contents: read
-  checks: write
 jobs:
   only:
     name: search ${{ matrix.test }}
     strategy:
       fail-fast: false
       matrix:
-        test: [gh old 1, gh old 2, gh new 1, gh new 2, gh old 3, gh new 3]
+        test: [old 1, old 2, new 1, new 2]
     runs-on: macos-latest
-    timeout-minutes: 4
+    timeout-minutes: 6
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: 10.0.x
-      - run: |
-          dotnet build core/tests/CoreTests.csproj -c Release -v q
-          sw_vers -productVersion; dotnet --version
+      - run: dotnet build core/tests/CoreTests.csproj -c Release -v q
       - name: Run
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           FDT_LANG: ar
         run: |
-          log="$RUNNER_TEMP/test.log"; echo start > "$log"; what="${{ matrix.test }}"
-          id=$(gh api "repos/$GITHUB_REPOSITORY/check-runs" -f name="live $what" -f head_sha="${{ github.event.pull_request.head.sha }}" -f status=in_progress --jq .id)
-          perl -e 'use POSIX; exit if fork; setsid(); open STDOUT, ">/dev/null"; open STDERR, ">/dev/null"; exec @ARGV' sh shared/tests/watch.sh "$log" "$id"
-          case "$what" in *netstat*) nohup sh shared/tests/old-watch.sh "$RUNNER_TEMP/watch.log" 2500 > /dev/null 2>&1 & esac
-          case "$what" in *gh*) (for i in $(seq 1 60); do gh api "repos/$GITHUB_REPOSITORY/check-runs/$id" > /dev/null; sleep 1; done) & esac
-          perl shared/tests/signals.pl "$log" &
-          case "$what" in *old*) export FDT_OLD_KILL=1;; esac
-          artifacts/bin/CoreTests/release/CoreTests "$RUNNER_TEMP/t" 2>&1 | while IFS= read -r line; do echo "$(date +%H:%M:%S) $line"; done >> "$log" &
-          p=$!; for i in $(seq 1 60); do kill -0 $p 2> /dev/null || break; sleep 1; done
-          echo "done" >> "$log"; sleep 5; cat "$log"
+          case "${{ matrix.test }}" in old*) export FDT_OLD_KILL=1;; esac
+          dir="$RUNNER_TEMP/r"; mkdir -p "$dir"
+          for round in $(seq 1 11); do
+            for n in 1 2 3 4; do perl -e 'use POSIX; exit if fork; setsid(); open STDOUT, ">/dev/null"; open STDERR, ">/dev/null"; exec @ARGV' sh shared/tests/session.sh "$round-$n" "$dir"; done
+            sleep 17
+          done
+          sleep 5; echo "rounds $(ls "$dir"/*.log | wc -l), complete $(grep -l '^end' "$dir"/*.log | wc -l), all passed $(grep -l ' 0 failed' "$dir"/*.log | wc -l)"
+          for f in $(grep -L '^end' "$dir"/*.log); do echo "== $f"; tail -7 "$f"; done
+          grep -h FAIL "$dir"/*.log | cut -c10- | sort | uniq -c || true
