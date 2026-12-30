@@ -9,7 +9,7 @@
             <StackPanel Grid.Column="1" Margin="14,0" VerticalAlignment="Center"><TextBlock Text="Auth Test Servers" FontSize="20" FontWeight="SemiBold"/><TextBlock x:Name="Running" Classes="muted" Text="{Binding RunningText}"/></StackPanel>
             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center"><Button x:Name="ThemeButton" Classes="quiet"/><Button x:Name="LanguageButton" Classes="quiet"/></StackPanel>
           </Grid>
-          <ListBox x:Name="Tabs" DockPanel.Dock="Top" Classes="segments" SelectedIndex="{Binding Tab}" HorizontalAlignment="Left" Margin="0,0,0,16" AutomationProperties.Name="{c:T 'القسم'}"><ListBoxItem x:Name="TabServers" Content="{c:T 'السيرفرات'}"/><ListBoxItem x:Name="TabApis" Content="{c:T 'الـ APIs الخاصة بي'}"/></ListBox>
+          <ListBox x:Name="Tabs" DockPanel.Dock="Top" Classes="segments" SelectedIndex="{Binding Tab}" HorizontalAlignment="Left" Margin="0,0,0,16" AutomationProperties.Name="{c:T 'القسم'}"><ListBoxItem x:Name="TabServers" Content="{c:T 'السيرفرات'}"/><ListBoxItem x:Name="TabApis" Content="{c:T 'الـ APIs الخاصة بي'}"/><ListBoxItem x:Name="TabRequests" Content="{c:T 'المراقبة'}"/></ListBox>
           <Panel>
             <ScrollViewer x:Name="ServersSection" IsVisible="{Binding OnServers}" Margin="0,0,-12,0">
               <ItemsControl ItemsSource="{Binding Cards}" Margin="0,0,0,14"><ItemsControl.ItemsPanel><ItemsPanelTemplate><c:TwoColumns/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
@@ -58,6 +58,25 @@
                 </StackPanel></Border>
               </DataTemplate></ItemsControl.ItemTemplate></ItemsControl></ScrollViewer>
             </DockPanel>
+
+            <Panel IsVisible="{Binding OnRequests}"><Grid x:Name="RequestsSection" DataContext="{Binding Requests}" x:DataType="u:RequestsModel" RowDefinitions="Auto,*,Auto" Margin="0,0,0,16">
+              <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="10" Margin="0,0,0,12">
+                <TextBox x:Name="RequestSearch" Text="{Binding Search}" PlaceholderText="{c:T 'ابحث في المسار أو الحالة أو المحتوى'}" AutomationProperties.Name="{c:T 'بحث'}"/>
+                <CheckBox x:Name="OnlyErrors" Grid.Column="1" Content="{c:T 'الأخطاء فقط'}" IsChecked="{Binding OnlyErrors}"/>
+                <Button x:Name="SaveRequests" Grid.Column="2" Content="{c:T 'حفظ في ملف'}" IsEnabled="{Binding !IsEmpty}" Click="OnSaveRequests"/><Button x:Name="ClearRequests" Grid.Column="3" Classes="quiet" Content="{c:T 'مسح'}" IsEnabled="{Binding HasAny}" Click="OnClearRequests"/>
+              </Grid>
+              <Border Grid.Row="1" Classes="card" Padding="4" Margin="0"><Panel>
+                <ListBox x:Name="RequestList" Classes="rows" FlowDirection="LeftToRight" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}" AutomationProperties.Name="{c:T 'الطلبات'}"><ListBox.ItemTemplate><DataTemplate x:DataType="u:RequestRow">
+                  <Grid ColumnDefinitions="Auto,64,*,Auto,Auto" ColumnSpacing="10"><TextBlock Classes="muted" VerticalAlignment="Center" Text="{Binding Time}"/><TextBlock Grid.Column="1" FontFamily="{StaticResource MonoFont}" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{DynamicResource Accent}" Text="{Binding Method}"/><TextBlock Grid.Column="2" FontFamily="{StaticResource MonoFont}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Target}" Text="{Binding Target}"/><TextBlock Grid.Column="3" Classes="muted" VerticalAlignment="Center" Text="{Binding Duration}"/><Border Grid.Column="4" Classes="pill" Classes.ok="{Binding Ok}" Classes.warn="{Binding Warn}" Classes.bad="{Binding Bad}"><TextBlock Classes="on" Text="{Binding Status}"/></Border></Grid>
+                </DataTemplate></ListBox.ItemTemplate></ListBox>
+                <TextBlock x:Name="NoRequests" Classes="muted" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" MaxWidth="420" IsVisible="{Binding IsEmpty}" Text="{c:T 'لا توجد طلبات. شغّل سيرفرًا وأرسل إليه طلبًا. التوكنات وكلمات المرور تظهر مخفية.'}"/>
+              </Panel></Border>
+              <Border x:Name="RequestDetails" Grid.Row="2" Classes="card" Margin="0,10,0,0" Padding="16,12" IsVisible="{Binding HasSelected}"><Grid RowDefinitions="Auto,Auto,200" ColumnDefinitions="*,*" ColumnSpacing="12" RowSpacing="8">
+                <TextBlock Grid.ColumnSpan="2" Classes="mono" HorizontalAlignment="Left" Text="{Binding Selected.Title, FallbackValue=''}"/>
+                <TextBlock Grid.Row="1" Classes="label" Text="{c:T 'الطلب'}"/><StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Spacing="8"><TextBlock Classes="label" Text="{c:T 'الرد'}"/><TextBlock Classes="muted" Text="{Binding Selected.StatusText, FallbackValue=''}"/></StackPanel>
+                <TextBox x:Name="RequestText" Grid.Row="2" Classes="log" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" Text="{Binding Selected.Request, Mode=OneWay, FallbackValue=''}" AutomationProperties.Name="{c:T 'الطلب'}"/><TextBox x:Name="ResponseText" Grid.Row="2" Grid.Column="1" Classes="log" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" Text="{Binding Selected.Response, Mode=OneWay, FallbackValue=''}" AutomationProperties.Name="{c:T 'الرد'}"/>
+              </Grid></Border>
+            </Grid></Panel>
           </Panel>
         </DockPanel>
 

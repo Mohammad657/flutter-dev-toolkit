@@ -5,6 +5,7 @@ using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
+using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using Toolkit;
 
@@ -25,6 +26,7 @@ namespace AuthServersApp
             model.OnWindow = a => { if (Dispatcher.UIThread.CheckAccess()) a(); else Dispatcher.UIThread.Post(a); };
             model.Copy = async s => { if (Clipboard != null) await Clipboard.SetTextAsync(s); };
             model.Browse = url => Launcher.LaunchUriAsync(new Uri(url));
+            model.Requests.PickSave = async name => (await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions { SuggestedFileName = name }))?.TryGetLocalPath();
             Questions.Behind = Main;
             Buttons(ThemeButton, LanguageButton, SharedTheme.Save, () => { model.CloseSetup(); model.CloseEditor(); model.Translate(); return new MainWindow(model); });
             clock.Tick += (s, e) => model.Tick(); clock.Start();
@@ -56,6 +58,8 @@ namespace AuthServersApp
         void OnExpire(object s, RoutedEventArgs e) { Of(s).Expire(); }
         void OnRevoke(object s, RoutedEventArgs e) { Of(s).Revoke(); }
         void OnClearLog(object s, RoutedEventArgs e) { model.ClearLog(); }
+        async void OnSaveRequests(object s, RoutedEventArgs e) { await model.Requests.Save(); }
+        void OnClearRequests(object s, RoutedEventArgs e) { model.Requests.Clear(); }
         void OnReset(object s, RoutedEventArgs e) { model.Setup.Reset(); }
         void OnStart(object s, RoutedEventArgs e) { model.Start(); }
         void OnCloseSetup(object s, RoutedEventArgs e) { model.CloseSetup(); }

@@ -11,6 +11,7 @@ Add-Type -AssemblyName System.Net.Http
 $dir = Join-Path ([IO.Path]::GetTempPath()) ('as' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
 New-Item -ItemType Directory $dir | Out-Null
 $script:failed = 0
+$script:secrets = New-Object 'Collections.Generic.HashSet[string]'
 $procs = @()
 $handler = New-Object Net.Http.HttpClientHandler; $handler.UseCookies = $false
 $client = New-Object Net.Http.HttpClient($handler); $client.Timeout = [TimeSpan]::FromSeconds(20)
@@ -23,13 +24,14 @@ function Send($port, $method, $path, $body, $headers = @{}, $type = 'application
     $text = $r.Content.ReadAsStringAsync().Result
     $h = @{}; foreach ($x in $r.Headers) { $h[$x.Key] = $x.Value -join ',' }
     $script:last = [pscustomobject]@{ Status = [int]$r.StatusCode; Text = $text; Json = $(if ($text) { $text | ConvertFrom-Json }); Headers = $h }
+    foreach ($m in [regex]::Matches("$text $($h['Set-Cookie'])", '"(?:token|\w+_token|api_key)":"([^"]{12,})"|session_id=([^;\s]{12,})')) { [void]$script:secrets.Add($m.Groups[1].Value + $m.Groups[2].Value) }
     $script:last
 }
 # Outside Windows, PowerShell itself would copy the output of every program into its file, and a program waits while nobody reads. The shell gives it the file.
-[IO.File]::WriteAllText("$dir/run.sh", "exec `"`$1`" `"`$2`" `"`$3`" > `"`$4`" 2> `"`$5`"`n")
+[IO.File]::WriteAllText("$dir/run.sh", "exec `"`$1`" `"`$2`" `"`$3`" --requests `"`$6`" > `"`$4`" 2> `"`$5`"`n")
 function Start-Server($kind, $config, $log, $err) {
-    if ($hide.Count) { Start-Process $exe -ArgumentList $kind, "`"$config`"" -PassThru @hide -RedirectStandardOutput $log -RedirectStandardError $err }
-    else { Start-Process sh -ArgumentList "`"$dir/run.sh`"", "`"$exe`"", $kind, "`"$config`"", "`"$log`"", "`"$err`"" -PassThru }
+    if ($hide.Count) { Start-Process $exe -ArgumentList $kind, "`"$config`"", "--requests", "`"$log.jsonl`"" -PassThru @hide -RedirectStandardOutput $log -RedirectStandardError $err }
+    else { Start-Process sh -ArgumentList "`"$dir/run.sh`"", "`"$exe`"", $kind, "`"$config`"", "`"$log`"", "`"$err`"", "`"$log.jsonl`"" -PassThru }
 }
 function Bearer($t) { @{ Authorization = "Bearer $t" } }
 function Start-Auth($kind, $port, $cfg = @{}) {
@@ -179,6 +181,19 @@ try {
     $all = 1..100 | ForEach-Object { $client.PostAsync('http://127.0.0.1:18003/auth/login', (New-Object Net.Http.StringContent($login, [Text.Encoding]::UTF8, 'application/json'))) }
     Check '100 parallel sign-ins' (@($all | Where-Object { [int]$_.Result.StatusCode -eq 200 }).Count -eq 100)
     Check 'all servers still run' (@($procs | Where-Object { $_.HasExited }).Count -eq 0)
+
+    # Every request of this whole test was saved. No token, password, code or cookie may be in the files.
+    $saved = @{}; foreach ($f in Get-ChildItem $dir -Filter *.jsonl) {
+        $s = New-Object IO.StreamReader((New-Object IO.FileStream($f.FullName, 'Open', 'Read', 'ReadWrite'))); $saved[($f.Name -replace '\D*(\d+)\.log\.jsonl$', '$1')] = $s.ReadToEnd(); $s.Close()
+    }
+    $everything = $saved.Values -join "`n"; [void]$secrets.Add('secret123'); [void]$secrets.Add('secret%31'); [void]$secrets.Add([Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes('user@example.com:secret123')))
+    $leaks = @($secrets | Where-Object { $everything.Contains($_) })
+    Check "no secret in the saved requests ($($secrets.Count) known ones)" ($secrets.Count -gt 40 -and -not $leaks -and -not $saved['18005'].Contains('"123456"') -and -not $saved['18009'].Contains('1234'))
+    $rows = @($saved['18012'].Trim().Split("`n") | ForEach-Object { $_ | ConvertFrom-Json }); $pen = $rows | Where-Object { $_.method -eq 'POST' -and $_.path -eq '/products' -and $_.status -eq 201 }
+    Check 'requests are saved with bodies, headers and time' ($pen.requestBody -match '"Pen"' -and $pen.responseBody -match 'Pen saved' -and $pen.requestHeaders.Authorization -match '^Bearer ' -and $pen.server -eq 'jwt_refresh')
+    Check 'the time includes the delay' (($rows | Where-Object path -eq '/slow').milliseconds -ge 950)
+    Check 'query values and uploads are saved' (($rows | Where-Object path -eq '/products/7').query -eq 'page=2' -and ($rows | Where-Object path -eq '/upload').requestBody -match 'a\.png')
+    Check 'the docs pages are left out' (-not ($rows | Where-Object path -match 'swagger|openapi'))
 
     # Bad settings must stop with a message
     $bad = @{ 'busy port' = @{ Port = 18003 }; 'no password field' = @{ Request = '{"email":"a"}' }; 'no token in response' = @{ Response = '{"ok":true}' }; 'bad JSON' = @{ Request = '{' }; 'same path twice' = @{ ProfilePath = 'auth/login' }; "custom route on sign-in" = @{ Apis = @(@{ Method = "POST"; Path = "auth/login" }) }; "custom route twice" = @{ Apis = @(@{ Path = "a/{x}" }, @{ Path = "a/:y" }) }; "bad custom answer" = @{ Apis = @(@{ Path = "a"; Responses = @{ "200" = "{" } }) }; "zero token time" = @{ Kind = "jwt"; TokenSeconds = 0 } }

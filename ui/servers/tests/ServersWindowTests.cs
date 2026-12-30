@@ -70,6 +70,13 @@ static class ServersWindowTests
         Check("refresh gives a new token", (await Ask(u + "/auth/refresh", "{\"refresh_token\":\"" + refresh + "\"}")).Code == 200);
         await Click(w, "revoke_" + id); Check("revoked sessions cannot refresh", (await Ask(u + "/auth/refresh", "{\"refresh_token\":\"" + refresh + "\"}")).Code == 401);
 
+        // The requests of all servers
+        await Click(w, "TabRequests"); var list = model.Requests; Check("requests are listed", list.Rows.Count > 6 && list.Rows[^1].Title == "POST /auth/login" && Shown(Get<ListBox>(w, "RequestList")));
+        list.Selected = list.Rows.First(x => x.Title == "GET /me" && x.Ok); await Settle(w); Check("the details hide the token", Get<TextBox>(w, "RequestText").Text.Contains("Authorization: Bearer \u2022") && Get<TextBox>(w, "ResponseText").Text.Contains("user@example.com") && !Get<TextBox>(w, "RequestText").Text.Contains(token)); Page(w, "4b-requests", language, dark);
+        await Click(w, "OnlyErrors"); Check("only errors", list.Rows.Count > 0 && list.Rows.All(x => !x.Ok)); await Click(w, "OnlyErrors"); await Type(w, "RequestSearch", "auth/refresh"); Check("search in requests", list.Rows.Count == 2, list.Rows.Count + "");
+        var target = Path.Combine(folder, "requests.jsonl"); list.PickSave = _ => Task.FromResult(target); await Click(w, "SaveRequests"); var written = File.ReadAllLines(target); Check("the shown requests are saved without secrets", written.Length == 2 && written[0].Contains("/auth/refresh") && !written[0].Contains(refresh));
+        await Type(w, "RequestSearch", ""); await Click(w, "ClearRequests"); Check("the list can be cleared", list.IsEmpty && Shown(Get<TextBlock>(w, "NoRequests")));
+
         // Own routes while a server runs
         await Click(w, "TabApis"); Check("the empty list says so", Shown(Get<TextBlock>(w, "NoApis"))); await Click(w, "AddApi");
         await Click(w, "SaveApi"); Check("a missing path is explained", model.HasEditor && model.Editor.Error.Length > 5);

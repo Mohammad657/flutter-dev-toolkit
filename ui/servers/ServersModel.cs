@@ -205,6 +205,7 @@ namespace AuthServersApp
             catch (Exception e) { Write(Lang.T("لم تُقرأ الإعدادات المحفوظة: ") + e.Message); }
             try { if (File.Exists(apisFile)) apis = new JavaScriptSerializer().Deserialize<List<CustomApi>>(File.ReadAllText(apisFile)) ?? apis; }
             catch (Exception e) { Write(Lang.T("لم تُقرأ الـ APIs المحفوظة: ") + e.Message); }
+            Requests.Tell = Write;
             Translate();
         }
 
@@ -217,8 +218,8 @@ namespace AuthServersApp
 
         public ObservableCollection<Card> Cards { get; } = new(); public ObservableCollection<ApiRow> Apis { get; } = new();
         public string Log { get => logText; private set => Set(ref logText, value); }
-        public int Tab { get => tab; set { if (value >= 0 && Set(ref tab, value)) Raise(nameof(OnServers), nameof(OnApis)); } }
-        public bool OnServers => tab == 0; public bool OnApis => tab == 1; public bool NoApis => Apis.Count == 0;
+        public int Tab { get => tab; set { if (value >= 0 && Set(ref tab, value)) Raise(nameof(OnServers), nameof(OnApis), nameof(OnRequests)); } }
+        public bool OnServers => tab == 0; public bool OnApis => tab == 1; public bool OnRequests => tab == 2; public RequestsModel Requests { get; } = new(); public bool NoApis => Apis.Count == 0;
         public string RunningText => Running.Count == 0 ? Lang.T("اختر نوع الـ Auth لتشغيل سيرفره. يمكن تشغيل أكثر من سيرفر معًا.") : Lang.T("السيرفرات العاملة: ") + Running.Count;
         public Setup Setup { get => setup; private set { if (Set(ref setup, value)) Raise(nameof(HasSetup), nameof(HasPage)); } } public bool HasSetup => setup != null;
         public ApiEditor Editor { get => editor; private set { if (Set(ref editor, value)) Raise(nameof(HasEditor), nameof(HasPage)); } } public bool HasEditor => editor != null;
@@ -250,6 +251,7 @@ namespace AuthServersApp
                 var c = page.Read(); var title = page.Kind.Title;
                 var server = new AuthServer(c, line => Write("[" + title + "] " + line));
                 server.SetApis(apis);
+                server.Seen = e => OnWindow(() => Requests.Add(e));
                 server.Start();
                 Running[c.Kind] = server; Save(c); Announce(title, server);
                 Setup = null; Cards.First(x => x.Id == c.Kind).Refresh(); Raise(nameof(RunningText));

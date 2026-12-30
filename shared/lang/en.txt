@@ -2536,3 +2536,21 @@ Flutter يبحث عن Chrome فقط. لاستخدام متصفح آخر مبني
 = Flutter looks only for Chrome. To use another browser made from Chromium, write its path in the variable CHROME_EXECUTABLE in the settings file of your terminal.
 تحديث القائمة
 = Refresh
+
+# Requests
+(غير معروض، الحجم:
+= (not shown, size:
+حُفظت الطلبات في
+= The requests were saved in
+لم تُحفظ الطلبات:
+= The requests were not saved:
+المراقبة
+= Monitor
+ابحث في المسار أو الحالة أو المحتوى
+= Search in the path, status or content
+الأخطاء فقط
+= Only errors
+حفظ في ملف
+= Save to a file
+لا توجد طلبات. شغّل سيرفرًا وأرسل إليه طلبًا. التوكنات وكلمات المرور تظهر مخفية.
+= No requests. Start a server and send it a request. Tokens and passwords are shown hidden.

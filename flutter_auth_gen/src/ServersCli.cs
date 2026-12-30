@@ -13,9 +13,17 @@ namespace FlutterAuthGen
         public static int Main(string[] args)
         {
             Console.OutputEncoding = new UTF8Encoding(false);
+            string requests = null;
+            var option = Array.IndexOf(args, "--requests");
+            if (option >= 0)
+            {
+                if (option + 1 >= args.Length) { Console.Error.WriteLine("--requests needs a file."); return 2; }
+                requests = args[option + 1];
+                args = args.Where((a, i) => i != option && i != option + 1).ToArray();
+            }
             if (args.Length == 0)
             {
-                Console.WriteLine("Usage: authserver <kind> [config.json]   (Ctrl+C stops it)");
+                Console.WriteLine("Usage: authserver <kind> [config.json] [--requests file.jsonl]   (Ctrl+C stops it)\n--requests adds every request and its answer to the file, one JSON object in each line, with tokens and passwords hidden.");
                 foreach (var k in AuthKind.All) Console.WriteLine("  " + k.Id.PadRight(12) + " port " + k.Defaults.Port + "  " + k.Title);
                 return 2;
             }
@@ -46,6 +54,11 @@ namespace FlutterAuthGen
                 }
                 config.Kind = args[0];
                 var server = new AuthServer(config, Console.WriteLine);
+                if (requests != null)
+                {
+                    var file = new StreamWriter(new FileStream(requests, FileMode.Append, FileAccess.Write, FileShare.Read), new UTF8Encoding(false)) { AutoFlush = true };
+                    server.Seen = e => { lock (file) file.WriteLine(e.ToJson()); };
+                }
                 server.Start();
                 Console.WriteLine("http://localhost:" + config.Port + "/");
                 foreach (var line in server.Describe()) Console.WriteLine("  " + line);
@@ -54,7 +67,7 @@ namespace FlutterAuthGen
             }
             catch (Exception e)
             {
-                if (!(e is InputException || e is IOException || e is ArgumentException || e is InvalidOperationException)) throw;
+                if (!(e is InputException || e is IOException || e is ArgumentException || e is InvalidOperationException || e is UnauthorizedAccessException)) throw;
                 Console.Error.WriteLine(e.Message);
                 return 1;
             }

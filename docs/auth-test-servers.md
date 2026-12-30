@@ -87,6 +87,14 @@ authserver                            # list the kinds
 authserver jwt_refresh server.json    # Ctrl+C stops it
 ```
 
+### Save every request
+
+```powershell
+authserver jwt_refresh server.json --requests requests.jsonl
+```
+
+Each line of the file is one JSON object with the request, the answer, the headers, the status and the time in milliseconds. New lines are added to a file that exists. Tokens, passwords, codes and cookies are replaced with `••••••` before anything is written, and a body that is not JSON or a form is left out. Other data, such as emails, stays readable.
+
 See [`examples/server.json`](../examples/server.json). Useful keys:
 
 | Key | Meaning |

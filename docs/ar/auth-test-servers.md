@@ -89,6 +89,14 @@ authserver                            # list the kinds
 authserver jwt_refresh server.json    # Ctrl+C stops it
 ```
 
+### حفظ كل الطلبات
+
+```powershell
+authserver jwt_refresh server.json --requests requests.jsonl
+```
+
+كل سطر في الملف كائن JSON فيه الطلب والرد والـ Headers والحالة والمدة بالميلي ثانية. إذا كان الملف موجودًا تُضاف إليه أسطر جديدة. تُستبدل التوكنات وكلمات المرور والرموز والـ Cookies بـ `••••••` قبل الكتابة، ولا يُحفظ محتوى ليس JSON أو نموذجًا. تبقى البيانات الأخرى، مثل البريد، مقروءة.
+
 انظر [`examples/server.json`](../../examples/server.json). أهم المفاتيح:
 
 | المفتاح | المعنى |

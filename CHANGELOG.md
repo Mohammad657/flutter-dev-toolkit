@@ -8,6 +8,7 @@ With Flutter Auth Generator 1.6.0, Auth Test Servers 1.6.0 and Android SDK Manag
 - A language button in every window. The three tools share the choice
 - Without a choice, the tools follow the language of Windows: Arabic on an Arabic Windows, otherwise English. Until now they were always in Arabic
 - `FDT_LANG=en` or `FDT_LANG=ar` sets the language of one command
+- `authserver --requests file.jsonl` saves every request with its answer, headers and time. Tokens, passwords, codes and cookies are hidden
 
 For contributors, not in the installers yet:
 
@@ -18,6 +19,7 @@ For contributors, not in the installers yet:
 - The windows of Auth Test Servers, Flutter Auth Generator and Android SDK Manager, made again with Avalonia so that they can run on every system. They use the same settings. The windows in the installers are still the old ones
 - `test-net.ps1` builds and tests them. GitHub runs it on Windows, Linux and macOS
 - `package.ps1` makes one archive with every program and window, and with its own .NET. Only the Windows archive has been tried so far
+- A page with all requests in the new window of Auth Test Servers, with search, details and saving
 
 ## 1.0.0 (2026-12-30)
 

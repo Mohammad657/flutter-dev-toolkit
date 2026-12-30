@@ -8,7 +8,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../shared/src/Lang.cs;../shared/src/Os.cs" Link="shared/%(Filename)%(Extension)" />
-    <Compile Include="$(Auth)/src/Engine.cs;$(Auth)/src/Features.cs;$(Auth)/src/HttpServer.cs;$(Auth)/src/AuthServer.cs;$(Auth)/src/CustomApi.cs;$(Auth)/src/ApiDocs.cs" Link="auth/%(Filename)%(Extension)" />
+    <Compile Include="$(Auth)/src/Engine.cs;$(Auth)/src/Features.cs;$(Auth)/src/HttpServer.cs;$(Auth)/src/AuthServer.cs;$(Auth)/src/CustomApi.cs;$(Auth)/src/ApiDocs.cs;$(Auth)/src/Inspector.cs" Link="auth/%(Filename)%(Extension)" />
     <Compile Include="$(Sdk)/src/Model.cs;$(Sdk)/src/Files.cs;$(Sdk)/src/ZipReader.cs;$(Sdk)/src/Repository.cs;$(Sdk)/src/Sdk.cs;$(Sdk)/src/Jdk.cs;$(Sdk)/src/Flutter.cs;$(Sdk)/src/GoogleTools.cs" Link="sdk/%(Filename)%(Extension)" />
     <EmbeddedResource Include="../shared/lang/en.txt" LogicalName="en.txt" />
     <EmbeddedResource Include="doctor/versions.txt" LogicalName="versions.txt" />

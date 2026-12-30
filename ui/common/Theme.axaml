@@ -82,4 +82,7 @@
     <Style Selector="ListBox.segments ListBoxItem"><Setter Property="CornerRadius" Value="7"/><Setter Property="Padding" Value="16,7"/><Setter Property="FontSize" Value="13"/><Setter Property="Foreground" Value="{DynamicResource Text2}"/><Setter Property="Cursor" Value="Hand"/></Style>
     <Style Selector="ListBox.segments ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource Surface}"/><Setter Property="Foreground" Value="{DynamicResource Text}"/></Style>
     <Style Selector="ListBox.segments ListBoxItem:selected"><Setter Property="FontWeight" Value="SemiBold"/></Style>
+    <!-- A list where a row is chosen -->
+    <Style Selector="ListBox.rows"><Setter Property="Background" Value="Transparent"/></Style><Style Selector="ListBox.rows ListBoxItem"><Setter Property="CornerRadius" Value="8"/><Setter Property="Padding" Value="10,4"/></Style>
+    <Style Selector="ListBox.rows ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource AccentSoft}"/></Style><Style Selector="ListBox.rows ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource Hover}"/></Style>
 </Styles>

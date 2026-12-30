@@ -225,7 +225,7 @@ namespace FlutterAuthGen
         HttpResponse Handle(HttpRequest r)
         {
             var response = new HttpResponse();
-            var delay = 0.0;
+            var delay = 0.0; var time = DateTime.UtcNow; var clock = System.Diagnostics.Stopwatch.StartNew();
             try
             {
                 if (r.Method == "OPTIONS") response.Status = 204;
@@ -261,6 +261,7 @@ namespace FlutterAuthGen
             }
             var note = response.Status >= 400 ? "  " + Regex.Match(response.Json, "\"message\":\"([^\"]*)\"").Groups[1].Value : "";
             log(r.Method + " " + r.Path + " -> " + response.Status + note);
+            Record(r, response, time, clock.ElapsedMilliseconds);
             return response;
         }
 
@@ -621,6 +622,6 @@ namespace FlutterAuthGen
         static bool IsConstant(object v) { var s = v as string; return s != null && s.StartsWith("="); }
         static object Message(string text) { return new Dictionary<string, object> { { "message", text } }; }
         static void Add(HttpResponse r, string name, string value) { r.Headers.Add(new KeyValuePair<string, string>(name, value)); }
-        static string Serialize(object o) { return new JavaScriptSerializer { MaxJsonLength = 20000000 }.Serialize(o); }
+        internal static string Serialize(object o) { return new JavaScriptSerializer { MaxJsonLength = 20000000 }.Serialize(o); }
     }
 }
