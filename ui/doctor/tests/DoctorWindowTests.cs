@@ -22,12 +22,34 @@ using SdkManager;
 using Toolkit;
 using static Harness;
 
-/// <summary>Usage: DoctorWindowTests work-folder [picture-folder [ar|en [light|dark]]]. Uses the real window without a screen, with a pretend computer and project.</summary>
+/// <summary>
+/// Usage: DoctorWindowTests work-folder [picture-folder [ar|en [light|dark]]]. Uses the real window without a screen, with a pretend computer and project.
+/// DoctorWindowTests work-folder --real project-folder jdk-folder [project-folder jdk-folder ...] builds real projects at the same time, each with its own JDK.
+/// </summary>
 static class DoctorWindowTests
 {
     static string work => Work;
     class Setup { public static AppBuilder BuildAvaloniaApp() { return Without<App>(); } }
-    static Task Main(string[] a) { return Run(a, typeof(Setup), Window, () => WriteIcon(Shots)); }
+    static Task Main(string[] a)
+    {
+        if (a.Length > 3 && a[1] == "--real") return Run(new[] { a[0], Path.Combine(a[0], "shots"), "en", "light" }, typeof(Setup), (_, _) => Task.WhenAll(a.Skip(2).Chunk(2).Select(p => Real(p[0], p[1]))));
+        return Run(a, typeof(Setup), Window, () => WriteIcon(Shots));
+    }
+
+    /// <summary>Not one of the normal tests: it needs Flutter and the Android SDK, and Gradle may download files.</summary>
+    static async Task Real(string project, string jdk)
+    {
+        var name = Path.GetFileName(Os.Trim(project)); var model = new MainModel(Path.Combine(work, name + "-data")); var w = new MainWindow(model); w.Show();
+        await model.Open(project); await Settle(w); Check(name + ": opened", model.HasReport, model.Message);
+        model.PickFolder = _ => Task.FromResult(jdk); model.Page = 1; await model.Browse("jdk"); await Settle(w);
+        await Click(w, "SaveTools"); await Until(() => model.Idle, "save"); await Settle(w);
+        var item = model.Items.First(i => i.Item.Id == "jdk"); Check(name + ": the check uses the chosen JDK", item.Current.Contains("Environment Profile"), item.Current); Console.WriteLine("      " + item.Current + "   " + item.StatusText);
+        model.Page = 2; await Settle(w); await Click(w, "BuildButton"); await Until(() => model.HasDialog, "question"); await Settle(w); await Click(w, "DialogAccept"); await Until(() => model.Building, "start");
+        while (model.Building) await Task.Delay(250);
+        await Settle(w); File.WriteAllText(Path.Combine(work, name + ".log"), model.Log);
+        Check(name + ": the real build", model.BuildOk && model.Log.Contains("app-debug.apk"), model.BuildResult + model.Message);
+        Page(w, name, "en", false); w.Close(); await Settle(w);
+    }
 
     /// <summary>doctor.png and doctor.ico for shared/assets, from the picture that the window draws.</summary>
     static void WriteIcon(string folder)

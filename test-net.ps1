@@ -84,9 +84,10 @@ function Test-DoctorProgram {
 try {
     Step 'Build' { & $Dotnet build "$root/FlutterDevToolkit.slnx" -c Release -v q }
     if ($failed) { throw 'The build failed.' }
-    # The long tests run beside each other.
+    # The long tests run beside each other. The macOS computers of GitHub are small and stopped answering with all of them at once, so there only one does.
+    $windowTests = 'DoctorWindowTests', 'ServersWindowTests', 'GeneratorWindowTests'
     $beside = [ordered]@{}
-    foreach ($name in 'CoreTests', 'DoctorWindowTests', 'ServersWindowTests', 'GeneratorWindowTests') {
+    foreach ($name in @('CoreTests') + $(if (-not $IsMacOS) { $windowTests })) {
         $beside[$name] = Start-Process (Program $name) -ArgumentList "`"$work/$name`"" -PassThru -NoNewWindow -RedirectStandardOutput "$work/$name.log" -RedirectStandardError "$work/$name.err"
         [void]$beside[$name].Handle # keeps the exit code
     }
@@ -96,6 +97,7 @@ try {
     Step 'Generator' { Test-Generator }
     Step 'Android SDK program' { Test-SdkProgram }
     foreach ($i in 1..$Repeat) { Step 'Auth Test Servers: HTTP' { & "$root/flutter_auth_gen/tests/servers.ps1" -Exe (Program authserver) } }
+    foreach ($name in $windowTests) { if (-not $beside.Contains($name)) { Step $name { & (Program $name) "$work/$name" } } }
     foreach ($name in $beside.Keys) { Step $name { $beside[$name].WaitForExit(); Get-Content "$work/$name.log", "$work/$name.err" -Encoding UTF8; $global:LASTEXITCODE = $beside[$name].ExitCode } }
 } finally {
     if ($beside) { foreach ($p in $beside.Values) { if (-not $p.HasExited) { Stop-Process -Id $p.Id } } } Remove-Item -Recurse -Force $work -ErrorAction SilentlyContinue }
