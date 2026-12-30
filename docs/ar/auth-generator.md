@@ -5,8 +5,8 @@
 ينشئ مشروع Flutter بتسجيل دخول كامل من أمثلة الـ API، ثم يضيف إليه الميزات لاحقًا.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../images/auth-generator-dark.png">
-  <img src="../images/auth-generator-light.png" alt="صفحة تسجيل الدخول في المولّد">
+  <source media="(prefers-color-scheme: dark)" srcset="../images/ar/auth-generator-dark.png">
+  <img src="../images/ar/auth-generator-light.png" alt="صفحة تسجيل الدخول في المولّد">
 </picture>
 
 ## ما يقرأه من أمثلتك
@@ -67,8 +67,8 @@ sequenceDiagram
 ## إضافة ميزة أو API
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../images/add-feature-dark.png">
-  <img src="../images/add-feature-light.png" alt="إضافة ميزة">
+  <source media="(prefers-color-scheme: dark)" srcset="../images/ar/add-feature-dark.png">
+  <img src="../images/ar/add-feature-light.png" alt="إضافة ميزة">
 </picture>
 
 تعمل على المشاريع التي أنشأها المولّد. اختر ميزة جديدة أو موجودة، ثم اكتب نوع الطلب والمسار ومثال الرد.

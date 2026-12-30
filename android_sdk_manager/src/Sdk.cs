@@ -15,7 +15,7 @@ namespace SdkManager
     public class LicenseRequiredException : UserException
     {
         public readonly List<string> Ids;
-        public LicenseRequiredException(IEnumerable<string> ids) : base("يجب قراءة الترخيص والموافقة عليه أولًا: " + string.Join("، ", ids)) { Ids = ids.ToList(); }
+        public LicenseRequiredException(IEnumerable<string> ids) : base(Lang.T("يجب قراءة الترخيص والموافقة عليه أولًا: ") + string.Join(Lang.T("، "), ids)) { Ids = ids.ToList(); }
     }
 
     /// <summary>One Android SDK folder.</summary>
@@ -49,8 +49,8 @@ namespace SdkManager
         /// <summary>A warning for paths that break Android tools, or null.</summary>
         public static string PathProblem(string p)
         {
-            if (p.Any(ch => ch > 127)) return "المسار يحتوي حروفًا غير إنجليزية، وبعض أدوات Android وNDK تفشل معها. الأفضل مسار مثل C:\\Android\\Sdk";
-            if (p.Contains(' ')) return "المسار يحتوي مسافات، وNDK لا يدعمها. الأفضل مسار مثل C:\\Android\\Sdk";
+            if (p.Any(ch => ch > 127)) return Lang.T("المسار يحتوي حروفًا غير إنجليزية، وبعض أدوات Android وNDK تفشل معها. الأفضل مسار مثل C:\\Android\\Sdk");
+            if (p.Contains(' ')) return Lang.T("المسار يحتوي مسافات، وNDK لا يدعمها. الأفضل مسار مثل C:\\Android\\Sdk");
             return null;
         }
 
@@ -124,7 +124,7 @@ namespace SdkManager
         /// <summary>Call only after the user has read the license and pressed the accept button.</summary>
         public void Accept(string id, string text)
         {
-            if (!Regex.IsMatch(id, @"\A[\w.-]+\z")) throw new UserException("اسم ترخيص غير صالح.");
+            if (!Regex.IsMatch(id, @"\A[\w.-]+\z")) throw new UserException(Lang.T("اسم ترخيص غير صالح."));
             if (IsAccepted(id, text)) return;
             var file = Path.Combine(Root, "licenses", id);
             Directory.CreateDirectory(Path.GetDirectoryName(file));
@@ -210,7 +210,7 @@ namespace SdkManager
 
         string FolderOf(string path)
         {
-            if (path.Split(';').Any(s => s.Length == 0 || s == "." || s == ".." || s.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)) throw new UserException("مسار حزمة غير صالح: " + path);
+            if (path.Split(';').Any(s => s.Length == 0 || s == "." || s == ".." || s.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)) throw new UserException(Lang.T("مسار حزمة غير صالح: ") + path);
             return Path.Combine(Root, path.Replace(';', '\\'));
         }
 
@@ -231,7 +231,7 @@ namespace SdkManager
         public void Uninstall(LocalPackage p)
         {
             var dir = Path.GetFullPath(p.Directory);
-            if (!dir.StartsWith(Root + "\\", StringComparison.OrdinalIgnoreCase)) throw new UserException("الحزمة خارج مجلد SDK.");
+            if (!dir.StartsWith(Root + "\\", StringComparison.OrdinalIgnoreCase)) throw new UserException(Lang.T("الحزمة خارج مجلد SDK."));
             var old = Path.Combine(Temp, "old-" + Guid.NewGuid().ToString("N").Substring(0, 8));
             Files.Move(dir, old);
             Files.TryDelete(old);

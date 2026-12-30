@@ -56,15 +56,15 @@ namespace FlutterAuthGen
         {
             Method = (Method ?? "").Trim().ToUpperInvariant();
             if (Responses == null) Responses = new Dictionary<string, string>();
-            if (!Methods.Contains(Method)) throw new InputException("نوع الطلب يجب أن يكون GET أو POST أو PUT أو PATCH أو DELETE.");
-            if (Route == "/") throw new InputException("اكتب مسار الـ API، مثل products أو \u200Eproducts/{id}\u200E.");
+            if (!Methods.Contains(Method)) throw new InputException(Lang.T("نوع الطلب يجب أن يكون GET أو POST أو PUT أو PATCH أو DELETE."));
+            if (Route == "/") throw new InputException(Lang.T("اكتب مسار الـ API، مثل products أو \u200Eproducts/{id}\u200E."));
             var name = "\u200E" + Method + " " + Route + "\u200E";
-            if (Regex.IsMatch(Path.Trim(), "^https?:")) throw new InputException("اكتب المسار فقط دون رابط السيرفر، مثل products.");
-            if (Regex.IsMatch(Regex.Replace(Route, @"(?<=/)\{[A-Za-z_]\w*\}(?=/|\z)", ""), @"[\s{}#]")) throw new InputException(name + ": المسار غير صحيح. المتغيّر يكون جزءًا كاملًا بين قوسين، مثل \u200Eproducts/{id}\u200E.");
-            if (Status < 200 || Status > 599) throw new InputException(name + ": حالة الرد يجب أن تكون بين 200 و599.");
-            if (!(DelaySeconds >= 0 && DelaySeconds <= 60)) throw new InputException(name + ": التأخير يجب أن يكون بين 0 و60 ثانية.");
-            if (!string.IsNullOrWhiteSpace(Request) && !(Analyzer.Parse(Request, name + "، الطلب") is Dictionary<string, object>)) throw new InputException(name + "، الطلب: يجب أن يكون JSON كائنًا يبدأ بـ { .");
-            foreach (var r in Responses) if (!string.IsNullOrWhiteSpace(r.Value)) Analyzer.Parse(r.Value, name + "، رد الحالة " + r.Key);
+            if (Regex.IsMatch(Path.Trim(), "^https?:")) throw new InputException(Lang.T("اكتب المسار فقط دون رابط السيرفر، مثل products."));
+            if (Regex.IsMatch(Regex.Replace(Route, @"(?<=/)\{[A-Za-z_]\w*\}(?=/|\z)", ""), @"[\s{}#]")) throw new InputException(name + Lang.T(": المسار غير صحيح. المتغيّر يكون جزءًا كاملًا بين قوسين، مثل \u200Eproducts/{id}\u200E."));
+            if (Status < 200 || Status > 599) throw new InputException(name + Lang.T(": حالة الرد يجب أن تكون بين 200 و599."));
+            if (!(DelaySeconds >= 0 && DelaySeconds <= 60)) throw new InputException(name + Lang.T(": التأخير يجب أن يكون بين 0 و60 ثانية."));
+            if (!string.IsNullOrWhiteSpace(Request) && !(Analyzer.Parse(Request, name + Lang.T("، الطلب")) is Dictionary<string, object>)) throw new InputException(name + Lang.T("، الطلب: يجب أن يكون JSON كائنًا يبدأ بـ { ."));
+            foreach (var r in Responses) if (!string.IsNullOrWhiteSpace(r.Value)) Analyzer.Parse(r.Value, name + Lang.T("، رد الحالة ") + r.Key);
         }
 
         /// <summary>The values of the variables in the path, or null when the path is another one.</summary>
@@ -101,10 +101,10 @@ namespace FlutterAuthGen
         {
             foreach (var a in list) a.Validate();
             var twice = list.GroupBy(a => a.Shape).FirstOrDefault(g => g.Count() > 1);
-            if (twice != null) throw new InputException("الـ API مكرر: \u200E" + twice.Key + "\u200E.");
+            if (twice != null) throw new InputException(Lang.T("الـ API مكرر: \u200E") + twice.Key + "\u200E.");
             foreach (var a in list)
                 if (Routes().Contains(a.Route) && a.Method == (a.Route == Route(Config.ProfilePath) ? "GET" : "POST"))
-                    throw new InputException("المسار \u200E" + a.Method + " " + a.Route + "\u200E يستخدمه الـ Auth في سيرفر " + Kind.Title + ".");
+                    throw new InputException(Lang.T("المسار \u200E") + a.Method + " " + a.Route + Lang.T("\u200E يستخدمه الـ Auth في سيرفر ") + Kind.Title + ".");
         }
 
         CustomApi FindApi(string method, string path, out Dictionary<string, object> values)
@@ -205,7 +205,7 @@ namespace FlutterAuthGen
         /// <summary>For the tokens from now on. A token that was already sent carries its own end time.</summary>
         public void SetTokenSeconds(int seconds)
         {
-            if (seconds < 1) throw new InputException("مدة التوكن يجب أن تكون ثانية واحدة على الأقل.");
+            if (seconds < 1) throw new InputException(Lang.T("مدة التوكن يجب أن تكون ثانية واحدة على الأقل."));
             lock (gate) Config.TokenSeconds = seconds;
         }
 
@@ -220,7 +220,7 @@ namespace FlutterAuthGen
                 answers[a.Status.ToString()] = Reply(a.Status.ToString(), a.Body);
                 var parameters = Regex.Matches(a.Route, @"\{(\w+)\}").Cast<Match>().Select(m => (object)Map("name", m.Groups[1].Value, "in", "path", "required", true, "schema", Map("type", "string"), "example", "1"))
                     .Concat(Form(a.Query).Select(q => (object)Map("name", q.Key, "in", "query", "schema", Map("type", "string"), "example", q.Value))).ToArray();
-                var o = Map("summary", "API خاص بك" + (a.Protected ? " (محمي)" : ""), "tags", new object[] { "APIs" }, "operationId", a.Method.ToLowerInvariant() + "_api" + Regex.Replace(a.Route, @"\W+", "_"), "parameters", parameters, "responses", answers);
+                var o = Map("summary", Lang.T("API خاص بك") + (a.Protected ? Lang.T(" (محمي)") : ""), "tags", new object[] { "APIs" }, "operationId", a.Method.ToLowerInvariant() + "_api" + Regex.Replace(a.Route, @"\W+", "_"), "parameters", parameters, "responses", answers);
                 if (!string.IsNullOrWhiteSpace(a.Request) && a.Method != "GET") o["requestBody"] = Json(Clean(Parse(a.Request)));
                 if (a.Protected) o["security"] = secured;
                 object at;

@@ -74,7 +74,7 @@ namespace SdkManager
         {
             var output = new List<string>();
             var code = await Run("config " + args, output.Add, ct).ConfigureAwait(false);
-            if (code != 0) throw new UserException("فشل ضبط Flutter: " + string.Join(" ", output.Where(l => l.Trim().Length > 0).Take(3)));
+            if (code != 0) throw new UserException(Lang.T("فشل ضبط Flutter: ") + string.Join(" ", output.Where(l => l.Trim().Length > 0).Take(3)));
         }
 
         public Task LinkSdk(string path, CancellationToken ct) { return Config("--android-sdk \"" + path.TrimEnd('\\') + "\"", ct); }
@@ -102,12 +102,12 @@ namespace SdkManager
             var s = Settings();
             var list = new List<FlutterPlatform>
             {
-                new FlutterPlatform { Id = "android", Setting = "enable-android", Title = "Android", Description = "يحتاج Android SDK وJDK" },
-                new FlutterPlatform { Id = "ios", Setting = "enable-ios", Title = "iOS", Description = "البناء يحتاج جهاز Mac" },
-                new FlutterPlatform { Id = "web", Setting = "enable-web", Title = "Web", Description = "يحتاج Chrome أو متصفح Chromium" },
-                new FlutterPlatform { Id = "windows", Setting = "enable-windows-desktop", Title = "Windows", Description = "يحتاج Visual Studio مع C++" },
-                new FlutterPlatform { Id = "macos", Setting = "enable-macos-desktop", Title = "macOS", Description = "البناء يحتاج جهاز Mac" },
-                new FlutterPlatform { Id = "linux", Setting = "enable-linux-desktop", Title = "Linux", Description = "البناء يحتاج جهاز Linux" }
+                new FlutterPlatform { Id = "android", Setting = "enable-android", Title = "Android", Description = Lang.T("يحتاج Android SDK وJDK") },
+                new FlutterPlatform { Id = "ios", Setting = "enable-ios", Title = "iOS", Description = Lang.T("البناء يحتاج جهاز Mac") },
+                new FlutterPlatform { Id = "web", Setting = "enable-web", Title = "Web", Description = Lang.T("يحتاج Chrome أو متصفح Chromium") },
+                new FlutterPlatform { Id = "windows", Setting = "enable-windows-desktop", Title = "Windows", Description = Lang.T("يحتاج Visual Studio مع C++") },
+                new FlutterPlatform { Id = "macos", Setting = "enable-macos-desktop", Title = "macOS", Description = Lang.T("البناء يحتاج جهاز Mac") },
+                new FlutterPlatform { Id = "linux", Setting = "enable-linux-desktop", Title = "Linux", Description = Lang.T("البناء يحتاج جهاز Linux") }
             };
             object v;
             foreach (var p in list) p.Enabled = !(s.TryGetValue(p.Setting, out v) && v is bool && !(bool)v); // on unless switched off
@@ -213,7 +213,7 @@ namespace SdkManager
         /// <summary>Null goes back to the normal search for Chrome.</summary>
         public static void Use(string exe)
         {
-            if (exe != null && !IsChromium(exe)) throw new UserException("هذا البرنامج لا يبدو متصفحًا مبنيًا على Chromium: " + exe);
+            if (exe != null && !IsChromium(exe)) throw new UserException(Lang.T("هذا البرنامج لا يبدو متصفحًا مبنيًا على Chromium: ") + exe);
             UserEnv.Set("CHROME_EXECUTABLE", exe);
         }
     }

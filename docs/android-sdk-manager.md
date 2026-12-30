@@ -9,7 +9,7 @@ Prepares a Windows computer to build Flutter apps for Android, without Android S
 
 ## Set up in five steps
 
-The first page, **البداية** (Start), shows what is ready and what is missing:
+The first page, **Home**, shows what is ready and what is missing:
 
 1. Install a JDK
 2. Install Android Command-line Tools
@@ -22,11 +22,11 @@ The first page, **البداية** (Start), shows what is ready and what is miss
 | Page | What it does |
 |---|---|
 | ANDROID FLUTTER | The packages Flutter needs. The recommended versions are read from your installed Flutter |
-| كل الحزم (All packages) | Search, install, update and remove every package in the official repository |
+| All packages | Search, install, update and remove every package in the official repository |
 | JDK | Temurin 17, 21 and 25, `JAVA_HOME`, and the JDK that Flutter uses |
-| التراخيص (Licenses) | The full text of each license |
-| Flutter والمنصات (Flutter and platforms) | Connect the SDK, turn platforms on or off, choose a browser for Flutter web |
-| التنزيلات (Downloads) | Progress, cancel and retry. A stopped download continues where it ended |
+| Licenses | The full text of each license |
+| Flutter and platforms | Connect the SDK, turn platforms on or off, choose a browser for Flutter web |
+| Downloads | Progress, cancel and retry. A stopped download continues where it ended |
 
 ## Which JDK?
 

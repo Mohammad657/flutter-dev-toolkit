@@ -98,7 +98,7 @@ namespace SdkManager
                 return r == null && arm ? await Query(v, "x64", ct).ConfigureAwait(false) : r;
             })).ConfigureAwait(false);
             var found = all.Where(r => r != null).ToList();
-            if (found.Count == 0) throw new UserException("لم يُرجع موقع Adoptium أي إصدار لويندوز.");
+            if (found.Count == 0) throw new UserException(Lang.T("لم يُرجع موقع Adoptium أي إصدار لويندوز."));
             foreach (var r in found) r.Installed = Read(FolderFor(r.Major));
             return found;
         }
@@ -118,7 +118,7 @@ namespace SdkManager
             {
                 ct.ThrowIfCancellationRequested();
                 if (!(e is System.Net.Http.HttpRequestException || e is OperationCanceledException || e is IOException)) throw;
-                throw new UserException("تعذّر الاتصال بموقع Adoptium الرسمي. (" + Http.Reason(e) + ")", e);
+                throw new UserException(Lang.T("تعذّر الاتصال بموقع Adoptium الرسمي. (") + Http.Reason(e) + ")", e);
             }
         }
 
@@ -159,7 +159,7 @@ namespace SdkManager
                 {
                     Files.Extract(zip, work, job, ct);
                     var home = Directory.GetDirectories(work).FirstOrDefault(d => Read(d) != null);
-                    if (home == null) throw new UserException("الأرشيف لا يحتوي JDK كاملًا.");
+                    if (home == null) throw new UserException(Lang.T("الأرشيف لا يحتوي JDK كاملًا."));
                     ct.ThrowIfCancellationRequested();
                     Files.Replace(home, FolderFor(r.Major), temp);
                 }

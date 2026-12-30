@@ -1,6 +1,6 @@
 Name=Flutter Auth Generator
 Id=FlutterAuthGen
-Version=1.5.1
+Version=1.6.0
 Accent=#1560C4
 AccentDark=#7DB8FF
 Shortcut=Flutter Auth Generator|FlutterAuthGen.exe

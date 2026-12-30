@@ -31,7 +31,7 @@ namespace SdkManager
         public string SizeText { get; set; }
         public bool Local { get { return Installed != null; } }
         public PackageState State { get { return Installed == null ? PackageState.Available : Package.Revision.CompareTo(Installed.Revision) > 0 ? PackageState.Update : PackageState.Installed; } }
-        public string StateText { get { return State == PackageState.Installed ? "مثبت" : State == PackageState.Update ? "يتوفر تحديث" : "غير مثبت"; } }
+        public string StateText { get { return State == PackageState.Installed ? Lang.T("مثبت") : State == PackageState.Update ? Lang.T("يتوفر تحديث") : Lang.T("غير مثبت"); } }
     }
 
     /// <summary>One card of the ANDROID FLUTTER page.</summary>
@@ -92,11 +92,11 @@ namespace SdkManager
         Action bannerAction;
 
         static readonly string[] Pages = { "PageHome", "PageEssentials", "PagePackages", "PageJdk", "PageLicenses", "PageFlutter", "PageDownloads" };
-        static readonly string[] Titles = { "البداية", "ANDROID FLUTTER", "كل الحزم", "JDK", "التراخيص", "Flutter والمنصات", "التنزيلات" };
+        static readonly string[] Titles = { Lang.T("البداية"), "ANDROID FLUTTER", Lang.T("كل الحزم"), "JDK", Lang.T("التراخيص"), Lang.T("Flutter والمنصات"), Lang.T("التنزيلات") };
         static readonly string[] Hints =
         {
-            "كل ما يحتاجه Flutter لبناء تطبيقات Android، بالترتيب.", "الحزم الأساسية. اضغط اسم أي حزمة لاختيار إصدار آخر.", "كل حزم Android SDK من المستودع الرسمي.",
-            "Eclipse Temurin من الموقع الرسمي. يحتاجه Gradle لبناء تطبيقات Android، وهو منفصل عن Flutter.", "اقرأ نص الترخيص ثم قرر. لا تُقبل التراخيص تلقائيًا أبدًا.", "اربط الأدوات، وأوقف المنصات التي لا تحتاجها، واختر متصفح الويب.", "حالة كل ملف وحزمة."
+            Lang.T("كل ما يحتاجه Flutter لبناء تطبيقات Android، بالترتيب."), Lang.T("الحزم الأساسية. اضغط اسم أي حزمة لاختيار إصدار آخر."), Lang.T("كل حزم Android SDK من المستودع الرسمي."),
+            Lang.T("Eclipse Temurin من الموقع الرسمي. يحتاجه Gradle لبناء تطبيقات Android، وهو منفصل عن Flutter."), Lang.T("اقرأ نص الترخيص ثم قرر. لا تُقبل التراخيص تلقائيًا أبدًا."), Lang.T("اربط الأدوات، وأوقف المنصات التي لا تحتاجها، واختر متصفح الويب."), Lang.T("حالة كل ملف وحزمة.")
         };
 
         [STAThread]
@@ -134,12 +134,13 @@ namespace SdkManager
             nav.SelectionChanged += (s, e) => ShowPage(nav.SelectedIndex);
             ShowPage(0);
             ThemeText();
+            LanguageChoice.Attach(B("LanguageButton"), w);
             B("ThemeButton").Click += (s, e) => { Ui.SetDark(!Ui.Dark); settings.Theme = Ui.Dark ? "dark" : "light"; settings.Save(); ThemeText(); };
             B("Refresh").Click += async (s, e) => { releases = null; await Reload(); };
             B("BannerButton").Click += (s, e) => { if (bannerAction != null) bannerAction(); };
             toastTimer.Tick += (s, e) => { toastTimer.Stop(); Show("Toast", false); };
 
-            B("OpenSdk").Click += (s, e) => { if (Directory.Exists(sdk.Root)) Process.Start("explorer.exe", "\"" + sdk.Root + "\""); else Toast("المجلد لم يُنشأ بعد. يُنشأ مع أول تثبيت."); };
+            B("OpenSdk").Click += (s, e) => { if (Directory.Exists(sdk.Root)) Process.Start("explorer.exe", "\"" + sdk.Root + "\""); else Toast(Lang.T("المجلد لم يُنشأ بعد. يُنشأ مع أول تثبيت.")); };
             B("ChangeSdk").Click += async (s, e) => await ChangeSdk();
             F<ItemsControl>("Steps").OnAction((a, x) => nav.SelectedIndex = ((Step)x).Page);
 
@@ -166,7 +167,7 @@ namespace SdkManager
             B("AddJdk").Click += async (s, e) => await AddJdk();
             B("ChangeJdkRoot").Click += (s, e) =>
             {
-                var p = Ui.PickFolder(w, "المجلد الذي تُنزّل فيه إصدارات JDK", Path.GetDirectoryName(jdkManager.FolderFor(21)));
+                var p = Ui.PickFolder(w, Lang.T("المجلد الذي تُنزّل فيه إصدارات JDK"), Path.GetDirectoryName(jdkManager.FolderFor(21)));
                 if (p == null) return;
                 settings.JdkRoot = p; settings.Save(); releases = null; jdkManager = new JdkManager(p);
                 LoadJdks();
@@ -174,16 +175,16 @@ namespace SdkManager
 
             F<ListBox>("Licenses").SelectionChanged += (s, e) => ShowLicense();
             B("AcceptLicense").Click += (s, e) => { var l = (LicenseRow)F<ListBox>("Licenses").SelectedItem; if (l == null) return; Guard(() => sdk.Accept(l.Id, l.Text)); Licenses(); Steps(); };
-            B("RejectLicense").Click += (s, e) => { var l = (LicenseRow)F<ListBox>("Licenses").SelectedItem; if (l == null) return; Guard(() => sdk.Withdraw(l.Id)); Licenses(); Steps(); Toast("لم توافق على " + l.Id + ". لن تُثبّت حزمه حتى توافق."); };
+            B("RejectLicense").Click += (s, e) => { var l = (LicenseRow)F<ListBox>("Licenses").SelectedItem; if (l == null) return; Guard(() => sdk.Withdraw(l.Id)); Licenses(); Steps(); Toast(Lang.T("لم توافق على ") + l.Id + Lang.T(". لن تُثبّت حزمه حتى توافق.")); };
 
             B("ChangeFlutter").Click += async (s, e) =>
             {
-                var d = new Microsoft.Win32.OpenFileDialog { Filter = "flutter.bat|flutter.bat", Title = "اختر flutter.bat من مجلد bin" };
+                var d = new Microsoft.Win32.OpenFileDialog { Filter = "flutter.bat|flutter.bat", Title = Lang.T("اختر flutter.bat من مجلد bin") };
                 if (d.ShowDialog(w) != true) return;
                 settings.FlutterPath = d.FileName; settings.Save(); flutter = new Flutter(d.FileName);
                 await Refresh();
             };
-            B("LinkSdk").Click += async (s, e) => { if (await FlutterCall("LinkSdk", f => f.LinkSdk(sdk.Root, CancellationToken.None))) Toast("ارتبط Flutter بمجلد SDK."); };
+            B("LinkSdk").Click += async (s, e) => { if (await FlutterCall("LinkSdk", f => f.LinkSdk(sdk.Root, CancellationToken.None))) Toast(Lang.T("ارتبط Flutter بمجلد SDK.")); };
             B("OpenJdk").Click += (s, e) => nav.SelectedIndex = 3;
             RoutedEventHandler changed = async (s, e) =>
             {
@@ -193,7 +194,7 @@ namespace SdkManager
             F<ItemsControl>("Platforms").AddHandler(CheckBox.CheckedEvent, changed); F<ItemsControl>("Platforms").AddHandler(CheckBox.UncheckedEvent, changed);
             F<ItemsControl>("Browsers").OnAction(async (a, x) => await UseBrowser(((Browser)x).Path));
             B("ResetBrowser").Click += async (s, e) => await UseBrowser(null);
-            B("PickBrowser").Click += async (s, e) => { var d = new Microsoft.Win32.OpenFileDialog { Filter = "متصفح (*.exe)|*.exe", Title = "اختر متصفحًا مبنيًا على Chromium" }; if (d.ShowDialog(w) == true) await UseBrowser(d.FileName); };
+            B("PickBrowser").Click += async (s, e) => { var d = new Microsoft.Win32.OpenFileDialog { Filter = Lang.T("متصفح (*.exe)|*.exe"), Title = Lang.T("اختر متصفحًا مبنيًا على Chromium") }; if (d.ShowDialog(w) == true) await UseBrowser(d.FileName); };
             B("RunDoctor").Click += async (s, e) => await RunDoctor();
             OnToggle("ShowRaw", on => Show("DoctorLog", on));
             F<ItemsControl>("Doctor").OnAction(async (a, x) =>
@@ -218,7 +219,7 @@ namespace SdkManager
             w.Closing += (s, e) =>
             {
                 if (!queue.Any(q => !q.Job.Finished)) return;
-                if (!Ui.Confirm(w, "توجد عمليات لم تنتهِ", "الإغلاق يلغيها. الملفات غير المكتملة تُكمل من حيث توقفت في المرة القادمة.", "إغلاق وإلغاء العمليات", true)) { e.Cancel = true; return; }
+                if (!Ui.Confirm(w, Lang.T("توجد عمليات لم تنتهِ"), Lang.T("الإغلاق يلغيها. الملفات غير المكتملة تُكمل من حيث توقفت في المرة القادمة."), Lang.T("إغلاق وإلغاء العمليات"), true)) { e.Cancel = true; return; }
                 foreach (var q in queue.ToList()) Cancel(q);
             };
         }
@@ -226,7 +227,7 @@ namespace SdkManager
         /// <summary>Unlike Click, these events also come when a screen reader changes the box.</summary>
         void OnToggle(string name, Action<bool> action) { var c = F<CheckBox>(name); c.Checked += (s, e) => action(true); c.Unchecked += (s, e) => action(false); }
 
-        void ThemeText() { B("ThemeButton").Content = Ui.Dark ? "الوضع الفاتح" : "الوضع الداكن"; }
+        void ThemeText() { B("ThemeButton").Content = Ui.Dark ? Lang.T("الوضع الفاتح") : Lang.T("الوضع الداكن"); }
 
         void ShowPage(int i)
         {
@@ -258,7 +259,7 @@ namespace SdkManager
 
         static bool Expected(Exception e) { return e is UserException || e is IOException || e is UnauthorizedAccessException || e is System.Security.SecurityException; }
 
-        void Guard(Action a) { try { a(); } catch (Exception e) { if (!Expected(e)) throw; Ui.Message(w, "لم تكتمل العملية", e.Message); } }
+        void Guard(Action a) { try { a(); } catch (Exception e) { if (!Expected(e)) throw; Ui.Message(w, Lang.T("لم تكتمل العملية"), e.Message); } }
 
         // ---- Data ----
 
@@ -270,13 +271,13 @@ namespace SdkManager
             B("Refresh").IsEnabled = false;
             try
             {
-                if (catalog == null) { Banner("جارٍ قراءة المستودع الرسمي...", null); PackagesEmpty("جارٍ قراءة القائمة..."); }
+                if (catalog == null) { Banner(Lang.T("جارٍ قراءة المستودع الرسمي..."), null); PackagesEmpty(Lang.T("جارٍ قراءة القائمة...")); }
                 await Refresh(false); // what is installed shows at once
                 string problem = null;
                 try
                 {
                     catalog = await repository.Load(CancellationToken.None, c => w.Dispatcher.BeginInvoke(new Action(async () => { if (catalog == null) { catalog = c; await Refresh(); } })));
-                    if (catalog.FromCache != null) problem = "لا يوجد اتصال. القائمة محفوظة من " + catalog.FromCache.Value.ToString("yyyy-MM-dd HH:mm") + ".";
+                    if (catalog.FromCache != null) problem = Lang.T("لا يوجد اتصال. القائمة محفوظة من ") + catalog.FromCache.Value.ToString("yyyy-MM-dd HH:mm") + ".";
                     else if (catalog.Warnings.Count > 0) problem = string.Join(" ", catalog.Warnings);
                 }
                 catch (UserException e) { problem = e.Message; if (catalog == null) PackagesEmpty(e.Message); }
@@ -305,7 +306,7 @@ namespace SdkManager
                 if (fresh == null) fresh = c.Join(local, previews);
             });
             if (s != sdk) return; // the user changed the folder meanwhile
-            if (toolError != null) Banner(toolError + " المعروض الآن من المستودع الرسمي.", null);
+            if (toolError != null) Banner(toolError + Lang.T(" المعروض الآن من المستودع الرسمي."), null);
             if (fresh != null)
             {
                 var selected = new HashSet<string>(items.Where(i => i.Selected).Select(i => i.Path));
@@ -326,8 +327,8 @@ namespace SdkManager
         void SdkCard()
         {
             F<TextBlock>("SdkPath").Text = sdk.Root;
-            var info = local.Count > 0 ? "الحزم المثبتة: " + local.Count : "لا توجد حزم هنا بعد. يُنشأ المجلد مع أول تثبيت.";
-            try { info += "   •   المساحة المتاحة على القرص: " + Format.Size(new DriveInfo(Path.GetPathRoot(sdk.Root)).AvailableFreeSpace); }
+            var info = local.Count > 0 ? Lang.T("الحزم المثبتة: ") + local.Count : Lang.T("لا توجد حزم هنا بعد. يُنشأ المجلد مع أول تثبيت.");
+            try { info += Lang.T("   •   المساحة المتاحة على القرص: ") + Format.Size(new DriveInfo(Path.GetPathRoot(sdk.Root)).AvailableFreeSpace); }
             catch (ArgumentException) { }
             catch (IOException) { }
             Label("SdkInfo", info);
@@ -343,46 +344,46 @@ namespace SdkManager
             Action<string, bool, string, string, string, int> add = (title, done, yes, no, action, page) => steps.Add(new Step { Title = title, Done = done, Detail = done ? yes : no, Action = action, Page = page, Number = steps.Count + 1 });
             var linkedJdk = JdkManager.Read(Flutter.Setting("jdk-dir")) ?? JdkManager.Read(UserEnv.Get("JAVA_HOME"));
             var jdk = linkedJdk ?? jdks.FirstOrDefault(j => j.Major >= 17);
-            add("تثبيت JDK", jdk != null, jdk == null ? "" : "JDK " + jdk.Version + "  •  " + jdk.Vendor, "يحتاجه Gradle. الموصى به Temurin 21.", "تثبيت JDK", 3);
+            add(Lang.T("تثبيت JDK"), jdk != null, jdk == null ? "" : "JDK " + jdk.Version + "  •  " + jdk.Vendor, Lang.T("يحتاجه Gradle. الموصى به Temurin 21."), Lang.T("تثبيت JDK"), 3);
             var tools = local.Where(p => p.Path.StartsWith("cmdline-tools;")).OrderByDescending(p => p.Revision).FirstOrDefault();
-            add("Android Command-line Tools", tools != null, tools == null ? "" : "الإصدار " + tools.Revision, "أدوات Google لإدارة SDK. يطلبها flutter doctor.", "تنزيل", 1);
+            add("Android Command-line Tools", tools != null, tools == null ? "" : Lang.T("الإصدار ") + tools.Revision, Lang.T("أدوات Google لإدارة SDK. يطلبها flutter doctor."), Lang.T("تنزيل"), 1);
             var ids = catalog == null ? new List<string>() : essentials.Where(e => e.Tag == "").Select(e => e.Chosen.Package.LicenseId).Where(i => i != null).Distinct().ToList();
             var accepted = ids.Count > 0 && ids.All(i => sdk.IsAccepted(i, catalog.Licenses[i]));
-            add("تراخيص Android", accepted, "وافقت على تراخيص الحزم الأساسية.", "اقرأ الترخيص ووافق عليه لتتمكن من تثبيت الحزم.", "قراءة التراخيص", 4);
+            add(Lang.T("تراخيص Android"), accepted, Lang.T("وافقت على تراخيص الحزم الأساسية."), Lang.T("اقرأ الترخيص ووافق عليه لتتمكن من تثبيت الحزم."), Lang.T("قراءة التراخيص"), 4);
             var api = needs != null ? needs.CompileSdk : null;
             var platform = api != null ? Has("platforms;android-" + api) : local.Any(p => p.Path.StartsWith("platforms;"));
             var missing = new List<string>();
             if (!Has("platform-tools")) missing.Add("Platform-Tools");
             if (!platform) missing.Add("SDK Platform " + api);
             if (!local.Any(p => p.Path.StartsWith("build-tools;"))) missing.Add("Build-Tools");
-            add("الحزم الأساسية", missing.Count == 0, "Platform-Tools وSDK Platform" + (api != null ? " " + api : "") + " وBuild-Tools مثبتة.", "ينقص: " + string.Join("، ", missing), "اختيار وتنزيل", 1);
+            add(Lang.T("الحزم الأساسية"), missing.Count == 0, Lang.T("Platform-Tools وSDK Platform") + (api != null ? " " + api : "") + Lang.T(" وBuild-Tools مثبتة."), Lang.T("ينقص: ") + string.Join(Lang.T("، "), missing), Lang.T("اختيار وتنزيل"), 1);
             var linked = flutter != null && (Same(Flutter.Setting("android-sdk"), sdk.Root) || Flutter.Setting("android-sdk") == null && Same(Sdk.DefaultPath, sdk.Root)) && linkedJdk != null;
-            add("ربط Flutter", linked, "Flutter يستخدم هذا المجلد وJDK " + (linkedJdk == null ? "" : linkedJdk.Major + "") + ".", flutter == null ? "لم أجد Flutter على جهازك." : "اربط مجلد SDK وJDK بـ Flutter ثم شغّل الفحص.", "ربط وفحص", 5);
+            add(Lang.T("ربط Flutter"), linked, Lang.T("Flutter يستخدم هذا المجلد وJDK ") + (linkedJdk == null ? "" : linkedJdk.Major + "") + ".", flutter == null ? Lang.T("لم أجد Flutter على جهازك.") : Lang.T("اربط مجلد SDK وJDK بـ Flutter ثم شغّل الفحص."), Lang.T("ربط وفحص"), 5);
             var next = steps.FirstOrDefault(s => !s.Done);
             if (next != null) next.Next = true;
             F<ItemsControl>("Steps").ItemsSource = steps;
             var ready = steps.Count(s => s.Done);
             F<ProgressBar>("ReadyBar").Value = ready;
-            F<TextBlock>("ReadyText").Text = ready == steps.Count ? "كل شيء جاهز" : ready + " من " + steps.Count;
+            F<TextBlock>("ReadyText").Text = ready == steps.Count ? Lang.T("كل شيء جاهز") : ready + Lang.T(" من ") + steps.Count;
         }
 
         async Task ChangeSdk()
         {
-            var p = Ui.PickFolder(w, "اختر مجلد Android SDK، أو مجلدًا لإنشائه فيه", Directory.Exists(sdk.Root) ? sdk.Root : null);
+            var p = Ui.PickFolder(w, Lang.T("اختر مجلد Android SDK، أو مجلدًا لإنشائه فيه"), Directory.Exists(sdk.Root) ? sdk.Root : null);
             if (p == null) return;
             if (!Sdk.LooksLikeSdk(p))
             {
                 if (Directory.EnumerateFileSystemEntries(p).Any()) p = Path.Combine(p, "Sdk");
                 var problem = Sdk.PathProblem(p);
-                if (!Ui.Confirm(w, "إنشاء SDK جديد؟", "هذا المجلد لا يحتوي Android SDK. سيُنشأ SDK جديد هنا:\n" + p + (problem == null ? "" : "\n\n" + problem), "إنشاء هنا")) return;
+                if (!Ui.Confirm(w, Lang.T("إنشاء SDK جديد؟"), Lang.T("هذا المجلد لا يحتوي Android SDK. سيُنشأ SDK جديد هنا:\n") + p + (problem == null ? "" : "\n\n" + problem), Lang.T("إنشاء هنا"))) return;
                 try { Directory.CreateDirectory(p); }
-                catch (Exception e) { if (!Expected(e)) throw; Ui.Message(w, "تعذّر إنشاء المجلد", e.Message); return; }
+                catch (Exception e) { if (!Expected(e)) throw; Ui.Message(w, Lang.T("تعذّر إنشاء المجلد"), e.Message); return; }
             }
-            if (queue.Any(q => !q.Job.Finished)) { Ui.Message(w, "توجد عمليات جارية", "انتظر انتهاءها أو ألغِها قبل تغيير المجلد."); return; }
+            if (queue.Any(q => !q.Job.Finished)) { Ui.Message(w, Lang.T("توجد عمليات جارية"), Lang.T("انتظر انتهاءها أو ألغِها قبل تغيير المجلد.")); return; }
             sdk = new Sdk(p);
             settings.SdkPath = sdk.Root; settings.Save();
             await Refresh();
-            Toast("المجلد الحالي: " + sdk.Root);
+            Toast(Lang.T("المجلد الحالي: ") + sdk.Root);
         }
 
         // ---- Essentials ----
@@ -407,7 +408,7 @@ namespace SdkManager
                 {
                     LocalPackage l; byPath.TryGetValue(p.Path, out l);
                     var latest = p.Path.EndsWith(";latest");
-                    var t = p == wanted ? "الموصى به لـ Flutter" : p == stable ? "أحدث إصدار مستقر" : p.Stable ? "" : "تجريبي";
+                    var t = p == wanted ? Lang.T("الموصى به لـ Flutter") : p == stable ? Lang.T("أحدث إصدار مستقر") : p.Stable ? "" : Lang.T("تجريبي");
                     return new VersionOption { Package = p, Installed = l, Label = key == "platforms;" ? "Android " + Short(p.Path) : latest || !group ? p.Revision + "" : Short(p.Path), Tag = t, SizeText = Format.Size(p.Size) };
                 }).ToList();
                 e.Latest = e.Versions.First(v => v.Package == stable);
@@ -424,16 +425,16 @@ namespace SdkManager
                 essentials.Add(e);
             };
             var api = needs == null ? null : "android-" + needs.CompileSdk;
-            add("cmdline-tools;", "Command-line Tools", "أدوات sdkmanager وAndroid CLI", "\uE756", "latest", "");
-            add("platform-tools", "Platform-Tools", "adb للاتصال بالهاتف والمحاكي", "\uE8EA", null, "");
-            add("platforms;", "SDK Platform", "مكتبات نظام Android للبناء", "\uE7B8", api, "");
-            add("build-tools;", "Build-Tools", "أدوات تجميع وتوقيع التطبيق", "\uE90F", null, "");
-            add("ndk;", "NDK", "للإضافات التي فيها كود C++", "\uE943", needs == null ? null : needs.Ndk, needs != null && needs.Ndk != null ? "" : "اختياري");
-            add("cmake;", "CMake", "مع NDK لبناء كود C++ فقط", "\uE9F5", null, "اختياري");
+            add("cmdline-tools;", "Command-line Tools", Lang.T("أدوات sdkmanager وAndroid CLI"), "\uE756", "latest", "");
+            add("platform-tools", "Platform-Tools", Lang.T("adb للاتصال بالهاتف والمحاكي"), "\uE8EA", null, "");
+            add("platforms;", "SDK Platform", Lang.T("مكتبات نظام Android للبناء"), "\uE7B8", api, "");
+            add("build-tools;", "Build-Tools", Lang.T("أدوات تجميع وتوقيع التطبيق"), "\uE90F", null, "");
+            add("ndk;", "NDK", Lang.T("للإضافات التي فيها كود C++"), "\uE943", needs == null ? null : needs.Ndk, needs != null && needs.Ndk != null ? "" : Lang.T("اختياري"));
+            add("cmake;", "CMake", Lang.T("مع NDK لبناء كود C++ فقط"), "\uE9F5", null, Lang.T("اختياري"));
             F<ItemsControl>("Essentials").ItemsSource = essentials;
             Show("ModeRecommended", needs != null);
             if (needs == null) F<ListBox>("EssentialsMode").SelectedIndex = 1;
-            F<TextBlock>("EssentialsNote").Text = flutter == null ? "لم أجد Flutter، فالمحدد هو أحدث إصدار مستقر." : needs == null ? "لم أستطع قراءة الإصدارات المطلوبة من Flutter " + flutter.Version + "." : "Flutter " + flutter.Version + " يبني على Android " + needs.CompileSdk + (needs.Ndk == null ? "" : " وNDK " + needs.Ndk) + ".";
+            F<TextBlock>("EssentialsNote").Text = flutter == null ? Lang.T("لم أجد Flutter، فالمحدد هو أحدث إصدار مستقر.") : needs == null ? Lang.T("لم أستطع قراءة الإصدارات المطلوبة من Flutter ") + flutter.Version + "." : "Flutter " + flutter.Version + Lang.T(" يبني على Android ") + needs.CompileSdk + (needs.Ndk == null ? "" : Lang.T(" وNDK ") + needs.Ndk) + ".";
             EssentialsSummary();
         }
 
@@ -447,7 +448,7 @@ namespace SdkManager
         {
             var picked = essentials.Where(e => e.Checked).ToList();
             var complete = essentials.Where(e => e.Tag == "").All(e => !e.CanInstall);
-            F<TextBlock>("EssentialsSummary").Text = picked.Count > 0 ? "المحدد: " + picked.Count + "   •   حجم التنزيل " + Format.Size(picked.Sum(e => e.Chosen.Package.Size)) : complete ? "كل الحزم الأساسية المختارة مثبتة بأحدث إصدار." : "حدد حزمة أو أكثر.";
+            F<TextBlock>("EssentialsSummary").Text = picked.Count > 0 ? Lang.T("المحدد: ") + picked.Count + Lang.T("   •   حجم التنزيل ") + Format.Size(picked.Sum(e => e.Chosen.Package.Size)) : complete ? Lang.T("كل الحزم الأساسية المختارة مثبتة بأحدث إصدار.") : Lang.T("حدد حزمة أو أكثر.");
             B("InstallEssentials").IsEnabled = picked.Count > 0;
         }
 
@@ -466,7 +467,7 @@ namespace SdkManager
                 && (state == 0 || state == 1 && i.Local != null || state == 2 && i.State == PackageState.Update || state == 3 && i.Local == null)
                 && words.All(x => i.Path.IndexOf(x, StringComparison.OrdinalIgnoreCase) >= 0 || i.Name.IndexOf(x, StringComparison.OrdinalIgnoreCase) >= 0)).ToList();
             F<ListBox>("Packages").ItemsSource = result;
-            PackagesEmpty(result.Count > 0 ? null : state == 2 && words.Length == 0 ? "لا توجد تحديثات. كل ما ثبّته بأحدث إصدار." : "لا توجد حزمة تطابق البحث.\nجرّب كلمة أقصر أو غيّر الحالة.");
+            PackagesEmpty(result.Count > 0 ? null : state == 2 && words.Length == 0 ? Lang.T("لا توجد تحديثات. كل ما ثبّته بأحدث إصدار.") : Lang.T("لا توجد حزمة تطابق البحث.\nجرّب كلمة أقصر أو غيّر الحالة."));
             PackagesSummary();
         }
 
@@ -475,7 +476,7 @@ namespace SdkManager
             var selected = items.Where(i => i.Selected).ToList();
             var get = selected.Where(i => i.State != PackageState.Installed && i.Remote != null).ToList();
             var shown = F<ListBox>("Packages").Items.Count;
-            F<TextBlock>("PackagesSummary").Text = selected.Count == 0 ? "المعروض: " + shown + " حزمة" : "المحدد: " + selected.Count + (get.Count > 0 ? "   •   حجم التنزيل " + Format.Size(get.Sum(i => i.Remote.Size)) : "");
+            F<TextBlock>("PackagesSummary").Text = selected.Count == 0 ? Lang.T("المعروض: ") + shown + Lang.T(" حزمة") : Lang.T("المحدد: ") + selected.Count + (get.Count > 0 ? Lang.T("   •   حجم التنزيل ") + Format.Size(get.Sum(i => i.Remote.Size)) : "");
             B("InstallPackages").IsEnabled = get.Count > 0;
             B("RemovePackages").IsEnabled = selected.Any(i => i.Local != null);
         }
@@ -487,18 +488,18 @@ namespace SdkManager
             if (catalog == null || wanted.Count == 0) return;
             var c = catalog; var target = sdk; var tools = settings.UseGoogleTools;
             var plan = target.Plan(wanted, c).Where(p => !queue.Any(q => q.Key == p.Path && !q.Job.Finished)).ToList();
-            if (plan.Count == 0) { Toast("كل ما حددته مثبت بأحدث إصدار أو قيد التنزيل."); return; }
+            if (plan.Count == 0) { Toast(Lang.T("كل ما حددته مثبت بأحدث إصدار أو قيد التنزيل.")); return; }
             foreach (var id in target.MissingLicenses(plan, c))
             {
                 var needed = plan.Where(p => p.LicenseId == id).ToList();
-                if (c.Licenses.ContainsKey(id) && AskLicense(id, c.Licenses[id], needed)) { try { target.Accept(id, c.Licenses[id]); } catch (Exception e) { if (!Expected(e)) throw; Ui.Message(w, "تعذّر حفظ الموافقة", e.Message); return; } }
+                if (c.Licenses.ContainsKey(id) && AskLicense(id, c.Licenses[id], needed)) { try { target.Accept(id, c.Licenses[id]); } catch (Exception e) { if (!Expected(e)) throw; Ui.Message(w, Lang.T("تعذّر حفظ الموافقة"), e.Message); return; } }
                 else plan = plan.Except(needed).ToList();
             }
             Licenses(); Steps();
-            if (plan.Count == 0) { Toast("لم توافق على الترخيص، فلم يُنزّل شيء."); return; }
+            if (plan.Count == 0) { Toast(Lang.T("لم توافق على الترخيص، فلم يُنزّل شيء.")); return; }
             Show("Toast", false);
             try { Files.CheckSpace(target.Root, plan.Max(p => p.Size) + plan.Sum(p => p.Size) * 2); }
-            catch (UserException e) { Ui.Message(w, "المساحة لا تكفي", e.Message); return; }
+            catch (UserException e) { Ui.Message(w, Lang.T("المساحة لا تكفي"), e.Message); return; }
             foreach (var package in plan)
             {
                 var p = package;
@@ -511,8 +512,8 @@ namespace SdkManager
         bool AskLicense(string id, string text, List<RemotePackage> packages)
         {
             var d = Ui.Window("LicenseDialog.xaml");
-            d.Find<TextBlock>("Heading").Text = "ترخيص " + id;
-            d.Find<TextBlock>("Names").Text = "مطلوب لتثبيت: " + string.Join("، ", packages.Take(4).Select(p => p.Name)) + (packages.Count > 4 ? " و" + (packages.Count - 4) + " غيرها" : "");
+            d.Find<TextBlock>("Heading").Text = Lang.T("ترخيص ") + id;
+            d.Find<TextBlock>("Names").Text = Lang.T("مطلوب لتثبيت: ") + string.Join(Lang.T("، "), packages.Take(4).Select(p => p.Name)) + (packages.Count > 4 ? Lang.T(" و") + (packages.Count - 4) + Lang.T(" غيرها") : "");
             d.Find<TextBox>("Text").Text = text.Trim();
             var ok = false;
             d.Find<Button>("Accept").Click += (s, e) => { ok = true; d.Close(); };
@@ -525,12 +526,12 @@ namespace SdkManager
         {
             list = list.Where(i => !queue.Any(q => q.Key == i.Path && !q.Job.Finished)).ToList();
             if (list.Count == 0) return;
-            if (!Ui.Confirm(w, list.Count == 1 ? "حذف الحزمة؟" : "حذف " + list.Count + " حزم؟", "تُحذف من مجلد SDK نهائيًا:\n" + string.Join("\n", list.Select(i => "•  " + i.Name + "  " + i.Local.Revision)) + "\n\nيمكنك تنزيلها مجددًا لاحقًا.", "حذف", true)) return;
+            if (!Ui.Confirm(w, list.Count == 1 ? Lang.T("حذف الحزمة؟") : Lang.T("حذف ") + list.Count + Lang.T(" حزم؟"), Lang.T("تُحذف من مجلد SDK نهائيًا:\n") + string.Join("\n", list.Select(i => "•  " + i.Name + "  " + i.Local.Revision)) + Lang.T("\n\nيمكنك تنزيلها مجددًا لاحقًا."), Lang.T("حذف"), true)) return;
             var target = sdk; var tools = settings.UseGoogleTools;
             foreach (var item in list)
             {
                 var i = item;
-                Enqueue("حذف " + i.Name, i.Path, (j, ct) => Task.Run(() => { if (tools) new GoogleTools(target.Root).Uninstall(i.Path, j, l => { }, ct); else { j.State = JobState.Installing; target.Uninstall(i.Local); } }, ct), null);
+                Enqueue(Lang.T("حذف ") + i.Name, i.Path, (j, ct) => Task.Run(() => { if (tools) new GoogleTools(target.Root).Uninstall(i.Path, j, l => { }, ct); else { j.State = JobState.Installing; target.Uninstall(i.Local); } }, ct), null);
             }
             foreach (var i in items) i.Selected = false;
             F<ListBox>("Nav").SelectedIndex = 6;
@@ -579,7 +580,7 @@ namespace SdkManager
             }
             finally { working = false; }
             var last = jobs.LastOrDefault();
-            if (last != null && last.State == JobState.Done && jobs.All(j => j.State == JobState.Done)) Toast("اكتملت كل العمليات.");
+            if (last != null && last.State == JobState.Done && jobs.All(j => j.State == JobState.Done)) Toast(Lang.T("اكتملت كل العمليات."));
         }
 
         void JobsChanged()
@@ -589,7 +590,7 @@ namespace SdkManager
             Show("Badge", open > 0);
             F<TextBlock>("BadgeText").Text = open + "";
             Show("JobsEmpty", jobs.Count == 0);
-            F<TextBlock>("JobsSummary").Text = jobs.Count == 0 ? "" : open > 0 ? "المتبقي: " + open + " من " + jobs.Count : failed > 0 ? "انتهت، وفشل منها " + failed : "انتهت كل العمليات.";
+            F<TextBlock>("JobsSummary").Text = jobs.Count == 0 ? "" : open > 0 ? Lang.T("المتبقي: ") + open + Lang.T(" من ") + jobs.Count : failed > 0 ? Lang.T("انتهت، وفشل منها ") + failed : Lang.T("انتهت كل العمليات.");
             B("CancelJobs").IsEnabled = open > 0;
             B("ClearJobs").IsEnabled = jobs.Any(j => j.Finished);
         }
@@ -600,9 +601,9 @@ namespace SdkManager
         {
             JdkPage();
             if (releases != null) return;
-            Label("JdkMessage", "جارٍ قراءة الإصدارات من موقع Adoptium...");
+            Label("JdkMessage", Lang.T("جارٍ قراءة الإصدارات من موقع Adoptium..."));
             try { releases = await jdkManager.Releases(CancellationToken.None); Label("JdkMessage", null); }
-            catch (UserException e) { Label("JdkMessage", e.Message + " اضغط زر التحديث لإعادة المحاولة."); }
+            catch (UserException e) { Label("JdkMessage", e.Message + Lang.T(" اضغط زر التحديث لإعادة المحاولة.")); }
             jdks = await Task.Run(() => jdkManager.Detect(settings.ExtraJdks.Concat(new[] { Flutter.Setting("jdk-dir") })));
             JdkPage();
             Steps();
@@ -619,19 +620,19 @@ namespace SdkManager
                     var current = have != null && jdkManager.IsCurrent(r);
                     return new JdkCard
                     {
-                        Release = r, Tag = r.Major == JdkManager.Recommended ? "الموصى به" : "", CanDownload = !busy && !current, ButtonText = busy ? "قيد التنزيل" : current ? "مثبت بأحدث إصدار" : have != null ? "تحديث" : "تنزيل وتثبيت",
-                        Note = r.Major == 17 ? "الحد الأدنى للمشاريع الحديثة. مناسب للمشاريع القديمة مع Gradle 7.3 فما فوق." : r.Major == 21 ? "الخيار الأنسب لمشاريع Flutter الحالية. يحتاج Gradle 8.5 أو أحدث في المشروع." : "الأحدث بدعم طويل. يحتاج Gradle 9.1 أو أحدث، فالمشاريع الأقدم لن تُبنى به."
+                        Release = r, Tag = r.Major == JdkManager.Recommended ? Lang.T("الموصى به") : "", CanDownload = !busy && !current, ButtonText = busy ? Lang.T("قيد التنزيل") : current ? Lang.T("مثبت بأحدث إصدار") : have != null ? Lang.T("تحديث") : Lang.T("تنزيل وتثبيت"),
+                        Note = r.Major == 17 ? Lang.T("الحد الأدنى للمشاريع الحديثة. مناسب للمشاريع القديمة مع Gradle 7.3 فما فوق.") : r.Major == 21 ? Lang.T("الخيار الأنسب لمشاريع Flutter الحالية. يحتاج Gradle 8.5 أو أحدث في المشروع.") : Lang.T("الأحدث بدعم طويل. يحتاج Gradle 9.1 أو أحدث، فالمشاريع الأقدم لن تُبنى به.")
                     };
                 }).ToList();
-            F<ItemsControl>("Jdks").ItemsSource = jdks.Select(j => new JdkRow { Info = j, HomeTag = Same(j.Path, home) ? "JAVA_HOME" : "", FlutterTag = Same(j.Path, linked) ? "مرتبط بـ Flutter" : "", CanSetHome = !Same(j.Path, home), CanLink = flutter != null && !Same(j.Path, linked) }).ToList();
+            F<ItemsControl>("Jdks").ItemsSource = jdks.Select(j => new JdkRow { Info = j, HomeTag = Same(j.Path, home) ? "JAVA_HOME" : "", FlutterTag = Same(j.Path, linked) ? Lang.T("مرتبط بـ Flutter") : "", CanSetHome = !Same(j.Path, home), CanLink = flutter != null && !Same(j.Path, linked) }).ToList();
             Show("JdksEmpty", jdks.Count == 0);
-            F<TextBlock>("JdkRoot").Text = "تُنزّل إصدارات JDK في: \u200E" + Path.GetDirectoryName(jdkManager.FolderFor(21));
+            F<TextBlock>("JdkRoot").Text = Lang.T("تُنزّل إصدارات JDK في: \u200E") + Path.GetDirectoryName(jdkManager.FolderFor(21));
         }
 
         void DownloadJdk(JdkRelease r)
         {
             var other = jdks.FirstOrDefault(j => j.Major == r.Major && !Same(j.Path, jdkManager.FolderFor(r.Major)));
-            if (other != null && !Ui.Confirm(w, "لديك JDK " + r.Major + " بالفعل", "الإصدار " + other.Version + " موجود في:\n" + other.Path + "\n\nيمكنك استخدامه مباشرة دون تنزيل نسخة أخرى.", "تنزيل نسخة أخرى")) return;
+            if (other != null && !Ui.Confirm(w, Lang.T("لديك JDK ") + r.Major + Lang.T(" بالفعل"), Lang.T("الإصدار ") + other.Version + Lang.T(" موجود في:\n") + other.Path + Lang.T("\n\nيمكنك استخدامه مباشرة دون تنزيل نسخة أخرى."), Lang.T("تنزيل نسخة أخرى"))) return;
             var manager = jdkManager;
             Enqueue("Eclipse Temurin " + r.Major + "  " + r.Version, "jdk-" + r.Major, (j, ct) => manager.Install(r, j, ct), null);
             JdkPage();
@@ -640,9 +641,9 @@ namespace SdkManager
 
         async Task AddJdk()
         {
-            var p = Ui.PickFolder(w, "اختر مجلد JDK (الذي يحتوي مجلد bin)", null);
+            var p = Ui.PickFolder(w, Lang.T("اختر مجلد JDK (الذي يحتوي مجلد bin)"), null);
             if (p == null) return;
-            if (JdkManager.Read(p) == null) { Ui.Message(w, "ليس مجلد JDK", "لم أجد bin\\javac.exe في هذا المجلد:\n" + p); return; }
+            if (JdkManager.Read(p) == null) { Ui.Message(w, Lang.T("ليس مجلد JDK"), Lang.T("لم أجد bin\\javac.exe في هذا المجلد:\n") + p); return; }
             if (!settings.ExtraJdks.Contains(p)) { settings.ExtraJdks.Add(p); settings.Save(); }
             await Refresh();
         }
@@ -650,10 +651,10 @@ namespace SdkManager
         async Task SetJavaHome(JdkInfo j)
         {
             var old = UserEnv.Get("JAVA_HOME");
-            if (!Ui.Confirm(w, "ضبط JAVA_HOME؟", "القيمة الجديدة لحسابك فقط:\n" + j.Path + (string.IsNullOrEmpty(old) ? "" : "\n\nالقيمة الحالية:\n" + old), "ضبط")) return;
+            if (!Ui.Confirm(w, Lang.T("ضبط JAVA_HOME؟"), Lang.T("القيمة الجديدة لحسابك فقط:\n") + j.Path + (string.IsNullOrEmpty(old) ? "" : Lang.T("\n\nالقيمة الحالية:\n") + old), Lang.T("ضبط"))) return;
             await SetVariable("JAVA_HOME", j.Path);
             JdkPage(); Steps();
-            Toast("ضُبط JAVA_HOME. أعد فتح المحرر والطرفيات لتقرأ القيمة الجديدة.");
+            Toast(Lang.T("ضُبط JAVA_HOME. أعد فتح المحرر والطرفيات لتقرأ القيمة الجديدة."));
         }
 
         /// <summary>Windows tells every open program about the change, and a frozen program can hold that up.</summary>
@@ -661,7 +662,7 @@ namespace SdkManager
 
         async Task LinkJdk(JdkInfo j)
         {
-            if (await FlutterCall(null, f => f.LinkJdk(j.Path, CancellationToken.None))) { JdkPage(); Toast("ارتبط Flutter بـ JDK " + j.Major + ". شغّل الفحص من صفحة Flutter للتأكد."); }
+            if (await FlutterCall(null, f => f.LinkJdk(j.Path, CancellationToken.None))) { JdkPage(); Toast(Lang.T("ارتبط Flutter بـ JDK ") + j.Major + Lang.T(". شغّل الفحص من صفحة Flutter للتأكد.")); }
         }
 
         // ---- Licenses ----
@@ -682,42 +683,42 @@ namespace SdkManager
             if (l == null) return;
             F<TextBlock>("LicenseTitle").Text = l.Id;
             if (F<TextBox>("LicenseText").Text != l.Text.Trim()) { F<TextBox>("LicenseText").Text = l.Text.Trim(); F<TextBox>("LicenseText").ScrollToHome(); }
-            F<TextBlock>("LicenseState").Text = l.Accepted ? "وافقت عليه في هذا المجلد." : "لم توافق عليه. حزمه لن تُثبّت.";
+            F<TextBlock>("LicenseState").Text = l.Accepted ? Lang.T("وافقت عليه في هذا المجلد.") : Lang.T("لم توافق عليه. حزمه لن تُثبّت.");
             Show("AcceptLicense", !l.Accepted);
-            B("RejectLicense").Content = l.Accepted ? "سحب الموافقة" : "أرفض";
+            B("RejectLicense").Content = l.Accepted ? Lang.T("سحب الموافقة") : Lang.T("أرفض");
         }
 
         // ---- Flutter ----
 
         async Task<bool> FlutterCall(string button, Func<Flutter, Task> call)
         {
-            if (flutter == null) { Ui.Message(w, "لم أجد Flutter", "ثبّت Flutter أو اختر flutter.bat من صفحة Flutter."); return false; }
+            if (flutter == null) { Ui.Message(w, Lang.T("لم أجد Flutter"), Lang.T("ثبّت Flutter أو اختر flutter.bat من صفحة Flutter.")); return false; }
             if (button != null) B(button).IsEnabled = false;
-            Toast("جارٍ ضبط Flutter...");
+            Toast(Lang.T("جارٍ ضبط Flutter..."));
             string error = null;
             try { await call(flutter); }
             catch (Exception e) { if (!Expected(e)) throw; error = e.Message; }
             if (button != null) B(button).IsEnabled = true;
             FlutterPage(); Steps();
-            if (error != null) { Show("Toast", false); Ui.Message(w, "لم يُضبط Flutter", error); }
+            if (error != null) { Show("Toast", false); Ui.Message(w, Lang.T("لم يُضبط Flutter"), error); }
             return error == null;
         }
 
         void FlutterPage()
         {
             var on = flutter != null;
-            F<TextBlock>("FlutterTitle").Text = on ? "Flutter " + flutter.Version : "لم أجد Flutter";
+            F<TextBlock>("FlutterTitle").Text = on ? "Flutter " + flutter.Version : Lang.T("لم أجد Flutter");
             F<TextBlock>("FlutterPath").Text = on ? flutter.Bat : "";
-            Label("FlutterMissing", on ? null : "Flutter وJDK متطلبان منفصلان. ثبّت Flutter من docs.flutter.dev ثم اختر flutter.bat من مجلد bin.");
+            Label("FlutterMissing", on ? null : Lang.T("Flutter وJDK متطلبان منفصلان. ثبّت Flutter من docs.flutter.dev ثم اختر flutter.bat من مجلد bin."));
             foreach (var n in new[] { "Links", "PlatformsCard", "DoctorCard" }) Show(n, on);
             var linked = Flutter.Setting("android-sdk"); var jdk = Flutter.Setting("jdk-dir");
             var ok = Same(linked, sdk.Root);
-            F<TextBlock>("LinkedSdk").Text = ok ? "مرتبط بالمجلد الحالي" : linked != null ? "مرتبط بمجلد آخر: \u200E" + linked : Same(Sdk.DefaultPath, sdk.Root) ? "يجده تلقائيًا في المسار الافتراضي" : "غير مرتبط";
+            F<TextBlock>("LinkedSdk").Text = ok ? Lang.T("مرتبط بالمجلد الحالي") : linked != null ? Lang.T("مرتبط بمجلد آخر: \u200E") + linked : Same(Sdk.DefaultPath, sdk.Root) ? Lang.T("يجده تلقائيًا في المسار الافتراضي") : Lang.T("غير مرتبط");
             F<TextBlock>("LinkedSdk").ToolTip = linked;
-            B("LinkSdk").Content = ok ? "مرتبط" : "ربط SDK";
+            B("LinkSdk").Content = ok ? Lang.T("مرتبط") : Lang.T("ربط SDK");
             B("LinkSdk").IsEnabled = !ok;
             var info = JdkManager.Read(jdk);
-            F<TextBlock>("LinkedJdk").Text = info != null ? "JDK " + info.Version : jdk != null ? "المجلد المرتبط غير موجود" : "غير محدد. يستخدم Android Studio أو JAVA_HOME";
+            F<TextBlock>("LinkedJdk").Text = info != null ? "JDK " + info.Version : jdk != null ? Lang.T("المجلد المرتبط غير موجود") : Lang.T("غير محدد. يستخدم Android Studio أو JAVA_HOME");
             F<TextBlock>("LinkedJdk").ToolTip = jdk;
             F<ItemsControl>("Platforms").ItemsSource = Flutter.Platforms();
             var browsers = SdkManager.Browsers.Detect();
@@ -735,7 +736,7 @@ namespace SdkManager
             var ok = await FlutterCall(null, f => f.SetPlatform(p, on, CancellationToken.None));
             F<ItemsControl>("Platforms").IsEnabled = true;
             filling = false;
-            if (ok) Toast((on ? "شُغّلت" : "أُوقفت") + " منصة " + p.Title + ". أعد فتح المحرر ليقرأ التغيير.");
+            if (ok) Toast((on ? Lang.T("شُغّلت") : Lang.T("أُوقفت")) + Lang.T(" منصة ") + p.Title + Lang.T(". أعد فتح المحرر ليقرأ التغيير."));
             return ok;
         }
 
@@ -745,8 +746,8 @@ namespace SdkManager
             try { await Task.Run(() => SdkManager.Browsers.Use(exe)); }
             catch (Exception e) { if (!Expected(e)) throw; error = e.Message; }
             FlutterPage();
-            if (error != null) Ui.Message(w, "لم يتغير المتصفح", error);
-            else Toast(exe == null ? "عاد Flutter للبحث عن Chrome. أعد فتح المحرر والطرفيات." : "سيستخدم Flutter هذا المتصفح للويب. أعد فتح المحرر والطرفيات.");
+            if (error != null) Ui.Message(w, Lang.T("لم يتغير المتصفح"), error);
+            else Toast(exe == null ? Lang.T("عاد Flutter للبحث عن Chrome. أعد فتح المحرر والطرفيات.") : Lang.T("سيستخدم Flutter هذا المتصفح للويب. أعد فتح المحرر والطرفيات."));
         }
 
         async Task RunDoctor()
@@ -754,7 +755,7 @@ namespace SdkManager
             if (flutter == null || !B("RunDoctor").IsEnabled) return;
             B("RunDoctor").IsEnabled = false;
             Show("DoctorBar", true); F<ProgressBar>("DoctorBar").IsIndeterminate = true;
-            Label("DoctorState", "جارٍ الفحص. قد يستغرق دقيقة في أول مرة.");
+            Label("DoctorState", Lang.T("جارٍ الفحص. قد يستغرق دقيقة في أول مرة."));
             var log = F<TextBox>("DoctorLog"); log.Clear();
             var lines = new List<string>();
             flutterError = null;
@@ -763,7 +764,7 @@ namespace SdkManager
             var result = Flutter.ParseDoctor(lines);
             F<ItemsControl>("Doctor").ItemsSource = result;
             var bad = result.Count(s => s.Status != "ok");
-            Label("DoctorState", flutterError ?? (result.Count == 0 ? "لم أتعرف على مخرجات Flutter. راجع المخرجات الكاملة." : bad == 0 ? "كل الفحوص ناجحة." : "توجد ملاحظات في " + bad + " من " + result.Count + " أقسام."));
+            Label("DoctorState", flutterError ?? (result.Count == 0 ? Lang.T("لم أتعرف على مخرجات Flutter. راجع المخرجات الكاملة.") : bad == 0 ? Lang.T("كل الفحوص ناجحة.") : Lang.T("توجد ملاحظات في ") + bad + Lang.T(" من ") + result.Count + Lang.T(" أقسام.")));
             Show("ShowRaw", true);
             Show("DoctorBar", false); F<ProgressBar>("DoctorBar").IsIndeterminate = false;
             B("RunDoctor").IsEnabled = true;

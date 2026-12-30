@@ -17,7 +17,7 @@
 
 ## شاهد التوكن وهو يتجدد
 
-![توكن ينتهي، ثم 401، ثم تجديد، ثم ينجح الطلب](docs/images/token-refresh.gif)
+![توكن ينتهي، ثم 401، ثم تجديد، ثم ينجح الطلب](docs/images/ar/token-refresh.gif)
 
 مدة التوكن هنا ست ثوانٍ. الطلب التالي يرجع <code dir="ltr">401</code>، ثم يعطي <code dir="ltr">/auth/refresh</code> توكنًا جديدًا وينجح الطلب. دون باك اند ودون انتظار ساعة.
 
@@ -33,8 +33,8 @@
 - **تكبر مع التطبيق:** أضف لاحقًا ميزة أو طلب API، من الـ model إلى الصفحة والاختبار.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/add-feature-dark.png">
-  <img src="docs/images/add-feature-light.png" alt="إضافة ميزة من مثال الرد">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/ar/add-feature-dark.png">
+  <img src="docs/images/ar/add-feature-light.png" alt="إضافة ميزة من مثال الرد">
 </picture>
 
 ### &rlm;<img src="docs/images/icon-server.png" width="28" align="top" alt=""> &rlm;Auth Test Servers
@@ -47,8 +47,8 @@
 - **جرّبه من المتصفح:** صفحتا Swagger وScalar لكل سيرفر.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/custom-apis-dark.png">
-  <img src="docs/images/custom-apis-light.png" alt="الـ APIs الخاصة، لكل منها حالته">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/ar/custom-apis-dark.png">
+  <img src="docs/images/ar/custom-apis-light.png" alt="الـ APIs الخاصة، لكل منها حالته">
 </picture>
 
 ### &rlm;<img src="docs/images/icon-sdk.png" width="28" align="top" alt=""> &rlm;Android SDK Manager
@@ -60,8 +60,8 @@
 - **تنزيل آمن:** مصادر رسمية وبصمات مفحوصة، والتنزيل المتوقف يكمل من مكانه.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/sdk-manager-dark.png">
-  <img src="docs/images/sdk-manager-light.png" alt="حزم Android الموصى بها">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/ar/sdk-manager-dark.png">
+  <img src="docs/images/ar/sdk-manager-light.png" alt="حزم Android الموصى بها">
 </picture>
 
 ## ابدأ الآن
@@ -75,7 +75,7 @@
 المتطلبات: Windows 10 أو 11 (64-bit) مع .NET Framework 4.8. ويحتاج المولّد أيضًا إلى Flutter وGit.
 
 > [!NOTE]
-> المثبّتات غير موقّعة رقميًا، فقد يعرض SmartScreen تنبيهًا. قارن بصمة الملف مع <code dir="ltr">SHA256SUMS.txt</code> في صفحة الإصدار.
+> النوافذ بالعربية والإنجليزية. المثبّتات غير موقّعة رقميًا، فقد يعرض SmartScreen تنبيهًا. قارن بصمة الملف مع <code dir="ltr">SHA256SUMS.txt</code> في صفحة الإصدار.
 
 ## التوثيق
 

@@ -1,6 +1,6 @@
 Name=Android SDK Manager for Flutter
 Id=FlutterSdkManager
-Version=1.0.2
+Version=1.1.0
 Accent=#0E7A55
 AccentDark=#4FD1A0
 Shortcut=Android SDK Manager for Flutter|AndroidSdkManager.exe

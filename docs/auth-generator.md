@@ -75,7 +75,7 @@ This works on projects that the generator created. Choose a new or an existing f
 - `products?page=1` gives it an optional `page` with the default `1`.
 - Request bodies can be JSON, form-urlencoded or multipart.
 
-The tool writes the entity, model, data source, repository, use case, cubit, page and a test, and connects them. It then runs the checks. **تراجع عن الإضافة** (Undo) restores every file.
+The tool writes the entity, model, data source, repository, use case, cubit, page and a test, and connects them. It then runs the checks. **Undo the addition** restores every file.
 
 ## Command line
 

@@ -31,11 +31,12 @@ namespace FlutterAuthGen
             window = Ui.Window("ServersWindow.xaml");
             window.Find<Image>("Logo").Source = Ui.Icon();
             ThemeChoice.Attach(window.Find<Button>("ThemeButton"));
+            LanguageChoice.Attach(window.Find<Button>("LanguageButton"), window);
             try
             {
                 if (File.Exists(SettingsFile)) saved = new JavaScriptSerializer().Deserialize<Dictionary<string, ServerConfig>>(File.ReadAllText(SettingsFile)) ?? saved;
             }
-            catch (Exception e) { Log("لم تُقرأ الإعدادات المحفوظة: " + e.Message); }
+            catch (Exception e) { Log(Lang.T("لم تُقرأ الإعدادات المحفوظة: ") + e.Message); }
             apis = new ApisPage(window, Path.Combine(Path.GetDirectoryName(SettingsFile), "apis.json"), () => running.Values, Log);
             var tabs = window.Find<ListBox>("Tabs");
             tabs.SelectionChanged += (s, e) =>
@@ -59,14 +60,14 @@ namespace FlutterAuthGen
 
         static void Open(string url)
         {
-            try { System.Diagnostics.Process.Start(url); Log("فُتح " + url); }
-            catch (System.ComponentModel.Win32Exception) { Log("لم يُفتح المتصفح. افتح الرابط بنفسك: " + url); }
+            try { System.Diagnostics.Process.Start(url); Log(Lang.T("فُتح ") + url); }
+            catch (System.ComponentModel.Win32Exception) { Log(Lang.T("لم يُفتح المتصفح. افتح الرابط بنفسك: ") + url); }
         }
 
         static void Copy(string text)
         {
-            try { Clipboard.SetText(text); Log("نُسخ " + text); }
-            catch (COMException) { Log("برنامج آخر يستخدم الحافظة. أعد المحاولة."); }
+            try { Clipboard.SetText(text); Log(Lang.T("نُسخ ") + text); }
+            catch (COMException) { Log(Lang.T("برنامج آخر يستخدم الحافظة. أعد المحاولة.")); }
         }
 
         static void Log(string line)
@@ -109,7 +110,7 @@ namespace FlutterAuthGen
             head.Children.Add(box); head.Children.Add(texts);
 
             var dot = new System.Windows.Shapes.Ellipse { Width = 8, Height = 8, Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
-            var status = Ui.Text("متوقف", "Muted");
+            var status = Ui.Text(Lang.T("متوقف"), "Muted");
             AutomationProperties.SetAutomationId(status, "status_" + kind.Id);
             var state = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
             state.Children.Add(dot); state.Children.Add(status);
@@ -119,30 +120,30 @@ namespace FlutterAuthGen
             var foot = new DockPanel { Margin = new Thickness(0, 14, 0, 0) };
             foot.Children.Add(main); foot.Children.Add(state);
 
-            var swagger = SmallButton("Swagger", "swagger_" + kind.Id, "فتح صفحة Swagger في المتصفح");
-            var scalar = SmallButton("Scalar", "scalar_" + kind.Id, "فتح صفحة Scalar في المتصفح");
-            var copy = SmallButton("نسخ الرابط", "copy_" + kind.Id, "لتطبيق ويندوز أو الويب");
-            var copyEmulator = SmallButton("رابط المحاكي", "emulator_" + kind.Id, "نسخ الرابط الذي يستخدمه محاكي Android");
-            var expire = SmallButton("إنهاء صلاحية التوكنات", "expire_" + kind.Id, "لتجربة تحديث التوكن دون انتظار");
-            var revoke = SmallButton("إلغاء الجلسات", "revoke_" + kind.Id, "لتجربة خروج المستخدم إجباريًا");
+            var swagger = SmallButton("Swagger", "swagger_" + kind.Id, Lang.T("فتح صفحة Swagger في المتصفح"));
+            var scalar = SmallButton("Scalar", "scalar_" + kind.Id, Lang.T("فتح صفحة Scalar في المتصفح"));
+            var copy = SmallButton(Lang.T("نسخ الرابط"), "copy_" + kind.Id, Lang.T("لتطبيق ويندوز أو الويب"));
+            var copyEmulator = SmallButton(Lang.T("رابط المحاكي"), "emulator_" + kind.Id, Lang.T("نسخ الرابط الذي يستخدمه محاكي Android"));
+            var expire = SmallButton(Lang.T("إنهاء صلاحية التوكنات"), "expire_" + kind.Id, Lang.T("لتجربة تحديث التوكن دون انتظار"));
+            var revoke = SmallButton(Lang.T("إلغاء الجلسات"), "revoke_" + kind.Id, Lang.T("لتجربة خروج المستخدم إجباريًا"));
             var tools = new WrapPanel { Margin = new Thickness(0, 14, 0, -6) };
             foreach (var b in new[] { swagger, scalar, copy, copyEmulator, expire, revoke }) tools.Children.Add(b);
             var time = new DurationInput(kind.Id);
-            var apply = SmallButton("تطبيق", "apply_" + kind.Id, "للتوكنات القادمة، والسيرفر يعمل");
+            var apply = SmallButton(Lang.T("تطبيق"), "apply_" + kind.Id, Lang.T("للتوكنات القادمة، والسيرفر يعمل"));
             apply.Margin = new Thickness(8, 0, 0, 0); apply.VerticalAlignment = VerticalAlignment.Center;
             time.View.Children.Add(apply);
             var left = Ui.Text("", "Muted", new Thickness(0, 8, 0, 0));
             AutomationProperties.SetAutomationId(left, "left_" + kind.Id);
             var life = new StackPanel { Margin = new Thickness(0, 14, 0, 0) };
-            life.Children.Add(Ui.Text("مدة الـ access token", "Label")); life.Children.Add(time.View); life.Children.Add(left);
+            life.Children.Add(Ui.Text(Lang.T("مدة الـ access token"), "Label")); life.Children.Add(time.View); life.Children.Add(left);
             Action tick = () =>
             {
                 AuthServer s;
                 if (!kind.Expires || !running.TryGetValue(kind.Id, out s)) return;
                 var end = s.TokenExpiry;
                 var rest = end == null ? TimeSpan.Zero : end.Value - DateTime.UtcNow;
-                left.Text = end == null ? "لا يوجد توكن بعد. سجّل الدخول من التطبيق." : rest > TimeSpan.Zero ? "ينتهي آخر توكن بعد " + (rest.TotalHours >= 1 ? (int)rest.TotalHours + ":" : "") + rest.ToString(@"mm\:ss")
-                    : kind.Refresh ? "انتهى آخر توكن. الطلب التالي يرجع 401 ثم يبدأ التجديد." : "انتهى آخر توكن. الطلب التالي يرجع 401.";
+                left.Text = end == null ? Lang.T("لا يوجد توكن بعد. سجّل الدخول من التطبيق.") : rest > TimeSpan.Zero ? Lang.T("ينتهي آخر توكن بعد ") + (rest.TotalHours >= 1 ? (int)rest.TotalHours + ":" : "") + rest.ToString(@"mm\:ss")
+                    : kind.Refresh ? Lang.T("انتهى آخر توكن. الطلب التالي يرجع 401 ثم يبدأ التجديد.") : Lang.T("انتهى آخر توكن. الطلب التالي يرجع 401.");
                 left.SetResourceReference(TextBlock.ForegroundProperty, end != null && rest <= TimeSpan.Zero ? "Warn" : "Text2");
             };
             clock.Tick += (o, e) => tick();
@@ -155,19 +156,19 @@ namespace FlutterAuthGen
             {
                 AuthServer s;
                 var on = running.TryGetValue(kind.Id, out s);
-                status.Text = on ? "يعمل على المنفذ " + s.Config.Port : "متوقف";
+                status.Text = on ? Lang.T("يعمل على المنفذ ") + s.Config.Port : Lang.T("متوقف");
                 status.SetResourceReference(TextBlock.ForegroundProperty, on ? "Ok" : "Text2");
                 dot.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, on ? "Ok" : "Track");
                 card.SetResourceReference(Border.BorderBrushProperty, on ? "Ok" : "Line");
-                main.Content = on ? "إيقاف" : "تشغيل";
+                main.Content = on ? Lang.T("إيقاف") : Lang.T("تشغيل");
                 main.SetResourceReference(FrameworkElement.StyleProperty, on ? "Danger" : "Primary");
-                AutomationProperties.SetName(main, (on ? "إيقاف " : "تشغيل ") + kind.Title);
+                AutomationProperties.SetName(main, (on ? Lang.T("إيقاف ") : Lang.T("تشغيل ")) + kind.Title);
                 tools.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
                 life.Visibility = on && kind.Expires ? Visibility.Visible : Visibility.Collapsed;
                 if (on && kind.Expires) { time.Seconds = s.Config.TokenSeconds; tick(); }
                 expire.Visibility = kind.Expires ? Visibility.Visible : Visibility.Collapsed;
                 revoke.Visibility = kind.Id != "basic" ? Visibility.Visible : Visibility.Collapsed;
-                window.Find<TextBlock>("Running").Text = running.Count == 0 ? "اختر نوع الـ Auth لتشغيل سيرفره. يمكن تشغيل أكثر من سيرفر معًا." : "السيرفرات العاملة: " + running.Count;
+                window.Find<TextBlock>("Running").Text = running.Count == 0 ? Lang.T("اختر نوع الـ Auth لتشغيل سيرفره. يمكن تشغيل أكثر من سيرفر معًا.") : Lang.T("السيرفرات العاملة: ") + running.Count;
             };
             refresh();
             swagger.Click += (o, e) => Open(running[kind.Id].Url(AuthServer.SwaggerPath));
@@ -181,7 +182,7 @@ namespace FlutterAuthGen
                 {
                     s.Stop();
                     running.Remove(kind.Id);
-                    Log("[" + kind.Title + "] توقف");
+                    Log("[" + kind.Title + Lang.T("] توقف"));
                 }
                 else Ask(kind);
                 refresh();
@@ -189,12 +190,12 @@ namespace FlutterAuthGen
             apply.Click += (o, e) =>
             {
                 try { running[kind.Id].SetTokenSeconds(time.Seconds); }
-                catch (InputException x) { Ui.Message(window, "مدة التوكن", x.Message); return; }
+                catch (InputException x) { Ui.Message(window, Lang.T("مدة التوكن"), x.Message); return; }
                 Save(kind.Id, running[kind.Id].Config);
-                Log("[" + kind.Title + "] مدة التوكنات القادمة " + time.Seconds + " ثانية. الحالي يبقى على وقته، واضغط \"إنهاء صلاحية التوكنات\" لتجديده الآن.");
+                Log("[" + kind.Title + Lang.T("] مدة التوكنات القادمة ") + time.Seconds + Lang.T(" ثانية. الحالي يبقى على وقته، واضغط \"إنهاء صلاحية التوكنات\" لتجديده الآن."));
             };
-            expire.Click += (o, e) => { running[kind.Id].ExpireTokens(); tick(); Log("[" + kind.Title + "] انتهت صلاحية التوكنات. الطلب التالي يرجع 401"); };
-            revoke.Click += (o, e) => { running[kind.Id].RevokeAll(); Log("[" + kind.Title + "] أُلغيت كل الجلسات"); };
+            expire.Click += (o, e) => { running[kind.Id].ExpireTokens(); tick(); Log("[" + kind.Title + Lang.T("] انتهت صلاحية التوكنات. الطلب التالي يرجع 401")); };
+            revoke.Click += (o, e) => { running[kind.Id].RevokeAll(); Log("[" + kind.Title + Lang.T("] أُلغيت كل الجلسات")); };
             return card;
         }
 
@@ -202,14 +203,14 @@ namespace FlutterAuthGen
         {
             var d = Ui.Window("ServersDialog.xaml");
             d.Owner = window;
-            d.Title = "إعداد سيرفر " + kind.Title;
+            d.Title = Lang.T("إعداد سيرفر ") + kind.Title;
             d.Find<TextBlock>("Heading").Text = d.Title;
             d.Find<TextBlock>("Subheading").Text = kind.Description;
             var sections = d.Find<ListBox>("Sections");
             sections.SelectionChanged += (s, e) => { d.Find<UIElement>("BodySection").Visibility = sections.SelectedIndex == 0 ? Visibility.Visible : Visibility.Collapsed; d.Find<UIElement>("SettingsSection").Visibility = sections.SelectedIndex == 1 ? Visibility.Visible : Visibility.Collapsed; };
             var time = new DurationInput("dialog");
             d.Find<ContentControl>("TokenTime").Content = time.View;
-            d.Find<TextBlock>("TokenTimeHint").Text = kind.Refresh ? "بعدها يرجع السيرفر 401 ويبدأ التطبيق التجديد. التطبيق المُنشأ بالأداة يجدّد قبل الانتهاء بـ 10 ثوانٍ، فاختر 20 ثانية أو أكثر للتجربة." : "بعدها يرجع السيرفر 401 ويسجّل المستخدم الدخول من جديد.";
+            d.Find<TextBlock>("TokenTimeHint").Text = kind.Refresh ? Lang.T("بعدها يرجع السيرفر 401 ويبدأ التطبيق التجديد. التطبيق المُنشأ بالأداة يجدّد قبل الانتهاء بـ 10 ثوانٍ، فاختر 20 ثانية أو أكثر للتجربة.") : Lang.T("بعدها يرجع السيرفر 401 ويسجّل المستخدم الدخول من جديد.");
             Func<string, TextBox> box = n => (TextBox)d.FindName(n);
             Action<ServerConfig> fill = c =>
             {
@@ -229,7 +230,7 @@ namespace FlutterAuthGen
                 {
                     var c = new ServerConfig { Kind = kind.Id, Lan = ((CheckBox)d.FindName("Lan")).IsChecked == true };
                     foreach (var n in TextFields) typeof(ServerConfig).GetField(n).SetValue(c, box(n).Text.Trim());
-                    if (!int.TryParse(box("Port").Text.Trim(), out c.Port)) throw new InputException("رقم المنفذ غير صحيح.");
+                    if (!int.TryParse(box("Port").Text.Trim(), out c.Port)) throw new InputException(Lang.T("رقم المنفذ غير صحيح."));
                     if (kind.Expires) c.TokenSeconds = time.Seconds;
                     var server = new AuthServer(c, line => Log("[" + kind.Title + "] " + line));
                     apis.Give(server);
@@ -247,15 +248,15 @@ namespace FlutterAuthGen
         static void Announce(AuthKind kind, AuthServer s)
         {
             var c = s.Config;
-            Log("[" + kind.Title + "] يعمل");
-            Log("    http://localhost:" + c.Port + "        (تطبيق ويندوز أو الويب)");
-            Log("    http://10.0.2.2:" + c.Port + "        (محاكي Android)");
+            Log("[" + kind.Title + Lang.T("] يعمل"));
+            Log("    http://localhost:" + c.Port + Lang.T("        (تطبيق ويندوز أو الويب)"));
+            Log("    http://10.0.2.2:" + c.Port + Lang.T("        (محاكي Android)"));
             if (c.Lan)
             {
                 try
                 {
                     foreach (var ip in Dns.GetHostAddresses(Dns.GetHostName()).Where(a => a.AddressFamily == AddressFamily.InterNetwork && !IPAddress.IsLoopback(a)))
-                        Log("    http://" + ip + ":" + c.Port + "        (هاتف على نفس الشبكة)");
+                        Log("    http://" + ip + ":" + c.Port + Lang.T("        (هاتف على نفس الشبكة)"));
                 }
                 catch (SocketException) { }
             }
@@ -270,8 +271,8 @@ namespace FlutterAuthGen
                 Directory.CreateDirectory(Path.GetDirectoryName(SettingsFile));
                 File.WriteAllText(SettingsFile, new JavaScriptSerializer().Serialize(saved), new UTF8Encoding(false));
             }
-            catch (IOException e) { Log("لم تُحفظ الإعدادات: " + e.Message); }
-            catch (UnauthorizedAccessException e) { Log("لم تُحفظ الإعدادات: " + e.Message); }
+            catch (IOException e) { Log(Lang.T("لم تُحفظ الإعدادات: ") + e.Message); }
+            catch (UnauthorizedAccessException e) { Log(Lang.T("لم تُحفظ الإعدادات: ") + e.Message); }
         }
     }
 }

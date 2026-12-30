@@ -129,7 +129,7 @@ namespace FlutterAuthGen
                 else if (c == '/' && i + 1 < s.Length && s[i + 1] == '*') i = End(s, "*/", i + 2);
                 else i++;
             }
-            throw new InputException("كود الملف غير مكتمل الأقواس.");
+            throw new InputException(Lang.T("كود الملف غير مكتمل الأقواس."));
         }
 
         static int End(string s, string what, int from)
@@ -156,7 +156,7 @@ namespace FlutterAuthGen
         public static string Append(string code, string pattern, string text, string file, bool list = false)
         {
             var m = Regex.Match(code, pattern);
-            if (!m.Success) throw new InputException("لم أجد في الملف " + file + " المكان الذي أضيف فيه الكود. هل تغيّرت بنيته؟");
+            if (!m.Success) throw new InputException(Lang.T("لم أجد في الملف ") + file + Lang.T(" المكان الذي أضيف فيه الكود. هل تغيّرت بنيته؟"));
             var open = m.Index + m.Length - 1;
             var end = Close(code, open);
             var at = end;
@@ -211,20 +211,20 @@ namespace FlutterAuthGen
             {
                 if (!(e is IOException || e is UnauthorizedAccessException)) throw;
                 Restore(after.Keys.ToList());
-                throw new InputException("تعذّرت الكتابة، وأعدت كل شيء كما كان: " + e.Message);
+                throw new InputException(Lang.T("تعذّرت الكتابة، وأعدت كل شيء كما كان: ") + e.Message);
             }
             Written = true;
             try
             {
-                if (string.IsNullOrWhiteSpace(flutter) || !File.Exists(flutter)) { log("لم أجد Flutter، فلم يُفحص الكود. حدّد مساره في صفحة المشروع."); return false; }
+                if (string.IsNullOrWhiteSpace(flutter) || !File.Exists(flutter)) { log(Lang.T("لم أجد Flutter، فلم يُفحص الكود. حدّد مساره في صفحة المشروع.")); return false; }
                 var dart = Path.Combine(Path.GetDirectoryName(flutter), "dart.bat");
                 if (File.Exists(dart)) runner.Run(dart, "format " + string.Join(" ", Created.Keys.Concat(Changed.Keys).Where(p => p.EndsWith(".dart")).Select(p => "\"" + p + "\"")), Root);
                 Remember();
                 var analyzed = runner.Run(flutter, "analyze", Root) == 0;
-                log(analyzed ? "✓ flutter analyze بلا مشاكل" : "✗ flutter analyze أظهر ملاحظات، راجعها أعلاه");
+                log(analyzed ? Lang.T("✓ flutter analyze بلا مشاكل") : Lang.T("✗ flutter analyze أظهر ملاحظات، راجعها أعلاه"));
                 var tests = Created.Keys.Where(p => p.EndsWith("_test.dart")).ToList();
                 var tested = tests.Count == 0 || runner.Run(flutter, "test " + string.Join(" ", tests.Select(p => "\"" + p + "\"")), Root) == 0;
-                if (tests.Count > 0) log(tested ? "✓ نجح اختبار الطلب" : "✗ فشل اختبار الطلب، راجعه أعلاه");
+                if (tests.Count > 0) log(tested ? Lang.T("✓ نجح اختبار الطلب") : Lang.T("✗ فشل اختبار الطلب، راجعه أعلاه"));
                 return analyzed && tested;
             }
             finally { Remember(); }
@@ -239,7 +239,7 @@ namespace FlutterAuthGen
         public void Undo()
         {
             var edited = after.Where(f => f.Value == null || !File.Exists(Full(f.Key)) || !File.ReadAllBytes(Full(f.Key)).SequenceEqual(f.Value)).Select(f => f.Key).ToList();
-            if (edited.Count > 0) throw new InputException("لم أتراجع، لأن هذه الملفات تغيّرت بعد الإضافة:\n" + string.Join("\n", edited));
+            if (edited.Count > 0) throw new InputException(Lang.T("لم أتراجع، لأن هذه الملفات تغيّرت بعد الإضافة:\n") + string.Join("\n", edited));
             Restore(after.Keys.ToList());
             after.Clear();
             Written = false;
@@ -282,10 +282,10 @@ namespace FlutterAuthGen
         /// <summary>The features of a project. Throws when it is not a project of this tool.</summary>
         public static List<string> List(string root)
         {
-            if (string.IsNullOrWhiteSpace(root) || !Directory.Exists(root)) throw new InputException("اختر مجلد المشروع.");
+            if (string.IsNullOrWhiteSpace(root) || !Directory.Exists(root)) throw new InputException(Lang.T("اختر مجلد المشروع."));
             var missing = Needed.Where(f => !File.Exists(Path.Combine(root, f))).ToList();
-            if (missing.Contains("pubspec.yaml")) throw new InputException("هذا ليس مجلد مشروع Flutter: لا يوجد pubspec.yaml.");
-            if (missing.Count > 0) throw new InputException("هذا القسم يعمل مع المشاريع التي أنشأتها هذه الأداة. الناقص: " + string.Join("، ", missing.Take(3)));
+            if (missing.Contains("pubspec.yaml")) throw new InputException(Lang.T("هذا ليس مجلد مشروع Flutter: لا يوجد pubspec.yaml."));
+            if (missing.Count > 0) throw new InputException(Lang.T("هذا القسم يعمل مع المشاريع التي أنشأتها هذه الأداة. الناقص: ") + string.Join(Lang.T("، "), missing.Take(3)));
             var dir = Path.Combine(root, "lib", "features");
             return Directory.Exists(dir) ? Directory.GetDirectories(dir).Select(Path.GetFileName).OrderBy(x => x, StringComparer.Ordinal).ToList() : new List<string>();
         }
@@ -387,21 +387,21 @@ namespace FlutterAuthGen
             };
             Action<string, string> create = (path, text) =>
             {
-                if (File.Exists(plan.Full(path))) throw new InputException("الملف موجود، ولن أكتب فوقه: " + path);
+                if (File.Exists(plan.Full(path))) throw new InputException(Lang.T("الملف موجود، ولن أكتب فوقه: ") + path);
                 plan.Created[path] = texts[path] = text.TrimEnd() + "\n";
             };
 
             // ---- What the user wants ----
             var pkgMatch = Regex.Match(read("pubspec.yaml"), @"^name:\s*['""]?(\w+)", RegexOptions.Multiline);
-            if (!pkgMatch.Success) throw new InputException("لم أجد اسم المشروع في pubspec.yaml.");
+            if (!pkgMatch.Success) throw new InputException(Lang.T("لم أجد اسم المشروع في pubspec.yaml."));
             var pkg = pkgMatch.Groups[1].Value;
             var language = read("lib/app/app.dart").Contains("TextDirection.rtl") ? "ar" : "en";
             var feature = Snake((c.Feature ?? "").Trim());
-            if (!Regex.IsMatch(feature, @"\A[a-z][a-z0-9_]*\z")) throw new InputException(c.NewFeature ? "اكتب اسم الميزة بأحرف إنجليزية، مثل products." : "اختر الميزة.");
-            if (c.NewFeature && features.Contains(feature)) throw new InputException("الميزة " + feature + " موجودة. اختر \"ميزة موجودة\" لتضيف إليها.");
-            if (!c.NewFeature && !features.Contains(feature)) throw new InputException("الميزة " + feature + " غير موجودة في المشروع.");
+            if (!Regex.IsMatch(feature, @"\A[a-z][a-z0-9_]*\z")) throw new InputException(c.NewFeature ? Lang.T("اكتب اسم الميزة بأحرف إنجليزية، مثل products.") : Lang.T("اختر الميزة."));
+            if (c.NewFeature && features.Contains(feature)) throw new InputException(Lang.T("الميزة ") + feature + Lang.T(" موجودة. اختر \"ميزة موجودة\" لتضيف إليها."));
+            if (!c.NewFeature && !features.Contains(feature)) throw new InputException(Lang.T("الميزة ") + feature + Lang.T(" غير موجودة في المشروع."));
             var method = (c.Method ?? "").Trim().ToUpperInvariant();
-            if (!new[] { "GET", "POST", "PUT", "PATCH", "DELETE" }.Contains(method)) throw new InputException("نوع الطلب يجب أن يكون GET أو POST أو PUT أو PATCH أو DELETE.");
+            if (!new[] { "GET", "POST", "PUT", "PATCH", "DELETE" }.Contains(method)) throw new InputException(Lang.T("نوع الطلب يجب أن يكون GET أو POST أو PUT أو PATCH أو DELETE."));
             var isGet = method == "GET"; var hasBody = method == "POST" || method == "PUT" || method == "PATCH";
 
             // ---- Path ----
@@ -411,8 +411,8 @@ namespace FlutterAuthGen
             var query = url.Contains("?") ? url.Substring(url.IndexOf('?') + 1) : "";
             if (url.Contains("?")) url = url.Substring(0, url.IndexOf('?'));
             if (!Regex.IsMatch(url, "^https?://")) url = url.TrimStart('/');
-            if (url.Length == 0) throw new InputException("اكتب مسار الـ API، مثل products أو \u200Eproducts/{id}\u200E.");
-            if (Regex.IsMatch(url, @"\s")) throw new InputException("مسار الـ API فيه مسافة.");
+            if (url.Length == 0) throw new InputException(Lang.T("اكتب مسار الـ API، مثل products أو \u200Eproducts/{id}\u200E."));
+            if (Regex.IsMatch(url, @"\s")) throw new InputException(Lang.T("مسار الـ API فيه مسافة."));
             var all = new List<Param>();
             var endpoint = new StringBuilder("'"); var testPath = new StringBuilder();
             var position = 0;
@@ -443,27 +443,27 @@ namespace FlutterAuthGen
             object body = null;
             if (hasBody && !string.IsNullOrWhiteSpace(c.Request))
             {
-                var json = Analyzer.Parse(c.Request, "مثال الطلب") as Dictionary<string, object>;
-                if (json == null) throw new InputException("مثال الطلب: يجب أن يكون JSON كائنًا يبدأ بـ { .");
+                var json = Analyzer.Parse(c.Request, Lang.T("مثال الطلب")) as Dictionary<string, object>;
+                if (json == null) throw new InputException(Lang.T("مثال الطلب: يجب أن يكون JSON كائنًا يبدأ بـ { ."));
                 if (json.Count > 0) body = ReadBody(json, all, language);
             }
-            object response = string.IsNullOrWhiteSpace(c.Response) ? null : Analyzer.Parse(c.Response, "مثال الرد");
-            if (response != null && !(response is IDictionary || response is object[])) throw new InputException("مثال الرد: يجب أن يبدأ بـ { أو [ .");
-            if (isGet && response == null) throw new InputException("الصق مثالًا من رد الـ API، ومنه يُبنى المودل.");
+            object response = string.IsNullOrWhiteSpace(c.Response) ? null : Analyzer.Parse(c.Response, Lang.T("مثال الرد"));
+            if (response != null && !(response is IDictionary || response is object[])) throw new InputException(Lang.T("مثال الرد: يجب أن يبدأ بـ { أو [ ."));
+            if (isGet && response == null) throw new InputException(Lang.T("الصق مثالًا من رد الـ API، ومنه يُبنى المودل."));
             var dataPath = new List<string>(); Shape data = null;
             if (response != null)
             {
                 var wanted = (c.DataPath ?? "").Trim();
                 dataPath = wanted.Length == 0 ? Locate(response) : wanted.Split('.').Select(p => p.Trim()).Where(p => p.Length > 0).ToList();
                 var value = Analyzer.Get(response, dataPath);
-                if (value == null && wanted.Length > 0) throw new InputException("مكان البيانات \"" + wanted + "\" غير موجود في مثال الرد.");
+                if (value == null && wanted.Length > 0) throw new InputException(Lang.T("مكان البيانات \"") + wanted + Lang.T("\" غير موجود في مثال الرد."));
                 var map = value as Dictionary<string, object>;
                 var nothing = wanted.Length == 0 && map != null && map.Keys.All(IsMeta);
                 if (!nothing) data = Shape.Of(new[] { value }, language);
                 if (data != null && data.Kind == "list")
-                    throw new InputException(((object[])value).Length == 0 ? "القائمة في مثال الرد فارغة. ضع فيها عنصرًا واحدًا على الأقل لأعرف حقوله." : "عناصر القائمة في مثال الرد مختلفة الأنواع، فلا يمكن بناء مودل منها.");
+                    throw new InputException(((object[])value).Length == 0 ? Lang.T("القائمة في مثال الرد فارغة. ضع فيها عنصرًا واحدًا على الأقل لأعرف حقوله.") : Lang.T("عناصر القائمة في مثال الرد مختلفة الأنواع، فلا يمكن بناء مودل منها."));
                 if (data != null && data.Kind == "map") data = null;
-                if (data == null && isGet) throw new InputException("لم أجد بيانات في مثال الرد. حدّد مكانها يدويًا في \"الأسماء ومكان البيانات\"، مثل data.items.");
+                if (data == null && isGet) throw new InputException(Lang.T("لم أجد بيانات في مثال الرد. حدّد مكانها يدويًا في \"الأسماء ومكان البيانات\"، مثل data.items."));
             }
 
             // ---- Names ----
@@ -472,33 +472,33 @@ namespace FlutterAuthGen
             var one = Singular(noun);
             var list = data != null && data.IsList;
             var action = (c.ActionName ?? "").Trim();
-            if (action.Length > 0 && !Regex.IsMatch(action, @"\A[A-Za-z][A-Za-z0-9_]*\z")) throw new InputException("اسم الدالة: أحرف إنجليزية وأرقام فقط، مثل getProducts.");
+            if (action.Length > 0 && !Regex.IsMatch(action, @"\A[A-Za-z][A-Za-z0-9_]*\z")) throw new InputException(Lang.T("اسم الدالة: أحرف إنجليزية وأرقام فقط، مثل getProducts."));
             action = Camel(action.Length > 0 ? action : (isGet ? "get" : method == "POST" ? "create" : method == "DELETE" ? "delete" : "update") + Pascal(list && isGet ? noun : one));
             var Action = Pascal(action); var action_ = Snake(action);
             var dirOf = "lib/features/" + feature + "/";
             var dart = Directory.GetFiles(Path.Combine(root, "lib"), "*.dart", SearchOption.AllDirectories);
             var classes = new HashSet<string>(dart.SelectMany(f => Regex.Matches(File.ReadAllText(f), @"^[a-z ]*\b(?:class|enum|mixin|typedef)\s+(\w+)", RegexOptions.Multiline).Cast<Match>().Select(m => m.Groups[1].Value)));
             if (TakenNames.Contains(Action) || classes.Overlaps(new[] { Action, Action + "Cubit", Action + "Page", Action + "Params" }))
-                throw new InputException("الاسم " + action + " مستخدم في المشروع. اكتب اسمًا آخر للدالة في \"الأسماء ومكان البيانات\".");
+                throw new InputException(Lang.T("الاسم ") + action + Lang.T(" مستخدم في المشروع. اكتب اسمًا آخر للدالة في \"الأسماء ومكان البيانات\"."));
             if (data != null && data.IsClass)
             {
                 var custom = (c.ModelName ?? "").Trim();
-                if (custom.Length > 0 && !Regex.IsMatch(custom, @"\A[A-Za-z][A-Za-z0-9_]*\z")) throw new InputException("اسم المودل: أحرف إنجليزية وأرقام فقط، مثل Product.");
+                if (custom.Length > 0 && !Regex.IsMatch(custom, @"\A[A-Za-z][A-Za-z0-9_]*\z")) throw new InputException(Lang.T("اسم المودل: أحرف إنجليزية وأرقام فقط، مثل Product."));
                 var name = Pascal(Camel(custom.Length > 0 ? custom : one));
                 if (name.EndsWith("Model") && name.Length > 5) name = name.Substring(0, name.Length - 5);
                 if (TakenNames.Contains(name)) name += "Item";
                 NameClasses(data, name, new HashSet<string>());
                 if (Exists(plan, dirOf, data) && !Same(plan, dirOf, data))
                 {
-                    if (custom.Length > 0) throw new InputException("المودل " + name + " موجود في الميزة بحقول مختلفة. اكتب اسمًا آخر له.");
+                    if (custom.Length > 0) throw new InputException(Lang.T("المودل ") + name + Lang.T(" موجود في الميزة بحقول مختلفة. اكتب اسمًا آخر له."));
                     if (isGet && !list) NameClasses(data, name + "Details", new HashSet<string>());
                     if (!isGet || list || Exists(plan, dirOf, data) && !Same(plan, dirOf, data)) NameClasses(data, Action + "Result", new HashSet<string>());
-                    plan.Notes.Add("المودل " + name + " موجود بحقول مختلفة، فسمّيت الجديد " + data.ClassName + ".");
+                    plan.Notes.Add(Lang.T("المودل ") + name + Lang.T(" موجود بحقول مختلفة، فسمّيت الجديد ") + data.ClassName + ".");
                 }
-                if (Same(plan, dirOf, data)) plan.Notes.Add("المودل " + data.ClassName + " موجود بالحقول نفسها، فسأستخدمه.");
+                if (Same(plan, dirOf, data)) plan.Notes.Add(Lang.T("المودل ") + data.ClassName + Lang.T(" موجود بالحقول نفسها، فسأستخدمه."));
                 else WriteClasses(data, dirOf, pkg, create);
                 var unknown = new List<string>(); Unknown(data, unknown);
-                if (unknown.Count > 0) plan.Notes.Add("القيمة null في المثال، فاعتبرتها نصًا: " + string.Join("، ", unknown) + ".");
+                if (unknown.Count > 0) plan.Notes.Add(Lang.T("القيمة null في المثال، فاعتبرتها نصًا: ") + string.Join(Lang.T("، "), unknown) + ".");
             }
 
             // ---- Shared code ----
@@ -533,7 +533,7 @@ namespace FlutterAuthGen
             var endpoints = read("lib/core/network/api_endpoints.dart"); var routerText = read("lib/app/router.dart");
             Func<string, string, bool> has = (code, name) => Regex.IsMatch(code, @"\b(static|String)\s[^=;(]*\b" + name + @"\b");
             if (has(endpoints, constant) || has(routerText, constant)) constant = Camel(feature) + Action;
-            if (has(endpoints, constant) || has(routerText, constant)) throw new InputException("الاسم " + constant + " مستخدم في ApiEndpoints أو Routes. اكتب اسمًا آخر للدالة.");
+            if (has(endpoints, constant) || has(routerText, constant)) throw new InputException(Lang.T("الاسم ") + constant + Lang.T(" مستخدم في ApiEndpoints أو Routes. اكتب اسمًا آخر للدالة."));
             var pathParams = all.Where(p => p.InPath).ToList();
             edit("lib/core/network/api_endpoints.dart", t => DartCode.InClass(t, "ApiEndpoints", pathParams.Count == 0 ? "  static const " + constant + " = " + endpoint + ";"
                 : "  static String " + constant + "(" + string.Join(", ", pathParams.Select(p => "String " + p.Field.Name)) + ") =>\n      " + endpoint + ";", "api_endpoints.dart"));
@@ -675,7 +675,7 @@ namespace FlutterAuthGen
                 vars["checks"] = Lines(4, checks);
                 create("test/features/" + feature + "/" + action_ + "_test.dart", render("test"));
             }
-            else plan.Notes.Add("لا أكتب اختبارًا هنا، لأن طبقات الميزة " + feature + " مبنية بشكل خاص.");
+            else plan.Notes.Add(Lang.T("لا أكتب اختبارًا هنا، لأن طبقات الميزة ") + feature + Lang.T(" مبنية بشكل خاص."));
 
             foreach (var p in windows.Where(plan.Changed.ContainsKey)) plan.Changed[p] = plan.Changed[p].Replace("\n", "\r\n");
             plan.Summary = Summary(plan, method, url, action, all, data, dataPath, withPage, c.PageTitle);
@@ -686,16 +686,16 @@ namespace FlutterAuthGen
         {
             const string ltr = "\u200E", end = "\u200E";
             var s = new StringBuilder();
-            s.AppendLine("الطلب: " + ltr + method + " " + url + end);
-            s.AppendLine("الدالة: " + ltr + action + end + "، وترجع " + (data == null ? "نجاح أو فشل بلا بيانات" : ltr + data.Type("") + end));
-            if (all.Count > 0) s.AppendLine("المدخلات: " + ltr + string.Join(", ", all.Select(p => p.Field.Name + ": " + p.Field.DartType)) + end);
+            s.AppendLine(Lang.T("الطلب: ") + ltr + method + " " + url + end);
+            s.AppendLine(Lang.T("الدالة: ") + ltr + action + end + Lang.T("، وترجع ") + (data == null ? Lang.T("نجاح أو فشل بلا بيانات") : ltr + data.Type("") + end));
+            if (all.Count > 0) s.AppendLine(Lang.T("المدخلات: ") + ltr + string.Join(", ", all.Select(p => p.Field.Name + ": " + p.Field.DartType)) + end);
             if (data != null)
             {
-                s.AppendLine("مكان البيانات في الرد: " + (dataPath.Count == 0 ? "الرد كله" : ltr + string.Join(".", dataPath) + end));
-                if (data.IsClass) s.AppendLine("حقول " + ltr + data.ClassName + end + ": " + ltr + string.Join(", ", data.Fields.Select(f => f.Name + ": " + f.FieldType)) + end);
+                s.AppendLine(Lang.T("مكان البيانات في الرد: ") + (dataPath.Count == 0 ? Lang.T("الرد كله") : ltr + string.Join(".", dataPath) + end));
+                if (data.IsClass) s.AppendLine(Lang.T("حقول ") + ltr + data.ClassName + end + ": " + ltr + string.Join(", ", data.Fields.Select(f => f.Name + ": " + f.FieldType)) + end);
             }
-            s.AppendLine("الصفحة: " + (!page ? "بلا صفحة" : method == "GET" ? (data.IsList ? "قائمة" : "تفاصيل") + " مع تحميل وخطأ وإعادة محاولة" : "نموذج إدخال مع تحقق ورسالة نجاح"));
-            s.Append("الملفات: " + plan.Created.Count + " جديدة، و" + plan.Changed.Count + " تُعدَّل");
+            s.AppendLine(Lang.T("الصفحة: ") + (!page ? Lang.T("بلا صفحة") : method == "GET" ? (data.IsList ? Lang.T("قائمة") : Lang.T("تفاصيل")) + Lang.T(" مع تحميل وخطأ وإعادة محاولة") : Lang.T("نموذج إدخال مع تحقق ورسالة نجاح")));
+            s.Append(Lang.T("الملفات: ") + plan.Created.Count + Lang.T(" جديدة، و") + plan.Changed.Count + Lang.T(" تُعدَّل"));
             foreach (var n in plan.Notes) s.Append("\n• " + n);
             return s.ToString();
         }
@@ -761,7 +761,7 @@ namespace FlutterAuthGen
             var feature = dir.Split('/')[2];
             var l = new Layers { Contract = contracts.FirstOrDefault(f => f.EndsWith("/" + feature + "_repository.dart")) ?? contracts[0] };
             var m = Regex.Match(read(l.Contract), @"\babstract\s+(?:interface\s+)?class\s+(\w+)");
-            var problem = new InputException("طبقات الميزة " + feature + " مختلفة عن بنية هذه الأداة، فلا أستطيع الإضافة إليها. المطلوب: Repository وRepositoryImpl وRemoteDataSource فيه Dio.");
+            var problem = new InputException(Lang.T("طبقات الميزة ") + feature + Lang.T(" مختلفة عن بنية هذه الأداة، فلا أستطيع الإضافة إليها. المطلوب: Repository وRepositoryImpl وRemoteDataSource فيه Dio."));
             if (!m.Success) throw problem;
             l.ContractClass = m.Groups[1].Value;
             foreach (var f in files("data"))
@@ -822,7 +822,7 @@ namespace FlutterAuthGen
             var lists = fields.Where(f => f.Kind == "list").ToList();
             var inputs = fields.Except(lists).ToList();
             var typed = inputs.Where(f => f.Kind != "bool").ToList();
-            if (lists.Count > 0) plan.Notes.Add("هذه الحقول قوائم أو كائنات، فترسلها الصفحة فارغة حتى تضيف لها مدخلًا: " + string.Join("، ", lists.Select(f => f.Name)) + ".");
+            if (lists.Count > 0) plan.Notes.Add(Lang.T("هذه الحقول قوائم أو كائنات، فترسلها الصفحة فارغة حتى تضيف لها مدخلًا: ") + string.Join(Lang.T("، "), lists.Select(f => f.Name)) + ".");
             if (typed.Any(f => !f.Nullable || f.Kind != "string")) flags.Add("validators");
             var path = all.Where(p => p.InPath).ToList();
             vars["pageArgs"] = string.Concat(path.Select(p => "required this." + p.Field.Name + ", "));

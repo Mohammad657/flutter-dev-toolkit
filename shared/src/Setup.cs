@@ -31,7 +31,7 @@ public static class Setup
     }
 
     static bool Expected(Exception e) { return e is IOException || e is UnauthorizedAccessException || e is ArgumentException || e is NotSupportedException; }
-    static string Explain(Exception e) { return "لم تكتمل العملية. أغلق الأداة إن كانت مفتوحة ثم حاول مجددًا.\n" + e.Message; }
+    static string Explain(Exception e) { return Lang.T("لم تكتمل العملية. أغلق الأداة إن كانت مفتوحة ثم حاول مجددًا.\n") + e.Message; }
 
     [STAThread]
     public static int Main(string[] args)
@@ -54,10 +54,10 @@ public static class Setup
         var app = Ui.Start(Get("Accent"), Get("AccentDark"), "");
         app.ShutdownMode = ShutdownMode.OnExplicitShutdown;
         if (!removing) { ShowInstaller(); return 0; }
-        if (!Ui.Confirm(null, "إلغاء تثبيت " + Name + "؟", Get("Keeps"), "إلغاء التثبيت", true)) return 0;
+        if (!Ui.Confirm(null, Lang.T("إلغاء تثبيت ") + Name + Lang.T("؟"), Lang.T(Get("Keeps")), Lang.T("إلغاء التثبيت"), true)) return 0;
         try { Uninstall(Path.GetDirectoryName(self)); }
-        catch (Exception e) { if (!Expected(e)) throw; Ui.Message(null, "لم يُلغَ التثبيت", Explain(e)); return 1; }
-        Ui.Message(null, "أُلغي التثبيت", "حُذفت ملفات " + Name + " واختصاراته.");
+        catch (Exception e) { if (!Expected(e)) throw; Ui.Message(null, Lang.T("لم يُلغَ التثبيت"), Explain(e)); return 1; }
+        Ui.Message(null, Lang.T("أُلغي التثبيت"), Lang.T("حُذفت ملفات ") + Name + Lang.T(" واختصاراته."));
         return 0;
     }
 
@@ -75,21 +75,21 @@ public static class Setup
     static void ShowInstaller()
     {
         var w = Ui.Window("SetupWindow.xaml");
-        w.Title = "تثبيت " + Name;
+        w.Title = Lang.T("تثبيت ") + Name;
         w.Find<Image>("Logo").Source = Ui.Icon();
         w.Find<TextBlock>("AppTitle").Text = Name;
-        w.Find<TextBlock>("VersionText").Text = "الإصدار " + Get("Version") + "   •   لحسابك فقط، دون صلاحيات المدير";
-        w.Find<TextBlock>("About").Text = Get("About");
+        w.Find<TextBlock>("VersionText").Text = Lang.T("الإصدار ") + Get("Version") + Lang.T("   •   لحسابك فقط، دون صلاحيات المدير");
+        w.Find<TextBlock>("About").Text = Lang.T(Get("About"));
         var path = w.Find<TextBox>("InstallDir");
         path.Text = DefaultDir();
-        w.Find<Button>("Browse").Click += (s, e) => { var p = Ui.PickFolder(w, "اختر مكان التثبيت", null); if (p != null) path.Text = Path.Combine(p, Get("Id")); };
+        w.Find<Button>("Browse").Click += (s, e) => { var p = Ui.PickFolder(w, Lang.T("اختر مكان التثبيت"), null); if (p != null) path.Text = Path.Combine(p, Get("Id")); };
         w.Find<Button>("Cancel").Click += (s, e) => w.Close();
         w.Find<Button>("Install").Click += (s, e) =>
         {
             var error = w.Find<TextBlock>("Error");
             try
             {
-                if (!Path.IsPathRooted(path.Text.Trim())) throw new ArgumentException("اكتب مسارًا كاملًا، مثل C:\\Tools\\" + Get("Id"));
+                if (!Path.IsPathRooted(path.Text.Trim())) throw new ArgumentException(Lang.T("اكتب مسارًا كاملًا، مثل C:\\Tools\\") + Get("Id"));
                 var dir = Path.GetFullPath(path.Text.Trim());
                 Install(dir, w.Find<CheckBox>("Desktop").IsChecked == true, false);
                 w.Find<UIElement>("Options").Visibility = Visibility.Collapsed;
@@ -98,12 +98,12 @@ public static class Setup
                 foreach (var link in Shortcuts)
                 {
                     var exe = Path.Combine(dir, link[1]);
-                    var b = new Button { Content = "تشغيل " + link[0], Margin = new Thickness(0, 0, 10, 0), MinHeight = 42 };
+                    var b = new Button { Content = Lang.T("تشغيل ") + link[0], Margin = new Thickness(0, 0, 10, 0), MinHeight = 42 };
                     if (launch.Children.Count == 0) b.SetResourceReference(FrameworkElement.StyleProperty, "Primary");
                     b.Click += (o, x) => { Process.Start(new ProcessStartInfo(exe) { WorkingDirectory = dir }); w.Close(); };
                     launch.Children.Add(b);
                 }
-                var close = new Button { Content = "إغلاق", MinHeight = 42, IsCancel = true };
+                var close = new Button { Content = Lang.T("إغلاق"), MinHeight = 42, IsCancel = true };
                 close.Click += (o, x) => w.Close();
                 launch.Children.Add(close);
             }

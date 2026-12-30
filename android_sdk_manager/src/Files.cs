@@ -19,7 +19,7 @@ namespace SdkManager
             var root = Path.GetPathRoot(Path.GetFullPath(folder));
             if (root.StartsWith(@"\\")) return; // a network share
             var free = new DriveInfo(root).AvailableFreeSpace;
-            if (free < bytes) throw new UserException("المساحة لا تكفي على القرص " + root + " المطلوب نحو " + Format.Size(bytes) + " والمتاح " + Format.Size(free) + ".");
+            if (free < bytes) throw new UserException(Lang.T("المساحة لا تكفي على القرص ") + root + Lang.T(" المطلوب نحو ") + Format.Size(bytes) + Lang.T(" والمتاح ") + Format.Size(free) + ".");
         }
 
         public static void Extract(string zip, string target, Job job, CancellationToken ct)
@@ -39,7 +39,7 @@ namespace SdkManager
                         var name = e.Name.Replace('/', '\\');
                         var path = Long(Path.Combine(root, name));
                         // Never write outside the target, whatever the archive says.
-                        if (Path.IsPathRooted(name) || name.Split('\\').Contains("..") || name.Contains(":")) throw new UserException("الأرشيف يحتوي مسارًا غير آمن: " + e.Name);
+                        if (Path.IsPathRooted(name) || name.Split('\\').Contains("..") || name.Contains(":")) throw new UserException(Lang.T("الأرشيف يحتوي مسارًا غير آمن: ") + e.Name);
                         if (name.EndsWith("\\")) { Directory.CreateDirectory(path); continue; }
                         Directory.CreateDirectory(Path.GetDirectoryName(path));
                         using (var to = new FileStream(path, FileMode.Create, FileAccess.Write))
@@ -52,7 +52,7 @@ namespace SdkManager
                     }
                 }
             }
-            catch (InvalidDataException e) { throw new UserException("تعذّر فك ضغط الملف " + Path.GetFileName(zip) + ".\nالسبب: " + e.Message, e); }
+            catch (InvalidDataException e) { throw new UserException(Lang.T("تعذّر فك ضغط الملف ") + Path.GetFileName(zip) + Lang.T(".\nالسبب: ") + e.Message, e); }
         }
 
         /// <summary>Puts a new folder in place of the old one. The old one comes back if anything fails.</summary>
@@ -83,9 +83,9 @@ namespace SdkManager
                     // Antivirus programs hold new files for a moment.
                     if (attempt < 6) { Thread.Sleep(attempt * 150); continue; }
                     var users = LockedBy(source);
-                    throw new UserException("المجلد مستخدم الآن ولا يمكن تغييره: " + source + "\n" + (users.Count > 0
-                        ? "البرامج التي تستخدمه: " + string.Join("، ", users) + ". أغلقها ثم أعد المحاولة."
-                        : "أغلق المحاكي وAndroid Studio والمحررات والطرفيات المفتوحة في هذا المجلد، ثم أعد المحاولة."), e);
+                    throw new UserException(Lang.T("المجلد مستخدم الآن ولا يمكن تغييره: ") + source + "\n" + (users.Count > 0
+                        ? Lang.T("البرامج التي تستخدمه: ") + string.Join(Lang.T("، "), users) + Lang.T(". أغلقها ثم أعد المحاولة.")
+                        : Lang.T("أغلق المحاكي وAndroid Studio والمحررات والطرفيات المفتوحة في هذا المجلد، ثم أعد المحاولة.")), e);
                 }
             }
         }
@@ -195,7 +195,7 @@ namespace SdkManager
             {
                 PlainInput();
                 try { p.Start(); }
-                catch (System.ComponentModel.Win32Exception e) { throw new UserException("تعذّر تشغيل " + Path.GetFileName(file) + ": " + e.Message, e); }
+                catch (System.ComponentModel.Win32Exception e) { throw new UserException(Lang.T("تعذّر تشغيل ") + Path.GetFileName(file) + ": " + e.Message, e); }
                 var gate = new object();
                 var readers = new[] { p.StandardOutput, p.StandardError }.Select(r => { var t = new Thread(() => ReadLines(r, s => { lock (gate) line(s); })) { IsBackground = true }; t.Start(); return t; }).ToList();
                 using (ct.Register(() => Kill(p)))

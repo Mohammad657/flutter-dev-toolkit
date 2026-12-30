@@ -16,7 +16,7 @@ Stop the running servers and close the tools, then try again.
 
 ## `Unsupported class file major version`
 
-Gradle does not support the JDK that Flutter uses. In Android SDK Manager, open **JDK**, install Temurin 21 and choose **ربط بـ Flutter** (Connect to Flutter). See [which JDK to choose](android-sdk-manager.md#which-jdk).
+Gradle does not support the JDK that Flutter uses. In Android SDK Manager, open **JDK**, install Temurin 21 and choose **Use with Flutter**. See [which JDK to choose](android-sdk-manager.md#which-jdk).
 
 ## The app cannot reach the test server
 

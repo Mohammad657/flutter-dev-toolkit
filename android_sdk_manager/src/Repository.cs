@@ -68,12 +68,12 @@ namespace SdkManager
             if (first != null) first(new Catalog { Packages = catalog.Packages.ToList(), Licenses = new Dictionary<string, string>(catalog.Licenses) });
             string list = null;
             try { list = await Fetch("addons_list-6.xml", catalog, ct).ConfigureAwait(false); }
-            catch (UserException) { catalog.Warnings.Add("لم تُقرأ قائمة System Images والإضافات."); }
+            catch (UserException) { catalog.Warnings.Add(Lang.T("لم تُقرأ قائمة System Images والإضافات.")); }
             var sites = list == null ? new List<string>() : XDocument.Parse(list).Descendants("site").Select(s => ((string)s.Element("url") ?? "").Trim()).Where(u => u.Length > 0).ToList();
             var tasks = sites.Select(async u =>
             {
                 try { return new KeyValuePair<string, string>(u, await Fetch(u, catalog, ct).ConfigureAwait(false)); }
-                catch (UserException) { lock (catalog) catalog.Warnings.Add("لم تُقرأ القائمة " + u); return new KeyValuePair<string, string>(u, null); }
+                catch (UserException) { lock (catalog) catalog.Warnings.Add(Lang.T("لم تُقرأ القائمة ") + u); return new KeyValuePair<string, string>(u, null); }
             }).ToList();
             await Task.WhenAll(tasks).ConfigureAwait(false);
             await Task.Run(() =>
@@ -97,7 +97,7 @@ namespace SdkManager
                         try { using (var r = await Http.Client.GetAsync(url, limit.Token).ConfigureAwait(false)) { r.EnsureSuccessStatusCode(); text = await r.Content.ReadAsStringAsync().ConfigureAwait(false); } }
                         catch (Exception e) { if (ct.IsCancellationRequested || attempt == 2 || !(e is HttpRequestException || e is OperationCanceledException)) throw; }
                     }
-                if (text.IndexOf("</", StringComparison.Ordinal) < 0) throw new HttpRequestException("ليس ملف XML"); // for example a login page of a public network
+                if (text.IndexOf("</", StringComparison.Ordinal) < 0) throw new HttpRequestException(Lang.T("ليس ملف XML")); // for example a login page of a public network
                 Directory.CreateDirectory(cacheDir);
                 File.WriteAllText(file, text, new UTF8Encoding(false));
                 return text;
@@ -111,7 +111,7 @@ namespace SdkManager
                     lock (catalog) catalog.FromCache = File.GetLastWriteTime(file);
                     return File.ReadAllText(file);
                 }
-                throw new UserException("تعذّر الاتصال بمستودع Android الرسمي. تحقق من الإنترنت ثم أعد المحاولة. (" + Http.Reason(e) + ")", e);
+                throw new UserException(Lang.T("تعذّر الاتصال بمستودع Android الرسمي. تحقق من الإنترنت ثم أعد المحاولة. (") + Http.Reason(e) + ")", e);
             }
         }
 
@@ -119,7 +119,7 @@ namespace SdkManager
         {
             XElement root;
             try { root = XDocument.Parse(xml, LoadOptions.PreserveWhitespace).Root; }
-            catch (System.Xml.XmlException e) { throw new UserException("ملف المستودع غير صالح: " + source.Segments.Last(), e); }
+            catch (System.Xml.XmlException e) { throw new UserException(Lang.T("ملف المستودع غير صالح: ") + source.Segments.Last(), e); }
             foreach (var l in root.Elements("license")) catalog.Licenses[(string)l.Attribute("id")] = l.Value;
             var arm = string.Equals(Environment.GetEnvironmentVariable("PROCESSOR_ARCHITEW6432") ?? Environment.GetEnvironmentVariable("PROCESSOR_ARCHITECTURE"), "ARM64", StringComparison.OrdinalIgnoreCase);
             var count = 0;
@@ -144,7 +144,7 @@ namespace SdkManager
                 foreach (var d in p.Elements("dependencies").Elements("dependency")) pkg.Dependencies[(string)d.Attribute("path")] = d.Element("min-revision") == null ? null : ReadRevision(d.Element("min-revision"));
                 catalog.Packages.Add(pkg);
             }
-            if (count == 0) throw new UserException("قرأت الملف " + source.Segments.Last() + " لكنه لا يحتوي أي حزمة. ربما تغيّر تنسيق المستودع.");
+            if (count == 0) throw new UserException(Lang.T("قرأت الملف ") + source.Segments.Last() + Lang.T(" لكنه لا يحتوي أي حزمة. ربما تغيّر تنسيق المستودع."));
         }
 
         public static Revision ReadRevision(XElement e)
@@ -170,7 +170,7 @@ namespace SdkManager
 
         public static string Reason(Exception e)
         {
-            if (e is OperationCanceledException) return "انتهت المهلة";
+            if (e is OperationCanceledException) return Lang.T("انتهت المهلة");
             while (e.InnerException != null) e = e.InnerException;
             return e.Message;
         }
@@ -185,9 +185,9 @@ namespace SdkManager
                 catch (Exception e)
                 {
                     if (ct.IsCancellationRequested) throw new OperationCanceledException(ct);
-                    if (IsDiskFull(e)) throw new UserException("امتلأ القرص أثناء التنزيل.", e);
+                    if (IsDiskFull(e)) throw new UserException(Lang.T("امتلأ القرص أثناء التنزيل."), e);
                     if (!(e is HttpRequestException || e is IOException || e is OperationCanceledException || e is WebException)) throw;
-                    if (attempt == 4) throw new UserException("انقطع التنزيل: " + Reason(e) + ". أعد المحاولة ليكمل من حيث توقف.", e);
+                    if (attempt == 4) throw new UserException(Lang.T("انقطع التنزيل: ") + Reason(e) + Lang.T(". أعد المحاولة ليكمل من حيث توقف."), e);
                 }
                 await Task.Delay(attempt * 1000, ct).ConfigureAwait(false);
             }
@@ -198,7 +198,7 @@ namespace SdkManager
                 if (!actual.Equals(checksum, StringComparison.OrdinalIgnoreCase))
                 {
                     File.Delete(part);
-                    throw new UserException("بصمة الملف لا تطابق البصمة الرسمية، فحُذف الملف. أعد المحاولة، وإن تكرر فقد تكون الشبكة تغيّر الملفات.");
+                    throw new UserException(Lang.T("بصمة الملف لا تطابق البصمة الرسمية، فحُذف الملف. أعد المحاولة، وإن تكرر فقد تكون الشبكة تغيّر الملفات."));
                 }
             }
             if (File.Exists(file)) File.Delete(file);
@@ -216,8 +216,8 @@ namespace SdkManager
             if (have > 0) request.Headers.Range = new System.Net.Http.Headers.RangeHeaderValue(have, null);
             using (var r = await Client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false))
             {
-                if (r.StatusCode == HttpStatusCode.RequestedRangeNotSatisfiable) { File.Delete(part); throw new HttpRequestException("ملف جزئي غير صالح"); }
-                if (r.StatusCode == HttpStatusCode.NotFound || r.StatusCode == HttpStatusCode.Forbidden) throw new UserException("الملف غير متاح على السيرفر الرسمي (" + (int)r.StatusCode + "): " + url);
+                if (r.StatusCode == HttpStatusCode.RequestedRangeNotSatisfiable) { File.Delete(part); throw new HttpRequestException(Lang.T("ملف جزئي غير صالح")); }
+                if (r.StatusCode == HttpStatusCode.NotFound || r.StatusCode == HttpStatusCode.Forbidden) throw new UserException(Lang.T("الملف غير متاح على السيرفر الرسمي (") + (int)r.StatusCode + "): " + url);
                 r.EnsureSuccessStatusCode();
                 if (r.StatusCode != HttpStatusCode.PartialContent) have = 0;
                 if (r.Content.Headers.ContentLength != null) job.Total = have + r.Content.Headers.ContentLength.Value;
@@ -235,7 +235,7 @@ namespace SdkManager
                             ct.ThrowIfCancellationRequested();
                             r.Dispose();
                             var ignore = read.ContinueWith(t => t.Exception);
-                            throw new IOException("توقف السيرفر عن الإرسال");
+                            throw new IOException(Lang.T("توقف السيرفر عن الإرسال"));
                         }
                         var n = await read.ConfigureAwait(false);
                         if (n == 0) break;
@@ -244,7 +244,7 @@ namespace SdkManager
                         job.Report(have);
                     }
                 }
-                if (job.Total > 0 && have < job.Total) throw new IOException("انقطع الاتصال");
+                if (job.Total > 0 && have < job.Total) throw new IOException(Lang.T("انقطع الاتصال"));
             }
         }
 

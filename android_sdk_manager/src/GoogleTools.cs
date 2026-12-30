@@ -38,7 +38,7 @@ namespace SdkManager
         string Require()
         {
             var t = Find();
-            if (t == null) throw new UserException("Android Command-line Tools غير مثبتة في هذا المسار. ثبّتها أولًا من صفحة ANDROID FLUTTER.");
+            if (t == null) throw new UserException(Lang.T("Android Command-line Tools غير مثبتة في هذا المسار. ثبّتها أولًا من صفحة ANDROID FLUTTER."));
             return t;
         }
 
@@ -51,7 +51,7 @@ namespace SdkManager
             var output = new List<string>();
             var args = IsCli(tool) ? SdkArg(tool) + " sdk list --all" + (previews ? " --beta --canary" : "") : SdkArg(tool) + " --list" + (previews ? " --channel=3" : "");
             var code = Proc.Run(tool, args, null, output.Add, ct);
-            if (code != 0) throw new UserException("فشلت قراءة القائمة من أداة Google (الرمز " + code + "). " + LastError(output));
+            if (code != 0) throw new UserException(Lang.T("فشلت قراءة القائمة من أداة Google (الرمز ") + code + "). " + LastError(output));
             return Parse(string.Join("\n", output));
         }
 
@@ -86,8 +86,8 @@ namespace SdkManager
                 // In the updates table the third column is the new version.
                 into.Add(new ToolPackage { Path = c[0].Replace('/', ';'), Version = into == result.Updates && c.Length > 2 ? c[2] : c[1], Name = into == result.Updates || c.Length < 3 ? "" : c[2] });
             }
-            if (sections == 0) throw new UserException("لم أتعرف على تنسيق مخرجات أداة Google. القائمة لم تُقرأ. استخدم محرك المستودع الرسمي.");
-            if (result.Available.Count == 0 && result.Installed.Count == 0 && !Regex.IsMatch(text, "no installed packages", RegexOptions.IgnoreCase)) throw new UserException("أعادت أداة Google قائمة فارغة. القائمة لم تُقرأ بنجاح.");
+            if (sections == 0) throw new UserException(Lang.T("لم أتعرف على تنسيق مخرجات أداة Google. القائمة لم تُقرأ. استخدم محرك المستودع الرسمي."));
+            if (result.Available.Count == 0 && result.Installed.Count == 0 && !Regex.IsMatch(text, "no installed packages", RegexOptions.IgnoreCase)) throw new UserException(Lang.T("أعادت أداة Google قائمة فارغة. القائمة لم تُقرأ بنجاح."));
             return result;
         }
 
@@ -113,7 +113,7 @@ namespace SdkManager
         /// <summary>Android CLI never asks about licenses, so this checks that the user accepted them in the app.</summary>
         public void Install(RemotePackage p, Catalog catalog, Job job, Action<string> log, CancellationToken ct)
         {
-            if (p.LicenseId == null && p.Url == null) throw new UserException("ترخيص هذه الحزمة غير معروف في المستودع الرسمي، فلن تُثبّت: " + p.Path);
+            if (p.LicenseId == null && p.Url == null) throw new UserException(Lang.T("ترخيص هذه الحزمة غير معروف في المستودع الرسمي، فلن تُثبّت: ") + p.Path);
             var missing = new Sdk(sdkRoot).MissingLicenses(new[] { p }, catalog);
             if (missing.Count > 0) throw new LicenseRequiredException(missing);
             Change(p.Path, false, job, log, ct);
@@ -122,7 +122,7 @@ namespace SdkManager
 
         void Change(string path, bool remove, Job job, Action<string> log, CancellationToken ct)
         {
-            if (!Regex.IsMatch(path, @"\A[\w.;-]+\z")) throw new UserException("مسار حزمة غير صالح: " + path);
+            if (!Regex.IsMatch(path, @"\A[\w.;-]+\z")) throw new UserException(Lang.T("مسار حزمة غير صالح: ") + path);
             var tool = Require();
             string copy = null;
             try
@@ -142,9 +142,9 @@ namespace SdkManager
                 var output = new List<string>();
                 // "n": a license question of an old sdkmanager is never answered with yes from here.
                 var code = Proc.Run(tool, args, null, l => { output.Add(l); var p = Percent(l); if (p >= 0) job.ReportPercent(p); else log(l); }, ct, "n\n");
-                if (code != 0) throw new UserException("فشلت أداة Google (الرمز " + code + "). " + LastError(output));
+                if (code != 0) throw new UserException(Lang.T("فشلت أداة Google (الرمز ") + code + "). " + LastError(output));
                 var exists = new Sdk(sdkRoot).Scan().Any(p => p.Path == path);
-                if (exists == remove) throw new UserException("انتهت أداة Google دون تنفيذ العملية. " + LastError(output));
+                if (exists == remove) throw new UserException(Lang.T("انتهت أداة Google دون تنفيذ العملية. ") + LastError(output));
             }
             finally { if (copy != null) Files.TryDelete(copy); }
         }

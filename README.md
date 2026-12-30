@@ -83,7 +83,7 @@ Everything `flutter doctor` asks for on Android, without installing Android Stud
 You need 64-bit Windows 10 or 11 with .NET Framework 4.8. The generator also needs Flutter and Git.
 
 > [!NOTE]
-> The windows are in Arabic. The generated code, command line options and documentation are in English. The installers are not digitally signed, so SmartScreen may show a warning: see [how to check a download](docs/troubleshooting.md#windows-shows-a-smartscreen-warning).
+> The windows are in English and Arabic. The generated code, command line options and documentation are in English. The installers are not digitally signed, so SmartScreen may show a warning: see [how to check a download](docs/troubleshooting.md#windows-shows-a-smartscreen-warning).
 
 ## Use it from the command line
 

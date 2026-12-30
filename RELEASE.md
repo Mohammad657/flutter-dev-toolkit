@@ -6,11 +6,11 @@ The first public release: three Windows tools that take you from an empty comput
 
 | File | Contains | Version |
 |---|---|---|
-| `FlutterAuthGen-Setup.exe` | Flutter Auth Generator and Auth Test Servers | 1.5.1 |
-| `AndroidSdkManager-Setup.exe` | Android SDK Manager | 1.0.2 |
+| `FlutterAuthGen-Setup.exe` | Flutter Auth Generator and Auth Test Servers | 1.6.0 |
+| `AndroidSdkManager-Setup.exe` | Android SDK Manager | 1.1.0 |
 | `SHA256SUMS.txt` | Checksums of the installers | |
 
-For 64-bit Windows 10 or 11 with .NET Framework 4.8. No administrator rights needed. The windows are in Arabic.
+For 64-bit Windows 10 or 11 with .NET Framework 4.8. No administrator rights needed. The windows are in English and Arabic.
 
 ## Highlights
 

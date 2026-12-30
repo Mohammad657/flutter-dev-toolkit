@@ -43,7 +43,7 @@ namespace FlutterAuthGen
             foreach (var n in new[] { "FPage", "FNames" }) { Find<CheckBox>(n).Checked += (s, e) => Layout(); Find<CheckBox>(n).Unchecked += (s, e) => Layout(); }
             Find<Button>("BrowseProject").Click += (s, e) =>
             {
-                var p = Ui.PickFolder(window, "اختر مجلد المشروع", Text("FProject"));
+                var p = Ui.PickFolder(window, Lang.T("اختر مجلد المشروع"), Text("FProject"));
                 if (p != null) Find<TextBox>("FProject").Text = p;
             };
             Find<Button>("FAdd").Click += (s, e) => Add();
@@ -70,11 +70,11 @@ namespace FlutterAuthGen
         void Layout()
         {
             Show("FName", !Existing); Show("FList", Existing);
-            Find<TextBlock>("FNameLabel").Text = Existing ? "الميزة" : "اسم الميزة بالإنجليزية";
+            Find<TextBlock>("FNameLabel").Text = Existing ? Lang.T("الميزة") : Lang.T("اسم الميزة بالإنجليزية");
             var body = Method != "GET" && Method != "DELETE";
             Show("FRequestPanel", body);
             Find<ColumnDefinition>("FRequestColumn").Width = body ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
-            Find<TextBlock>("FResponseLabel").Text = Method == "GET" ? "مثال الرد" : "مثال الرد (اختياري)";
+            Find<TextBlock>("FResponseLabel").Text = Method == "GET" ? Lang.T("مثال الرد") : Lang.T("مثال الرد (اختياري)");
             Show("FPageCard", Method != "DELETE");
             Show("FTitlePanel", On("FPage"));
             Show("FNamesPanel", On("FNames"));
@@ -88,7 +88,7 @@ namespace FlutterAuthGen
             try
             {
                 var features = Features.List(Text("FProject"));
-                hint.Text = "الميزات الموجودة: " + (features.Count == 0 ? "لا شيء" : "\u200E" + string.Join(", ", features) + "\u200E");
+                hint.Text = Lang.T("الميزات الموجودة: ") + (features.Count == 0 ? Lang.T("لا شيء") : "\u200E" + string.Join(", ", features) + "\u200E");
                 hint.SetResourceReference(TextBlock.ForegroundProperty, "Text2");
                 list.ItemsSource = features;
                 list.SelectedItem = features.Contains(selected) ? selected : null;
@@ -96,7 +96,7 @@ namespace FlutterAuthGen
             catch (Exception e)
             {
                 if (!(e is InputException || e is IOException || e is UnauthorizedAccessException || e is ArgumentException)) throw;
-                hint.Text = Text("FProject").Length == 0 ? "اختر مشروعًا أنشأته بهذه الأداة." : e.Message;
+                hint.Text = Text("FProject").Length == 0 ? Lang.T("اختر مشروعًا أنشأته بهذه الأداة.") : e.Message;
                 hint.SetResourceReference(TextBlock.ForegroundProperty, Text("FProject").Length == 0 ? "Text2" : "Bad");
                 list.ItemsSource = null;
             }
@@ -150,20 +150,20 @@ namespace FlutterAuthGen
             var r = runner = new Runner(Append);
             Find<TextBox>("FLog").Clear();
             SetBusy(true);
-            status("جارٍ الإضافة والفحص...", true);
+            status(Lang.T("جارٍ الإضافة والفحص..."), true);
             var thread = new Thread(() =>
             {
                 string message; var ok = false; var written = true;
-                try { ok = plan.Apply(path, Append, r); message = ok ? "أُضيف الطلب، والفحص ناجح." : "أُضيف الطلب، لكن الفحص لم ينجح كله. راجع السجل."; }
-                catch (InputException x) { written = plan.Written; message = written ? x.Message + " الملفات أُضيفت، ويمكنك التراجع." : x.Message; }
-                catch (Exception x) { written = plan.Written; message = "خطأ غير متوقع: " + x.Message; Append(x.ToString()); }
+                try { ok = plan.Apply(path, Append, r); message = ok ? Lang.T("أُضيف الطلب، والفحص ناجح.") : Lang.T("أُضيف الطلب، لكن الفحص لم ينجح كله. راجع السجل."); }
+                catch (InputException x) { written = plan.Written; message = written ? x.Message + Lang.T(" الملفات أُضيفت، ويمكنك التراجع.") : x.Message; }
+                catch (Exception x) { written = plan.Written; message = Lang.T("خطأ غير متوقع: ") + x.Message; Append(x.ToString()); }
                 window.Dispatcher.BeginInvoke(new Action(() =>
                 {
                     runner = null;
                     if (written)
                     {
                         last = plan;
-                        if (plan.Route != null) Append("لفتح الصفحة: " + plan.Route);
+                        if (plan.Route != null) Append(Lang.T("لفتح الصفحة: ") + plan.Route);
                         // The next request usually goes into the same feature.
                         LoadProject();
                         Find<ListBox>("FTarget").SelectedIndex = 1;
@@ -173,7 +173,7 @@ namespace FlutterAuthGen
                         Find<TextBox>("FAction").Clear(); Find<TextBox>("FModel").Clear(); Find<TextBox>("FData").Clear();
                     }
                     SetBusy(false);
-                    status(message + (written && plan.Route != null ? "\nلفتح الصفحة: \u200E" + plan.Route + "\u200E" : ""), ok);
+                    status(message + (written && plan.Route != null ? Lang.T("\nلفتح الصفحة: \u200E") + plan.Route + "\u200E" : ""), ok);
                 }));
             });
             thread.IsBackground = true;
@@ -183,12 +183,12 @@ namespace FlutterAuthGen
         void Undo()
         {
             try { last.Undo(); }
-            catch (InputException e) { status("لم أتراجع. راجع السجل.", false); Append(e.Message); return; }
+            catch (InputException e) { status(Lang.T("لم أتراجع. راجع السجل."), false); Append(e.Message); return; }
             catch (IOException e) { status(e.Message, false); return; }
             last = null;
             Show("FUndo", false);
             LoadProject();
-            status("أُزيلت الإضافة، وعاد المشروع كما كان.", true);
+            status(Lang.T("أُزيلت الإضافة، وعاد المشروع كما كان."), true);
         }
     }
 }

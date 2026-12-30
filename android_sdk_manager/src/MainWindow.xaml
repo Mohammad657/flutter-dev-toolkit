@@ -151,6 +151,7 @@
     <Border Background="{DynamicResource Side}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0">
       <DockPanel Margin="14,18,14,14" LastChildFill="True">
         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="6,0,0,24"><Image x:Name="Logo" Width="38" Height="38" RenderOptions.BitmapScalingMode="HighQuality" FlowDirection="LeftToRight"/><StackPanel Margin="12,0,0,0" VerticalAlignment="Center"><TextBlock Text="Android SDK" FontSize="15.5" FontWeight="SemiBold"/><TextBlock Text="Manager for Flutter" Style="{DynamicResource Muted}" FontSize="12"/></StackPanel></StackPanel>
+        <Button x:Name="LanguageButton" DockPanel.Dock="Bottom" Style="{DynamicResource Quiet}" Foreground="{DynamicResource Text2}" HorizontalContentAlignment="Left"/>
         <Button x:Name="ThemeButton" DockPanel.Dock="Bottom" Style="{DynamicResource Quiet}" Foreground="{DynamicResource Text2}" HorizontalContentAlignment="Left"/>
         <ListBox x:Name="Nav" Style="{DynamicResource Nav}" SelectedIndex="0">
           <ListBoxItem x:Name="NavHome" Tag="&#xE80F;" Content="البداية"/><ListBoxItem x:Name="NavEssentials" Tag="&#xE945;" Content="ANDROID FLUTTER"/><ListBoxItem x:Name="NavPackages" Tag="&#xE7B8;" Content="كل الحزم"/><ListBoxItem x:Name="NavJdk" Tag="&#xEC32;" Content="JDK"/>

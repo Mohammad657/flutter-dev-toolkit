@@ -22,6 +22,7 @@ The programs are written to the `dist` folder of each tool. If you changed a win
 | `flutter_auth_gen/feature_templates` | Flutter code of a new feature |
 | `android_sdk_manager/src` | The logic is separate from the window in `App.cs` |
 | `shared` | Theme, icons, installer and build functions |
+| `shared/lang` | The English texts. The code has the Arabic ones |
 | `docs`, `examples` | Guides, and files for the command line tools |
 
 ## Website
@@ -37,6 +38,7 @@ A push to `main` publishes it. Keep the English guide in `docs/` and the Arabic 
 ## Rules of the code
 
 - It must compile as C# 5: no `$""`, `?.` or `nameof`.
+- Write a text for the user in Arabic inside `Lang.T("...")`, and add its English text to `shared/lang/en.txt`. The tests fail without it.
 - PowerShell files with Arabic text need UTF-8 with BOM.
 - In Arabic text, put `\u200E` before and after code such as `products/{id}`, or it is shown in the wrong order.
 - After a change to a template, generate a project and run `flutter analyze` and `flutter test` in it.

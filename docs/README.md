@@ -10,4 +10,4 @@ New here? Start with the [quick start](quick-start.md).
 | [Android SDK Manager](android-sdk-manager.md) | Prepare Android and choose a JDK |
 | [Troubleshooting](troubleshooting.md) | Fix a common problem |
 
-The windows are in Arabic. These guides give the Arabic name of a button next to its meaning.
+The windows are in English or Arabic. They follow the language of Windows. The language button in any window changes it for all the tools.

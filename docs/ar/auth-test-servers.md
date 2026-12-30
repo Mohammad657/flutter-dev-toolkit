@@ -4,7 +4,7 @@
 
 سيرفرات محلية لتجربة تسجيل الدخول والتوكنات ومعالجة الأخطاء.
 
-![توكن ينتهي ثم يتجدد](../images/token-refresh.gif)
+![توكن ينتهي ثم يتجدد](../images/ar/token-refresh.gif)
 
 ## أنواع الـ Auth
 
@@ -49,8 +49,8 @@
 ## أنشئ الـ APIs الخاصة بك
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../images/api-editor-dark.png">
-  <img src="../images/api-editor-light.png" alt="تعديل API">
+  <source media="(prefers-color-scheme: dark)" srcset="../images/ar/api-editor-dark.png">
+  <img src="../images/ar/api-editor-light.png" alt="تعديل API">
 </picture>
 
 افتح **الـ APIs الخاصة بي**. القائمة مشتركة بين كل السيرفرات، وأي تغيير يسري فورًا.

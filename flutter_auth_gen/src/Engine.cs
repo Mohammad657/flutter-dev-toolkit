@@ -79,18 +79,18 @@ namespace FlutterAuthGen
         public string Summary()
         {
             var s = new StringBuilder();
-            s.AppendLine("التوكن: " + string.Join(".", SignIn.Access) + (SignInIsJwt ? "، بصيغة JWT" : "، ليس JWT في المثال"));
-            s.AppendLine("توكن التحديث: " + (SignIn.Refresh == null ? "غير موجود" : string.Join(".", SignIn.Refresh)));
-            s.AppendLine("بيانات المستخدم: " + (SignIn.User == null ? "غير موجودة" : SignIn.User.Count == 0 ? "في جذر الرد" : string.Join(".", SignIn.User)));
-            s.AppendLine("حقول تسجيل الدخول: " + string.Join("، ", SignInFields.Select(f => f.Name)));
+            s.AppendLine(Lang.T("التوكن: ") + string.Join(".", SignIn.Access) + (SignInIsJwt ? Lang.T("، بصيغة JWT") : Lang.T("، ليس JWT في المثال")));
+            s.AppendLine(Lang.T("توكن التحديث: ") + (SignIn.Refresh == null ? Lang.T("غير موجود") : string.Join(".", SignIn.Refresh)));
+            s.AppendLine(Lang.T("بيانات المستخدم: ") + (SignIn.User == null ? Lang.T("غير موجودة") : SignIn.User.Count == 0 ? Lang.T("في جذر الرد") : string.Join(".", SignIn.User)));
+            s.AppendLine(Lang.T("حقول تسجيل الدخول: ") + string.Join(Lang.T("، "), SignInFields.Select(f => f.Name)));
             if (SignUpFields != null)
             {
-                s.AppendLine("حقول إنشاء الحساب: " + string.Join("، ", SignUpFields.Select(f => f.Name)));
-                s.AppendLine("بعد إنشاء الحساب: " + (SignUp.Access != null ? "يدخل المستخدم مباشرة" : "ينتقل إلى صفحة تسجيل الدخول (لا توكن في الرد)"));
+                s.AppendLine(Lang.T("حقول إنشاء الحساب: ") + string.Join(Lang.T("، "), SignUpFields.Select(f => f.Name)));
+                s.AppendLine(Lang.T("بعد إنشاء الحساب: ") + (SignUp.Access != null ? Lang.T("يدخل المستخدم مباشرة") : Lang.T("ينتقل إلى صفحة تسجيل الدخول (لا توكن في الرد)")));
             }
-            s.Append("إدارة الجلسة: " + (UseRefresh
-                ? "تحديث التوكن تلقائيًا"
-                : "توكن بلا تحديث، والرد 401 ينهي الجلسة"));
+            s.Append(Lang.T("إدارة الجلسة: ") + (UseRefresh
+                ? Lang.T("تحديث التوكن تلقائيًا")
+                : Lang.T("توكن بلا تحديث، والرد 401 ينهي الجلسة")));
             return s.ToString();
         }
     }
@@ -115,15 +115,15 @@ namespace FlutterAuthGen
             }
             catch (Exception e)
             {
-                throw new InputException(what + ": صيغة JSON غير صحيحة. راجع الأقواس والفواصل وعلامات التنصيص.\n" + e.Message);
+                throw new InputException(what + Lang.T(": صيغة JSON غير صحيحة. راجع الأقواس والفواصل وعلامات التنصيص.\n") + e.Message);
             }
         }
 
         static Dictionary<string, object> ParseObject(string json, string what)
         {
-            if (string.IsNullOrWhiteSpace(json)) throw new InputException(what + ": الحقل فارغ.");
+            if (string.IsNullOrWhiteSpace(json)) throw new InputException(what + Lang.T(": الحقل فارغ."));
             var d = Parse(json, what) as Dictionary<string, object>;
-            if (d == null) throw new InputException(what + ": يجب أن يكون JSON كائنًا يبدأ بـ { .");
+            if (d == null) throw new InputException(what + Lang.T(": يجب أن يكون JSON كائنًا يبدأ بـ { ."));
             return d;
         }
 
@@ -186,7 +186,7 @@ namespace FlutterAuthGen
             var path = dotted.Trim().Split('.').Select(p => p.Trim()).Where(p => p.Length > 0).ToList();
             var value = Get(json, path);
             if (wantObject ? !(value is Dictionary<string, object>) : value == null || value is IDictionary || value is object[])
-                throw new InputException(what + ": المسار \"" + dotted + "\" غير موجود في رد تسجيل الدخول.");
+                throw new InputException(what + Lang.T(": المسار \"") + dotted + Lang.T("\" غير موجود في رد تسجيل الدخول."));
             return path;
         }
 
@@ -214,52 +214,52 @@ namespace FlutterAuthGen
 
         public static Analysis Run(GenConfig c)
         {
-            if (string.IsNullOrWhiteSpace(c.SignInPath)) throw new InputException("تسجيل الدخول: أدخل مسار الـ API.");
+            if (string.IsNullOrWhiteSpace(c.SignInPath)) throw new InputException(Lang.T("تسجيل الدخول: أدخل مسار الـ API."));
             var a = new Analysis();
-            var response = ParseObject(c.SignInResponse, "رد تسجيل الدخول");
+            var response = ParseObject(c.SignInResponse, Lang.T("رد تسجيل الدخول"));
             a.SignIn = ReadResponse(response);
-            if (!string.IsNullOrWhiteSpace(c.AccessTokenPath)) a.SignIn.Access = Override(c.AccessTokenPath, response, "مسار التوكن", false);
-            if (!string.IsNullOrWhiteSpace(c.RefreshTokenPath)) a.SignIn.Refresh = Override(c.RefreshTokenPath, response, "مسار توكن التحديث", false);
+            if (!string.IsNullOrWhiteSpace(c.AccessTokenPath)) a.SignIn.Access = Override(c.AccessTokenPath, response, Lang.T("مسار التوكن"), false);
+            if (!string.IsNullOrWhiteSpace(c.RefreshTokenPath)) a.SignIn.Refresh = Override(c.RefreshTokenPath, response, Lang.T("مسار توكن التحديث"), false);
             if (!string.IsNullOrWhiteSpace(c.UserPath))
             {
-                a.SignIn.User = Override(c.UserPath, response, "مسار المستخدم", true);
+                a.SignIn.User = Override(c.UserPath, response, Lang.T("مسار المستخدم"), true);
                 a.SignIn.UserObject = (Dictionary<string, object>)Get(response, a.SignIn.User);
             }
             if (a.SignIn.Access == null)
-                throw new InputException("لم أجد التوكن في رد تسجيل الدخول. اكتب مساره في صفحة التوكن، مثل data.my_token.");
+                throw new InputException(Lang.T("لم أجد التوكن في رد تسجيل الدخول. اكتب مساره في صفحة التوكن، مثل data.my_token."));
             a.SignInIsJwt = IsJwt(Get(response, a.SignIn.Access));
 
             a.SignInFields = new List<Field>();
-            a.SignInBody = Fields.Read(ParseObject(c.SignInRequest, "طلب تسجيل الدخول"), a.SignInFields, c.Language);
+            a.SignInBody = Fields.Read(ParseObject(c.SignInRequest, Lang.T("طلب تسجيل الدخول")), a.SignInFields, c.Language);
 
             if (c.SignUpEnabled)
             {
-                if (string.IsNullOrWhiteSpace(c.SignUpPath)) throw new InputException("إنشاء الحساب: أدخل مسار الـ API.");
-                var up = ParseObject(c.SignUpResponse, "رد إنشاء الحساب");
+                if (string.IsNullOrWhiteSpace(c.SignUpPath)) throw new InputException(Lang.T("إنشاء الحساب: أدخل مسار الـ API."));
+                var up = ParseObject(c.SignUpResponse, Lang.T("رد إنشاء الحساب"));
                 a.SignUp = ReadResponse(up);
                 // The same paths as in sign-in win when they exist here too.
                 if (Get(up, a.SignIn.Access) is string) a.SignUp.Access = a.SignIn.Access;
                 if (a.SignIn.Refresh != null && Get(up, a.SignIn.Refresh) is string) a.SignUp.Refresh = a.SignIn.Refresh;
                 a.SignUpFields = new List<Field>();
-                a.SignUpBody = Fields.Read(ParseObject(c.SignUpRequest, "طلب إنشاء الحساب"), a.SignUpFields, c.Language);
+                a.SignUpBody = Fields.Read(ParseObject(c.SignUpRequest, Lang.T("طلب إنشاء الحساب")), a.SignUpFields, c.Language);
             }
 
             var hasPath = !string.IsNullOrWhiteSpace(c.RefreshPath);
-            if (c.TokenMode == "refresh" && !hasPath) throw new InputException("تحديث التوكن: أدخل مسار الـ API الخاص بالتحديث.");
+            if (c.TokenMode == "refresh" && !hasPath) throw new InputException(Lang.T("تحديث التوكن: أدخل مسار الـ API الخاص بالتحديث."));
             a.UseRefresh = c.TokenMode == "refresh" || c.TokenMode == "auto" && hasPath;
             if (c.TokenMode == "auto" && !hasPath && a.SignIn.Refresh != null)
-                throw new InputException("رد تسجيل الدخول فيه توكن تحديث. أدخل مسار API التحديث في صفحة التوكن، أو اختر \"توكن لا ينتهي\".");
+                throw new InputException(Lang.T("رد تسجيل الدخول فيه توكن تحديث. أدخل مسار API التحديث في صفحة التوكن، أو اختر \"توكن لا ينتهي\"."));
             if (a.UseRefresh)
             {
                 // Sign-up must give a refresh token too, else its session would end at the first refresh.
                 if (a.SignIn.Refresh != null && a.SignUp != null && a.SignUp.Refresh == null) a.SignUp.Access = null;
-                a.RefreshBody = string.IsNullOrWhiteSpace(c.RefreshRequest) ? null : ParseObject(c.RefreshRequest, "طلب التحديث");
+                a.RefreshBody = string.IsNullOrWhiteSpace(c.RefreshRequest) ? null : ParseObject(c.RefreshRequest, Lang.T("طلب التحديث"));
                 if (string.IsNullOrWhiteSpace(c.RefreshResponse))
                     a.Refresh = new ResponseInfo { Access = a.SignIn.Access, Refresh = a.SignIn.Refresh };
                 else
                 {
-                    a.Refresh = ReadResponse(ParseObject(c.RefreshResponse, "رد التحديث"));
-                    if (a.Refresh.Access == null) throw new InputException("لم أجد التوكن الجديد في رد التحديث.");
+                    a.Refresh = ReadResponse(ParseObject(c.RefreshResponse, Lang.T("رد التحديث")));
+                    if (a.Refresh.Access == null) throw new InputException(Lang.T("لم أجد التوكن الجديد في رد التحديث."));
                 }
                 if (a.SignIn.Refresh == null) a.Refresh.Refresh = null;
             }
@@ -413,21 +413,21 @@ namespace FlutterAuthGen
         public static void Validate(GenConfig c)
         {
             if (!Regex.IsMatch(c.ProjectName ?? "", @"\A[a-z][a-z0-9_]*\z") || BadNames.Contains(c.ProjectName))
-                throw new InputException("اسم المشروع: أحرف إنجليزية صغيرة وأرقام و _ فقط، ويبدأ بحرف، وليس اسم مكتبة أو كلمة محجوزة. مثال: my_app");
+                throw new InputException(Lang.T("اسم المشروع: أحرف إنجليزية صغيرة وأرقام و _ فقط، ويبدأ بحرف، وليس اسم مكتبة أو كلمة محجوزة. مثال: my_app"));
             if (!Regex.IsMatch(c.Org ?? "", @"\A[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+\z"))
-                throw new InputException("معرّف الشركة غير صحيح. مثال: com.example");
+                throw new InputException(Lang.T("معرّف الشركة غير صحيح. مثال: com.example"));
             Uri uri;
             if (!Uri.TryCreate((c.BaseUrl ?? "").Trim(), UriKind.Absolute, out uri) || uri.Scheme != "http" && uri.Scheme != "https")
-                throw new InputException("رابط الـ API الأساسي يجب أن يبدأ بـ https:// أو http://");
+                throw new InputException(Lang.T("رابط الـ API الأساسي يجب أن يبدأ بـ https:// أو http://"));
             if (string.IsNullOrWhiteSpace(c.OutputDir) || !Directory.Exists(c.OutputDir))
-                throw new InputException("اختر مجلد حفظ موجودًا.");
+                throw new InputException(Lang.T("اختر مجلد حفظ موجودًا."));
             if (!Regex.IsMatch(c.Platforms ?? "", @"\A(android|ios|web|windows)(,(android|ios|web|windows))*\z"))
-                throw new InputException("اختر منصة واحدة على الأقل.");
+                throw new InputException(Lang.T("اختر منصة واحدة على الأقل."));
             var target = Path.Combine(c.OutputDir, c.ProjectName);
             // Windows limits paths to 260 characters, and build folders are deep.
-            if (target.Length > 120) throw new InputException("مسار مجلد الحفظ طويل. اختر مجلدًا أقصر، مثل C:\\projects");
+            if (target.Length > 120) throw new InputException(Lang.T("مسار مجلد الحفظ طويل. اختر مجلدًا أقصر، مثل C:\\projects"));
             if (File.Exists(target) || Directory.Exists(target) && Directory.EnumerateFileSystemEntries(target).Any())
-                throw new InputException("المجلد موجود وليس فارغًا، ولن أكتب فوقه: " + target);
+                throw new InputException(Lang.T("المجلد موجود وليس فارغًا، ولن أكتب فوقه: ") + target);
         }
 
         internal static string Lines(int indent, IEnumerable<string> lines) { return string.Join("\n", lines.Select(l => new string(' ', indent) + l)); }
@@ -563,7 +563,7 @@ namespace FlutterAuthGen
                 return null;
             });
             if (hasToken ? !usedRefresh : !usedRefresh && !usedAccess)
-                throw new InputException("طلب التحديث لا يحتوي حقلًا للتوكن، مثل refresh_token. اكتب {} إذا كان التوكن يُرسل في Authorization.");
+                throw new InputException(Lang.T("طلب التحديث لا يحتوي حقلًا للتوكن، مثل refresh_token. اكتب {} إذا كان التوكن يُرسل في Authorization."));
             vars["refreshArgs"] = "        data: " + code + ",";
         }
 
@@ -719,7 +719,7 @@ namespace FlutterAuthGen
                 if (at >= 0 && !x.Contains("NSAppTransportSecurity"))
                     File.WriteAllText(plist, x.Insert(at, "\t<key>NSAppTransportSecurity</key>\n\t<dict>\n\t\t<key>NSAllowsArbitraryLoads</key>\n\t\t<true/>\n\t</dict>\n"), utf8);
             }
-            if (http) log("تنبيه: رابط الـ API يستخدم http غير المشفّر، فسمحت به في إعدادات Android وiOS. استخدم https قبل النشر.");
+            if (http) log(Lang.T("تنبيه: رابط الـ API يستخدم http غير المشفّر، فسمحت به في إعدادات Android وiOS. استخدم https قبل النشر."));
         }
 
         public static string FindFlutter()
@@ -747,7 +747,7 @@ namespace FlutterAuthGen
             var a = Analyzer.Run(c);
             Render(c, a, "package:flutter/material.dart"); // report input errors before touching the disk
             if (string.IsNullOrWhiteSpace(c.FlutterPath) || !File.Exists(c.FlutterPath))
-                throw new InputException("لم أجد Flutter. ثبّته أولًا ثم اختر الملف flutter.bat من مجلد bin.");
+                throw new InputException(Lang.T("لم أجد Flutter. ثبّته أولًا ثم اختر الملف flutter.bat من مجلد bin."));
             var root = Path.Combine(c.OutputDir, c.ProjectName);
 
             Must(runner, c, c.OutputDir, "create --empty --org " + c.Org + " --platforms " + c.Platforms + " " + c.ProjectName);
@@ -761,21 +761,21 @@ namespace FlutterAuthGen
             var counterTest = Path.Combine(root, @"test\widget_test.dart");
             if (File.Exists(counterTest)) File.Delete(counterTest); // tests the template app that was just replaced
             PatchPlatforms(root, c, log);
-            log("كُتب " + files.Count + " ملفًا في " + root);
+            log(Lang.T("كُتب ") + files.Count + Lang.T(" ملفًا في ") + root);
 
             var dart = Path.Combine(Path.GetDirectoryName(c.FlutterPath), "dart.bat");
             if (File.Exists(dart)) runner.Run(dart, "format lib test", root);
             var analyzed = runner.Run(c.FlutterPath, "analyze", root) == 0;
             var tested = runner.Run(c.FlutterPath, "test", root) == 0;
-            log(analyzed ? "✓ flutter analyze بلا مشاكل" : "✗ flutter analyze أظهر ملاحظات، راجعها أعلاه");
-            log(tested ? "✓ نجحت الاختبارات" : "✗ فشلت بعض الاختبارات، راجعها أعلاه");
+            log(analyzed ? Lang.T("✓ flutter analyze بلا مشاكل") : Lang.T("✗ flutter analyze أظهر ملاحظات، راجعها أعلاه"));
+            log(tested ? Lang.T("✓ نجحت الاختبارات") : Lang.T("✗ فشلت بعض الاختبارات، راجعها أعلاه"));
             return analyzed && tested;
         }
 
         static void Must(Runner runner, GenConfig c, string dir, string args)
         {
             var code = runner.Run(c.FlutterPath, args, dir);
-            if (code != 0) throw new InputException("فشل الأمر: flutter " + args + " (الرمز " + code + "). التفاصيل في السجل.");
+            if (code != 0) throw new InputException(Lang.T("فشل الأمر: flutter ") + args + Lang.T(" (الرمز ") + code + Lang.T("). التفاصيل في السجل."));
         }
 
         /// <summary>Writes only lib and test, for reading the code without Flutter.</summary>
@@ -785,7 +785,7 @@ namespace FlutterAuthGen
             var files = Render(c, Analyzer.Run(c), "package:flutter/material.dart");
             var root = Path.Combine(c.OutputDir, c.ProjectName);
             Write(root, files);
-            log("كُتب " + files.Count + " ملفًا للمعاينة في " + root);
+            log(Lang.T("كُتب ") + files.Count + Lang.T(" ملفًا للمعاينة في ") + root);
             return files.Count;
         }
     }
@@ -817,7 +817,7 @@ namespace FlutterAuthGen
                 p.ErrorDataReceived += (s, e) => { if (!string.IsNullOrWhiteSpace(e.Data)) log(e.Data); };
                 lock (gate)
                 {
-                    if (cancelled) throw new InputException("أُلغيت العملية.");
+                    if (cancelled) throw new InputException(Lang.T("أُلغيت العملية."));
                     p.Start();
                     current = p;
                 }
@@ -828,7 +828,7 @@ namespace FlutterAuthGen
                 lock (gate)
                 {
                     current = null;
-                    if (cancelled) throw new InputException("أُلغيت العملية.");
+                    if (cancelled) throw new InputException(Lang.T("أُلغيت العملية."));
                 }
                 return p.ExitCode;
             }

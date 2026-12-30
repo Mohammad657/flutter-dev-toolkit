@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+With Flutter Auth Generator 1.6.0, Auth Test Servers 1.6.0 and Android SDK Manager 1.1.0.
+
+- English windows, messages, command line output and installers, next to the Arabic ones
+- A language button in every window. The three tools share the choice
+- Without a choice, the tools follow the language of Windows: Arabic on an Arabic Windows, otherwise English. Until now they were always in Arabic
+- `FDT_LANG=en` or `FDT_LANG=ar` sets the language of one command
+
 ## 1.0.0 (2026-12-30)
 
 First public release, with Flutter Auth Generator 1.5.1, Auth Test Servers 1.5.1 and Android SDK Manager 1.0.2.

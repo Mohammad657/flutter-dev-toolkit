@@ -37,9 +37,9 @@ You can change the port, paths, header name, and the shape of the requests and r
 ## Control the token
 
 - **Before you start:** set the life of the access token in seconds, minutes or hours.
-- **While it runs:** change it on the card and choose **تطبيق** (Apply). It is used for new tokens. A token that was already sent keeps its own end time.
-- **Expire now:** **إنهاء صلاحية التوكنات** ends every access token. The next request gets a `401`, and the refresh token still works.
-- **End the sessions:** **إلغاء الجلسات** also ends the refresh tokens, so the user must sign in again.
+- **While it runs:** change it on the card and choose **Apply**. It is used for new tokens. A token that was already sent keeps its own end time.
+- **Expire now:** **Expire tokens** ends every access token. The next request gets a `401`, and the refresh token still works.
+- **End the sessions:** **End sessions** also ends the refresh tokens, so the user must sign in again.
 
 > [!TIP]
 > Apps made with Flutter Auth Generator refresh 10 seconds before the end. Use 20 seconds or more, or each request refreshes the token first.
@@ -51,7 +51,7 @@ You can change the port, paths, header name, and the shape of the requests and r
   <img src="images/api-editor-light.png" alt="Editing an endpoint">
 </picture>
 
-Open **الـ APIs الخاصة بي** (My APIs). The list is shared by all servers, and a change works at once.
+Open **My APIs**. The list is shared by all servers, and a change works at once.
 
 | Setting | Notes |
 |---|---|
@@ -76,7 +76,7 @@ A status of 400 or more is sent for every request, without checking the body fir
 |---|---|
 | Windows or web | `http://localhost:8001/` |
 | Android emulator | `http://10.0.2.2:8001/` |
-| A real phone | Turn on **السماح لأجهزة الشبكة بالاتصال** (Allow network devices), then use the address in the log |
+| A real phone | Turn on **Allow devices on the network to connect**, then use the address in the log |
 
 Every server also has `/swagger`, `/scalar` and `/openapi.json`. The two pages load their files from cdn.jsdelivr.net, but your requests stay on your computer.
 

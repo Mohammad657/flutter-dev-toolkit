@@ -51,7 +51,7 @@ namespace FlutterAuthGen
             catch (SocketException e)
             {
                 Stop();
-                throw new InputException("تعذّر استخدام المنفذ " + port + ". قد يكون مشغولًا، جرّب رقمًا آخر. " + e.Message);
+                throw new InputException(Lang.T("تعذّر استخدام المنفذ ") + port + Lang.T(". قد يكون مشغولًا، جرّب رقمًا آخر. ") + e.Message);
             }
             // "localhost" may mean ::1. IPv6 can be turned off on the computer, and then IPv4 is enough.
             try { Listen(lan ? IPAddress.IPv6Any : IPAddress.IPv6Loopback, port); }
@@ -109,7 +109,7 @@ namespace FlutterAuthGen
                     catch (IOException) { throw; }
                     catch (Exception e)
                     {
-                        log("خطأ داخلي: " + e);
+                        log(Lang.T("خطأ داخلي: ") + e);
                         response = new HttpResponse { Status = 500, Json = "{\"message\":\"Internal server error\"}" };
                     }
                     Write(stream, request, response);

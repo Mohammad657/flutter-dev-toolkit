@@ -15,6 +15,7 @@ public static class Shot {
 $AE = [Windows.Automation.AutomationElement]; $Tree = [Windows.Automation.TreeScope]
 function Start-App([string]$exe, [hashtable]$vars) {
   $i = New-Object Diagnostics.ProcessStartInfo $exe; $i.UseShellExecute = $false
+  $i.EnvironmentVariables['FDT_LANG'] = 'ar'
   foreach ($k in $vars.Keys) { $i.EnvironmentVariables[$k] = $vars[$k] }
   $p = [Diagnostics.Process]::Start($i)
   for ($n = 0; $n -lt 80 -and $p.MainWindowHandle -eq [IntPtr]::Zero; $n++) { Start-Sleep -Milliseconds 100; $p.Refresh() }
