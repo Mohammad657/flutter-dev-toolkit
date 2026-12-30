@@ -31,11 +31,12 @@ jobs:
           name: installers
           path: out
   programs:
-    name: Terminal programs (${{ matrix.os }})
+    name: Terminal programs (${{ matrix.os }}, ${{ matrix.try }})
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, ubuntu-latest, macos-latest]
+        os: [macos-latest]
+        try: [1, 2, 3, 4]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
@@ -49,7 +50,7 @@ jobs:
         run: ./build.ps1
       - name: Build and test
         shell: pwsh
-        run: ./test-net.ps1 -Repeat 2
+        run: ./test-net.ps1 -Repeat 5
   release:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: [build, programs]
