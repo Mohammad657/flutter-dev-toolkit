@@ -95,6 +95,9 @@ namespace FlutterAuthGen
             return config;
         }
 
+        /// <summary>The same settings, with its own lists.</summary>
+        public static ServerConfig Copy(ServerConfig c) { var r = Clone(c); r.Apis = c.Apis.ToList(); r.Scenario = c.Scenario.ToList(); return r; }
+
         static ServerConfig Clone(ServerConfig c)
         {
             var result = new ServerConfig();

@@ -63,6 +63,8 @@ namespace AuthServersApp
         void OnClearLog(object s, RoutedEventArgs e) { model.ClearLog(); }
         async void OnSaveRequests(object s, RoutedEventArgs e) { await model.Requests.Save(); }
         void OnClearRequests(object s, RoutedEventArgs e) { model.Requests.Clear(); }
+        async void OnImportContract(object s, RoutedEventArgs e) { await model.ImportContract(); }
+        async void OnExportContract(object s, RoutedEventArgs e) { await model.ExportContract(); }
         async void OnOpenProject(object s, RoutedEventArgs e) { await model.OpenProject(); }
         async void OnSaveProject(object s, RoutedEventArgs e) { await model.SaveProject(); }
         async void OnCloseProject(object s, RoutedEventArgs e) { await model.CloseProject(); }

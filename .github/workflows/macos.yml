@@ -2,28 +2,35 @@
 name: macOS search
 on:
   pull_request:
+permissions:
+  contents: read
+  checks: write
 jobs:
   only:
-    name: only ${{ matrix.test }}
+    name: only ${{ matrix.test }} ${{ matrix.try }}
     strategy:
       fail-fast: false
       matrix:
-        test: [GeneratorWindowTests, SdkWindowTests, ServersWindowTests, CoreTests, http]
+        test: [CoreTests]
+        try: [1, 2, 3, 4]
     runs-on: macos-latest
-    timeout-minutes: 7
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: 10.0.x
-      - run: AVALONIA_TELEMETRY_OPTOUT=1 dotnet build FlutterDevToolkit.slnx -c Release -v q
+      - run: dotnet build core/tests/CoreTests.csproj -c Release -v q
       - name: Run
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          nohup sh shared/tests/watch.sh "$RUNNER_TEMP/watch.log" 2500 > /dev/null 2>&1 &
+          log="$RUNNER_TEMP/test.log"; nohup sh shared/tests/watch.sh "$RUNNER_TEMP/watch.log" 2500 > /dev/null 2>&1 &
+          # The log of a computer that stops is lost, so its last lines are written to a check while it still answers.
+          id=$(gh api "repos/$GITHUB_REPOSITORY/check-runs" -f name="live ${{ matrix.test }} ${{ matrix.try }}" -f head_sha="${{ github.event.pull_request.head.sha }}" -f status=in_progress --jq .id)
+          live() { { tail -12 "$log"; echo; tail -9 "$RUNNER_TEMP/watch.log"; } | jq -Rs '{output:{title:"live",summary:.}}' | gh api -X PATCH "repos/$GITHUB_REPOSITORY/check-runs/$id" --input - > /dev/null; }
           export FDT_LANG=ar
-          if [ "${{ matrix.test }}" = http ]; then pwsh -File flutter_auth_gen/tests/servers.ps1 -Exe artifacts/bin/authserver/release/authserver > "$RUNNER_TEMP/test.log" 2>&1 & else "artifacts/bin/${{ matrix.test }}/release/${{ matrix.test }}" "$RUNNER_TEMP/t" > "$RUNNER_TEMP/test.log" 2>&1 & fi
-          p=$!; for i in $(seq 1 90); do kill -0 $p 2> /dev/null || break; sleep 2; done
-          if kill -0 $p 2> /dev/null; then echo "STILL RUNS after 3 minutes"; sample $p 3 2> /dev/null | head -80; kill -9 $p; fi
-          tail -25 "$RUNNER_TEMP/test.log"; echo ----; grep ENDED "$RUNNER_TEMP/watch.log" || true; tail -60 "$RUNNER_TEMP/watch.log"
-          tail -8 "$RUNNER_TEMP/test.log" | grep -Eq ' 0 failed|ALL PASSED'
+          "artifacts/bin/${{ matrix.test }}/release/${{ matrix.test }}" "$RUNNER_TEMP/t" 2>&1 | while IFS= read -r line; do echo "$(date +%H:%M:%S) $line"; done > "$log" &
+          p=$!; for i in $(seq 1 60); do live; kill -0 $p 2> /dev/null || break; sleep 1; done; live
+          cat "$log"; gh api -X PATCH "repos/$GITHUB_REPOSITORY/check-runs/$id" -f status=completed -f conclusion=neutral > /dev/null

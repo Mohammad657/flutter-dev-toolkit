@@ -11,6 +11,7 @@
 | [Auth Test Servers](auth-test-servers.md) | أنواع الـ Auth ومدة التوكن والـ APIs الخاصة بك |
 | [Android SDK Manager](android-sdk-manager.md) | تجهيز Android واختيار الـ JDK |
 | [Project Doctor](project-doctor.md) | هل يناسب المشروع الأدوات المثبتة على جهازك (نسخة أولية، من المصدر) |
+| [عقود الـ API](api-contracts.md) | سيرفر محلي من OpenAPI أو Swagger أو Postman، ومقارنته بالسيرفر الحقيقي (نسخة أولية، من المصدر) |
 | [حل المشاكل](troubleshooting.md) | المشاكل الشائعة وحلولها |
 
 النوافذ بالعربية والإنجليزية، وتتبع لغة ويندوز. زر اللغة في أي نافذة يغيّرها للأدوات كلها.

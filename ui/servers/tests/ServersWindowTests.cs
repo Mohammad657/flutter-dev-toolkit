@@ -96,6 +96,13 @@ static class ServersWindowTests
         r = await Ask(u + "/orders?v=2", "{\"title\":\"Pen\"}"); Check("the conditional answer", !model.HasEditor && r.Code == 409 && r.Text.Contains("Pen 2") && (await Ask(u + "/orders?v=1", "{\"title\":\"Pen\"}")).Code == 500, r + model.Editor?.Error);
         Check("rules are saved", File.ReadAllText(Path.Combine(folder, "apis.json")).Contains("body.title"));
 
+        // A contract
+        var yaml = Path.Combine(folder, "shop.yaml"); File.WriteAllText(yaml, "openapi: 3.0.0\npaths:\n  /shops/{id}:\n    get: { security: [], responses: { '200': { description: x, content: { application/json: { example: { id: 1, open: true } } } } } }\n    trace: { responses: {} }\n  /orders:\n    post: { responses: { '200': { description: x } } }\n");
+        model.PickOpen = () => Task.FromResult(yaml); await Click(w, "ImportContract"); await Until(() => model.HasDialog, "notes"); await Settle(w); Check("what is not used is said", model.Dialog.Text.Contains("TRACE"), model.Dialog.Title + model.Dialog.Text); await Click(w, "DialogCancel");
+        Check("routes of a contract answer at once, and own ones stay", model.Apis.Count == 2 && (await Ask(u + "/shops/5")).Text.Contains("\"open\"") && model.Apis[0].Api.Rules.Count == 1); var exported = Path.Combine(folder, "my.postman.json"); model.PickSave = _ => Task.FromResult(exported);
+        await Click(w, "ExportContract"); await Until(() => File.Exists(exported), "export"); Check("the export has every route", ApiContract.Mock.Load(exported).Find("GET", "/shops/{x}") != null && ApiContract.Mock.Load(exported).Find("POST", "/auth/login") != null);
+        File.WriteAllText(yaml, "nothing"); await Click(w, "ImportContract"); await Until(() => model.HasDialog, "error"); await Settle(w); Check("a file that is no contract is explained", model.Dialog.Text.Contains("shop.yaml")); await Click(w, "DialogCancel"); var removing = model.DeleteApi(1); await Until(() => model.HasDialog, "delete"); model.Answer(true); await removing;
+
         // Scenarios
         r = await Ask(u + "/auth/login", sign); token = Field(r.Text, "access_token"); refresh = Field(r.Text, "refresh_token"); var play = model.Scenarios; card.Time.Unit = 1; await model.Apply(card);
         await Click(w, "TabScenarios"); Check("ready scenarios", play.Presets.Count == 7 && play.Target?.Id == id && !play.CanStart); await Click(w, "preset_refresh_fails"); Check("a ready scenario starts at once", play.Playing && play.Steps.Count == 2 && play.Steps[0].Now); Page(w, "6c-scenario", language, dark);

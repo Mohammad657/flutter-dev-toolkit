@@ -369,6 +369,31 @@ namespace AuthServersApp
             Write(now.Method + " " + now.Route + Lang.T(" يرد الآن بـ ") + status);
         }
 
+        /// <summary>Adds the routes of an OpenAPI, Swagger or Postman file. Routes that are already there stay.</summary>
+        public async Task ImportContract()
+        {
+            var file = await PickOpen(); if (file == null) return;
+            try
+            {
+                var contract = await Task.Run(() => ApiContract.Mock.Load(file)); var list = apis.ToList(); var kept = 0;
+                var taken = Running.Values.SelectMany(s => s.OwnRoutes()).Concat(new AuthServer(ServersFile.ReadConfig(AuthKind.Find("jwt_refresh"), new()), _ => { }).OwnRoutes());
+                foreach (var a in ApiContract.Mock.Routes(contract, taken)) if (list.Any(x => x.Shape == a.Shape)) kept++; else list.Add(a);
+                var added = list.Count - apis.Count; if (added > 0) { Change(list); ShowApis(); }
+                Write(contract.Title + ": " + Lang.T("جديد: ") + added + Lang.T("، باقٍ كما كان: ") + kept);
+                if (contract.Notes.Count > 0) await Ask(new Dialog { Title = Lang.T("أُضيفت المسارات، وهذه أجزاء لم تُستخدم"), Text = string.Join("\n", contract.Notes.Take(40)), Cancel = Lang.T("إغلاق") });
+            }
+            catch (Exception e) when (e is InputException || e is IOException || e is UnauthorizedAccessException) { await Ask(new Dialog { Title = Lang.T("لم يُقرأ العقد"), Text = e.Message, Cancel = Lang.T("إغلاق") }); }
+        }
+
+        /// <summary>Writes the routes and the sign-in as OpenAPI, or as Postman when the name says so.</summary>
+        public async Task ExportContract()
+        {
+            var file = await PickSave("openapi.json"); if (file == null) return;
+            var id = Running.Keys.FirstOrDefault() ?? saved.Keys.FirstOrDefault() ?? "jwt_refresh"; var config = saved.GetValueOrDefault(id) ?? ServersFile.ReadConfig(AuthKind.Find(id), new());
+            try { var c = ApiContract.Mock.FromProject(new ServersFile { Servers = { ServersFile.Copy(config) }, Apis = apis.ToList() }, file); File.WriteAllText(file, ApiContract.Writer.Write(c, file.Contains("postman", StringComparison.OrdinalIgnoreCase) ? "postman" : "openapi"), new UTF8Encoding(false)); Write(Lang.T("حُفظ العقد في ") + file); }
+            catch (Exception e) when (e is InputException || e is IOException || e is UnauthorizedAccessException) { await Ask(new Dialog { Title = Lang.T("لم يُحفظ العقد"), Text = e.Message, Cancel = Lang.T("إغلاق") }); }
+        }
+
         public void EditApi(int? index) { Editor = new ApiEditor(index == null ? new CustomApi() : apis[index.Value].Copy(), index); }
         public void CloseEditor() { Editor = null; }
         public void SaveApi()

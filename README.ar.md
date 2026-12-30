@@ -79,7 +79,7 @@
 
 ## التوثيق
 
-[البداية السريعة](docs/ar/quick-start.md)، و[المولّد](docs/ar/auth-generator.md)، و[السيرفرات](docs/ar/auth-test-servers.md)، و[Android](docs/ar/android-sdk-manager.md)، و[Project Doctor](docs/ar/project-doctor.md) (نسخة أولية من المصدر)، و[حل المشاكل](docs/ar/troubleshooting.md).
+[البداية السريعة](docs/ar/quick-start.md)، و[المولّد](docs/ar/auth-generator.md)، و[السيرفرات](docs/ar/auth-test-servers.md)، و[Android](docs/ar/android-sdk-manager.md)، و[Project Doctor](docs/ar/project-doctor.md)، و[عقود الـ API](docs/ar/api-contracts.md) (نسخة أولية من المصدر)، و[حل المشاكل](docs/ar/troubleshooting.md).
 
 ## المساهمة
 

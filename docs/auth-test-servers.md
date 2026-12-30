@@ -164,7 +164,7 @@ docker build -t auth-test-servers .
 docker run --rm -p 127.0.0.1:8001:8001 auth-test-servers jwt_refresh
 ```
 
-Inside the container the server listens on every address, so write `127.0.0.1:` in `-p` to keep it on your computer. The image has not been tried yet.
+Inside the container the server listens on every address, so write `127.0.0.1:` in `-p` to keep it on your computer.
 
 > [!WARNING]
 > For testing only. Accounts are kept in memory until the server stops, and passwords are not hashed. Never put these servers on the internet.

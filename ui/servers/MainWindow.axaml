@@ -46,7 +46,7 @@
             </ScrollViewer>
 
             <DockPanel x:Name="ApisSection" IsVisible="{Binding OnApis}">
-              <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,14"><TextBlock Classes="muted" VerticalAlignment="Center" Margin="0,0,14,0" Text="{c:T 'طلبات تحددها أنت: المسار والطلب والرد والحالة. تعمل على كل السيرفرات، وغيّر الحالة من القائمة لتجربة الأخطاء فورًا.'}"/><Button x:Name="AddApi" Grid.Column="1" Classes="primary" VerticalAlignment="Center" Content="{c:T 'إضافة API'}" Click="OnAddApi"/></Grid>
+              <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,14"><TextBlock Classes="muted" VerticalAlignment="Center" Margin="0,0,14,0" Text="{c:T 'طلبات تحددها أنت: المسار والطلب والرد والحالة. تعمل على كل السيرفرات، وغيّر الحالة من القائمة لتجربة الأخطاء فورًا.'}"/><StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center"><Button x:Name="ImportContract" Content="{c:T 'استيراد عقد'}" ToolTip.Tip="OpenAPI, Swagger, Postman" Click="OnImportContract"/><Button x:Name="ExportContract" Content="{c:T 'تصدير'}" ToolTip.Tip="OpenAPI, Postman" Click="OnExportContract"/><Button x:Name="AddApi" Classes="primary" VerticalAlignment="Center" Content="{c:T 'إضافة API'}" Click="OnAddApi"/></StackPanel></Grid>
               <TextBlock x:Name="NoApis" DockPanel.Dock="Top" Classes="muted" HorizontalAlignment="Center" Margin="0,60,0,0" Text="{c:T 'لا توجد APIs بعد.'}" IsVisible="{Binding NoApis}"/>
               <ScrollViewer Margin="0,0,-12,0"><ItemsControl x:Name="ApiList" ItemsSource="{Binding Apis}" Margin="0,0,12,14"><ItemsControl.ItemTemplate><DataTemplate x:DataType="u:ApiRow">
                 <Border Classes="card" Padding="18,14"><StackPanel>

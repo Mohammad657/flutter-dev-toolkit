@@ -2816,3 +2816,15 @@ Flutter يبحث عن Chrome فقط. لاستخدام متصفح آخر مبني
 = The answers that came fit the contract.
 لم تُفحص:
 = Not checked:
+أُضيفت المسارات، وهذه أجزاء لم تُستخدم
+= The routes were added. These parts were not used
+لم يُقرأ العقد
+= The contract was not read
+حُفظ العقد في
+= The contract was saved in
+لم يُحفظ العقد
+= The contract was not saved
+استيراد عقد
+= Import a contract
+تصدير
+= Export

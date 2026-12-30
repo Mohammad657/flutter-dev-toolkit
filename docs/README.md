@@ -9,6 +9,7 @@ New here? Start with the [quick start](quick-start.md).
 | [Auth Test Servers](auth-test-servers.md) | Choose a kind of auth, control tokens and create endpoints |
 | [Android SDK Manager](android-sdk-manager.md) | Prepare Android and choose a JDK |
 | [Project Doctor](project-doctor.md) | Check whether a project fits the tools on your computer (preview, from the source) |
+| [API contracts](api-contracts.md) | A local backend from OpenAPI, Swagger or Postman, and a comparison with the real one (preview, from the source) |
 | [Troubleshooting](troubleshooting.md) | Fix a common problem |
 
 The windows are in English or Arabic. They follow the language of Windows. The language button in any window changes it for all the tools.

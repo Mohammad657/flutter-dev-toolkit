@@ -106,6 +106,7 @@ Ready-made files are in [`examples`](examples).
 | [Auth Test Servers](docs/auth-test-servers.md) | Kinds of auth, token life, your own endpoints |
 | [Android SDK Manager](docs/android-sdk-manager.md) | Setup, packages, JDK, what it changes |
 | [Project Doctor](docs/project-doctor.md) | Preview, from the source: check whether a project fits your computer |
+| [API contracts](docs/api-contracts.md) | Preview, from the source: a local backend from OpenAPI or Postman |
 | [Troubleshooting](docs/troubleshooting.md) | Common problems and their fixes |
 
 ## Contributing
