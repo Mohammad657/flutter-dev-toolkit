@@ -63,7 +63,7 @@ try {
     if ($dead) { "FAIL  $($dead.Count) servers did not start: " + (Get-Content "$dir/*.err" -TotalCount 3 | Select-Object -First 3); exit 1 }
     $login = '{"email":"user@example.com","password":"secret123"}'
 
-    $a = (Send 18001 POST auth/login $login).Json; $t0 = Get-Date
+    $a = (Send 18001 POST auth/login $login).Json; $t0 = Get-Date; $age = [Diagnostics.Stopwatch]::StartNew()
     Check 'jwt_refresh login keeps the shape' (($a.PSObject.Properties.Name -join ',') -eq 'access_token,refresh_token,expires_in,user' -and $a.expires_in -eq 2 -and $a.access_token.Split('.').Count -eq 3)
     Check 'profile' ((Send 18001 GET me $null (Bearer $a.access_token)).Json.email -eq 'user@example.com')
     Check 'any other path is protected' ((Send 18001 GET orders/5 $null (Bearer $a.access_token)).Status -eq 200 -and (Send 18001 GET orders/5).Status -eq 401)
@@ -80,7 +80,9 @@ try {
     Check 'register twice' ((Send 18001 POST auth/register '{"email":"SARA@example.com","password":"p1"}').Status -eq 422)
     Check 'register confirmation' ((Send 18001 POST auth/register '{"email":"b@b.c","password":"p1","password_confirmation":"p2"}').Status -eq 422)
     Check 'new account can sign in' ((Send 18001 POST auth/login '{"email":"sara@example.com","password":"p1"}').Status -eq 200)
-    $wait = 2100 - ((Get-Date) - $t0).TotalMilliseconds; if ($wait -gt 0) { Start-Sleep -Milliseconds $wait }
+    # Not from the clock: it can be set back while the test runs, and then the wait never ends.
+    $wait = 2100 - $age.ElapsedMilliseconds; if ($wait -gt 0) { [Threading.Thread]::Sleep($wait) }
+    $moved = ((Get-Date) - $t0).TotalMilliseconds - $age.ElapsedMilliseconds; if ([Math]::Abs($moved) -gt 200) { "      the clock of this computer moved by $([int]$moved) ms" }
     $r = Send 18001 GET me $null (Bearer $a.access_token)
     Check 'token expires' ($r.Status -eq 401 -and $r.Json.message -eq 'Token expired')
     $b = (Send 18001 POST auth/refresh "{`"refresh_token`":`"$($a.refresh_token)`"}").Json
