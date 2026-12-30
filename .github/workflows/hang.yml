@@ -1,28 +1,37 @@
 name: Hang
 on:
   pull_request:
+concurrency:
+  group: hang
+  cancel-in-progress: true
 jobs:
-  stress:
+  only:
     strategy:
       fail-fast: false
       matrix:
-        way: [old, new]
-        try: [1, 2]
+        what: [core, ping, window, servers]
+        try: [1, 2, 3]
     runs-on: macos-latest
-    timeout-minutes: 6
+    timeout-minutes: 4
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: 10.0.x
-      - run: dotnet build core/tests/CoreTests.csproj -c Release -v q
-      - name: Stress
+      - run: dotnet build FlutterDevToolkit.slnx -c Release -v q
+        env:
+          AVALONIA_TELEMETRY_OPTOUT: 1
+      - name: Loop
+        env:
+          FDT_OLD_KILL: 1
         run: |
-          if [ "${{ matrix.way }}" = old ]; then export FDT_OLD_KILL=1; fi
-          # In a session of its own, so that it is not in the group of the test.
-          perl -MPOSIX -e 'POSIX::setsid(); exec @ARGV' sh shared/tests/watchdog.sh $$ 150 > watch.txt 2>&1 &
-          for i in 1 2 3; do artifacts/bin/CoreTests/release/CoreTests kill "$RUNNER_TEMP/k"; done
-      - if: always()
-        run: |
-          cat watch.txt
-          grep -E '^FAIL|T[a-z+]* ' watch.txt | head -8 | while read -r l; do echo "::warning title=watchdog::$l"; done
+          b=artifacts/bin
+          for i in 1 2 3 4; do
+            date
+            case ${{ matrix.what }} in
+              core) FDT_LANG=ar $b/CoreTests/release/CoreTests "$RUNNER_TEMP/c" ;;
+              ping) $b/CoreTests/release/CoreTests ping ;;
+              window) $b/WindowTests/release/WindowTests "$RUNNER_TEMP/w" ;;
+              servers) pwsh flutter_auth_gen/tests/servers.ps1 -Exe $b/authserver/release/authserver ;;
+            esac
+          done

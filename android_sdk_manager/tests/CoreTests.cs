@@ -137,6 +137,11 @@ static class CoreTests
         Console.OutputEncoding = new UTF8Encoding(false);
         if (a[0] == "zip") { RealZip(a[1], a[2]); return failed; }
         if (a[0] == "kill") { KillStress(a[1]); return failed; }
+        if (a[0] == "ping")
+        {
+            for (var i = 0; i < 60; i++) { Console.WriteLine("ping " + i); Error(() => Proc.Run(Os.Windows ? "ping.exe" : "ping", (Os.Windows ? "-n" : "-c") + " 30 127.0.0.1", null, l => { }, new CancellationTokenSource(100 + i * 5).Token)); }
+            return 0;
+        }
         if (a[0] == "serve") { ServeForever(a[1]); return 0; }
         if (a[0] == "tools" || a[0] == "flutter") { if (a[0] == "tools") Tools(a[1], a[2]); else FlutterReal(a[1], a[2]); Console.WriteLine("\n" + passed + " passed, " + failed + " failed"); return failed; }
         var work = Path.GetFullPath(a[0]);
