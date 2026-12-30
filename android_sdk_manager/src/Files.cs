@@ -61,13 +61,13 @@ namespace SdkManager
                             });
                         Os.SetMode(path, e.Mode);
                     }
-                    // Links come last and never inside each other, so no file is written through one of them.
+                    // Links come last and never inside each other, so no file is written through one of them. All are checked before the first one is made.
                     foreach (var l in links)
                     {
                         var full = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(l.Key), l.Value));
-                        if (Path.IsPathRooted(l.Value) || !(full + "/").StartsWith(root, StringComparison.Ordinal) || links.Keys.Any(k => l.Key.StartsWith(k + "/", StringComparison.Ordinal))) throw Unsafe(l.Key.Substring(root.Length));
-                        Os.Link(l.Key, l.Value);
+                        if (Path.IsPathRooted(l.Value) || !(full + "/").StartsWith(root, StringComparison.Ordinal) || Directory.Exists(l.Key)) throw Unsafe(l.Key.Substring(root.Length));
                     }
+                    foreach (var l in links) Os.Link(l.Key, l.Value);
                 }
             }
             catch (InvalidDataException e) { throw new UserException(Lang.T("تعذّر فك ضغط الملف ") + Path.GetFileName(zip) + Lang.T(".\nالسبب: ") + e.Message, e); }
