@@ -15,7 +15,7 @@ The programs are written to the `dist` folder of each tool. If you changed a win
 
 ### Terminal programs on .NET 10
 
-The same engines also build on .NET 10, as `authgen`, `authserver` and `androidsdk`. You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). On Windows, run `build.ps1` first, because the test compares the results with those programs.
+The same engines also build on .NET 10, as `authgen`, `authserver` and `androidsdk`. `projectdoctor` exists only there. You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). On Windows, run `build.ps1` first, because the test compares the results with those programs.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File test-net.ps1
@@ -34,6 +34,7 @@ On Linux and macOS, use `pwsh test-net.ps1`. GitHub runs the same tests on all t
 | `shared` | Theme, icons, installer and build functions |
 | `shared/src/Os.cs` | Everything that is different between Windows, Linux and macOS |
 | `core`, `cli` | The .NET 10 projects. They use the source files of the tools |
+| `core/doctor` | Project Doctor. `versions.txt` has the official version tables with their source and date |
 | `shared/lang` | The English texts. The code has the Arabic ones |
 | `docs`, `examples` | Guides, and files for the command line tools |
 

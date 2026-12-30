@@ -2167,3 +2167,204 @@ Flutter يبحث عن Chrome فقط. اختر Brave أو Edge أو أي متصف
 لم تُحفظ اللغة
 = The language was not saved
 
+
+# Project Doctor
+
+ملفات المشروع
+= Project files
+تعذّرت قراءة الملف:
+= Could not read the file:
+لم أفهم شرط الإصدار {0} في {1}.
+= The version constraint {0} in {1} could not be understood.
+يحتاج المشروع {0} {1} بحسب {2}، وفي هذا الإصدار {0} {3}.
+= The project needs {0} {1} according to {2}, and this version has {0} {3}.
+(إصدارات Flutter المستقرة من {0} إلى {1})
+= (stable Flutter versions from {0} to {1})
+يثبّت المشروع Flutter {0} عبر FVM، وهذا الإصدار غير موجود على الجهاز.
+= The project pins Flutter {0} with FVM, and this version is not on the computer.
+ثبّت الإصدار المطلوب بأداة FVM داخل مجلد المشروع.
+= Install the needed version with FVM in the project folder.
+مسار Flutter
+= Flutter path
+المسار المكتوب في {0} لا يحتوي Flutter.
+= The path in {0} has no Flutter.
+شغّل flutter pub get في المشروع، فيكتب Flutter المسار الصحيح.
+= Run flutter pub get in the project. Flutter then writes the right path.
+لم أجد Flutter على هذا الجهاز.
+= Flutter was not found on this computer.
+ثبّت إصدارًا ضمن النطاق المطلوب من docs.flutter.dev.
+= Install a version in the needed range from docs.flutter.dev.
+استخدم لهذا المشروع أحد الإصدارات البديلة المثبتة.
+= Use one of the other installed versions for this project.
+ثبّت إصدارًا ضمن النطاق المطلوب، ويمكن لأداة FVM أن تربطه بهذا المشروع وحده.
+= Install a version in the needed range. FVM can use it for this project only.
+لا يحدد pubspec.yaml أي إصدار من Dart أو Flutter.
+= pubspec.yaml does not name a Dart or Flutter version.
+لم أعرف إصدار Flutter أو Dart في هذا المجلد. شغّل flutter --version مرة واحدة ثم أعد الفحص.
+= The Flutter or Dart version in this folder is not known. Run flutter --version once, then check again.
+الإصدار ضمن النطاق الذي يطلبه المشروع.
+= The version is in the range that the project needs.
+أُنشئ المشروع أو رُحّل آخر مرة بإصدار Flutter {0}.
+= The project was created or last migrated with Flutter {0}.
+يوقف Flutter {0} البناء مع إصدار أقدم من {1}.
+= Flutter {0} stops the build with a version older than {1}.
+ارفع الإصدار إلى {0} أو أحدث.
+= Update it to {0} or newer.
+سيتوقف Flutter قريبًا عن دعم الإصدارات الأقدم من {0}.
+= Flutter will soon drop support for versions older than {0}.
+لم أجد هذا الإصدار في {0}.
+= This version was not found in {0}.
+القيمة محسوبة أو غير مفهومة، ولا يمكن معرفتها دون تشغيل Gradle: {0}
+= The value is computed or not understood. It cannot be known without running Gradle: {0}
+الملف gradle-wrapper.properties غير موجود، فلا يُعرف أي إصدار من Gradle يستخدمه المشروع.
+= gradle-wrapper.properties is missing, so the Gradle version of the project is not known.
+أنشئ ملفات Android الناقصة بأمر flutter create داخل المشروع، بعد حفظ نسخة منه.
+= Save a copy of the project, then create the missing Android files with flutter create in the project.
+لم أعرف إصدار Android Gradle Plugin، فلا يمكن مقارنته مع Gradle.
+= The version of Android Gradle Plugin is not known, so it cannot be compared with Gradle.
+الإصدار {0} من Android Gradle Plugin غير موجود في الجدول الرسمي المحفوظ.
+= Android Gradle Plugin {0} is not in the saved official table.
+يحتاج Android Gradle Plugin {0} إلى Gradle {1} على الأقل.
+= Android Gradle Plugin {0} needs Gradle {1} or newer.
+يناسب Android Gradle Plugin {0}.
+= Works with Android Gradle Plugin {0}.
+يستخدم المشروع Android API {0}، وأول إصدار يدعمه رسميًا هو {1}.
+= The project uses Android API {0}, and {1} is the first version that officially supports it.
+الإصدار مدعوم.
+= The version is supported.
+يدعم Android API {0}.
+= Supports Android API {0}.
+الإصدار {0} من Kotlin غير موجود في الجدول الرسمي المحفوظ.
+= Kotlin {0} is not in the saved official table.
+يحتاج Kotlin {0} إلى {1} {2} على الأقل، وفي المشروع {3}.
+= Kotlin {0} needs {1} {2} or newer, and the project has {3}.
+ارفع إصدار {0} إلى {1} أو أحدث.
+= Update {0} to {1} or newer.
+اختُبر Kotlin {0} رسميًا حتى {1} {2}، وفي المشروع {3}. قد يعمل مع تحذيرات.
+= Kotlin {0} is officially tested up to {1} {2}, and the project has {3}. It may work with warnings.
+ارفع إصدار Kotlin إن ظهرت مشاكل في البناء.
+= Update Kotlin if the build has problems.
+يناسب إصداري Gradle وAndroid Gradle Plugin في المشروع.
+= Works with the Gradle and Android Gradle Plugin versions of the project.
+يطلب المشروع JDK {0} لتشغيل Gradle، وهو غير مثبت.
+= The project asks for JDK {0} to run Gradle, and it is not installed.
+ثبّت JDK {0}.
+= Install JDK {0}.
+اختر لهذا المشروع أحد إصدارات JDK البديلة المثبتة.
+= Choose one of the other installed JDKs for this project.
+يشير {0} إلى مجلد لا يحتوي JDK كاملًا: {1}
+= {0} points to a folder without a complete JDK: {1}
+لم أجد JDK يستخدمه Flutter على هذا الجهاز.
+= No JDK that Flutter can use was found on this computer.
+الإصدار JDK {0} غير موجود في جدول Gradle الرسمي المحفوظ.
+= JDK {0} is not in the saved official Gradle table.
+يعمل JDK {0} مع Gradle {1} أو أحدث، وفي المشروع Gradle {2}.
+= JDK {0} works with Gradle {1} or newer, and the project has Gradle {2}.
+لم يعد Gradle {0} يعمل على JDK {1}.
+= Gradle {0} no longer runs on JDK {1}.
+لم أعرف إصدار Gradle، فلا يمكن معرفة أحدث JDK يناسبه.
+= The Gradle version is not known, so the newest JDK that works with it is not known.
+يحتاج Android Gradle Plugin {0} إلى JDK {1} على الأقل.
+= Android Gradle Plugin {0} needs JDK {1} or newer.
+يناسب Gradle {0} وAndroid Gradle Plugin {1}.
+= Works with Gradle {0} and Android Gradle Plugin {1}.
+هذا الإصدار مثبت.
+= This version is installed.
+سينزّل Gradle إصدار JDK {0} عند أول بناء، لأنه غير مثبت.
+= Gradle will download JDK {0} in the first build, because it is not installed.
+يترجم المشروع بإصدار JDK {0}، وهو غير مثبت.
+= The project compiles with JDK {0}, and it is not installed.
+إصدار Java في الكود
+= Java version of the code
+يترجم المشروع لإصدار Java {0}، وJDK المستخدم هو {1}.
+= The project compiles for Java {0}, and the JDK in use is {1}.
+استخدم JDK {0} أو أحدث.
+= Use JDK {0} or newer.
+{0} (من Flutter {1})
+= {0} (from Flutter {1})
+المسار المكتوب في {0} غير موجود: {1}
+= The path in {0} does not exist: {1}
+يستخدم المشروع مجلدًا غير الذي يستخدمه Flutter ({0})، وسيغيّره Flutter في أول تشغيل.
+= The project uses another folder than Flutter ({0}). Flutter will change it in the next run.
+لم أجد Android SDK على هذا الجهاز.
+= The Android SDK was not found on this computer.
+ثبّت الحزم المطلوبة بأداة Android SDK Manager.
+= Install the needed packages with Android SDK Manager.
+فيه {0} حزمة مثبتة.
+= It has {0} installed packages.
+أعلى من compileSdk ({0}).
+= Higher than compileSdk ({0}).
+اجعل compileSdk مساويًا له أو أعلى.
+= Set compileSdk to the same or a higher value.
+لا يتجاوز compileSdk.
+= Not higher than compileSdk.
+أعلى من targetSdk ({0}).
+= Higher than targetSdk ({0}).
+يقبله إصدار Flutter المستخدم.
+= The Flutter version in use accepts it.
+{0} (من Android Gradle Plugin)
+= {0} (from Android Gradle Plugin)
+غير مثبتة. يحتاجها Flutter لقراءة التراخيص وفحص بيئة Android.
+= Not installed. Flutter needs them to read the licenses and check the Android setup.
+ثبّت الحزمة الناقصة.
+= Install the missing package.
+مثبتة.
+= Installed.
+لم تُقبل بعد، فلا يستطيع Gradle تنزيل أي حزمة ناقصة.
+= Not accepted yet, so Gradle cannot download a missing package.
+اقرأ الترخيص واقبله بنفسك.
+= Read the license and accept it yourself.
+قُبل نص أقدم من الترخيص. الحزم الجديدة قد تطلب قبول النص الحالي.
+= An older text of the license was accepted. New packages may ask for the current one.
+مقبول
+= accepted
+النص الحالي من الترخيص مقبول.
+= The current text of the license is accepted.
+يأخذ المشروع هذه القيمة من Flutter، ولم أجد الإصدار المستخدم.
+= The project takes this value from Flutter, and the version in use was not found.
+يأخذ المشروع هذه القيمة من Flutter، ولم أجدها في الإصدار المستخدم.
+= The project takes this value from Flutter, and it was not found in the version in use.
+الحزمة {0} مثبتة.
+= The package {0} is installed.
+الحزمة {0} غير مثبتة. قد ينزّلها Gradle عند البناء إن كان ترخيصها مقبولًا.
+= The package {0} is not installed. Gradle may download it in the build if its license is accepted.
+مسار المشروع
+= Project path
+في مسار المشروع حروف غير إنجليزية، ويوقف Android Gradle Plugin البناء على ويندوز لهذا السبب.
+= The project path has letters that are not English. Android Gradle Plugin stops the build on Windows for this reason.
+انقل المشروع إلى مسار بحروف إنجليزية فقط.
+= Move the project to a path with English letters only.
+لا يقبل YAML علامة Tab في بداية السطر.
+= YAML does not allow a tab at the start of a line.
+سطر غير مفهوم في ملف YAML:
+= A line of the YAML file could not be understood:
+الملف أكبر من المتوقع.
+= The file is larger than expected.
+المجلد غير موجود:
+= The folder does not exist:
+هذا المجلد ليس مشروع Flutter، لأن pubspec.yaml غير موجود فيه:
+= This folder is not a Flutter project, because it has no pubspec.yaml:
+إصدار Flutter هذا لا يقدّم اقتراحات عن إصدارات Android.
+= This Flutter version gives no suggestions about Android versions.
+متوافق
+= Compatible
+يحتاج انتباهًا
+= Warning
+غير متوافق
+= Incompatible
+تعذّر التحقق
+= Unknown
+المطلوب:
+= Needed:
+المكان:
+= Place:
+الحل:
+= Fix:
+البدائل المثبتة:
+= Installed alternatives:
+المصدر:
+= Source:
+هذا فحص نظري للإصدارات، ولا يضمن نجاح البناء.
+= This only compares versions. It does not promise that the build works.
+لا يذكر pubspec.yaml مكتبة flutter، فهذا مشروع Dart وليس تطبيق Flutter.
+= pubspec.yaml does not name the flutter package, so this is a Dart project and not a Flutter app.

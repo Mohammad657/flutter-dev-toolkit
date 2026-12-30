@@ -42,6 +42,7 @@
 
 ### 3. Project Doctor: محرك وCLI للقراءة فقط
 
+- **الحالة:** نُفّذت في `core/doctor` و`cli/projectdoctor`، وتنجح اختباراتها على ويندوز. اختبارات Linux وmacOS تعمل عند الرفع.
 - **الملفات:** `core/ProjectDoctor`: قارئات `pubspec` وFVM وProperties وGradle (Groovy وKotlin) وSettings وVersion Catalog، وكاشف البيئة، ومقارن الإصدارات.
 - **تعتمد على:** 2.
 - **الجداول:** من وثائق Gradle وAndroid الرسمية، ومن ملفات Flutter المثبت نفسه. يُكتب مصدر كل جدول وتاريخه. الإصدار الذي لا يذكره المصدر نتيجته Unknown.

@@ -76,7 +76,10 @@ public static class Os
     }
 
     /// <summary>flutter.bat or flutter, or null. saved: also look in the PATH that is saved in Windows, which programs that are already open do not have yet.</summary>
-    public static string FindFlutter(bool saved)
+    public static string FindFlutter(bool saved) { return AllFlutter(saved).FirstOrDefault(); }
+
+    /// <summary>Every Flutter in the PATH and in the usual folders, the one that a terminal would start first.</summary>
+    public static IEnumerable<string> AllFlutter(bool saved)
     {
         var dirs = new List<string>();
         if (saved && Windows) { dirs.AddRange(PathFolders(EnvironmentVariableTarget.User)); dirs.AddRange(PathFolders(EnvironmentVariableTarget.Machine)); }
@@ -84,20 +87,21 @@ public static class Os
         if (Windows) dirs.AddRange(new[] { @"C:\src\flutter\bin", @"C:\flutter\bin", @"C:\dev\flutter\bin", @"C:\tools\flutter\bin", @"E:\flutter\bin", @"E:\dev\flutter\bin" });
         else dirs.AddRange(new[] { "/opt/flutter/bin", "/usr/local/flutter/bin", "/usr/lib/flutter/bin" });
         dirs.AddRange(new[] { "flutter/bin", "develop/flutter/bin", "development/flutter/bin", "snap/flutter/common/flutter/bin", "fvm/default/bin" }.Select(d => Join(Home, d)));
-        foreach (var d in dirs)
+        return dirs.Select(FlutterIn).Where(p => p != null).Distinct(PathComparer);
+    }
+
+    static string FlutterIn(string bin)
+    {
+        try
         {
-            try
-            {
-                var p = Path.Combine(d, Script("flutter"));
-                if (!File.Exists(p)) continue;
-                if (Windows) return p;
-                p = Real(p);
-                // Some folders have only a small script with this name, which starts the real one.
-                if (File.Exists(Join(Path.GetDirectoryName(Path.GetDirectoryName(p)), "packages/flutter_tools/pubspec.yaml"))) return p;
-            }
-            catch (ArgumentException) { } // a malformed PATH entry
+            var p = Path.Combine(bin, Script("flutter"));
+            if (!File.Exists(p)) return null;
+            if (Windows) return p;
+            p = Real(p);
+            // Some folders have only a small script with this name, which starts the real one.
+            return File.Exists(Join(Path.GetDirectoryName(Path.GetDirectoryName(p)), "packages/flutter_tools/pubspec.yaml")) ? p : null;
         }
-        return null;
+        catch (ArgumentException) { return null; } // a malformed PATH entry
     }
 
     /// <summary>Flutter needs Git. A new Git install is not in the PATH of programs that were already open.</summary>

@@ -120,7 +120,7 @@ sub page {
     spew("$out/$path", fill($layout, %v)); push @map, $v{self};
 }
 my @docs = (['index', 'README', 'Overview', 'نظرة عامة'], ['quick-start', 'quick-start', 'Quick start', 'البداية السريعة'], ['auth-generator', 'auth-generator', 'Flutter Auth Generator', 'Flutter Auth Generator'],
-    ['auth-test-servers', 'auth-test-servers', 'Auth Test Servers', 'Auth Test Servers'], ['android-sdk-manager', 'android-sdk-manager', 'Android SDK Manager', 'Android SDK Manager'], ['troubleshooting', 'troubleshooting', 'Troubleshooting', 'حل المشاكل']);
+    ['auth-test-servers', 'auth-test-servers', 'Auth Test Servers', 'Auth Test Servers'], ['android-sdk-manager', 'android-sdk-manager', 'Android SDK Manager', 'Android SDK Manager'], ['project-doctor', 'project-doctor', 'Project Doctor', 'Project Doctor'], ['troubleshooting', 'troubleshooting', 'Troubleshooting', 'حل المشاكل']);
 my %about = (en => 'Three free Windows tools for Flutter: prepare Android, generate an app with working sign-in, and test it on a local backend.', ar => 'ثلاث أدوات ويندوز مجانية لـ Flutter: تجهيز Android، وإنشاء تطبيق بتسجيل دخول كامل، وتجربته على سيرفر محلي.');
 for (['en', ''], ['ar', 'ar/']) {
     ($lang, my $dir) = @$_; my $n = $lang eq 'ar' ? 3 : 2;

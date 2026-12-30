@@ -29,7 +29,7 @@ namespace SdkManager
         public bool Enabled { get; set; }
     }
 
-    public class FlutterNeeds { public string CompileSdk, Ndk; }
+    public class FlutterNeeds { public string CompileSdk, Ndk, MinSdk, TargetSdk; }
 
     /// <summary>The Flutter program on this computer.</summary>
     public class Flutter
@@ -134,7 +134,8 @@ namespace SdkManager
         {
             var sdk = Regex.Match(source, @"\bcompileSdkVersion\b[^=\r\n]*=\s*(\d+)");
             var ndk = Regex.Match(source, "\\bndkVersion\\b[^=\r\n]*=\\s*[\"']([\\d.]+)[\"']");
-            return sdk.Success ? new FlutterNeeds { CompileSdk = sdk.Groups[1].Value, Ndk = ndk.Success ? ndk.Groups[1].Value : null } : null;
+            Func<string, string> number = name => { var m = Regex.Match(source, @"\b" + name + @"\b[^=\r\n]*=\s*(\d+)"); return m.Success ? m.Groups[1].Value : null; };
+            return sdk.Success ? new FlutterNeeds { CompileSdk = sdk.Groups[1].Value, Ndk = ndk.Success ? ndk.Groups[1].Value : null, MinSdk = number("minSdkVersion"), TargetSdk = number("targetSdkVersion") } : null;
         }
 
         // ---- Doctor ----

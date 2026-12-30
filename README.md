@@ -105,6 +105,7 @@ Ready-made files are in [`examples`](examples).
 | [Flutter Auth Generator](docs/auth-generator.md) | What it writes, adding features, all options |
 | [Auth Test Servers](docs/auth-test-servers.md) | Kinds of auth, token life, your own endpoints |
 | [Android SDK Manager](docs/android-sdk-manager.md) | Setup, packages, JDK, what it changes |
+| [Project Doctor](docs/project-doctor.md) | Preview, from the source: check whether a project fits your computer |
 | [Troubleshooting](docs/troubleshooting.md) | Common problems and their fixes |
 
 ## Contributing

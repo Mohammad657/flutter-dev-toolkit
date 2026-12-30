@@ -65,6 +65,20 @@ function Test-SdkProgram {
     $global:LASTEXITCODE = $bad
 }
 
+function Test-DoctorProgram {
+    $ErrorActionPreference = 'Continue'
+    $p = Program projectdoctor; $bad = 0; $project = "$work/an app"
+    New-Item -ItemType Directory "$project/android/app" | Out-Null
+    [IO.File]::WriteAllText("$project/pubspec.yaml", "name: demo`nenvironment:`n  sdk: ^99.0.0`nflutter:`n"); [IO.File]::WriteAllText("$project/android/app/build.gradle", "android {`n  compileSdk 36`n}`n")
+    $before = Get-Sums $project
+    $json = (& $p $project --json --offline) -join "`n" | ConvertFrom-Json; $code = $LASTEXITCODE
+    if ($code -ne 3 -or $json.name -ne 'demo' -or @($json.items | Where-Object { $_.id -eq 'gradle' -and $_.status -eq 'Missing' }).Count -ne 1) { $bad++; "FAIL  JSON result, exit code $code" } else { 'ok    JSON result and exit code' }
+    if (Compare-Object $before (Get-Sums $project)) { $bad++; 'FAIL  the project changed' } else { 'ok    the project is unchanged' }
+    & $p "$work/nothing" 2>$null | Out-Null; if ($LASTEXITCODE -ne 1) { $bad++; 'FAIL  a wrong folder must be 1' }
+    & $p a b 2>$null | Out-Null; if ($LASTEXITCODE -ne 2) { $bad++; 'FAIL  wrong usage must be 2' }
+    $global:LASTEXITCODE = $bad
+}
+
 try {
     Step 'Build' { & $Dotnet build "$root/FlutterDevToolkit.slnx" -c Release -v q }
     if ($failed) { throw 'The build failed.' }
@@ -72,6 +86,8 @@ try {
     $core = Start-Process (Program CoreTests) -ArgumentList "`"$work/core`"" -PassThru -NoNewWindow -RedirectStandardOutput "$work/core.log" -RedirectStandardError "$work/core.err"
     [void]$core.Handle # keeps the exit code
     Step 'JSON' { Test-Json }
+    Step 'Project Doctor' { & (Program DoctorTests) "$work/doctor" }
+    Step 'Project Doctor program' { Test-DoctorProgram }
     Step 'Generator' { Test-Generator }
     Step 'Android SDK program' { Test-SdkProgram }
     foreach ($i in 1..$Repeat) { Step 'Auth Test Servers: HTTP' { & "$root/flutter_auth_gen/tests/servers.ps1" -Exe (Program authserver) } }
