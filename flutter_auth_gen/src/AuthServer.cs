@@ -31,6 +31,8 @@ namespace FlutterAuthGen
         public int TokenSeconds = 300;
         /// <summary>Routes of the user. The window keeps one list for all servers, so there it is empty.</summary>
         public List<CustomApi> Apis = new List<CustomApi>();
+        /// <summary>Events that happen one after the other. In a file it can also be the name of a ready scenario.</summary>
+        public List<ScenarioStep> Scenario = new List<ScenarioStep>();
     }
 
     public class AuthKind
@@ -163,6 +165,7 @@ namespace FlutterAuthGen
             accounts.Add(test);
             http = new HttpServer(Handle, log);
             SetApis(config.Apis ?? new List<CustomApi>());
+            SetScenario(config.Scenario);
         }
 
         public void Start() { http.Start(Config.Port, Config.Lan); }
@@ -229,11 +232,12 @@ namespace FlutterAuthGen
             try
             {
                 if (r.Method == "OPTIONS") response.Status = 204;
+                else if (PlayScenario(r, response, ref delay)) { }
                 else lock (gate)
                 {
                     Dictionary<string, object> values;
                     var api = FindApi(r.Method, Route(r.Path), out values);
-                    if (api != null) { delay = api.DelaySeconds; Answer(api, values, r, response); }
+                    if (api != null) { delay += Answer(api, values, r, response); }
                     else if (!Docs(r, response)) response.Json = Serialize(Dispatch(r, response));
                 }
             }
@@ -258,6 +262,12 @@ namespace FlutterAuthGen
                     Add(response, "Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS");
                     if (asked.Length > 0) Add(response, "Access-Control-Allow-Headers", asked);
                 }
+            }
+            if (response.Drop)
+            {
+                log(r.Method + " " + r.Path + Lang.T(" -> أُغلق الاتصال دون رد"));
+                Record(r, response, time, clock.ElapsedMilliseconds);
+                return response;
             }
             var note = response.Status >= 400 ? "  " + Regex.Match(response.Json, "\"message\":\"([^\"]*)\"").Groups[1].Value : "";
             log(r.Method + " " + r.Path + " -> " + response.Status + note);

@@ -21,6 +21,8 @@ namespace FlutterAuthGen
     {
         public int Status = 200;
         public string Json = "", ContentType = "application/json; charset=utf-8";
+        /// <summary>Close the connection without an answer.</summary>
+        public bool Drop;
         public List<KeyValuePair<string, string>> Headers = new List<KeyValuePair<string, string>>();
     }
 
@@ -47,6 +49,9 @@ namespace FlutterAuthGen
 
         public void Start(int port, bool lan)
         {
+            // Requests that wait on purpose must not hold up the others.
+            int workers, ports; ThreadPool.GetMinThreads(out workers, out ports);
+            if (workers < 64) ThreadPool.SetMinThreads(64, ports);
             try { Listen(lan ? IPAddress.Any : IPAddress.Loopback, port); }
             catch (SocketException e)
             {
@@ -112,7 +117,7 @@ namespace FlutterAuthGen
                         log(Lang.T("خطأ داخلي: ") + e);
                         response = new HttpResponse { Status = 500, Json = "{\"message\":\"Internal server error\"}" };
                     }
-                    Write(stream, request, response);
+                    if (!response.Drop) Write(stream, request, response);
                 }
                 catch (IOException) { } // the client closed the connection or timed out
                 catch (SocketException) { }

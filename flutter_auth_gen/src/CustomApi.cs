@@ -19,6 +19,8 @@ namespace FlutterAuthGen
         public int Status = 200;
         public Dictionary<string, string> Responses = new Dictionary<string, string>();
         public double DelaySeconds;
+        /// <summary>Other answers for requests that fit. The first one wins.</summary>
+        public List<AnswerRule> Rules = new List<AnswerRule>();
 
         public static readonly string[] Methods = { "GET", "POST", "PUT", "PATCH", "DELETE" };
         public static readonly int[] Statuses = { 200, 201, 202, 204, 400, 401, 403, 404, 409, 422, 429, 500, 502, 503 };
@@ -33,6 +35,7 @@ namespace FlutterAuthGen
         {
             var c = (CustomApi)MemberwiseClone();
             c.Responses = new Dictionary<string, string>(Responses);
+            c.Rules = (Rules ?? new List<AnswerRule>()).ToList();
             return c;
         }
 
@@ -56,6 +59,7 @@ namespace FlutterAuthGen
         {
             Method = (Method ?? "").Trim().ToUpperInvariant();
             if (Responses == null) Responses = new Dictionary<string, string>();
+            if (Rules == null) Rules = new List<AnswerRule>();
             if (!Methods.Contains(Method)) throw new InputException(Lang.T("نوع الطلب يجب أن يكون GET أو POST أو PUT أو PATCH أو DELETE."));
             if (Route == "/") throw new InputException(Lang.T("اكتب مسار الـ API، مثل products أو \u200Eproducts/{id}\u200E."));
             var name = "\u200E" + Method + " " + Route + "\u200E";
@@ -65,6 +69,7 @@ namespace FlutterAuthGen
             if (!(DelaySeconds >= 0 && DelaySeconds <= 60)) throw new InputException(name + Lang.T(": التأخير يجب أن يكون بين 0 و60 ثانية."));
             if (!string.IsNullOrWhiteSpace(Request) && !(Analyzer.Parse(Request, name + Lang.T("، الطلب")) is Dictionary<string, object>)) throw new InputException(name + Lang.T("، الطلب: يجب أن يكون JSON كائنًا يبدأ بـ { ."));
             foreach (var r in Responses) if (!string.IsNullOrWhiteSpace(r.Value)) Analyzer.Parse(r.Value, name + Lang.T("، رد الحالة ") + r.Key);
+            foreach (var r in Rules) r.Validate(name);
         }
 
         /// <summary>The values of the variables in the path, or null when the path is another one.</summary>
@@ -116,10 +121,12 @@ namespace FlutterAuthGen
             return null;
         }
 
-        void Answer(CustomApi api, Dictionary<string, object> values, HttpRequest r, HttpResponse response)
+        /// <summary>Gives the seconds to wait before the answer is sent.</summary>
+        double Answer(CustomApi api, Dictionary<string, object> values, HttpRequest r, HttpResponse response)
         {
-            string token;
+            string token; double wait;
             if (api.Protected) Authenticate(r, out token);
+            if (AnswerByRule(api, values, r, response, out wait)) return wait;
             var body = new Dictionary<string, object>();
             // An error that the user chose is sent for every request, so the request is not checked then.
             var check = api.Status < 400 && !string.IsNullOrWhiteSpace(api.Request);
@@ -137,9 +144,10 @@ namespace FlutterAuthGen
             }
             response.Status = api.Status;
             response.Json = api.Body;
-            if (!api.Body.Contains("{{")) return;
+            if (!api.Body.Contains("{{")) return api.DelaySeconds;
             foreach (var q in Form(r.Query)) if (!values.ContainsKey(q.Key)) values[q.Key] = q.Value;
             response.Json = Serialize(Insert(Parse(api.Body), values, body));
+            return api.DelaySeconds;
         }
 
         /// <summary>Replaces {{name}} with a value of the path, the query or the request body.</summary>

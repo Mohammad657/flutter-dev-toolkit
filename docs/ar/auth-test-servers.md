@@ -107,6 +107,67 @@ authserver jwt_refresh server.json --requests requests.jsonl
 | `LoginPath`, `RegisterPath`, `RefreshPath`, `LogoutPath`, `ProfilePath` | المسارات |
 | `Apis` | الـ APIs الخاصة بك: `Method` و`Path` و`Protected` و`Request` و`Status` و`Responses` و`DelaySeconds` |
 
+### الردود الشرطية
+
+يمكن أن يكون للـ API قواعد في `Rules`. أول قاعدة مناسبة هي التي ترد، ولا يُقارن الطلب عندها بالمثال:
+
+```json
+{
+  "Method": "GET", "Path": "products",
+  "Responses": { "200": { "data": [] } },
+  "Rules": [
+    { "When": ["query.page > 1", "header.X-Role = admin"], "Status": 200, "Response": { "page": "{{page}}" } },
+    { "When": "header.X-Role missing", "Status": 403 }
+  ]
+}
+```
+
+يجب أن تتحقق كل أسطر `When`. يبدأ كل سطر بـ `query.` أو `header.` أو `body.` أو `path.`، ثم الاسم (مثل `body.user.tags.0` للقيم المتداخلة)، ثم `=` أو `!=` أو `>` أو `<` أو `contains` أو `exists` أو `missing`. إذا لم تكتب `Response` يُرسل الرد المحفوظ لتلك الحالة. ويعمل `DelaySeconds` هنا أيضًا.
+
+### السيناريوهات
+
+```powershell
+authserver jwt_refresh --scenario refresh_fails
+```
+
+| السيناريو | ما يحدث | ما يجب أن يفعله التطبيق |
+|---|---|---|
+| `token_expires` | يرجع الطلب التالي `401` | يجدّد التوكن ويعيد الطلب |
+| `refresh_fails` | ينتهي التوكن ويُرفض التجديد | يعود إلى تسجيل الدخول |
+| `parallel` | ترجع ثلاثة طلبات `401` معًا | يرسل تجديدًا واحدًا فقط، والسجل يعدّها |
+| `timeout` | ينتظر الطلب دقيقة ولا يصله رد | يعرض خطأ ويبقى قابلًا للاستخدام |
+| `disconnect` | يُغلق اتصالان دون رد | يعرض خطأ ويسمح بالمحاولة مجددًا |
+| `flaky` | `503` مرتين ثم رد بطيء | يعود إلى العمل |
+| `refresh_offline` | ينقطع الاتصال أثناء التجديد | يُبقي المستخدم داخل حسابه |
+
+اكتب سيناريو خاصًا بك كقائمة في المفتاح `Scenario`. تنتظر الخطوة طلبًا يناسب `On`، وتأتي التالية بعد عدد `Times` من الطلبات:
+
+```json
+"Scenario": [
+  { "On": "GET /products", "Do": "answer", "Status": 429, "Times": 2 },
+  { "On": "api", "Do": "delay", "Seconds": 3 }
+]
+```
+
+قيمة `On` هي `api` (كل المسارات عدا مسارات الدخول) أو `login` أو `refresh` أو `any` أو مسار. وقيمة `Do` هي `expire` أو `revoke` أو `together` أو `answer` أو `delay` أو `timeout` أو `disconnect`.
+
+### ملف واحد لكل مشروع
+
+```powershell
+authserver --project servers.json
+```
+
+في الملف `Servers`، ولكل سيرفر `Kind` والمفاتيح السابقة، و`Apis` مشتركة بينها. انظر [`examples/servers-project.json`](../../examples/servers-project.json). يمكنك حفظه في Git مع التطبيق. فيه حساب التجربة، فاستخدم كلمات مرور وهمية فقط.
+
+### Docker وCI
+
+```powershell
+docker build -t auth-test-servers .
+docker run --rm -p 127.0.0.1:8001:8001 auth-test-servers jwt_refresh
+```
+
+يستمع السيرفر داخل الحاوية إلى كل العناوين، فاكتب `127.0.0.1:` في `-p` ليبقى على جهازك. لم تُجرَّب الصورة بعد.
+
 > [!WARNING]
 > للتجربة فقط. تبقى الحسابات في الذاكرة حتى يتوقف السيرفر، وكلمات المرور غير مشفّرة. لا تضع هذه السيرفرات على الإنترنت.
 

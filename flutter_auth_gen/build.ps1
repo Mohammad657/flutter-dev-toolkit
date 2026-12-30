@@ -6,7 +6,7 @@ $templates = @{}
 foreach ($f in Get-ChildItem $t -Recurse -File -Filter *.tmpl) { $templates[$f.FullName.Substring($t.Length + 1).Replace('\', '/')] = $f.FullName }
 foreach ($f in Get-ChildItem "$PSScriptRoot\feature_templates" -File -Filter *.ftmpl) { $templates["feature/" + $f.Name] = $f.FullName }
 $auth = "$Shared\assets\auth.ico"; $server = "$Shared\assets\server.ico"; $json = 'System.Web.Extensions.dll'
-$servers = "$src\Engine.cs", "$src\HttpServer.cs", "$src\AuthServer.cs", "$src\CustomApi.cs", "$src\ApiDocs.cs", "$src\Inspector.cs"
+$servers = "$src\Engine.cs", "$src\HttpServer.cs", "$src\AuthServer.cs", "$src\CustomApi.cs", "$src\ApiDocs.cs", "$src\Inspector.cs", "$src\Rules.cs", "$src\Scenario.cs", "$src\ServersFile.cs"
 Invoke-Csc "$out\authgen.exe" @("$src\Engine.cs", "$src\Features.cs", "$src\Cli.cs") $templates @('/target:exe', "/win32icon:$auth", "/r:$json")
 Build-Wpf "$out\FlutterAuthGen.exe" $auth @("$src\Engine.cs", "$src\Features.cs", "$src\FeatureGui.cs", "$src\Gui.cs") (@{ 'MainWindow.xaml' = "$src\MainWindow.xaml" } + $templates) @($json)
 Invoke-Csc "$out\authserver.exe" ($servers + "$src\ServersCli.cs") @{} @('/target:exe', "/win32icon:$server", "/r:$json")

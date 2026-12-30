@@ -105,5 +105,66 @@ See [`examples/server.json`](../examples/server.json). Useful keys:
 | `LoginPath`, `RegisterPath`, `RefreshPath`, `LogoutPath`, `ProfilePath` | Paths |
 | `Apis` | Your endpoints: `Method`, `Path`, `Protected`, `Request`, `Status`, `Responses`, `DelaySeconds` |
 
+### Conditional answers
+
+An endpoint can have `Rules`. The first rule that fits answers, and the request is not checked against the example:
+
+```json
+{
+  "Method": "GET", "Path": "products",
+  "Responses": { "200": { "data": [] } },
+  "Rules": [
+    { "When": ["query.page > 1", "header.X-Role = admin"], "Status": 200, "Response": { "page": "{{page}}" } },
+    { "When": "header.X-Role missing", "Status": 403 }
+  ]
+}
+```
+
+All lines of `When` must be true. Each one starts with `query.`, `header.`, `body.` or `path.`, then a name (`body.user.tags.0` for nested values), then `=`, `!=`, `>`, `<`, `contains`, `exists` or `missing`. Without `Response`, the saved answer for that status is sent. `DelaySeconds` works here too.
+
+### Scenarios
+
+```powershell
+authserver jwt_refresh --scenario refresh_fails
+```
+
+| Scenario | What happens | What the app should do |
+|---|---|---|
+| `token_expires` | The next request gets a `401` | Refresh and repeat the request |
+| `refresh_fails` | The token expires and the refresh is refused | Go back to the sign-in page |
+| `parallel` | Three requests get a `401` together | Send one refresh only. The log counts them |
+| `timeout` | A request waits for a minute and gets no answer | Show an error, and stay usable |
+| `disconnect` | Two connections are closed without an answer | Show an error and allow another try |
+| `flaky` | `503` twice, then a slow answer | Recover |
+| `refresh_offline` | The connection breaks during the refresh | Keep the user signed in |
+
+Write your own as a list in the key `Scenario`. A step waits for a request that fits `On`, and the next step comes after `Times` requests:
+
+```json
+"Scenario": [
+  { "On": "GET /products", "Do": "answer", "Status": 429, "Times": 2 },
+  { "On": "api", "Do": "delay", "Seconds": 3 }
+]
+```
+
+`On` is `api` (every path except the ones for signing in), `login`, `refresh`, `any` or a route. `Do` is `expire`, `revoke`, `together`, `answer`, `delay`, `timeout` or `disconnect`.
+
+### One file for each project
+
+```powershell
+authserver --project servers.json
+```
+
+The file has `Servers`, with a `Kind` and the keys above for each one, and `Apis` that all of them share. See [`examples/servers-project.json`](../examples/servers-project.json). You can keep it in Git with the app. The example account is in it, so use only pretend passwords.
+
+### Docker and CI
+
+```powershell
+docker build -t auth-test-servers .
+docker run --rm -p 127.0.0.1:8001:8001 auth-test-servers jwt_refresh
+```
+
+Inside the container the server listens on every address, so write `127.0.0.1:` in `-p` to keep it on your computer. The image has not been tried yet.
+
 > [!WARNING]
 > For testing only. Accounts are kept in memory until the server stops, and passwords are not hashed. Never put these servers on the internet.

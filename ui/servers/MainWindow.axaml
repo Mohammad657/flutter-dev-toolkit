@@ -9,7 +9,8 @@
             <StackPanel Grid.Column="1" Margin="14,0" VerticalAlignment="Center"><TextBlock Text="Auth Test Servers" FontSize="20" FontWeight="SemiBold"/><TextBlock x:Name="Running" Classes="muted" Text="{Binding RunningText}"/></StackPanel>
             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center"><Button x:Name="ThemeButton" Classes="quiet"/><Button x:Name="LanguageButton" Classes="quiet"/></StackPanel>
           </Grid>
-          <ListBox x:Name="Tabs" DockPanel.Dock="Top" Classes="segments" SelectedIndex="{Binding Tab}" HorizontalAlignment="Left" Margin="0,0,0,16" AutomationProperties.Name="{c:T 'القسم'}"><ListBoxItem x:Name="TabServers" Content="{c:T 'السيرفرات'}"/><ListBoxItem x:Name="TabApis" Content="{c:T 'الـ APIs الخاصة بي'}"/><ListBoxItem x:Name="TabRequests" Content="{c:T 'المراقبة'}"/></ListBox>
+          <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,14"><TextBlock x:Name="ProjectText" Classes="label" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding ProjectPath}" Text="{Binding ProjectText}"/><StackPanel Grid.Column="1" Orientation="Horizontal"><Button x:Name="OpenProject" Classes="quiet" Content="{c:T 'فتح ملف مشروع'}" Click="OnOpenProject"/><Button x:Name="SaveProject" Classes="quiet" Content="{c:T 'حفظ كملف مشروع'}" Click="OnSaveProject"/><Button x:Name="CloseProject" Classes="quiet" Content="{c:T 'الإعدادات العامة'}" IsVisible="{Binding HasProject}" Click="OnCloseProject"/></StackPanel></Grid>
+          <ListBox x:Name="Tabs" DockPanel.Dock="Top" Classes="segments" SelectedIndex="{Binding Tab}" HorizontalAlignment="Left" Margin="0,0,0,16" AutomationProperties.Name="{c:T 'القسم'}"><ListBoxItem x:Name="TabServers" Content="{c:T 'السيرفرات'}"/><ListBoxItem x:Name="TabApis" Content="{c:T 'الـ APIs الخاصة بي'}"/><ListBoxItem x:Name="TabRequests" Content="{c:T 'المراقبة'}"/><ListBoxItem x:Name="TabScenarios" Content="{c:T 'السيناريوهات'}"/></ListBox>
           <Panel>
             <ScrollViewer x:Name="ServersSection" IsVisible="{Binding OnServers}" Margin="0,0,-12,0">
               <ItemsControl ItemsSource="{Binding Cards}" Margin="0,0,0,14"><ItemsControl.ItemsPanel><ItemsPanelTemplate><c:TwoColumns/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
@@ -24,11 +25,11 @@
                     </Grid>
                     <StackPanel IsVisible="{Binding HasLife}" Margin="0,14,0,0" Spacing="6">
                       <TextBlock Classes="label" Text="{c:T 'مدة الـ access token'}"/>
-                      <StackPanel Orientation="Horizontal" Spacing="8">
+                      <WrapPanel ItemSpacing="8" LineSpacing="8">
                         <TextBox Classes="ltr" Width="76" Text="{Binding Time.Text}" AutomationProperties.AutomationId="{Binding TimeId}" AutomationProperties.Name="{c:T 'مدة الـ access token'}"/>
                         <ComboBox Width="104" ItemsSource="{Binding Time.Units}" SelectedIndex="{Binding Time.Unit}" AutomationProperties.AutomationId="{Binding UnitId}" AutomationProperties.Name="{c:T 'وحدة المدة'}"/>
                         <Button Content="{c:T 'تطبيق'}" ToolTip.Tip="{c:T 'للتوكنات القادمة، والسيرفر يعمل'}" AutomationProperties.AutomationId="{Binding ApplyId}" Click="OnApply"/>
-                      </StackPanel>
+                      </WrapPanel>
                       <TextBlock Classes="muted left" Classes.ended="{Binding Ended}" Text="{Binding Left}" AutomationProperties.AutomationId="{Binding LeftId}"/>
                     </StackPanel>
                     <WrapPanel IsVisible="{Binding On}" Margin="0,14,0,-6">
@@ -77,6 +78,25 @@
                 <TextBox x:Name="RequestText" Grid.Row="2" Classes="log" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" Text="{Binding Selected.Request, Mode=OneWay, FallbackValue=''}" AutomationProperties.Name="{c:T 'الطلب'}"/><TextBox x:Name="ResponseText" Grid.Row="2" Grid.Column="1" Classes="log" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" Text="{Binding Selected.Response, Mode=OneWay, FallbackValue=''}" AutomationProperties.Name="{c:T 'الرد'}"/>
               </Grid></Border>
             </Grid></Panel>
+            <Panel IsVisible="{Binding OnScenarios}"><DockPanel x:Name="ScenariosSection" DataContext="{Binding Scenarios}" x:DataType="u:ScenariosModel" Margin="0,0,0,16">
+              <Border DockPanel.Dock="Bottom" Classes="card" Margin="0,12,0,0" Padding="16,12"><Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="10">
+                <StackPanel VerticalAlignment="Center"><TextBlock x:Name="ScenarioState" TextWrapping="Wrap" Text="{Binding State}"/><TextBlock x:Name="ScenarioError" TextWrapping="Wrap" Foreground="{DynamicResource Bad}" Text="{Binding Error}" IsVisible="{Binding HasError}"/></StackPanel>
+                <ComboBox x:Name="ScenarioTarget" Grid.Column="1" MinWidth="170" ItemsSource="{Binding Targets}" SelectedItem="{Binding Target}" IsVisible="{Binding HasServer}" AutomationProperties.Name="{c:T 'السيرفر'}"/>
+                <Button x:Name="StopScenario" Grid.Column="2" Content="{c:T 'إيقاف'}" IsVisible="{Binding Playing}" Click="OnStopScenario"/><Button x:Name="StartScenario" Grid.Column="3" Classes="primary" Content="{c:T 'ابدأ من أول خطوة'}" IsEnabled="{Binding CanStart}" Click="OnStartScenario"/>
+              </Grid></Border>
+              <ScrollViewer Margin="0,0,-12,0"><StackPanel Margin="0,0,12,0">
+                <TextBlock Classes="h2" Margin="0,0,0,10" Text="{c:T 'سيناريوهات جاهزة'}"/>
+                <ItemsControl ItemsSource="{Binding Presets}" Margin="0,0,-10,8"><ItemsControl.ItemsPanel><ItemsPanelTemplate><c:TwoColumns/></ItemsPanelTemplate></ItemsControl.ItemsPanel><ItemsControl.ItemTemplate><DataTemplate x:DataType="u:PresetRow">
+                  <Button HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Top" Margin="0,0,10,10" Padding="16,12" AutomationProperties.Name="{Binding Title}" AutomationProperties.AutomationId="{Binding Id}" Click="OnPreset"><StackPanel Spacing="3"><TextBlock Classes="label" Text="{Binding Title}"/><TextBlock Classes="muted" FontSize="12.5" FontWeight="Normal" Text="{Binding Description}"/></StackPanel></Button>
+                </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+                <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,10"><StackPanel><TextBlock Classes="h2" Text="{c:T 'الخطوات'}"/><TextBlock Classes="muted" Margin="0,2,14,0" Text="{c:T 'تنتظر كل خطوة طلبًا يناسبها، ثم تأتي التي بعدها. اكتب api لكل المسارات عدا مسارات الدخول، أو login أو refresh أو any، أو مسارًا مثل GET /products.'}"/></StackPanel><Button x:Name="AddStep" Grid.Column="1" VerticalAlignment="Center" Content="{c:T 'إضافة خطوة'}" Click="OnAddStep"/></Grid>
+                <ItemsControl x:Name="StepList" ItemsSource="{Binding Steps}"><ItemsControl.ItemTemplate><DataTemplate x:DataType="u:StepRow"><Border Classes="card step" Classes.now="{Binding Now}" Padding="14,12"><StackPanel Spacing="10">
+                  <Grid ColumnDefinitions="Auto,1*,1.6*,Auto" ColumnSpacing="10"><TextBlock Classes="h2" VerticalAlignment="Center" Text="{Binding Number}"/><TextBox Grid.Column="1" Classes="ltr" Text="{Binding On}" ToolTip.Tip="{c:T 'الطلب'}" AutomationProperties.Name="{c:T 'الطلب'}"/><ComboBox Grid.Column="2" ItemsSource="{Binding Actions}" SelectedIndex="{Binding Action}" AutomationProperties.Name="{c:T 'ما يحدث'}"/><StackPanel Grid.Column="3" Orientation="Horizontal"><Button Classes="quiet" Content="↑" ToolTip.Tip="{c:T 'تقديم الخطوة'}" AutomationProperties.Name="{c:T 'تقديم الخطوة'}" Click="OnStepUp"/><Button Classes="quiet danger" Content="{c:T 'حذف'}" Click="OnRemoveStep"/></StackPanel></Grid>
+                  <WrapPanel><StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,18,0"><TextBlock Classes="muted" VerticalAlignment="Center" Text="{c:T 'عدد الطلبات'}"/><TextBox Classes="ltr" Width="64" Text="{Binding Times}" AutomationProperties.Name="{c:T 'عدد الطلبات'}"/></StackPanel><StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasSeconds}"><TextBlock Classes="muted" VerticalAlignment="Center" Text="{c:T 'المدة بالثواني'}"/><TextBox Classes="ltr" Width="64" Text="{Binding Seconds}" AutomationProperties.Name="{c:T 'المدة بالثواني'}"/></StackPanel><ComboBox Width="230" FlowDirection="LeftToRight" IsVisible="{Binding HasStatus}" ItemsSource="{Binding List}" SelectedItem="{Binding Status}" AutomationProperties.Name="{c:T 'حالة الرد'}"/></WrapPanel>
+                  <TextBox Classes="json" Height="70" IsVisible="{Binding HasStatus}" Text="{Binding Answer.Text}" PlaceholderText="{c:T 'الرد بصيغة JSON، أو اتركه فارغًا'}" AutomationProperties.Name="{c:T 'الرد'}"/>
+                </StackPanel></Border></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+              </StackPanel></ScrollViewer>
+            </DockPanel></Panel>
           </Panel>
         </DockPanel>
 
@@ -120,14 +140,23 @@
       <Border x:Name="ApiPage" Classes="page" IsVisible="{Binding HasEditor}"><Border Classes="sheet" DataContext="{Binding Editor}" x:DataType="u:ApiEditor"><DockPanel>
         <Border DockPanel.Dock="Bottom" Classes="foot"><Grid ColumnDefinitions="*,Auto"><TextBlock x:Name="ApiError" Text="{Binding Error}" TextWrapping="Wrap" Foreground="{DynamicResource Bad}" VerticalAlignment="Center" Margin="0,0,14,0"/>
           <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8"><Button x:Name="CancelApi" Content="{c:T 'إلغاء'}" Click="OnCloseEditor"/><Button x:Name="SaveApi" Classes="primary" Content="{c:T 'حفظ'}" Click="OnSaveApi"/></StackPanel></Grid></Border>
-        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,16"><TextBlock x:Name="ApiHeading" FontSize="20" FontWeight="SemiBold" Text="{Binding Title}"/><TextBlock Classes="muted" Margin="0,3,0,0" Text="{c:T 'يعمل على كل السيرفرات، ويتغيّر فورًا حتى وهي تعمل.'}"/></StackPanel>
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,16"><StackPanel><TextBlock x:Name="ApiHeading" FontSize="20" FontWeight="SemiBold" Text="{Binding Title}"/><TextBlock Classes="muted" Margin="0,3,0,0" Text="{c:T 'يعمل على كل السيرفرات، ويتغيّر فورًا حتى وهي تعمل.'}"/></StackPanel><ListBox x:Name="ApiSections" Grid.Column="1" Classes="segments" VerticalAlignment="Center" SelectedIndex="{Binding Section}"><ListBoxItem x:Name="SectionAnswer" Content="{c:T 'الرد المعتاد'}"/><ListBoxItem x:Name="SectionRules" Content="{c:T 'ردود شرطية'}"/></ListBox></Grid>
         <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,16,*"><StackPanel><TextBlock Classes="label field" Text="{c:T 'نوع الطلب'}"/><ListBox x:Name="ApiMethod" Classes="segments" FlowDirection="LeftToRight" ItemsSource="{Binding Methods}" SelectedIndex="{Binding Method}" AutomationProperties.Name="{c:T 'نوع الطلب'}"/></StackPanel><StackPanel Grid.Column="2"><TextBlock Classes="label field" Text="{c:T 'المسار'}"/><TextBox x:Name="ApiPath" Classes="ltr" Text="{Binding Path}" PlaceholderText="products/{}{id}" AutomationProperties.Name="{c:T 'المسار'}"/></StackPanel></Grid>
         <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,16"><CheckBox x:Name="ApiProtected" IsChecked="{Binding Protected}" Content="{c:T 'محمي، يحتاج تسجيل الدخول'}" VerticalAlignment="Center"/><StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10"><TextBlock Classes="label" VerticalAlignment="Center" Text="{c:T 'تأخير الرد (ثوانٍ)'}"/><TextBox x:Name="ApiDelay" Classes="ltr" Width="70" Text="{Binding Delay}" ToolTip.Tip="{c:T 'لتجربة شاشة التحميل'}" AutomationProperties.Name="{c:T 'تأخير الرد بالثواني'}"/></StackPanel></Grid>
-        <TextBlock x:Name="ApiHint" DockPanel.Dock="Bottom" Classes="muted" Margin="0,12,0,0"/>
-        <UniformGrid Rows="1" Columns="{Binding Columns}">
+        <TextBlock x:Name="ApiHint" DockPanel.Dock="Bottom" IsVisible="{Binding OnAnswer}" Classes="muted" Margin="0,12,0,0"/>
+        <Panel>
+        <UniformGrid Rows="1" Columns="{Binding Columns}" IsVisible="{Binding OnAnswer}">
           <DockPanel IsVisible="{Binding HasBody}" Margin="0,0,16,0"><Grid DockPanel.Dock="Top" Height="44" ColumnDefinitions="*,Auto"><TextBlock Classes="label" VerticalAlignment="Center" Text="{c:T 'الطلب المطلوب (فارغ = يقبل أي طلب)'}"/><TextBlock x:Name="ApiRequestCheck" Grid.Column="1" Classes="check" VerticalAlignment="Center" Classes.good="{Binding Request.Good}" Classes.wrong="{Binding Request.Bad}" Text="{Binding Request.Check}"/></Grid><TextBox x:Name="ApiRequest" Classes="json" Text="{Binding Request.Text}" AutomationProperties.Name="{c:T 'الطلب'}"/></DockPanel>
           <DockPanel><Grid DockPanel.Dock="Top" Height="44" ColumnDefinitions="Auto,*,Auto"><TextBlock Classes="label" VerticalAlignment="Center" Margin="0,0,10,0" Text="{c:T 'الرد، والحالة'}"/><ComboBox x:Name="ApiStatus" Grid.Column="1" MaxWidth="230" HorizontalAlignment="Left" VerticalAlignment="Center" FlowDirection="LeftToRight" ItemsSource="{Binding List}" SelectedItem="{Binding Status}" AutomationProperties.Name="{c:T 'حالة الرد'}"/><TextBlock Grid.Column="2" Classes="check" VerticalAlignment="Center" Classes.good="{Binding Response.Good}" Classes.wrong="{Binding Response.Bad}" Text="{Binding Response.Check}"/></Grid><TextBox x:Name="ApiResponse" Classes="json" IsEnabled="{Binding Response.Enabled}" Text="{Binding Response.Text}" AutomationProperties.Name="{c:T 'الرد'}"/></DockPanel>
         </UniformGrid>
+        <DockPanel IsVisible="{Binding OnRules}"><Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,10"><TextBlock x:Name="RulesHint" Classes="muted" Margin="0,0,14,0"/><Button x:Name="AddRule" Grid.Column="1" VerticalAlignment="Top" Content="{c:T 'إضافة رد شرطي'}" Click="OnAddRule"/></Grid>
+          <Panel><TextBlock Classes="muted" HorizontalAlignment="Center" Margin="0,40,0,0" IsVisible="{Binding NoRules}" Text="{c:T 'لا توجد ردود شرطية. يرجع الرد المعتاد لكل الطلبات.'}"/>
+          <ScrollViewer Margin="0,0,-12,0"><ItemsControl x:Name="RuleList" ItemsSource="{Binding Rules}" Margin="0,0,12,0"><ItemsControl.ItemTemplate><DataTemplate x:DataType="u:RuleRow"><Border Classes="card" Padding="14,12"><StackPanel Spacing="10">
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="12"><TextBox Classes="json" Height="104" Text="{Binding When}" PlaceholderText="query.page = 2" AutomationProperties.Name="{c:T 'الشروط'}"/><TextBox Grid.Column="1" Classes="json" Height="104" Text="{Binding Response.Text}" PlaceholderText="{c:T 'الرد بصيغة JSON، أو اتركه فارغًا'}" AutomationProperties.Name="{c:T 'الرد'}"/></Grid>
+            <Grid ColumnDefinitions="230,Auto,*,Auto" ColumnSpacing="12"><ComboBox FlowDirection="LeftToRight" ItemsSource="{Binding List}" SelectedItem="{Binding Status}" AutomationProperties.Name="{c:T 'حالة الرد'}"/><StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8"><TextBlock Classes="muted" VerticalAlignment="Center" Text="{c:T 'تأخير الرد (ثوانٍ)'}"/><TextBox Classes="ltr" Width="64" Text="{Binding Delay}" AutomationProperties.Name="{c:T 'تأخير الرد بالثواني'}"/></StackPanel><Button Grid.Column="3" Classes="quiet danger" Content="{c:T 'حذف'}" Click="OnRemoveRule"/></Grid>
+          </StackPanel></Border></DataTemplate></ItemsControl.ItemTemplate></ItemsControl></ScrollViewer></Panel>
+        </DockPanel>
+        </Panel>
       </DockPanel></Border></Border>
     </Panel>
     <c:Questions x:Name="Questions"/>
@@ -137,6 +166,7 @@
     <Style Selector="Border.dot"><Setter Property="Background" Value="{DynamicResource LineStrong}"/></Style><Style Selector="Border.dot.on"><Setter Property="Background" Value="{DynamicResource Ok}"/></Style>
     <Style Selector="TextBlock.state"><Setter Property="Foreground" Value="{DynamicResource Text2}"/></Style><Style Selector="TextBlock.state.on"><Setter Property="Foreground" Value="{DynamicResource Ok}"/></Style>
     <Style Selector="TextBlock.left.ended"><Setter Property="Foreground" Value="{DynamicResource Warn}"/></Style>
+    <Style Selector="Border.step.now"><Setter Property="BorderBrush" Value="{DynamicResource Accent}"/></Style>
     <Style Selector="Border.page"><Setter Property="Background" Value="{DynamicResource Shade}"/></Style>
     <Style Selector="Border.sheet"><Setter Property="Background" Value="{DynamicResource Bg}"/><Setter Property="BorderBrush" Value="{DynamicResource Line}"/><Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="14"/><Setter Property="Padding" Value="28,24,28,20"/><Setter Property="Margin" Value="40,28"/><Setter Property="MaxWidth" Value="980"/><Setter Property="MaxHeight" Value="740"/></Style>
     <Style Selector="Border.foot"><Setter Property="BorderBrush" Value="{DynamicResource Line}"/><Setter Property="BorderThickness" Value="0,1,0,0"/><Setter Property="Padding" Value="0,16,0,0"/><Setter Property="Margin" Value="0,16,0,0"/></Style>

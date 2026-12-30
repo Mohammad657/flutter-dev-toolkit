@@ -2554,3 +2554,161 @@ Flutter يبحث عن Chrome فقط. لاستخدام متصفح آخر مبني
 = Save to a file
 لا توجد طلبات. شغّل سيرفرًا وأرسل إليه طلبًا. التوكنات وكلمات المرور تظهر مخفية.
 = No requests. Start a server and send it a request. Tokens and passwords are shown hidden.
+
+# Scenarios, conditional answers and project files
+-> أُغلق الاتصال دون رد
+= -> the connection was closed without an answer
+شرط غير مفهوم:
+= This condition is not understood:
+أمثلة: query.page = 2 أو header.X-Role = admin أو body.title contains pen أو body.price missing
+= \nExamples: query.page = 2 or header.X-Role = admin or body.title contains pen or body.price missing
+: اكتب شرطًا واحدًا على الأقل لكل رد شرطي.
+= : write at least one condition for each conditional answer.
+خطوة غير معروفة في السيناريو:
+= Unknown step in the scenario:
+طلب غير معروف في السيناريو:
+= Unknown request in the scenario:
+. اكتب api أو login أو refresh أو any أو مسارًا مثل GET /products.
+= . Write api, login, refresh or any, or a route such as GET /products.
+عدد الطلبات في خطوة السيناريو يجب أن يكون بين 1 و1000.
+= The number of requests in a scenario step must be between 1 and 1000.
+الطلبات المتزامنة يجب أن تكون بين 2 و20.
+= Requests that wait for each other must be between 2 and 20.
+حالة الرد في السيناريو يجب أن تكون بين 200 و599.
+= The status of an answer in a scenario must be between 200 and 599.
+مدة خطوة السيناريو يجب أن تكون بين 0 و300 ثانية.
+= The time of a scenario step must be between 0 and 300 seconds.
+رد السيناريو
+= The answer of the scenario
+ينتهي التوكن
+= The token expires
+الطلب التالي يرجع 401، والتجديد ينجح. يجب أن يعيد التطبيق الطلب دون أن يشعر المستخدم.
+= The next request gets a 401, and the refresh works. The app must repeat the request without the user noticing.
+يفشل التجديد
+= The refresh fails
+ينتهي التوكن، ثم يرفض السيرفر التجديد. يجب أن يعود التطبيق إلى تسجيل الدخول.
+= The token expires, then the server refuses the refresh. The app must go back to the sign-in page.
+طلبات متزامنة بتوكن منتهٍ
+= Parallel requests with an expired token
+تنتظر ثلاثة طلبات بعضها، ثم ترجع كلها 401 معًا. يجب أن يرسل التطبيق طلب تجديد واحدًا فقط.
+= Three requests wait for each other, then all of them get a 401 together. The app must send only one refresh.
+ينتظر الطلب التالي دقيقة ثم يُغلق دون رد.
+= The next request waits for a minute and is closed without an answer.
+انقطاع الاتصال
+= Lost connection
+يُغلق السيرفر الاتصال في الطلبين التاليين دون رد.
+= The server closes the connection of the next two requests without an answer.
+سيرفر غير مستقر
+= Unstable server
+خطأ 503 مرتين، ثم رد بطيء، ثم يعود كل شيء كما كان.
+= A 503 error twice, then a slow answer, then everything is as before.
+ينقطع الاتصال أثناء التجديد
+= The connection is lost during the refresh
+ينتهي التوكن وينقطع الاتصال عند التجديد. يجب ألا يخرج المستخدم من حسابه.
+= The token expires and the connection is lost during the refresh. The user must stay signed in.
+سيناريو غير معروف:
+= Unknown scenario:
+هذا السيناريو يحتاج توكنًا ينتهي ويتجدد، وهذا غير موجود في سيرفر
+= This scenario needs a token that expires and can be refreshed, which this server does not have:
+سيناريو: وصل طلب تجديد واحد.
+= Scenario: one refresh arrived.
+سيناريو: وصل أكثر من طلب تجديد، وعددها
+= Scenario: more than one refresh arrived. Number:
+. يجب أن يشترك التطبيق في تجديد واحد.
+= . The app must share one refresh.
+سيناريو:
+= Scenario:
+(انتهى السيناريو)
+= (the scenario has ended)
+سيناريو: لم يصل العدد المطلوب من الطلبات المتزامنة خلال 10 ثوانٍ.
+= Scenario: not enough parallel requests arrived within 10 seconds.
+هذا الملف من إصدار أحدث من الأداة:
+= This file is from a newer version of the tool:
+النوع مكرر في ملف المشروع:
+= This kind is in the project file twice:
+شرط في كل سطر، ويجب أن تتحقق كلها. أول رد مناسب يفوز. أمثلة:\nquery.page = 2، header.X-Role = admin، body.user.age > 17، body.title contains pen، path.id exists، query.q missing
+= One condition in each line, and all of them must be true. The first answer that fits wins. Examples:\nquery.page = 2, header.X-Role = admin, body.user.age > 17, body.title contains pen, path.id exists, query.q missing
+تُلغى الجلسة
+= The session ends
+تنتظر الطلبات بعضها ثم ينتهي التوكن
+= Requests wait for each other, then the token expires
+يرد السيرفر بحالة أخرى
+= The server answers with another status
+يتأخر الرد
+= The answer is slow
+ينتظر ثم يُغلق دون رد
+= Waits, then closes without an answer
+ينقطع الاتصال
+= The connection is lost
+] بدأ السيناريو
+= ] the scenario started
+شغّل سيرفرًا أولًا.
+= Start a server first.
+اختر سيناريو جاهزًا، أو عدّل الخطوات ثم ابدأ.
+= Choose a ready scenario, or change the steps and start.
+تنتظر الخطوة
+= Waiting for step
+انتهى السيناريو، وعاد السيرفر إلى ردوده المعتادة.
+= The scenario has ended, and the server gives its normal answers again.
+وصل طلب تجديد واحد، وهذا صحيح.
+= One refresh arrived, which is right.
+طلبات التجديد:
+= Refresh requests:
+، ردود شرطية:
+= , conditional answers:
+لم يُفتح ملف المشروع:
+= The project file was not opened:
+المشروع:
+= Project:
+الإعدادات العامة
+= General settings
+لم يُحفظ ملف المشروع:
+= The project file was not saved:
+إيقاف السيرفرات العاملة؟
+= Stop the running servers?
+تغيير المشروع يغيّر إعدادات كل السيرفرات، فيجب إيقافها أولًا.
+= Another project changes the settings of all servers, so they must stop first.
+إيقاف ومتابعة
+= Stop and continue
+لم يُفتح ملف المشروع
+= The project file was not opened
+تُحفظ التغييرات الآن في
+= Changes are now saved in
+فتح ملف مشروع
+= Open a project file
+حفظ كملف مشروع
+= Save as a project file
+السيناريوهات
+= Scenarios
+السيرفر
+= Server
+ابدأ من أول خطوة
+= Start from the first step
+سيناريوهات جاهزة
+= Ready scenarios
+الخطوات
+= Steps
+تنتظر كل خطوة طلبًا يناسبها، ثم تأتي التي بعدها. اكتب api لكل المسارات عدا مسارات الدخول، أو login أو refresh أو any، أو مسارًا مثل GET /products.
+= Each step waits for a request that fits, then the next one comes. Write api for every path except the ones for signing in, or login, refresh or any, or a route such as GET /products.
+إضافة خطوة
+= Add a step
+ما يحدث
+= What happens
+تقديم الخطوة
+= Move the step up
+عدد الطلبات
+= Number of requests
+المدة بالثواني
+= Time in seconds
+الرد بصيغة JSON، أو اتركه فارغًا
+= The answer as JSON, or leave it empty
+الرد المعتاد
+= Normal answer
+ردود شرطية
+= Conditional answers
+إضافة رد شرطي
+= Add a conditional answer
+لا توجد ردود شرطية. يرجع الرد المعتاد لكل الطلبات.
+= No conditional answers. Every request gets the normal one.
+الشروط
+= Conditions

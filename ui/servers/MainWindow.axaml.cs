@@ -26,6 +26,9 @@ namespace AuthServersApp
             model.OnWindow = a => { if (Dispatcher.UIThread.CheckAccess()) a(); else Dispatcher.UIThread.Post(a); };
             model.Copy = async s => { if (Clipboard != null) await Clipboard.SetTextAsync(s); };
             model.Browse = url => Launcher.LaunchUriAsync(new Uri(url));
+            model.PickSave = async name => (await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions { SuggestedFileName = name }))?.TryGetLocalPath();
+            model.PickOpen = async () => { var f = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions()); return f.Count == 0 ? null : f[0].TryGetLocalPath(); };
+            RulesHint.Text = Lang.T("شرط في كل سطر، ويجب أن تتحقق كلها. أول رد مناسب يفوز. أمثلة:\n\u200Equery.page = 2\u200E، \u200Eheader.X-Role = admin\u200E، \u200Ebody.user.age > 17\u200E، \u200Ebody.title contains pen\u200E، \u200Epath.id exists\u200E، \u200Equery.q missing\u200E");
             model.Requests.PickSave = async name => (await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions { SuggestedFileName = name }))?.TryGetLocalPath();
             Questions.Behind = Main;
             Buttons(ThemeButton, LanguageButton, SharedTheme.Save, () => { model.CloseSetup(); model.CloseEditor(); model.Translate(); return new MainWindow(model); });
@@ -60,6 +63,17 @@ namespace AuthServersApp
         void OnClearLog(object s, RoutedEventArgs e) { model.ClearLog(); }
         async void OnSaveRequests(object s, RoutedEventArgs e) { await model.Requests.Save(); }
         void OnClearRequests(object s, RoutedEventArgs e) { model.Requests.Clear(); }
+        async void OnOpenProject(object s, RoutedEventArgs e) { await model.OpenProject(); }
+        async void OnSaveProject(object s, RoutedEventArgs e) { await model.SaveProject(); }
+        async void OnCloseProject(object s, RoutedEventArgs e) { await model.CloseProject(); }
+        void OnPreset(object s, RoutedEventArgs e) { model.Scenarios.Choose((PresetRow)((Control)s).DataContext); }
+        void OnStartScenario(object s, RoutedEventArgs e) { model.Scenarios.Start(); }
+        void OnStopScenario(object s, RoutedEventArgs e) { model.Scenarios.Stop(); }
+        void OnAddStep(object s, RoutedEventArgs e) { model.Scenarios.AddStep(); }
+        void OnStepUp(object s, RoutedEventArgs e) { model.Scenarios.Up((StepRow)((Control)s).DataContext); }
+        void OnRemoveStep(object s, RoutedEventArgs e) { model.Scenarios.Remove((StepRow)((Control)s).DataContext); }
+        void OnAddRule(object s, RoutedEventArgs e) { model.Editor.AddRule(); }
+        void OnRemoveRule(object s, RoutedEventArgs e) { model.Editor.RemoveRule((RuleRow)((Control)s).DataContext); }
         void OnReset(object s, RoutedEventArgs e) { model.Setup.Reset(); }
         void OnStart(object s, RoutedEventArgs e) { model.Start(); }
         void OnCloseSetup(object s, RoutedEventArgs e) { model.CloseSetup(); }

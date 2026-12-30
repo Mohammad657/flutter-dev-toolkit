@@ -1,0 +1,18 @@
+{
+  "Version": 1,
+  "Servers": [
+    { "Kind": "jwt_refresh", "Port": 8001, "TokenSeconds": 60, "Scenario": "refresh_fails" },
+    { "Kind": "api_key", "Port": 8007 }
+  ],
+  "Apis": [
+    {
+      "Method": "GET",
+      "Path": "products?page=1",
+      "Responses": { "200": { "data": [{ "id": 1, "title": "Phone", "price": 10.5 }] } },
+      "Rules": [
+        { "When": "query.page > 1", "Status": 200, "Response": { "data": [] } },
+        { "When": ["header.X-Role != admin", "query.all exists"], "Status": 403 }
+      ]
+    }
+  ]
+}

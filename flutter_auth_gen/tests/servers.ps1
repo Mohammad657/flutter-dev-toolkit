@@ -58,7 +58,25 @@ try {
         @{ Method = 'PUT'; Path = 'me'; Responses = @{ '200' = @{ name = '{{name}}' } } }
         @{ Method = 'POST'; Path = 'upload'; Protected = $false; Request = @{ title = 'x'; file = 'x' }; Responses = @{ '200' = '{"title":"{{title}}","file":"{{file}}"}' } }
         @{ Method = 'GET'; Path = 'slow'; Protected = $false; DelaySeconds = 1; Responses = @{ '200' = '{}' } }) }
-    foreach ($port in 18001..18010 + 18012) {
+    # Answers that depend on the request, in a project file with two servers and a shared list of routes
+    [IO.File]::WriteAllText("$dir/project.json", (@{ Version = 1
+        Servers = @(@{ Kind = 'jwt_refresh'; Port = 18013 }, @{ Kind = 'basic'; Port = 18014 })
+        Apis = @(@{ Method = 'GET'; Path = 'items/{id}'; Protected = $false; Responses = @{ '200' = @{ normal = $true }; '404' = @{ saved = 'answer' } }; Rules = @(
+            @{ When = @('query.page = 2', 'header.X-Role = admin'); Status = 200; Response = @{ page = '{{page}}'; id = '{{id}}' } }
+            @{ When = 'query.page > 9'; Status = 404 }
+            @{ When = 'path.id = 13'; Status = 403 }
+            @{ When = "header.X-Slow exists"; Status = 204; DelaySeconds = 0.6 }) }
+          @{ Method = 'POST'; Path = 'items'; Protected = $false; Request = @{ title = 'x' }; Rules = @(
+            @{ When = 'body.user.tags.1 contains VIP'; Status = 201; Response = @{ vip = '{{user.name}}' } }
+            @{ When = "body.price != 5`nbody.price exists"; Status = 409; Response = '{"message":"price"}' }
+            @{ When = 'body.title missing'; Status = 400 }) }) } | ConvertTo-Json -Depth 9))
+    $procs += Start-Server '--project' "$dir/project.json" "$dir/p18013.log" "$dir/p18013.err"
+    # Scenarios: three ready ones, and one with every kind of event
+    Start-Auth jwt_refresh 18015 @{ Scenario = 'refresh_fails' }
+    Start-Auth jwt_refresh 18016 @{ Scenario = 'parallel' }
+    Start-Auth jwt_refresh 18017 @{ Scenario = 'refresh_offline' }
+    Start-Auth jwt_refresh 18018 @{ Scenario = @(@{ On = 'login'; Do = 'answer'; Status = 500 }, @{ On = 'GET /a/{x}'; Do = 'answer'; Status = 418; Response = @{ tea = $true } }, @{ Do = 'delay'; Seconds = 0.8 }, @{ Do = 'timeout'; Seconds = 0.7 }, @{ Do = 'disconnect'; Times = 2 }) }
+    foreach ($port in 18001..18010 + 18012..18018) {
         for ($i = 0; $i -lt 50; $i++) { try { (New-Object Net.Sockets.TcpClient('127.0.0.1', $port)).Close(); break } catch { Start-Sleep -Milliseconds 100 } }
     }
     $dead = @($procs | Where-Object HasExited)
@@ -150,6 +168,44 @@ try {
     $api = (Send 18012 GET openapi.json).Json
     Check 'custom routes in the docs' ($api.paths.'/products'.get -and $api.paths.'/products'.post.responses.'201' -and $api.paths.'/products'.post.requestBody -and $api.paths.'/products/{id}'.get.parameters.Count -eq 2 -and $api.paths.'/me'.get -and $api.paths.'/me'.put)
 
+    # Answers that depend on the request
+    Check 'no rule fits' ((Send 18013 GET 'items/7?page=2').Json.normal)
+    $r = Send 18013 GET 'items/7?page=2' $null @{ 'X-Role' = 'admin' }
+    Check 'all conditions of a rule' ($r.Status -eq 200 -and $r.Json.page -eq 2 -and $r.Json.id -eq 7)
+    Check 'numbers are compared, and the saved answer is used' ((Send 18013 GET 'items/7?page=10').Status -eq 404 -and $last.Json.saved -eq 'answer')
+    Check 'a value of the path' ((Send 18013 GET 'items/13').Status -eq 403 -and $last.Json.message)
+    $clock = [Diagnostics.Stopwatch]::StartNew(); Check 'a rule with a delay' ((Send 18013 GET 'items/1' $null @{ 'X-Slow' = '1' }).Status -eq 204 -and $clock.ElapsedMilliseconds -ge 550)
+    $r = Send 18013 POST items '{"user":{"name":"Sara","tags":["a","vip-1"]}}'
+    Check 'nested values and lists' ($r.Status -eq 201 -and $r.Json.vip -eq 'Sara')
+    Check 'not equal' ((Send 18013 POST items '{"title":"a","price":6}').Status -eq 409 -and (Send 18013 POST items '{"title":"a","price":5.0}').Status -eq 200)
+    Check 'missing' ((Send 18013 POST items '{}').Status -eq 400)
+    Check 'the routes of a project are on all its servers' ((Send 18014 GET items/13).Status -eq 403 -and (Send 18014 GET me $null $basic).Status -eq 200)
+
+    # Scenarios
+    # With a plain socket, because the client of .NET sends a request again by itself when the connection breaks.
+    function Test-Dropped($port, $path, $token) {
+        $s = New-Object Net.Sockets.TcpClient('127.0.0.1', $port); $s.ReceiveTimeout = 20000; $st = $s.GetStream(); $bytes = [Text.Encoding]::ASCII.GetBytes("GET /$path HTTP/1.1`r`nHost: x`r`nAuthorization: Bearer $token`r`n`r`n"); $st.Write($bytes, 0, $bytes.Length)
+        try { $st.ReadByte() -eq -1 } catch { $true } finally { $s.Close() }
+    }
+    $a = (Send 18015 POST auth/login $login).Json
+    Check 'scenario: the token ends' ((Send 18015 GET me $null (Bearer $a.access_token)).Status -eq 401)
+    Check 'scenario: the refresh fails' ((Send 18015 POST auth/refresh "{`"refresh_token`":`"$($a.refresh_token)`"}").Status -eq 401)
+    $a = (Send 18015 POST auth/login $login).Json; Check 'scenario: then everything works again' ((Send 18015 GET me $null (Bearer $a.access_token)).Status -eq 200)
+    $a = (Send 18016 POST auth/login $login).Json
+    $all = foreach ($i in 1..3) { $m = New-Object Net.Http.HttpRequestMessage([Net.Http.HttpMethod]::Get, "http://127.0.0.1:18016/orders/$i"); [void]$m.Headers.TryAddWithoutValidation('Authorization', "Bearer $($a.access_token)"); $client.SendAsync($m) }
+    Check 'scenario: parallel requests get 401 together' (@($all | Where-Object { [int]$_.Result.StatusCode -eq 401 }).Count -eq 3)
+    $b = (Send 18016 POST auth/refresh "{`"refresh_token`":`"$($a.refresh_token)`"}").Json; [void](Send 18016 POST auth/refresh "{`"refresh_token`":`"$($b.refresh_token)`"}")
+    $s = New-Object IO.StreamReader((New-Object IO.FileStream("$dir/jwt_refresh18016.log", 'Open', 'Read', 'ReadWrite'))); $text = $s.ReadToEnd(); $s.Close()
+    Check 'scenario: more than one refresh is reported' ($text -match 'وعددها 2')
+    $a = (Send 18017 POST auth/login $login).Json; $first = (Send 18017 GET me $null (Bearer $a.access_token)).Status; $dropped = $false
+    try { [void](Send 18017 POST auth/refresh "{`"refresh_token`":`"$($a.refresh_token)`"}") } catch { $dropped = $true }
+    Check 'scenario: the connection breaks during the refresh, and the refresh token still works' ($first -eq 401 -and $dropped -and (Send 18017 POST auth/refresh "{`"refresh_token`":`"$($a.refresh_token)`"}").Status -eq 200)
+    Check 'scenario: an answer for the sign-in only' ((Send 18018 GET other).Status -eq 401 -and (Send 18018 POST auth/login $login).Status -eq 500); $a = (Send 18018 POST auth/login $login).Json; $t = Bearer $a.access_token
+    Check 'scenario: a step waits for its route' ((Send 18018 GET b $null $t).Status -eq 200 -and (Send 18018 GET a/1 $null $t).Status -eq 418 -and $last.Json.tea)
+    $clock = [Diagnostics.Stopwatch]::StartNew(); Check 'scenario: delay' ((Send 18018 GET b $null $t).Status -eq 200 -and $clock.ElapsedMilliseconds -ge 750)
+    $clock.Restart(); Check 'scenario: timeout without an answer' ((Test-Dropped 18018 b $a.access_token) -and $clock.ElapsedMilliseconds -ge 650)
+    Check 'scenario: two broken connections, then normal' ((Test-Dropped 18018 b $a.access_token) -and (Test-Dropped 18018 b $a.access_token) -and (Send 18018 GET b $null $t).Status -eq 200)
+
     # Docs pages: public, HTML, and an OpenAPI file whose sign-in example really works
     foreach ($port in 18001..18010) {
         $api = (Send $port GET openapi.json).Json; $good = $script:last.Status -eq 200 -and $api.openapi -eq '3.0.3' -and $api.servers[0].url -eq "http://127.0.0.1:$port"
@@ -196,7 +252,7 @@ try {
     Check 'the docs pages are left out' (-not ($rows | Where-Object path -match 'swagger|openapi'))
 
     # Bad settings must stop with a message
-    $bad = @{ 'busy port' = @{ Port = 18003 }; 'no password field' = @{ Request = '{"email":"a"}' }; 'no token in response' = @{ Response = '{"ok":true}' }; 'bad JSON' = @{ Request = '{' }; 'same path twice' = @{ ProfilePath = 'auth/login' }; "custom route on sign-in" = @{ Apis = @(@{ Method = "POST"; Path = "auth/login" }) }; "custom route twice" = @{ Apis = @(@{ Path = "a/{x}" }, @{ Path = "a/:y" }) }; "bad custom answer" = @{ Apis = @(@{ Path = "a"; Responses = @{ "200" = "{" } }) }; "zero token time" = @{ Kind = "jwt"; TokenSeconds = 0 } }
+    $bad = @{ 'a condition that nobody understands' = @{ Apis = @(@{ Path = 'x'; Rules = @(@{ When = 'page is 2' }) }) }; 'an unknown scenario' = @{ Scenario = 'nothing' }; 'a refresh scenario without a refresh' = @{ Scenario = 'refresh_fails' }; 'an unknown key in a route' = @{ Apis = @(@{ Path = 'x'; Stats = 200 }) }; 'busy port' = @{ Port = 18003 }; 'no password field' = @{ Request = '{"email":"a"}' }; 'no token in response' = @{ Response = '{"ok":true}' }; 'bad JSON' = @{ Request = '{' }; 'same path twice' = @{ ProfilePath = 'auth/login' }; "custom route on sign-in" = @{ Apis = @(@{ Method = "POST"; Path = "auth/login" }) }; "custom route twice" = @{ Apis = @(@{ Path = "a/{x}" }, @{ Path = "a/:y" }) }; "bad custom answer" = @{ Apis = @(@{ Path = "a"; Responses = @{ "200" = "{" } }) }; "zero token time" = @{ Kind = "jwt"; TokenSeconds = 0 } }
     foreach ($n in $bad.Keys) {
         $f = "$dir/bad.json"; $c = @{ Port = 18011 } + @{}; foreach ($k in $bad[$n].Keys) { $c[$k] = $bad[$n][$k] }
         [IO.File]::WriteAllText($f, ($c | ConvertTo-Json -Depth 9))

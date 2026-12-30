@@ -9,6 +9,9 @@ With Flutter Auth Generator 1.6.0, Auth Test Servers 1.6.0 and Android SDK Manag
 - Without a choice, the tools follow the language of Windows: Arabic on an Arabic Windows, otherwise English. Until now they were always in Arabic
 - `FDT_LANG=en` or `FDT_LANG=ar` sets the language of one command
 - `authserver --requests file.jsonl` saves every request with its answer, headers and time. Tokens, passwords, codes and cookies are hidden
+- Conditional answers for your endpoints, by query, header, body or path
+- `authserver --scenario` plays cases that apps often get wrong: an expired token, a refresh that fails, parallel requests, a timeout, a lost connection
+- `authserver --project servers.json` starts all servers of one project from one file
 
 For contributors, not in the installers yet:
 
@@ -20,6 +23,8 @@ For contributors, not in the installers yet:
 - `test-net.ps1` builds and tests them. GitHub runs it on Windows, Linux and macOS
 - `package.ps1` makes one archive with every program and window, and with its own .NET. Only the Windows archive has been tried so far
 - A page with all requests in the new window of Auth Test Servers, with search, details and saving
+- Pages for scenarios, conditional answers and project files in the same window
+- A `Dockerfile` for Auth Test Servers. It has not been tried yet
 
 ## 1.0.0 (2026-12-30)
 
