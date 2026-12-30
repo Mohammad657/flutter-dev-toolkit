@@ -91,7 +91,8 @@ try {
     Step 'JSON' { Test-Json }
     Step 'Project Doctor' { & (Program DoctorTests) "$work/doctor" }
     Step 'Project Doctor program' { Test-DoctorProgram }
-    Step 'Project Doctor window' { & (Program WindowTests) "$work/window" }
+    Step 'Project Doctor window' { & (Program DoctorWindowTests) "$work/window" }
+    Step 'Auth Test Servers window' { & (Program ServersWindowTests) "$work/window2" }
     Step 'Generator' { Test-Generator }
     Step 'Android SDK program' { Test-SdkProgram }
     foreach ($i in 1..$Repeat) { Step 'Auth Test Servers: HTTP' { & "$root/flutter_auth_gen/tests/servers.ps1" -Exe (Program authserver) } }

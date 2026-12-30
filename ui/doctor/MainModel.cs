@@ -11,16 +11,10 @@ using System.Threading;
 using System.Threading.Tasks;
 using ProjectDoctor;
 using SdkManager;
+using Toolkit;
 
 namespace ProjectDoctorApp
 {
-    public class Notify : INotifyPropertyChanged
-    {
-        public event PropertyChangedEventHandler PropertyChanged;
-        protected void Raise(params string[] names) { foreach (var n in names) PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(n)); }
-        protected bool Set<TValue>(ref TValue field, TValue value, [CallerMemberName] string name = null) { if (EqualityComparer<TValue>.Default.Equals(field, value)) return false; field = value; Raise(name); return true; }
-    }
-
     /// <summary>One result as a card.</summary>
     public class ItemView
     {
@@ -66,19 +60,8 @@ namespace ProjectDoctorApp
     }
 
     public class Choice { public string Text { get; set; } public string Path { get; set; } public override string ToString() { return Text; } }
-    public class DiffLine { public string Text { get; set; } public bool Added => Text.StartsWith('+'); public bool Removed => Text.StartsWith('-'); }
-
-    /// <summary>A question or message over the window.</summary>
-    public class Dialog
-    {
-        public string Title { get; set; } = ""; public string Text { get; set; } = ""; public string Long { get; set; } = "";
-        public List<DiffLine> Lines { get; set; } = new(); public string Accept { get; set; } public string Cancel { get; set; }
-        public bool HasText => Text.Length > 0; public bool HasLong => Long.Length > 0; public bool HasLines => Lines.Count > 0; public bool HasAccept => Accept != null;
-        internal readonly TaskCompletionSource<bool> Answer = new(TaskCreationOptions.RunContinuationsAsynchronously);
-    }
-
     /// <summary>Everything the window does, without the window. The tests replace the parts that look at this computer.</summary>
-    public class MainModel : Notify
+    public class MainModel : Asking
     {
         class Saved { public List<string> Recent { get; set; } = new(); public string Theme { get; set; } = ""; }
 
@@ -92,7 +75,7 @@ namespace ProjectDoctorApp
         public Action<Action> OnWindow = a => a();
 
         Saved saved = new(); Report report; Machine machine; Profile profile = new();
-        string project = "", busyText = "", message = ""; bool busy, onlyProblems, askedFlutter; int page; Dialog dialog; CancellationTokenSource stop;
+        string project = "", busyText = "", message = ""; bool busy, onlyProblems, askedFlutter; int page; CancellationTokenSource stop;
 
         public MainModel(string folder = null)
         {
@@ -127,8 +110,6 @@ namespace ProjectDoctorApp
         public bool OnlyProblems { get => onlyProblems; set { if (Set(ref onlyProblems, value)) Fill(); } }
         public int Page { get => page; set { if (Set(ref page, value)) Raise(nameof(OnCheck), nameof(OnTools), nameof(OnBuild)); } }
         public bool OnCheck => page == 0; public bool OnTools => page == 1; public bool OnBuild => page == 2;
-        public Dialog Dialog { get => dialog; private set { if (Set(ref dialog, value)) Raise(nameof(HasDialog)); } }
-        public bool HasDialog => dialog != null;
         public string Theme { get => saved.Theme; set { saved.Theme = value; Raise(); Save(); } }
 
         public static string Name(Status s) { return s switch { Status.Compatible => Lang.T("متوافق"), Status.Warning => Lang.T("يحتاج انتباهًا"), Status.Incompatible => Lang.T("غير متوافق"), Status.Missing => Lang.T("غير مثبت"), _ => Lang.T("تعذّر التحقق") }; }
@@ -155,9 +136,6 @@ namespace ProjectDoctorApp
             finally { Busy = false; }
         }
         public void Stop() { stop?.Cancel(); }
-
-        Task<bool> Ask(Dialog d) { Dialog = d; return d.Answer.Task; }
-        public void Answer(bool yes) { var d = Dialog; Dialog = null; d?.Answer.TrySetResult(yes); }
 
         // ---- Check ----
 

@@ -42,8 +42,14 @@ namespace FlutterAuthGen
         const string User = "\"user\": {\n    \"id\": 1,\n    \"name\": \"Test User\",\n    \"email\": \"user@example.com\"\n  }";
         const string EmailLogin = "{\n  \"email\": \"user@example.com\",\n  \"password\": \"secret123\"\n}";
 
-        public static readonly AuthKind[] All =
+        static AuthKind[] all; static string language;
+        /// <summary>The texts are in the language of now, because a window can change it.</summary>
+        public static AuthKind[] All { get { if (language != Lang.Code) { all = Make(); language = Lang.Code; } return all; } }
+
+        static AuthKind[] Make()
         {
+            return new[]
+            {
             new AuthKind { Id = "jwt_refresh", Title = "JWT + Refresh Token", Refresh = true, Expires = true, HowSent = "Authorization: Bearer <access_token>",
                 Description = Lang.T("توكن قصير العمر مع توكن تحديث يتغيّر كل مرة"),
                 Defaults = new ServerConfig { Port = 8001, Request = EmailLogin, Response = "{\n  \"access_token\": \"\",\n  \"refresh_token\": \"\",\n  \"expires_in\": 300,\n  " + User + "\n}" } },
@@ -71,7 +77,8 @@ namespace FlutterAuthGen
             new AuthKind { Id = "basic", Title = "Basic Auth", HowSent = "Authorization: Basic base64(user:password)",
                 Description = Lang.T("اسم المستخدم وكلمة المرور مع كل طلب، دون توكن"),
                 Defaults = new ServerConfig { Port = 8008, Request = EmailLogin, Response = "{\n  " + User + "\n}" } }
-        };
+            };
+        }
 
         public static AuthKind Find(string id)
         {

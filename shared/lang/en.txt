@@ -2523,3 +2523,8 @@ Flutter يبحث عن Chrome فقط. اختر Brave أو Edge أو أي متصف
 = Fix
 نسخ السجل
 = Copy the log
+
+# The window of the servers for every system
+
+قد يسألك جدار الحماية عن السماح. فعّله على شبكتك الخاصة فقط. المحاكي لا يحتاجه.
+= The firewall may ask for permission. Use this only on your own network. The emulator does not need it.

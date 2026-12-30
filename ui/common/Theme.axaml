@@ -1,23 +1,21 @@
-<Application xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:u="using:ProjectDoctorApp" x:Class="ProjectDoctorApp.App">
-  <Application.Resources>
+<Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Styles.Resources>
     <ResourceDictionary>
-      <!-- The same colors as in shared/src/Ui.cs. Each tool has its own accent. -->
+      <!-- The same colors as in shared/src/Ui.cs. Accent, AccentSoft and SystemAccentColor come from the App.axaml of each tool. -->
       <ResourceDictionary.ThemeDictionaries>
         <ResourceDictionary x:Key="Light">
           <SolidColorBrush x:Key="Bg" Color="#F6F7F8"/><SolidColorBrush x:Key="Side" Color="#FFFFFF"/><SolidColorBrush x:Key="Surface" Color="#FFFFFF"/><SolidColorBrush x:Key="Sunken" Color="#E9ECEE"/>
           <SolidColorBrush x:Key="Hover" Color="#F0F2F4"/><SolidColorBrush x:Key="Line" Color="#E3E7EA"/><SolidColorBrush x:Key="LineStrong" Color="#CBD2D7"/>
           <SolidColorBrush x:Key="Text" Color="#171C20"/><SolidColorBrush x:Key="Text2" Color="#55616A"/><SolidColorBrush x:Key="Ok" Color="#137A48"/><SolidColorBrush x:Key="OkSoft" Color="#DDF3E7"/>
           <SolidColorBrush x:Key="Warn" Color="#8F5A00"/><SolidColorBrush x:Key="WarnSoft" Color="#FCEFD3"/><SolidColorBrush x:Key="Bad" Color="#B3261E"/><SolidColorBrush x:Key="BadSoft" Color="#FBE3E1"/>
-          <SolidColorBrush x:Key="Accent" Color="#6A3FC0"/><SolidColorBrush x:Key="AccentSoft" Color="#ECE6F8"/><SolidColorBrush x:Key="OnAccent" Color="#FFFFFF"/><SolidColorBrush x:Key="Shade" Color="#66101418"/>
-          <Color x:Key="SystemAccentColor">#6A3FC0</Color>
+          <SolidColorBrush x:Key="OnAccent" Color="#FFFFFF"/><SolidColorBrush x:Key="Shade" Color="#66101418"/>
         </ResourceDictionary>
         <ResourceDictionary x:Key="Dark">
           <SolidColorBrush x:Key="Bg" Color="#14171A"/><SolidColorBrush x:Key="Side" Color="#1A1E22"/><SolidColorBrush x:Key="Surface" Color="#1D2125"/><SolidColorBrush x:Key="Sunken" Color="#101316"/>
           <SolidColorBrush x:Key="Hover" Color="#262C31"/><SolidColorBrush x:Key="Line" Color="#2A3035"/><SolidColorBrush x:Key="LineStrong" Color="#3B434A"/>
           <SolidColorBrush x:Key="Text" Color="#EEF1F3"/><SolidColorBrush x:Key="Text2" Color="#A9B3BB"/><SolidColorBrush x:Key="Ok" Color="#5CCB8B"/><SolidColorBrush x:Key="OkSoft" Color="#17352A"/>
           <SolidColorBrush x:Key="Warn" Color="#F0B45A"/><SolidColorBrush x:Key="WarnSoft" Color="#3A2D16"/><SolidColorBrush x:Key="Bad" Color="#FF8A80"/><SolidColorBrush x:Key="BadSoft" Color="#40211F"/>
-          <SolidColorBrush x:Key="Accent" Color="#BBA2FF"/><SolidColorBrush x:Key="AccentSoft" Color="#2C2542"/><SolidColorBrush x:Key="OnAccent" Color="#0D1113"/><SolidColorBrush x:Key="Shade" Color="#99000000"/>
-          <Color x:Key="SystemAccentColor">#BBA2FF</Color>
+          <SolidColorBrush x:Key="OnAccent" Color="#0D1113"/><SolidColorBrush x:Key="Shade" Color="#99000000"/>
         </ResourceDictionary>
       </ResourceDictionary.ThemeDictionaries>
       <FontFamily x:Key="TextFont">Segoe UI Variable Text, Segoe UI, $Default</FontFamily>
@@ -28,9 +26,7 @@
       <StreamGeometry x:Key="IconBuild">M6,3.5 L16,10 L6,16.5 Z</StreamGeometry>
       <StreamGeometry x:Key="IconFolder">M2.5,5 L2.5,15.5 L17.5,15.5 L17.5,6.5 L10,6.5 L8,4.5 L2.5,4.5 Z</StreamGeometry>
     </ResourceDictionary>
-  </Application.Resources>
-  <Application.Styles>
-    <FluentTheme/>
+  </Styles.Resources>
     <Style Selector="TextBlock"><Setter Property="Foreground" Value="{DynamicResource Text}"/><Setter Property="FontSize" Value="13.5"/></Style>
     <Style Selector="TextBlock.h1"><Setter Property="FontSize" Value="26"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
     <Style Selector="TextBlock.h2"><Setter Property="FontSize" Value="15"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
@@ -45,7 +41,6 @@
     <Style Selector="Border.warn"><Setter Property="Background" Value="{DynamicResource WarnSoft}"/></Style><Style Selector="Border.warn TextBlock.on"><Setter Property="Foreground" Value="{DynamicResource Warn}"/></Style>
     <Style Selector="Border.bad"><Setter Property="Background" Value="{DynamicResource BadSoft}"/></Style><Style Selector="Border.bad TextBlock.on"><Setter Property="Foreground" Value="{DynamicResource Bad}"/></Style>
     <Style Selector="Path.icon"><Setter Property="Width" Value="20"/><Setter Property="Height" Value="20"/><Setter Property="StrokeThickness" Value="1.5"/><Setter Property="StrokeLineCap" Value="Round"/><Setter Property="StrokeJoin" Value="Round"/><Setter Property="Stroke" Value="{DynamicResource Text2}"/><Setter Property="FlowDirection" Value="LeftToRight"/></Style>
-    <Style Selector="u|Logo"><Setter Property="FlowDirection" Value="LeftToRight"/></Style>
 
     <Style Selector="Button"><Setter Property="Background" Value="{DynamicResource Surface}"/><Setter Property="Foreground" Value="{DynamicResource Text}"/><Setter Property="BorderBrush" Value="{DynamicResource LineStrong}"/><Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="8"/><Setter Property="Padding" Value="16,8"/><Setter Property="FontSize" Value="13.5"/><Setter Property="Cursor" Value="Hand"/></Style>
     <Style Selector="Button:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource Hover}"/><Setter Property="Foreground" Value="{DynamicResource Text}"/><Setter Property="BorderBrush" Value="{DynamicResource LineStrong}"/></Style>
@@ -65,5 +60,19 @@
     <Style Selector="ListBox.nav ListBoxItem:selected TextBlock"><Setter Property="Foreground" Value="{DynamicResource Accent}"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
     <Style Selector="ListBox.nav ListBoxItem:selected Path.icon"><Setter Property="Stroke" Value="{DynamicResource Accent}"/></Style>
     <Style Selector="ComboBox"><Setter Property="Background" Value="{DynamicResource Surface}"/><Setter Property="BorderBrush" Value="{DynamicResource LineStrong}"/><Setter Property="CornerRadius" Value="8"/><Setter Property="MinHeight" Value="38"/><Setter Property="HorizontalAlignment" Value="Stretch"/></Style>
-  </Application.Styles>
-</Application>
+  
+    <Style Selector="Button.danger"><Setter Property="Foreground" Value="{DynamicResource Bad}"/></Style>
+    <Style Selector="Button.danger:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Foreground" Value="{DynamicResource Bad}"/></Style>
+    <Style Selector="Button.small"><Setter Property="Padding" Value="11,6"/><Setter Property="FontSize" Value="12.5"/><Setter Property="Margin" Value="0,0,6,6"/></Style>
+    <Style Selector="TextBox"><Setter Property="CornerRadius" Value="8"/><Setter Property="MinHeight" Value="38"/><Setter Property="FontSize" Value="13.5"/><Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="BorderBrush" Value="{DynamicResource LineStrong}"/><Setter Property="Background" Value="{DynamicResource Surface}"/><Setter Property="Foreground" Value="{DynamicResource Text}"/></Style>
+    <Style Selector="TextBox:focus /template/ Border#PART_BorderElement"><Setter Property="BorderBrush" Value="{DynamicResource Accent}"/></Style>
+    <Style Selector="TextBox[IsReadOnly=True] /template/ Border#PART_BorderElement"><Setter Property="BorderBrush" Value="{DynamicResource Line}"/></Style>
+    <!-- Paths, numbers and JSON read from left to right in Arabic too. -->
+    <Style Selector="TextBox.ltr"><Setter Property="FlowDirection" Value="LeftToRight"/><Setter Property="FontFamily" Value="{StaticResource MonoFont}"/><Setter Property="FontSize" Value="13"/></Style>
+    <Style Selector="TextBox.json"><Setter Property="FlowDirection" Value="LeftToRight"/><Setter Property="FontFamily" Value="{StaticResource MonoFont}"/><Setter Property="FontSize" Value="13"/><Setter Property="AcceptsReturn" Value="True"/><Setter Property="VerticalContentAlignment" Value="Top"/><Setter Property="TextWrapping" Value="NoWrap"/><Setter Property="Padding" Value="12,10"/></Style>
+    <!-- Two or more pages next to each other -->
+    <Style Selector="ListBox.segments"><Setter Property="Background" Value="{DynamicResource Sunken}"/><Setter Property="CornerRadius" Value="9"/><Setter Property="Padding" Value="3"/><Setter Property="ItemsPanel"><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></Setter></Style>
+    <Style Selector="ListBox.segments ListBoxItem"><Setter Property="CornerRadius" Value="7"/><Setter Property="Padding" Value="16,7"/><Setter Property="FontSize" Value="13"/><Setter Property="Foreground" Value="{DynamicResource Text2}"/><Setter Property="Cursor" Value="Hand"/></Style>
+    <Style Selector="ListBox.segments ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource Surface}"/><Setter Property="Foreground" Value="{DynamicResource Text}"/></Style>
+    <Style Selector="ListBox.segments ListBoxItem:selected"><Setter Property="FontWeight" Value="SemiBold"/></Style>
+</Styles>

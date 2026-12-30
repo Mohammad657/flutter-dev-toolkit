@@ -21,7 +21,7 @@ The same engines also build on .NET 10, as `authgen`, `authserver` and `androids
 powershell -ExecutionPolicy Bypass -File test-net.ps1
 ```
 
-The window in `ui` uses [Avalonia](https://avaloniaui.net), and the first build downloads its packages (about 280 MB) from nuget.org. Its build tasks can send usage statistics to its makers. `test-net.ps1` turns this off. For your own builds, set `AVALONIA_TELEMETRY_OPTOUT=1`.
+The windows in `ui` use [Avalonia](https://avaloniaui.net), and the first build downloads its packages (about 280 MB) from nuget.org. Its build tasks can send usage statistics to its makers. `test-net.ps1` turns this off. For your own builds, set `AVALONIA_TELEMETRY_OPTOUT=1`.
 
 On Linux and macOS, use `pwsh test-net.ps1`. GitHub runs the same tests on all three systems. They do not create a project with a real Flutter or install real Android packages there, and there is no release for these systems yet. The programs are written to `artifacts/bin`. Run `androidsdk help` to see its commands.
 
@@ -36,7 +36,7 @@ On Linux and macOS, use `pwsh test-net.ps1`. GitHub runs the same tests on all t
 | `shared` | Theme, icons, installer and build functions |
 | `shared/src/Os.cs` | Everything that is different between Windows, Linux and macOS |
 | `core`, `cli` | The .NET 10 projects. They use the source files of the tools |
-| `ui` | The window of Project Doctor. `ui/tests` uses it without a screen. Texts are written as `{u:T 'Arabic text'}` |
+| `ui` | The windows for every system: `doctor` for Project Doctor and `servers` for Auth Test Servers, with the shared look in `common`. The `tests` folders use them without a screen. Texts are written as `{c:T 'Arabic text'}` |
 | `core/doctor` | Project Doctor. `versions.txt` has the official version tables with their source and date |
 | `shared/lang` | The English texts. The code has the Arabic ones |
 | `docs`, `examples` | Guides, and files for the command line tools |

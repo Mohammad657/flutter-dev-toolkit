@@ -15,7 +15,7 @@
 </div>
 
 ```powershell
-dotnet run --project ui                                          # the window
+dotnet run --project ui/doctor                                   # the window
 dotnet run --project cli/projectdoctor -- C:\path\to\my_app      # the terminal program
 ```
 

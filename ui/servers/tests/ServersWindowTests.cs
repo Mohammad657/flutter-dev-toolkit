@@ -1,0 +1,100 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Net.Http;
+using System.Net.Http.Headers;
+using System.Net.Sockets;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading.Tasks;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Headless;
+using Avalonia.Media;
+using AuthServersApp;
+using static Harness;
+
+/// <summary>The same checks as in gui.ps1 -Part servers, and more, on every system.</summary>
+static class ServersWindowTests
+{
+    class Setup { public static AppBuilder BuildAvaloniaApp() { return Without<App>(); } }
+    static Task Main(string[] a) { return Run(a, typeof(Setup), Window); }
+
+    static readonly HttpClient client = new() { Timeout = TimeSpan.FromSeconds(8) };
+    static async Task<(int Code, string Text)> Ask(string url, string body = null, string token = null)
+    {
+        using var m = new HttpRequestMessage(body == null ? HttpMethod.Get : HttpMethod.Post, url);
+        if (body != null) m.Content = new StringContent(body, Encoding.UTF8, "application/json");
+        if (token != null) m.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        try { using var r = await client.SendAsync(m); return ((int)r.StatusCode, await r.Content.ReadAsStringAsync()); }
+        catch (HttpRequestException) { return (0, ""); }
+    }
+    static string Field(string json, string name) { return Regex.Match(json, "\"" + name + "\"\\s*:\\s*\"?([^\",}]+)").Groups[1].Value; }
+    static int FreePort() { var l = new TcpListener(System.Net.IPAddress.Loopback, 0); l.Start(); var p = ((System.Net.IPEndPoint)l.LocalEndpoint).Port; l.Stop(); return p; }
+
+    static async Task Window(string language, bool dark)
+    {
+        var folder = Path.Combine(Work, language + (dark ? "-dark" : "-light")); Environment.SetEnvironmentVariable(Os.Windows ? "APPDATA" : "XDG_CONFIG_HOME", Path.Combine(folder, "account"));
+        var model = new ServersModel(folder); var w = new MainWindow(model); w.Show(); await Settle(w);
+        string copied = null, opened = null; model.Copy = s => { copied = s; return Task.CompletedTask; }; model.Browse = s => { opened = s; return Task.FromResult(true); };
+        const string id = "jwt_refresh", sign = "{\"email\":\"user@example.com\",\"password\":\"secret123\"}";
+        Check("eight kinds in the direction of the language", model.Cards.Count == 8 && w.FlowDirection == (language == "ar" ? FlowDirection.RightToLeft : FlowDirection.LeftToRight));
+        Page(w, "1-servers", language, dark);
+
+        await Click(w, "start_" + id); Check("settings open before the start", model.HasSetup && !Get<Button>(w, "AddApi").IsEffectivelyEnabled);
+        Page(w, "2-setup", language, dark);
+        await Type(w, "Request", "{ broken"); Check("broken JSON is noticed while typing", model.Setup.Request.Bad);
+        await Click(w, "StartButton"); Check("bad JSON is explained and nothing starts", model.HasSetup && Get<TextBlock>(w, "Error").Text.Length > 5 && model.Running.Count == 0);
+        await Click(w, "ResetButton"); Check("defaults come back", model.Setup.Request.Good && model.Setup.Error == "");
+        await Click(w, "SectionSettings"); Page(w, "3-settings", language, dark);
+        await Type(w, "Port", "abc"); await Click(w, "StartButton"); Check("a wrong port is explained", model.Setup?.Error.Length > 5);
+        var port = FreePort(); await Type(w, "Port", port + ""); await Click(w, "StartButton");
+        var u = "http://localhost:" + port; var r = await Ask(u + "/auth/login", sign); var token = Field(r.Text, "access_token");
+        Check("the server starts and login works", !model.HasSetup && r.Code == 200, r + " " + model.Log);
+        Check("the protected page works", (await Ask(u + "/me", null, token)).Code == 200 && (await Ask(u + "/me")).Code == 401);
+        await Until(() => model.Log.Contains("GET /me -> 401"), "requests in the log");
+        Check("links and requests are in the log", Regex.IsMatch(model.Log, port + "/swagger[\\s\\S]*" + port + "/scalar") && model.Log.Contains("POST /auth/login -> 200"));
+        await Settle(w); Page(w, "4-running", language, dark);
+
+        await Click(w, "swagger_" + id); Check("Swagger opens in the browser", opened == u + "/swagger", opened);
+        await Click(w, "copy_" + id); var first = copied; await Click(w, "emulator_" + id); Check("both links are copied", first == u && copied == "http://10.0.2.2:" + port);
+        await Click(w, "expire_" + id); Check("an ended token gives 401", (await Ask(u + "/me", null, token)).Code == 401);
+        var card = model.Cards.First(c => c.Id == id); Check("the end of the token is shown", card.Ended && card.Left.Contains("401"), card.Left);
+        await Type(w, "time_" + id, "0"); await Click(w, "apply_" + id); Check("a wrong time is explained", model.HasDialog); w.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null); await Settle(w); Check("Escape closes the message", !model.HasDialog);
+        card.Time.Unit = 0; await Type(w, "time_" + id, "2"); await Click(w, "apply_" + id);
+        r = await Ask(u + "/auth/login", sign); token = Field(r.Text, "access_token"); var refresh = Field(r.Text, "refresh_token"); var now = (await Ask(u + "/me", null, token)).Code;
+        card.Tick(); Check("the countdown is shown", !card.Ended && card.Left.Contains("00:0"), card.Left); await Task.Delay(2300);
+        Check("the new time works on the running server", now == 200 && (await Ask(u + "/me", null, token)).Code == 401);
+        Check("refresh gives a new token", (await Ask(u + "/auth/refresh", "{\"refresh_token\":\"" + refresh + "\"}")).Code == 200);
+        await Click(w, "revoke_" + id); Check("revoked sessions cannot refresh", (await Ask(u + "/auth/refresh", "{\"refresh_token\":\"" + refresh + "\"}")).Code == 401);
+
+        // Own routes while a server runs
+        await Click(w, "TabApis"); Check("the empty list says so", Shown(Get<TextBlock>(w, "NoApis"))); await Click(w, "AddApi");
+        await Click(w, "SaveApi"); Check("a missing path is explained", model.HasEditor && model.Editor.Error.Length > 5);
+        model.Editor.Method = 1; await Settle(w); await Type(w, "ApiPath", "orders"); await Click(w, "ApiProtected"); await Type(w, "ApiRequest", "{\"title\": \"x\"}"); await Type(w, "ApiResponse", "{\"title\": \"{{title}}\"}");
+        Page(w, "5-api", language, dark); await Click(w, "SaveApi");
+        r = await Ask(u + "/orders", "{\"title\":\"Pen\"}"); Check("an own route answers at once", !model.HasEditor && r.Code == 200 && r.Text.Contains("Pen"), r + model.Editor?.Error);
+        Check("a wrong request is refused", (await Ask(u + "/orders", "{}")).Code == 422);
+        var box = Get<ComboBox>(w, "status_api_0"); box.SelectedItem = "500 Internal Server Error"; await Settle(w);
+        Check("the status changes from the list", (await Ask(u + "/orders", "{\"title\":\"Pen\"}")).Code == 500); Page(w, "6-apis", language, dark);
+        await Click(w, "edit_api_0"); var shown = model.Editor.Response.Text; model.Editor.Status = "200 OK"; await Settle(w); Check("every status keeps its own answer", shown != model.Editor.Response.Text && model.Editor.Response.Text.Contains("{{title}}")); await Click(w, "CancelApi");
+        await Click(w, "AddApi"); model.Editor.Method = 1; await Type(w, "ApiPath", "/orders/"); await Click(w, "SaveApi"); Check("the same route twice is refused", model.HasEditor && model.Editor.Error.Contains("/orders")); await Click(w, "CancelApi");
+        var saved = File.ReadAllText(Path.Combine(folder, "apis.json")); Check("routes are saved with both answers", saved.Contains("\"200\"") && saved.Contains("\"500\""));
+
+        // The language changes while the server goes on
+        var next = await OtherLanguage<MainWindow>(w);
+        Check("the language changes and the server goes on", next.FlowDirection != w.FlowDirection && (await Ask(u + "/auth/login", sign)).Code == 200 && model.Cards.First(c => c.Id == "jwt").Title != (language == "ar" ? "JWT \u0628\u062F\u0648\u0646 \u062A\u062D\u062F\u064A\u062B" : "") && Regex.IsMatch(model.Cards.First(c => c.Id == "otp").Description, "[\u0600-\u06FF]") == (language == "en"));
+        w = (MainWindow)next; model.Copy = s => { copied = s; return Task.CompletedTask; };
+        await Click(w, "delete_api_0"); Check("deleting asks first", model.HasDialog && model.Apis.Count == 1); await Click(w, "DialogAccept"); await Until(() => model.Apis.Count == 0, "delete"); Check("a deleted route is gone", (await Ask(u + "/orders", "{}")).Code != 500);
+        model.Tab = 0; await Settle(w); await Click(w, "start_" + id); Check("stop closes the port", (await Ask(u + "/me")).Code == 0 && model.Running.Count == 0);
+        await Click(w, "start_" + id); await Click(w, "SectionSettings"); Check("the last settings are remembered", Get<TextBox>(w, "Port").Text == port + "" && model.Setup.Time.Text == "2");
+        w.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null); await Settle(w); Check("Escape closes the settings", !model.HasSetup);
+        await Click(w, "start_" + id); w.KeyPress(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null); await Settle(w); Check("Enter starts the server", model.Running.Count == 1);
+        await Click(w, "start_otp"); Check("only the fields of this kind are shown", model.Setup.HasCode && !model.Setup.HasRegister); await Click(w, "SectionSettings"); await Type(w, "Port", port + ""); await Click(w, "StartButton"); Check("a busy port is explained", model.Setup?.Error.Contains(port + "") == true); await Click(w, "CancelButton");
+        w.Width = 980; w.Height = 600; await Settle(w); Lang.Use(language); Page(w, "7-small", language == "ar" ? "en" : "ar", dark);
+        w.Close(); await Settle(w); Check("closing the window stops the servers", (await Ask(u + "/me")).Code == 0);
+        File.WriteAllText(Path.Combine(folder, "servers.json"), "{broken"); Check("damaged settings give a message and no crash", new ServersModel(folder).Cards.Count == 8);
+    }
+}

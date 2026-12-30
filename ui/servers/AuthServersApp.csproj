@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Auth Test Servers for Windows, Linux and macOS. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>AuthServersApp</AssemblyName>
+    <ApplicationIcon>../../shared/assets/server.ico</ApplicationIcon>
+    <DefaultItemExcludes>$(DefaultItemExcludes);tests/**</DefaultItemExcludes>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+  <ItemGroup>
+    <AvaloniaResource Include="../../shared/assets/server.png" Link="server.png" />
+    <ProjectReference Include="../common/Common.csproj" />
+  </ItemGroup>
+</Project>

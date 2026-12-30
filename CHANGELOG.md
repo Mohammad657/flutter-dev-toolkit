@@ -15,6 +15,7 @@ For contributors, not in the installers yet:
 - `androidsdk`, a new terminal program for the Android SDK: status, list, install, update, uninstall, licenses and JDK
 - `projectdoctor`, a new terminal program that compares a Flutter project with the tools on the computer: Flutter, Dart, Gradle, Android Gradle Plugin, Kotlin, JDK and the Android SDK. The check changes nothing. `fix` updates versions in the project files after showing them, `undo` goes back, and a profile gives one project its own Flutter, JDK or Android SDK. See `docs/project-doctor.md`
 - A window for Project Doctor, made with Avalonia, in English and Arabic, light and dark
+- The window of Auth Test Servers, made again with Avalonia so that it can run on every system. It uses the same settings. The window in the installers is still the old one
 - `test-net.ps1` builds and tests them. GitHub runs it on Windows, Linux and macOS
 
 ## 1.0.0 (2026-12-30)

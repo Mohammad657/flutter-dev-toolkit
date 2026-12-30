@@ -12,10 +12,11 @@ using Avalonia.Media.Imaging;
 using Avalonia.Platform.Storage;
 using Avalonia.Styling;
 using Avalonia.Threading;
+using Toolkit;
 
 namespace ProjectDoctorApp
 {
-    public partial class MainWindow : Window
+    public partial class MainWindow : ToolWindow
     {
         readonly MainModel model;
         public MainWindow() : this(new MainModel()) { } // for the designer
@@ -23,7 +24,6 @@ namespace ProjectDoctorApp
         public MainWindow(MainModel model)
         {
             this.model = model; DataContext = model;
-            FlowDirection = Lang.Arabic ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
             InitializeComponent();
             Icon = new WindowIcon(Logo.Picture(64));
             model.OnWindow = a => Dispatcher.UIThread.Post(a);
@@ -34,37 +34,18 @@ namespace ProjectDoctorApp
                 var f = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { SuggestedStartLocation = from });
                 return f.Count == 0 ? null : f[0].TryGetLocalPath();
             };
-            LanguageButton.Content = Lang.Arabic ? "English" : "\u0627\u0644\u0639\u0631\u0628\u064A\u0629";
-            ActualThemeVariantChanged += (s, e) => ShowTheme(); ShowTheme();
+            Questions.Behind = Main;
+            Buttons(ThemeButton, LanguageButton, name => model.Theme = name, () => new MainWindow(model));
             model.PropertyChanged += OnModel;
-            Closed += (s, e) => { model.PropertyChanged -= OnModel; if (!replaced) model.Stop(); };
+            Closed += (s, e) => { model.PropertyChanged -= OnModel; if (!Replaced) model.Stop(); else if (model.Idle) _ = model.Recheck(); };
             DragDrop.SetAllowDrop(this, true);
             AddHandler(DragDrop.DropEvent, async (s, e) => { var f = e.DataTransfer.TryGetFiles()?.FirstOrDefault()?.TryGetLocalPath(); if (f != null && Directory.Exists(f)) await model.Open(f); });
         }
 
-        bool replaced;
-        bool Dark => ActualThemeVariant == ThemeVariant.Dark;
-        void ShowTheme() { ThemeButton.Content = Dark ? Lang.T("الوضع الفاتح") : Lang.T("الوضع الداكن"); }
         void OnModel(object s, System.ComponentModel.PropertyChangedEventArgs e)
         {
             if (e.PropertyName == nameof(MainModel.Log)) Dispatcher.UIThread.Post(() => LogBox.CaretIndex = LogBox.Text?.Length ?? 0);
             if (e.PropertyName is nameof(MainModel.OnCheck) or nameof(MainModel.Summary)) Dispatcher.UIThread.Post(() => CheckScroll.Offset = default, DispatcherPriority.Background);
-            // The keyboard goes to the question, and nothing behind it can be reached.
-            if (e.PropertyName == nameof(MainModel.HasDialog)) { Main.IsEnabled = !model.HasDialog; if (model.HasDialog) Dispatcher.UIThread.Post(() => DialogCancel.Focus()); }
-        }
-
-        void OnTheme(object s, RoutedEventArgs e) { model.Theme = Dark ? "light" : "dark"; Application.Current.RequestedThemeVariant = App.Variant(model.Theme); }
-
-        /// <summary>The same project in a new window. Running work goes on.</summary>
-        void OnLanguage(object s, RoutedEventArgs e)
-        {
-            Lang.Use(Lang.Arabic ? "en" : "ar");
-            try { Lang.Save(Lang.Code); } catch (Exception x) when (x is IOException || x is UnauthorizedAccessException) { }
-            var next = new MainWindow(model) { Width = Width, Height = Height, Position = Position, WindowStartupLocation = WindowStartupLocation.Manual };
-            replaced = true;
-            if (Application.Current.ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime d) d.MainWindow = next;
-            next.Show(); Close();
-            if (model.Idle) _ = model.Recheck(); // the texts of the result were made in the other language
         }
 
         static ItemView View(object s) { return (ItemView)((Control)s).DataContext; }
@@ -82,8 +63,6 @@ namespace ProjectDoctorApp
         async void OnClearTools(object s, RoutedEventArgs e) { await model.ClearTools(); }
         async void OnBuildStart(object s, RoutedEventArgs e) { await model.Build(); }
         void OnStop(object s, RoutedEventArgs e) { model.Stop(); }
-        void OnYes(object s, RoutedEventArgs e) { model.Answer(true); }
-        void OnNo(object s, RoutedEventArgs e) { model.Answer(false); }
     }
 
     /// <summary>The picture of the app: a checked list on the violet of this tool, in the same shape as the other tools.</summary>

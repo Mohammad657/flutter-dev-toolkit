@@ -13,16 +13,16 @@ namespace FlutterAuthGen
         // The pages load their scripts from the internet. The version and the hash are fixed, so a changed file does not run.
         const string Cdn = "https://cdn.jsdelivr.net/npm/";
         const string PageStart = "<!doctype html>\n<html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><link rel=\"icon\" href=\"data:,\"><title>";
-        static readonly string Offline = Lang.T("onerror=\"document.body.innerHTML='<p dir=rtl style=&quot;font:16px sans-serif;padding:40px&quot;>تعذّر تحميل الصفحة. تحتاج اتصالًا بالإنترنت. ملف الوصف متاح دونه: <a href=/openapi.json>openapi.json</a></p>'\"");
-        static readonly string SwaggerPage = PageStart + "Swagger</title>\n"
+        static string Offline { get { return Lang.T("onerror=\"document.body.innerHTML='<p dir=rtl style=&quot;font:16px sans-serif;padding:40px&quot;>تعذّر تحميل الصفحة. تحتاج اتصالًا بالإنترنت. ملف الوصف متاح دونه: <a href=/openapi.json>openapi.json</a></p>'\""); } }
+        static string SwaggerPage { get { return PageStart + "Swagger</title>\n"
             + "<link rel=\"stylesheet\" crossorigin=\"anonymous\" href=\"" + Cdn + "swagger-ui-dist@5.36.0/swagger-ui.css\" integrity=\"sha384-z/AtSaOHGn5MJ5auAHXUypohywlIWLBZo1jeGmhdpVIbCnFhxAH92cwdV41oyINc\"></head>\n"
             + "<body><div id=\"docs\"></div>\n"
             + "<script crossorigin=\"anonymous\" src=\"" + Cdn + "swagger-ui-dist@5.36.0/swagger-ui-bundle.js\" integrity=\"sha384-fUpRgC19yPykTqzdrUbdAg8NTiu16NEKf9U12J+IJWCg8/1mEI8f2+PEIz60Wyd+\" " + Offline + "></script>\n"
-            + "<script>if (window.SwaggerUIBundle) SwaggerUIBundle({ url: '/openapi.json', dom_id: '#docs', validatorUrl: null, tryItOutEnabled: true, persistAuthorization: false });</script></body></html>";
-        static readonly string ScalarPage = PageStart + "Scalar</title></head>\n"
+            + "<script>if (window.SwaggerUIBundle) SwaggerUIBundle({ url: '/openapi.json', dom_id: '#docs', validatorUrl: null, tryItOutEnabled: true, persistAuthorization: false });</script></body></html>"; } }
+        static string ScalarPage { get { return PageStart + "Scalar</title></head>\n"
             + "<body><div id=\"docs\"></div>\n"
             + "<script crossorigin=\"anonymous\" src=\"" + Cdn + "@scalar/api-reference@1.89.0/dist/browser/standalone.js\" integrity=\"sha384-xe2T/vWpnA8/GyHv6E94/qAF/Ajwj9UzVI2Q5fRon0voFzu5RRIIc+3+XDsFp5zB\" " + Offline + "></script>\n"
-            + "<script>if (window.Scalar) Scalar.createApiReference('#docs', { url: '/openapi.json', telemetry: false, hideClientButton: true, withDefaultFonts: false, agent: { disabled: true }, mcp: { disabled: true }, showDeveloperTools: 'never' });</script></body></html>";
+            + "<script>if (window.Scalar) Scalar.createApiReference('#docs', { url: '/openapi.json', telemetry: false, hideClientButton: true, withDefaultFonts: false, agent: { disabled: true }, mcp: { disabled: true }, showDeveloperTools: 'never' });</script></body></html>"; } }
 
         /// <summary>Answers the pages, which need no sign-in. A route that the user chose with the same name wins.</summary>
         bool Docs(HttpRequest r, HttpResponse response)

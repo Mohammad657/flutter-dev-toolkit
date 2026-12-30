@@ -19,31 +19,15 @@ using Avalonia.VisualTree;
 using ProjectDoctor;
 using ProjectDoctorApp;
 using SdkManager;
+using Toolkit;
+using static Harness;
 
-/// <summary>Usage: WindowTests work-folder [picture-folder [ar|en [light|dark]]]. Uses the real window without a screen, with a pretend computer and project.</summary>
-static class WindowTests
+/// <summary>Usage: DoctorWindowTests work-folder [picture-folder [ar|en [light|dark]]]. Uses the real window without a screen, with a pretend computer and project.</summary>
+static class DoctorWindowTests
 {
-    static int passed, failed; static string work, shots;
-    static void Check(string name, bool ok, string info = "") { if (ok) passed++; else failed++; Console.WriteLine((ok ? "ok    " : "FAIL  ") + name + (ok ? "" : "   " + info)); }
-
-    public static AppBuilder BuildAvaloniaApp() { return AppBuilder.Configure<App>().UseSkia().UseHarfBuzz().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }); }
-    class Setup { public static AppBuilder BuildAvaloniaApp() { return WindowTests.BuildAvaloniaApp(); } }
-
-    static async Task<int> Main(string[] a)
-    {
-        Console.OutputEncoding = new UTF8Encoding(false);
-        work = Path.GetFullPath(a[0]); shots = a.Length > 1 ? Path.GetFullPath(a[1]) : null;
-        Files.TryDelete(work); Directory.CreateDirectory(work); if (shots != null) Directory.CreateDirectory(shots);
-        var session = HeadlessUnitTestSession.StartNew(typeof(Setup));
-        if (a.Length > 2 && a[2] == "icon") { await session.Dispatch(() => WriteIcon(shots), CancellationToken.None); Environment.Exit(0); }
-        foreach (var language in a.Length > 2 ? new[] { a[2] } : new[] { "ar", "en" })
-            foreach (var dark in a.Length > 3 ? new[] { a[3] == "dark" } : new[] { false, true })
-                try { await session.Dispatch(async () => { await Window(language, dark); return true; }, CancellationToken.None); }
-                catch (Exception e) { Check(language + (dark ? " dark" : " light") + " ends without an error", false, e.ToString()); }
-        Console.WriteLine("\n" + passed + " passed, " + failed + " failed");
-        Environment.Exit(failed); // closing the session from its own thread would wait for itself
-        return failed;
-    }
+    static string work => Work;
+    class Setup { public static AppBuilder BuildAvaloniaApp() { return Without<App>(); } }
+    static Task Main(string[] a) { return Run(a, typeof(Setup), Window, () => WriteIcon(Shots)); }
 
     /// <summary>doctor.png and doctor.ico for shared/assets, from the picture that the window draws.</summary>
     static void WriteIcon(string folder)
@@ -110,42 +94,9 @@ static class WindowTests
 
     // ---- Using the window ----
 
-    static async Task Until(Func<bool> done, string what) { for (var i = 0; i < 400 && !done(); i++) await Task.Delay(25); if (!done()) throw new TimeoutException(what); }
-    static async Task Settle(Window w) { for (var i = 0; i < 4; i++) { Dispatcher.UIThread.RunJobs(); await Task.Delay(10); } }
-    static T Get<T>(Window w, string name) where T : Control { return w.GetVisualDescendants().OfType<T>().First(c => c.Name == name); }
-    static bool Shown(Control c) { return c.IsEffectivelyVisible && c.Bounds.Width > 0; }
-
-    /// <summary>A real click with the mouse in the middle of the button, so covered and hidden buttons fail.</summary>
-    static async Task Click(Window w, Control c)
-    {
-        c.BringIntoView(); await Settle(w);
-        if (!Shown(c) || !c.IsEffectivelyEnabled) throw new InvalidOperationException("cannot be clicked: " + c.Name);
-        var at = c.TranslatePoint(new Point(c.Bounds.Width / 2, c.Bounds.Height / 2), w).Value;
-        w.MouseMove(at); w.MouseDown(at, MouseButton.Left); w.MouseUp(at, MouseButton.Left); await Settle(w);
-    }
-    static Task Click(Window w, string name) { return Click(w, Get<Control>(w, name)); }
-
-    static List<string> Texts(Window w)
-    {
-        return w.GetVisualDescendants().OfType<Control>().Where(Shown).SelectMany(c => new[] { (c as TextBlock)?.Text, (c as ContentControl)?.Content as string, AutomationProperties.GetName(c), ToolTip.GetTip(c) as string, c.Name == "LanguageButton" ? null : (c as Button)?.Content as string }).Where(t => !string.IsNullOrWhiteSpace(t)).ToList();
-    }
-
-    static void Page(Window w, string name, string language, bool dark)
-    {
-        var languageButton = language == "ar" ? "English" : "\u0627\u0644\u0639\u0631\u0628\u064A\u0629";
-        var texts = Texts(w).Where(t => t != languageButton).ToList();
-        if (language == "en") Check(name + ": no Arabic text", !texts.Any(t => Regex.IsMatch(t, "[\u0600-\u06FF]")), texts.FirstOrDefault(t => Regex.IsMatch(t, "[\u0600-\u06FF]")));
-        // Nothing may stick out of the window or be cut at its side.
-        var out_ = w.GetVisualDescendants().OfType<Button>().Where(Shown).Where(b => { var r = b.TransformToVisual(w)!.Value; var p1 = r.Transform(new Point(0, 0)); var p2 = r.Transform(new Point(b.Bounds.Width, 0)); return Math.Min(p1.X, p2.X) < 0 || Math.Max(p1.X, p2.X) > w.Bounds.Width + 0.5; }).ToList();
-        Check(name + ": every button is inside the window", out_.Count == 0, string.Join(", ", out_.Select(b => b.Name + " " + b.Content)));
-        if (shots == null) return;
-        using var frame = w.CaptureRenderedFrame(); frame?.Save(Path.Combine(shots, language + (dark ? "-dark-" : "-light-") + name + ".png"), new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
-    }
-
     static async Task Window(string language, bool dark)
     {
-        var name = language + (dark ? "-dark" : "-light"); Console.WriteLine("-- " + name);
-        Lang.Use(language); Application.Current.RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light;
+        var name = language + (dark ? "-dark" : "-light");
         var project = Path.GetFullPath(Project(name + "/my_shop")); var model = Model(name + "-data"); string copied = null;
         var w = new MainWindow(model); w.Show(); await Settle(w);
         model.Copy = s => { copied = s; return Task.CompletedTask; }; model.PickFolder = _ => Task.FromResult(project);
@@ -208,16 +159,12 @@ static class WindowTests
         w.Width = 900; w.Height = 600; await model.Recheck(); await Settle(w); Page(w, "7-small", language, dark);
         Check("the project is remembered", new MainModel(Path.Combine(work, name + "-data")).Recent.SequenceEqual(new[] { project }));
         // The language button makes the same window again in the other language.
-        var data = Environment.GetEnvironmentVariable("APPDATA"); if (Os.Windows) Environment.SetEnvironmentVariable("APPDATA", Path.Combine(work, "account"));
-        MainWindow next = null;
-        using (Avalonia.Controls.Window.WindowOpenedEvent.AddClassHandler<MainWindow>((x, e) => next = x))
+        if (Os.Windows)
         {
-            if (Os.Windows) { await Click(w, "LanguageButton"); await Until(() => next != null && model.Idle, "other language"); await Settle(next); }
-        }
-        if (next != null)
-        {
+            var data = Environment.GetEnvironmentVariable("APPDATA"); Environment.SetEnvironmentVariable("APPDATA", Path.Combine(work, "account"));
+            var next = await OtherLanguage<MainWindow>(w); await Until(() => model.Idle, "check in the other language"); await Settle(next);
             Check("the language button", !w.IsVisible && next.FlowDirection != w.FlowDirection && next.Title == w.Title && model.Project == project && model.Items.Any(i => i.StatusText == (language == "ar" ? "Compatible" : "\u0645\u062A\u0648\u0627\u0641\u0642")));
-            next.Close(); await Settle(next); Environment.SetEnvironmentVariable("APPDATA", data);
+            Environment.SetEnvironmentVariable("APPDATA", data); w = (MainWindow)next;
         }
         w.Close(); await Settle(w);
     }
