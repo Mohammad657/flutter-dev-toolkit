@@ -80,6 +80,10 @@ namespace AuthServersApp
         async void OnDeleteData(object s, RoutedEventArgs e) { await model.Data.Delete((DataRow)((Control)s).DataContext); }
         async void OnResetData(object s, RoutedEventArgs e) { await model.Data.Reset(); }
         void OnEditRoles(object s, RoutedEventArgs e) { model.Data.EditRoles(); }
+        void OnAddLive(object s, RoutedEventArgs e) { model.Data.EditLive(null); }
+        void OnSendLive(object s, RoutedEventArgs e) { model.Data.Send((LiveRow)((Control)s).DataContext); }
+        void OnEditLive(object s, RoutedEventArgs e) { model.Data.EditLive((LiveRow)((Control)s).DataContext); }
+        async void OnDeleteLive(object s, RoutedEventArgs e) { await model.Data.DeleteLive((LiveRow)((Control)s).DataContext); }
         void OnSaveData(object s, RoutedEventArgs e) { model.Data.Save(); }
         void OnCloseData(object s, RoutedEventArgs e) { model.Data.Close(); }
         void OnRemoveRule(object s, RoutedEventArgs e) { model.Editor.RemoveRule((RuleRow)((Control)s).DataContext); }

@@ -23,6 +23,8 @@ namespace FlutterAuthGen
         public string Json = "", ContentType = "application/json; charset=utf-8";
         /// <summary>Close the connection without an answer.</summary>
         public bool Drop;
+        /// <summary>Keeps the connection. It gets the raw connection on a thread of its own, and an action that writes the headers.</summary>
+        public Action<Stream, Action> Live;
         public List<KeyValuePair<string, string>> Headers = new List<KeyValuePair<string, string>>();
     }
 
@@ -96,7 +98,8 @@ namespace FlutterAuthGen
 
         void Serve(TcpClient client)
         {
-            using (client)
+            var keep = false;
+            try
             {
                 try
                 {
@@ -117,12 +120,16 @@ namespace FlutterAuthGen
                         log(Lang.T("خطأ داخلي: ") + e);
                         response = new HttpResponse { Status = 500, Json = "{\"message\":\"Internal server error\"}" };
                     }
-                    if (!response.Drop) Write(stream, request, response);
+                    if (response.Drop) return;
+                    if (response.Live == null) { Write(stream, request, response); return; }
+                    keep = true; client.ReceiveTimeout = 0;
+                    new Thread(() => { using (client) response.Live(stream, () => Write(stream, request, response)); }) { IsBackground = true }.Start();
                 }
                 catch (IOException) { } // the client closed the connection or timed out
                 catch (SocketException) { }
                 catch (ObjectDisposedException) { }
             }
+            finally { if (!keep) client.Close(); }
         }
 
         static HttpRequest Read(Stream s)
@@ -208,10 +215,12 @@ namespace FlutterAuthGen
         {
             switch (status)
             {
+                case 101: return "Switching Protocols";
                 case 200: return "OK";
                 case 201: return "Created";
                 case 202: return "Accepted";
                 case 204: return "No Content";
+                case 302: return "Found";
                 case 400: return "Bad Request";
                 case 401: return "Unauthorized";
                 case 403: return "Forbidden";
@@ -232,9 +241,9 @@ namespace FlutterAuthGen
         {
             var body = Encoding.UTF8.GetBytes(response.Json);
             var h = new StringBuilder("HTTP/1.1 " + response.Status + " " + Reason(response.Status) + "\r\n");
-            if (response.Status != 204) h.Append("Content-Type: " + response.ContentType + "\r\nContent-Length: " + body.Length + "\r\n");
+            if (response.Status != 204 && response.Status != 101) h.Append("Content-Type: " + response.ContentType + "\r\n" + (response.Live == null ? "Content-Length: " + body.Length + "\r\n" : ""));
             foreach (var x in response.Headers) h.Append(x.Key + ": " + x.Value + "\r\n");
-            h.Append("Cache-Control: no-store\r\nConnection: close\r\n\r\n");
+            h.Append("Cache-Control: no-store\r\n" + (response.Status == 101 ? "" : "Connection: close\r\n") + "\r\n");
             var head = Encoding.UTF8.GetBytes(h.ToString());
             s.Write(head, 0, head.Length);
             if (response.Status != 204 && (request == null || request.Method != "HEAD")) s.Write(body, 0, body.Length);

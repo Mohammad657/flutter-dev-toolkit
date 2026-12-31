@@ -13,7 +13,7 @@ New-Item -ItemType Directory $dir | Out-Null
 $script:failed = 0
 $script:secrets = New-Object 'Collections.Generic.HashSet[string]'
 $procs = @()
-$handler = New-Object Net.Http.HttpClientHandler; $handler.UseCookies = $false
+$handler = New-Object Net.Http.HttpClientHandler; $handler.UseCookies = $false; $handler.AllowAutoRedirect = $false
 $client = New-Object Net.Http.HttpClient($handler); $client.Timeout = [TimeSpan]::FromSeconds(20)
 function Check($name, $ok) { if ($ok) { "ok    $name" } else { $script:failed++; "FAIL  $name   last: $($script:last.Status) $($script:last.Text)" } }
 function Send($port, $method, $path, $body, $headers = @{}, $type = 'application/json') {
@@ -84,6 +84,7 @@ try {
             @{ Path = 'products'; Request = @{ title = 'x'; price = 1.5 }; Seed = @(@{ id = 1; title = 'Pen'; price = 2.5; tags = @('blue', 'small') }, @{ id = 2; title = 'Book'; price = 12; tags = @('paper') }, @{ id = 5; title = 'apple'; price = 1; tags = @() }) }
             @{ Path = 'products/groups'; Protected = $false; Wrap = ''; WrapItem = ''; IdField = 'key'; Seed = @(@{ key = 'a'; name = 'A' }) }
             @{ Path = 'notes' })
+        Live = @(@{ Path = 'events'; Changes = 'products'; Chat = $true; Messages = @(@{ Event = 'hello'; Data = @{ n = 1 } }) })
         Apis = @(@{ Method = 'GET'; Path = 'report'; Permission = 'reports:read'; Responses = @{ '200' = @{ ok = $true } } }, @{ Method = 'DELETE'; Path = 'products/5'; Status = 500; Responses = @{ '500' = @{ message = 'own route' } } }) }
     if ($sqlite) { $shop.DataFile = 'shop data/shop.db' }
     [IO.File]::WriteAllText("$dir/shop.json", ($shop | ConvertTo-Json -Depth 9))
@@ -248,6 +249,24 @@ try {
         $a = Bearer (Send 18019 POST auth/login '{"email":"admin@example.com","password":"admin-pass"}').Json.access_token; $v = $a
         Check 'data: still there after a restart' ((Titles 'sort=id') -eq 'Pen,Book,apple,New' -and (Test-Path "$dir/shop data/shop.db") -and (Send 18019 POST products '{"title":"y","price":1.5}' $a).Json.data.id -eq 8)
     }
+    # Connections that stay open: a WebSocket, and Server-Sent Events read line by line
+    function Hear($s) { $b = New-Object 'ArraySegment[byte]' -ArgumentList @(,(New-Object byte[] 4000)); $t = $s.ReceiveAsync($b, [Threading.CancellationToken]::None); if (-not $t.Wait(8000)) { return 'nothing' }; [Text.Encoding]::UTF8.GetString($b.Array, 0, $t.Result.Count) }
+    $ws = New-Object Net.WebSockets.ClientWebSocket; $token = $a.Authorization.Substring(7); [void]$ws.ConnectAsync("ws://127.0.0.1:18019/events?access_token=$token", [Threading.CancellationToken]::None).Wait(8000)
+    $m = New-Object Net.Http.HttpRequestMessage 'GET', 'http://127.0.0.1:18019/events'; [void]$m.Headers.TryAddWithoutValidation('Authorization', $a.Authorization)
+    $sse = $client.SendAsync($m, [Net.Http.HttpCompletionOption]::ResponseHeadersRead).Result; $lines = New-Object IO.StreamReader($sse.Content.ReadAsStreamAsync().Result)
+    Check 'live: the first message' ((Hear $ws) -eq '{"event":"hello","data":{"n":1}}' -and $sse.Content.Headers.ContentType.MediaType -eq 'text/event-stream' -and $lines.ReadLine() -eq 'event: hello' -and $lines.ReadLine() -eq 'data: {"n":1}' -and $lines.ReadLine() -eq '')
+    [void](Send 18019 PATCH products/1 '{"title":"Pen 2"}' $a); Check 'live: a change of the data' ((Hear $ws) -match 'products.updated.*Pen 2' -and $lines.ReadLine() -match '^id: \d+$' -and $lines.ReadLine() -eq 'event: products.updated' -and $lines.ReadLine() -match '^data: .*Pen 2'); [void]$lines.ReadLine()
+    Check 'live: a message from outside' ((Send 18019 POST _test/push '{"path":"events","event":"order","data":{"id":7}}').Json.clients -eq 2 -and (Hear $ws) -eq '{"event":"order","data":{"id":7}}')
+    [void]$ws.SendAsync((New-Object 'ArraySegment[byte]' -ArgumentList @(,[Text.Encoding]::UTF8.GetBytes('hi all'))), 'Text', $true, [Threading.CancellationToken]::None).Wait(8000); Check 'live: chat' ((Hear $ws) -eq 'hi all')
+    Check 'live: the token is needed' ((Send 18019 GET events).Status -eq 401 -and (Send 18019 POST events '{}' $a).Status -eq 405)
+    [void]$ws.CloseAsync('NormalClosure', '', [Threading.CancellationToken]::None).Wait(8000); Check 'live: closing' ($ws.State -eq 'Closed'); $lines.Dispose()
+    # Authorization Code with PKCE, as the browser and then the app would do it
+    $verifier = 'a' * 43; $challenge = [Convert]::ToBase64String([Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::ASCII.GetBytes($verifier))).TrimEnd('=').Replace('+', '-').Replace('/', '_')
+    $go = "authorize?response_type=code&client_id=app&redirect_uri=com.example.app%3A%2Fcallback&scope=openid&state=s1&nonce=n1&code_challenge=$challenge&code_challenge_method=S256&prompt=none&login_hint=user%40example.com"
+    function Get-Code { [regex]::Match((Send 18004 GET $go).Headers.Location, 'code=([^&]+)').Groups[1].Value }
+    function Use-Code($code, $v) { Send 18004 POST oauth/token "grant_type=authorization_code&code=$code&redirect_uri=com.example.app%3A%2Fcallback&client_id=app&code_verifier=$v" @{} 'application/x-www-form-urlencoded' }
+    $code = Get-Code; $r = Use-Code $code $verifier; Check 'PKCE: the code gives tokens' ($r.Status -eq 200 -and $r.Json.id_token.Split('.').Count -eq 3 -and (Send 18004 GET userinfo $null (Bearer $r.Json.access_token)).Json.email -eq 'user@example.com')
+    Check 'PKCE: a code works once, and a wrong verifier never' ((Use-Code $code $verifier).Status -eq 400 -and (Use-Code (Get-Code) ('b' * 43)).Status -eq 400)
     Check 'data: reset' ((Send 18019 POST _test/reset).Status -eq 204 -and (Send 18019 GET products $null $a).Json.total -eq 3 -and (Send 18019 POST products '{"title":"z","price":1.5}' $a).Json.data.id -eq 6)
 
     # Docs pages: public, HTML, and an OpenAPI file whose sign-in example really works

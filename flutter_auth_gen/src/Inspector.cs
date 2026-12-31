@@ -58,7 +58,7 @@ namespace FlutterAuthGen
             // The same value can also be in another place, such as a path or a message.
             lock (gate)
             {
-                foreach (var t in access.Keys.Concat(refresh.Keys)) secrets.Add(t);
+                foreach (var t in access.Keys.Concat(refresh.Keys).Concat(grants.Keys)) secrets.Add(t);
                 foreach (var a in accounts) if (a.Pass.Length >= 6) secrets.Add(a.Pass);
             }
             var all = secrets.Where(s => s.Length >= 6).OrderByDescending(s => s.Length).ToList();
@@ -76,7 +76,7 @@ namespace FlutterAuthGen
         {
             var n = Analyzer.Norm(key);
             if (n == "tokentype" || n.Contains("expires")) return false;
-            return IsSecret(n) || Regex.IsMatch(n, "token|passw|secret|apikey|jwt|credential|authorization|otp|pincode|^(access|refresh|key|pwd|cvv)$");
+            return IsSecret(n) || Regex.IsMatch(n, "token|passw|verifier|secret|apikey|jwt|credential|authorization|otp|pincode|^(access|refresh|key|pwd|cvv)$");
         }
 
         string SafeHeader(string name, string value, HashSet<string> secrets)

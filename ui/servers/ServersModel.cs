@@ -115,7 +115,7 @@ namespace AuthServersApp
             {
                 Kind = Kind.Id, Lan = Lan, Request = T(Request.Text), Response = T(Response.Text), RegisterResponse = T(RegisterResponse.Text), RefreshResponse = T(RefreshResponse.Text), LoginPath = T(LoginPath), RegisterPath = T(RegisterPath),
                 RefreshPath = T(RefreshPath), LogoutPath = T(LogoutPath), ProfilePath = T(ProfilePath), SendCodePath = T(SendCodePath), ApiKeyHeader = T(ApiKeyHeader),
-                Apis = given.Apis, Scenario = given.Scenario, Collections = given.Collections, Users = given.Users, Roles = given.Roles, DefaultRoles = given.DefaultRoles, DataFile = given.DataFile // only in project files
+                Apis = given.Apis, Scenario = given.Scenario, Collections = given.Collections, Users = given.Users, Live = given.Live, Roles = given.Roles, DefaultRoles = given.DefaultRoles, DataFile = given.DataFile, OpenId = given.OpenId, ClientId = given.ClientId, RedirectUris = given.RedirectUris // only in project files
             };
             if (!int.TryParse(T(Port), out c.Port)) throw new InputException(Lang.T("رقم المنفذ غير صحيح."));
             if (Kind.Expires) c.TokenSeconds = Time.Seconds;
@@ -286,7 +286,7 @@ namespace AuthServersApp
         public string RunningText => Running.Count == 0 ? Lang.T("اختر نوع الـ Auth لتشغيل سيرفره. يمكن تشغيل أكثر من سيرفر معًا.") : Lang.T("السيرفرات العاملة: ") + Running.Count;
         public Setup Setup { get => setup; private set { if (Set(ref setup, value)) Raise(nameof(HasSetup), nameof(HasPage)); } } public bool HasSetup => setup != null;
         public ApiEditor Editor { get => editor; private set { if (Set(ref editor, value)) Raise(nameof(HasEditor), nameof(HasPage)); } } public bool HasEditor => editor != null;
-        public bool HasPage => HasSetup || HasEditor || Data.HasEditor;
+        public bool HasPage => HasSetup || HasEditor || Data.HasEditor || Data.HasLive;
         public void Tick() { foreach (var c in Cards) c.Tick(); Scenarios.Tick(); Data.Tick(); }
 
         public void Write(string line)

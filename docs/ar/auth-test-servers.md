@@ -194,6 +194,38 @@ authserver --project servers.json
 
 تحتاج البيانات إلى `products:read` أو `products:create` أو `products:update` أو `products:delete`. ويمكن لمسارك الخاص أن يطلب `Permission`. بدونها يكون الرد `403`. يأخذ حساب المثال والحسابات الجديدة `DefaultRoles`. تظهر الأدوار في `GET /me` وفي التوكن. إذا لم تكتب `Roles` فكل من سجّل الدخول يستطيع كل شيء.
 
+### رسائل بدون طلب: WebSocket وServer-Sent Events
+
+```json
+"Live": [
+  { "Path": "events", "Changes": "products", "Messages": [{ "After": 1, "Event": "hello", "Data": { "text": "Hi" } }] },
+  { "Path": "chat", "Chat": true }
+]
+```
+
+يعمل المسار نفسه بالطريقتين: `ws://localhost:8001/events` اتصال WebSocket، وطلب `GET` العادي هو Server-Sent Events. يوضع التوكن في `Authorization`، أو في `?access_token=` لأن المتصفح لا يستطيع إرسال Header هنا. يلغي `"Protected": false` الحماية.
+
+| المفتاح | المعنى |
+|---|---|
+| `Messages` | ما يصل إلى كل متصل جديد. `After` هو الانتظار بالثواني. يعيدها `"Repeat": true` من البداية بعد آخر رسالة |
+| `Changes` | قوائم من `Collections`. يُرسل كل تغيير باسم `products.created` أو `products.updated` أو `products.deleted` |
+| `Chat` | ما يكتبه متصل WebSocket يصل إلى الجميع |
+
+يرسل `POST /_test/push` مع `{ "path": "events", "event": "order", "data": { "id": 7 } }` رسالة إلى الجميع الآن. ويقطع `POST /_test/close` كل الاتصالات، لترى هل يتصل التطبيق من جديد. في Server-Sent Events يستلم من يعود مع `Last-Event-ID` الرسائل المرسلة التي فاتته. يستلم WebSocket الشكل `{ "event": ..., "data": ... }`، أو البيانات وحدها إذا لم يكن للحدث اسم. الرسائل نصية، وحجمها حتى 1 MB.
+
+### Authorization Code مع PKCE، وOpenID Connect
+
+في `oauth2` هذه المسارات بجانب الدخول بكلمة المرور. جُرّبت بمكتبتين من ‎.NET، ولم تُجرّب بعد مع حزمة Flutter:
+
+| المسار | |
+|---|---|
+| `/.well-known/openid-configuration` | عناوين كل شيء. أعطِ التطبيق `http://localhost:8004` كـ issuer |
+| `/authorize` | صفحة دخول في المتصفح. PKCE بطريقة `S256` مطلوب |
+| `/oauth/token` | يبدّل الرمز بالتوكنات، مع `id_token` موقّع إذا كان في الـ scope كلمة `openid` |
+| `/userinfo` و`/.well-known/jwks.json` | بيانات المستخدم، ومفتاح التوقيع |
+
+يعمل الرمز مرة واحدة ولمدة 60 ثانية. يستطيع التطبيق أن يرجع إلى `localhost` أو `10.0.2.2` أو عنوان خاص به مثل `com.example.app:/callback`. يسمح `RedirectUris` بالعناوين المكتوبة فيه فقط، ويسمح `ClientId` بعميل واحد، ويلغي `"OpenId": false` كل هذا. الاتصال هنا `http`، فاسمح في التطبيق بالاتصال غير الآمن أثناء التجربة.
+
 ### Docker وCI
 
 ```powershell

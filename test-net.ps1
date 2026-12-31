@@ -115,6 +115,8 @@ try {
     Step 'Project Doctor' { & (Program DoctorTests) "$work/doctor" }
     Step 'Project Doctor program' { Test-DoctorProgram }
     Step 'API contracts' { & (Program ContractTests) "$work/contract" }
+    Step 'PKCE and OpenID Connect' { & (Program OidcTests) }
+    Step 'WebSocket and Server-Sent Events' { & (Program LiveTests) }
     Step 'API contract program' { Test-ContractProgram }
     Step 'Generator' { Test-Generator }
     Step 'Android SDK program' { Test-SdkProgram }

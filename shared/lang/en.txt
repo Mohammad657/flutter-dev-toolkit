@@ -2906,3 +2906,68 @@ Flutter يبحث عن Chrome فقط. لاستخدام متصفح آخر مبني
 = Field of the list in the answer
 مثال عنصر جديد، وحقوله مطلوبة (فارغ = يقبل أي شيء)
 = Example of a new item. Its fields are required (empty = accepts everything)
+
+# OpenID Connect
+لا يمكن تسجيل الدخول
+= Sign-in is not possible
+الاسم أو كلمة المرور غير صحيحة.
+= The name or password is not right.
+اسم المستخدم
+= User name
+كلمة المرور
+= Password
+دخول
+= Sign in
+
+يرسل رسالة إلى المتصلين:
+= sends a message to the clients:
+: الرسائل يجب أن تكون قائمة كائنات JSON.
+= : the messages must be a list of JSON objects.
+مسار البث غير صحيح:
+= The live path is not correct:
+: الرسائل المتكررة تحتاج انتظارًا بينها (After).
+= : repeated messages need time between them (After).
+مسار البث مكرر:
+= This live path is there twice:
+اتصال مفتوح:
+= Connection open:
+أُغلق الاتصال:
+= Connection closed:
+تعذّر فتح ملف البيانات:
+= Could not open the data file:
+محادثة
+= chat
+تغييرات:
+= changes of:
+إرسال رسالة إلى المتصلين الآن:
+= Send a message to the clients of
+بث جديد
+= New live connection
+تعديل البث
+= Edit the live connection
+تصل إلى كل تطبيق متصل بهذا المسار في السيرفرات العاملة.
+= Every app that is connected to this path of the running servers gets it.
+اتصال مفتوح يرسل رسائل إلى التطبيق: ws:// لـ WebSocket و http:// لـ Server-Sent Events. ضع التوكن في Authorization أو ?access_token=.
+= A connection that stays open and sends messages to the app: ws:// for WebSocket and http:// for Server-Sent Events. Put the token in Authorization or in ?access_token=.
+رسائل تصل بعد الاتصال (قائمة JSON، وAfter بالثواني)
+= Messages after connecting (a JSON list, After is in seconds)
+إرسال
+= Send
+المتصلون:
+= Connected:
+وصلت الرسالة إلى عدد من المتصلين:
+= Clients that got the message:
+حذف البث؟
+= Delete the live connection?
+إضافة بث
+= Add live
+إرسال رسالة
+= Send a message
+اسم الحدث (فارغ = البيانات وحدها)
+= Event name (empty = only the data)
+أرسل تغييرات هذه البيانات
+= Send the changes of this data
+محادثة: ما يكتبه تطبيق يصل إلى الجميع
+= Chat: what one app writes reaches all
+كرّر الرسائل
+= Repeat the messages

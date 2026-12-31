@@ -192,6 +192,38 @@ With `DataFile`, the items stay in an SQLite file after a restart. This needs th
 
 Data needs `products:read`, `products:create`, `products:update` or `products:delete`. An endpoint of yours can name a `Permission`. Without it the answer is `403`. The example account and new accounts get `DefaultRoles`. The roles are in `GET /me` and in the token. Without `Roles`, everybody who signed in may do everything.
 
+### Messages without a request: WebSocket and Server-Sent Events
+
+```json
+"Live": [
+  { "Path": "events", "Changes": "products", "Messages": [{ "After": 1, "Event": "hello", "Data": { "text": "Hi" } }] },
+  { "Path": "chat", "Chat": true }
+]
+```
+
+The same path works both ways: `ws://localhost:8001/events` is a WebSocket, and a normal `GET` is Server-Sent Events. The token goes in `Authorization`, or in `?access_token=` where a browser cannot send a header. `"Protected": false` turns it off.
+
+| Key | Meaning |
+|---|---|
+| `Messages` | What each new client gets. `After` is the wait in seconds. `"Repeat": true` starts again after the last one |
+| `Changes` | Lists from `Collections`. Each change is sent as `products.created`, `products.updated` or `products.deleted` |
+| `Chat` | What one WebSocket client writes goes to all of them |
+
+`POST /_test/push` with `{ "path": "events", "event": "order", "data": { "id": 7 } }` sends a message to everybody now. `POST /_test/close` breaks every connection, to see whether the app connects again. With Server-Sent Events, a client that comes back with `Last-Event-ID` gets the pushed messages it missed. A WebSocket gets `{ "event": ..., "data": ... }`, or only the data when there is no event name. Messages are text, up to 1 MB.
+
+### Authorization Code with PKCE, and OpenID Connect
+
+`oauth2` has these next to the password grant. They were tried with two .NET client libraries, not yet with a Flutter package:
+
+| Path | |
+|---|---|
+| `/.well-known/openid-configuration` | Where everything is. Give the app `http://localhost:8004` as the issuer |
+| `/authorize` | A sign-in page in the browser. `S256` PKCE is required |
+| `/oauth/token` | Changes the code for tokens, with a signed `id_token` when the scope has `openid` |
+| `/userinfo`, `/.well-known/jwks.json` | The profile, and the key of the signature |
+
+A code works once and for 60 seconds. The app can come back to `localhost`, `10.0.2.2` or an own scheme such as `com.example.app:/callback`. `RedirectUris` allows only the addresses in it, `ClientId` allows one client, and `"OpenId": false` turns all of this off. This is `http`, so the app must allow insecure connections while you test.
+
 ### Docker and CI
 
 ```powershell

@@ -13,6 +13,8 @@ With Flutter Auth Generator 1.6.0, Auth Test Servers 1.6.0 and Android SDK Manag
 - `authserver --scenario` plays cases that apps often get wrong: an expired token, a refresh that fails, parallel requests, a timeout, a lost connection
 - `authserver --project servers.json` starts all servers of one project from one file
 - Data that really changes, with search, filters, order and pages, and users with roles and permissions. The .NET 10 program can keep it in an SQLite file
+- WebSocket and Server-Sent Events: messages at set times, changes of the data, chat, and a message to everybody from outside
+- Authorization Code with PKCE and OpenID Connect on the `oauth2` server, with a sign-in page and a signed ID token
 
 For contributors, not in the installers yet:
 
@@ -25,7 +27,7 @@ For contributors, not in the installers yet:
 - `test-net.ps1` builds and tests them. GitHub runs it on Windows, Linux and macOS
 - `package.ps1` makes one archive with every program and window, and with its own .NET. GitHub builds and tries it on Windows, Linux and macOS with Apple silicon. It has not been tried on a real Mac
 - A page with all requests in the new window of Auth Test Servers, with search, details and saving
-- `apicontract mock --data` makes data from a contract. The new window has a page for data and roles
+- `apicontract mock --data` makes data from a contract. The new window has a page for data, live connections and roles
 - Pages for scenarios, conditional answers and project files in the same window
 - A `Dockerfile` for Auth Test Servers.
 

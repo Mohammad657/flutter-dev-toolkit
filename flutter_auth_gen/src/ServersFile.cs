@@ -17,6 +17,7 @@ namespace FlutterAuthGen
         public List<CustomApi> Apis = new List<CustomApi>();
         /// <summary>Data, users and roles that every server of the file has.</summary>
         public List<Collection> Collections = new List<Collection>();
+        public List<LiveRoute> Live = new List<LiveRoute>();
         /// <summary>From the folder of the project file, when it is not a whole path.</summary>
         public string DataFile = "";
         public List<TestUser> Users = new List<TestUser>();
@@ -30,7 +31,7 @@ namespace FlutterAuthGen
             return Servers.Select(s =>
             {
                 var c = Copy(s);
-                c.Apis = Apis.Concat(c.Apis).ToList(); c.Collections = Collections.Concat(c.Collections).ToList(); c.Users = Users.Concat(c.Users).ToList();
+                c.Apis = Apis.Concat(c.Apis).ToList(); c.Collections = Collections.Concat(c.Collections).ToList(); c.Users = Users.Concat(c.Users).ToList(); c.Live = Live.Concat(c.Live).ToList();
                 if (c.Roles.Count == 0) c.Roles = Roles;
                 if (c.DefaultRoles.Count == 0) c.DefaultRoles = DefaultRoles;
                 if (c.DataFile.Length == 0) c.DataFile = DataFile;
@@ -50,6 +51,7 @@ namespace FlutterAuthGen
             foreach (var k in d.Keys) if (k != "Version" && typeof(ServersFile).GetField(k) == null) throw new InputException("Unknown key in the project file: " + k);
             foreach (var k in new[] { "DataFile", "Users", "Roles", "DefaultRoles" }) if (d.TryGetValue(k, out v)) { var f = typeof(ServersFile).GetField(k); f.SetValue(result, json.ConvertToType(v, f.FieldType)); }
             if (d.TryGetValue("Collections", out v)) result.Collections = Collections_(v);
+            if (d.TryGetValue("Live", out v)) result.Live = Live_(v);
             if (d.TryGetValue("Version", out v) && !1.Equals(v)) throw new InputException(Lang.T("هذا الملف من إصدار أحدث من الأداة: ") + file);
             if (d.TryGetValue("Apis", out v)) result.Apis = Apis_(v);
             foreach (var s in List(d.TryGetValue("Servers", out v) ? v : null, "Servers"))
@@ -102,6 +104,13 @@ namespace FlutterAuthGen
             return result;
         }
 
+        static List<LiveRoute> Live_(object value)
+        {
+            var json = new JavaScriptSerializer(); var result = new List<LiveRoute>(); object x;
+            foreach (var l in List(value, "Live")) { Known(l, typeof(LiveRoute)); if (l.TryGetValue("Messages", out x)) l["Messages"] = Text(x) ?? ""; result.Add(json.ConvertToType<LiveRoute>(l)); }
+            return result;
+        }
+
         static void Known(Dictionary<string, object> d, Type type)
         {
             // Files of the window also have the values that are only calculated.
@@ -118,6 +127,7 @@ namespace FlutterAuthGen
                 if (field == null) throw new InputException("Unknown key in the config file: " + kv.Key);
                 if (kv.Key == "Apis") config.Apis = Apis_(kv.Value);
                 else if (kv.Key == "Collections") config.Collections = Collections_(kv.Value);
+                else if (kv.Key == "Live") config.Live = Live_(kv.Value);
                 else if (kv.Key == "Roles") config.Roles = json.ConvertToType<Dictionary<string, List<string>>>(kv.Value);
                 else if (kv.Key == "Scenario")
                 {
@@ -134,7 +144,7 @@ namespace FlutterAuthGen
         }
 
         /// <summary>The same settings, with its own lists.</summary>
-        public static ServerConfig Copy(ServerConfig c) { var r = Clone(c); r.Apis = c.Apis.ToList(); r.Scenario = c.Scenario.ToList(); r.Collections = c.Collections.ToList(); r.Users = c.Users.ToList(); r.Roles = c.Roles; r.DefaultRoles = c.DefaultRoles.ToList(); return r; }
+        public static ServerConfig Copy(ServerConfig c) { var r = Clone(c); r.Apis = c.Apis.ToList(); r.Scenario = c.Scenario.ToList(); r.Collections = c.Collections.ToList(); r.Users = c.Users.ToList(); r.Live = c.Live.ToList(); r.Roles = c.Roles; r.DefaultRoles = c.DefaultRoles.ToList(); r.RedirectUris = c.RedirectUris.ToList(); return r; }
 
         static ServerConfig Clone(ServerConfig c)
         {
@@ -173,6 +183,7 @@ namespace FlutterAuthGen
                 if (v is List<CustomApi>) { if (((List<CustomApi>)v).Count > 0) d[f.Name] = ((List<CustomApi>)v).Select(Api).ToArray(); continue; }
                 if (v is IDictionary && ((IDictionary)v).Count == 0) continue;
                 if (v is List<Collection>) { if (((List<Collection>)v).Count > 0) d[f.Name] = ((List<Collection>)v).Select(c => (object)Tree(Different(c, new Collection(), "Path"), "Seed", "Request")).ToArray(); continue; }
+                if (v is List<LiveRoute>) { if (((List<LiveRoute>)v).Count > 0) d[f.Name] = ((List<LiveRoute>)v).Select(l => (object)Tree(Different(l, new LiveRoute(), "Path"), "Messages")).ToArray(); continue; }
                 if (v is List<TestUser>) { if (((List<TestUser>)v).Count > 0) d[f.Name] = ((List<TestUser>)v).Select(u => (object)Different(u, new TestUser(), "Login")).ToArray(); continue; }
                 if (v is IList && ((IList)v).Count == 0) continue;
                 if (always.Contains(f.Name) || !Equals(v, f.GetValue(normal))) d[f.Name] = v;

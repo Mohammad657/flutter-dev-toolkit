@@ -37,11 +37,19 @@ namespace FlutterAuthGen
         public List<Collection> Collections = new List<Collection>();
         /// <summary>The file for their items. Empty: they are gone when the server stops.</summary>
         public string DataFile = "";
+        /// <summary>Paths that stay open: WebSocket and Server-Sent Events.</summary>
+        public List<LiveRoute> Live = new List<LiveRoute>();
         public List<TestUser> Users = new List<TestUser>();
         /// <summary>What each role may do, such as products:read, products:* or *.</summary>
         public Dictionary<string, List<string>> Roles = new Dictionary<string, List<string>>();
         /// <summary>For the account of the example and for new accounts.</summary>
         public List<string> DefaultRoles = new List<string>();
+        /// <summary>The OAuth2 server also signs in with a browser: Authorization Code, PKCE and OpenID Connect.</summary>
+        public bool OpenId = true;
+        /// <summary>Empty: every client is accepted.</summary>
+        public string ClientId = "";
+        /// <summary>Empty: this computer, the emulator, and addresses of apps such as com.example.app:/callback.</summary>
+        public List<string> RedirectUris = new List<string>();
     }
 
     public class AuthKind
@@ -177,10 +185,11 @@ namespace FlutterAuthGen
             SetApis(config.Apis ?? new List<CustomApi>());
             SetScenario(config.Scenario);
             OpenRecords();
+            SetLive(config.Live ?? new List<LiveRoute>());
         }
 
         public void Start() { http.Start(Config.Port, Config.Lan); }
-        public void Stop() { http.Stop(); lock (gate) records.Dispose(); }
+        public void Stop() { http.Stop(); StopLive(); lock (gate) records.Dispose(); }
 
         /// <summary>Makes every access token expire now, to test the refresh.</summary>
         public void ExpireTokens() { lock (gate) { foreach (var s in access.Values) s.Expires = DateTime.MinValue; if (lastExpiry != null) lastExpiry = DateTime.MinValue; } }
@@ -200,7 +209,10 @@ namespace FlutterAuthGen
             if (HasLogout) yield return "POST " + Route(Config.LogoutPath) + Lang.T("  تسجيل الخروج");
             yield return "GET " + Route(Config.ProfilePath) + Lang.T("  بيانات المستخدم (محمي)");
             foreach (var a in apis) yield return a.Method + " " + a.Route + Lang.T("  API خاص بك، يرد بـ ") + a.Status + (a.Protected ? Lang.T(" (محمي)") : "");
+            if (HasOpenId) yield return Url(DiscoveryPath) + "  OpenID Connect, PKCE";
             foreach (var c in collections) yield return c.Route + Lang.T("  بيانات تتغير فعلًا: ") + "GET, POST, PUT, PATCH, DELETE" + (c.Protected ? Lang.T(" (محمي)") : "");
+            foreach (var l in live) yield return l.Route + "  WebSocket, SSE" + (l.Protected ? Lang.T(" (محمي)") : "");
+            if (live.Count > 0) yield return "POST " + PushPath + Lang.T("  يرسل رسالة إلى المتصلين: ") + "{ path, event, data }";
             if (collections.Count > 0) yield return "POST " + ResetPath + Lang.T("  يعيد البيانات إلى بدايتها");
             yield return Lang.T("أي مسار آخر محمي ويرد بـ 200 إذا كان الدخول صحيحًا. طريقة الإرسال: ") + HowSent;
         }
@@ -256,7 +268,7 @@ namespace FlutterAuthGen
                     Dictionary<string, object> values;
                     var api = FindApi(r.Method, Route(r.Path), out values);
                     if (api != null) { delay += Answer(api, values, r, response); }
-                    else if (!Docs(r, response) && !AnswerRecords(r, response)) response.Json = Serialize(Dispatch(r, response));
+                    else if (!AnswerOpenId(r, response) && !AnswerLive(r, response) && !Docs(r, response) && !AnswerRecords(r, response)) response.Json = Serialize(Dispatch(r, response));
                 }
             }
             catch (ApiError e)

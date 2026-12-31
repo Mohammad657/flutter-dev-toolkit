@@ -147,7 +147,7 @@ namespace FlutterAuthGen
             if (action == "create") throw new ApiError(405, "Use GET, PUT, PATCH or DELETE");
             var item = records.All(c.Name).FirstOrDefault(i => Collection.Text(i[c.IdField]) == id);
             if (item == null) throw new ApiError(404, "Not found");
-            if (action == "delete") { records.Delete(c.Name, id); response.Status = 204; return true; }
+            if (action == "delete") { records.Delete(c.Name, id); Changed(c, "deleted", Map(c.IdField, item[c.IdField])); response.Status = 204; return true; }
             if (action == "update")
             {
                 var body = Body(r); var kept = item[c.IdField];
@@ -155,6 +155,7 @@ namespace FlutterAuthGen
                 else { CheckItem(c, body, false); foreach (var kv in body) item[kv.Key] = kv.Value; }
                 item[c.IdField] = kept; // the path says which item it is
                 records.Put(c.Name, id, item);
+                Changed(c, "updated", item);
             }
             response.Json = Serialize(One(c, item));
             return true;
@@ -173,6 +174,7 @@ namespace FlutterAuthGen
             var item = new Dictionary<string, object> { { c.IdField, given } };
             foreach (var kv in body) if (kv.Key != c.IdField) item[kv.Key] = kv.Value;
             records.Put(c.Name, Collection.Text(given), item);
+            Changed(c, "created", item);
             response.Status = 201; response.Json = Serialize(One(c, item));
             Add(response, "Location", c.Route + "/" + Uri.EscapeDataString(Collection.Text(given)));
         }

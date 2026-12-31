@@ -4,6 +4,8 @@
     { "Kind": "jwt_refresh", "Port": 8001, "TokenSeconds": 60, "Scenario": "refresh_fails" },
     { "Kind": "api_key", "Port": 8007 }
   ],
+  "Collections": [{ "Path": "notes", "Seed": [{ "id": 1, "text": "First" }] }],
+  "Live": [{ "Path": "events", "Changes": "notes" }],
   "Apis": [
     {
       "Method": "GET",
