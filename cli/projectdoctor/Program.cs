@@ -27,7 +27,8 @@ static class Program
 
         Other commands:
           projectdoctor fix <project folder>       shows new versions for the project files, asks, and saves a copy
-                                                   before it writes. --yes: no question
+                                                   before it writes. --yes: no question.
+                                                   --environment: other tools for this project, and its files stay
           projectdoctor undo <project folder>      puts the files back. --force: also over your later edits
           projectdoctor profile <project folder>   shows the tools of this project. --flutter, --jdk and --sdk <folder>
                                                    choose others for this project only, --clear removes the choice

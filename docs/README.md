@@ -8,10 +8,10 @@ New here? Start with the [quick start](quick-start.md).
 | [Flutter Auth Generator](auth-generator.md) | Understand the generated project and add features to it |
 | [Auth Test Servers](auth-test-servers.md) | Choose a kind of auth, control tokens and create endpoints |
 | [Android SDK Manager](android-sdk-manager.md) | Prepare Android and choose a JDK |
-| [Project Doctor](project-doctor.md) | Check whether a project fits the tools on your computer (preview) |
-| [Workspace](workspace.md) | The whole way from a contract to the real backend, in seven steps (preview) |
-| [Flutter Environment Manager](environment-manager.md) | Several Flutter versions, phones, emulators and disk space (preview) |
-| [API contracts](api-contracts.md) | A local backend from OpenAPI, Swagger or Postman, and a comparison with the real one (preview) |
+| [Project Doctor](project-doctor.md) | Check whether a project fits the tools on your computer |
+| [Workspace](workspace.md) | The whole way from a contract to the real backend, in seven steps |
+| [Flutter Environment Manager](environment-manager.md) | Several Flutter versions, phones, emulators and disk space |
+| [API contracts](api-contracts.md) | A local backend from OpenAPI, Swagger or Postman, and a comparison with the real one |
 | [Troubleshooting](troubleshooting.md) | Fix a common problem |
 
 The windows are in English or Arabic. They follow the language of Windows. The language button in any window changes it for all the tools.

@@ -28,6 +28,7 @@ namespace Toolkit
             if (model.HasDialog) Dispatcher.UIThread.Post(() => DialogCancel.Focus());
         }
         void OnYes(object s, RoutedEventArgs e) { model.Answer(true); }
+        void OnOther(object s, RoutedEventArgs e) { model.AnswerOther(); }
         void OnNo(object s, RoutedEventArgs e) { model.Answer(false); }
     }
 }

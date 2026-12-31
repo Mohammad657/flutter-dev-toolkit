@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.0 (2027-01-01)
+
+- One installer with all the tools for each system: `.exe` for Windows, `.deb` for Linux and `.pkg` for macOS. It takes the place of the two older installers and of the archives, and settings stay
+- The new windows are now the main ones: Workspace, Flutter Auth Generator, Auth Test Servers, Flutter Environment Manager and Project Doctor
+- Project Doctor asks where to fix a problem: in the environment, with other tools for this project only, or in the files of the project. It finds and downloads a Flutter version that accepts the project
+- A button that opens a terminal with the tools of the project, on Windows
+- `projectdoctor fix --environment` does the same in the terminal
+- On Linux and macOS, the terminal program `workspace` is called `flutter-workspace`
+
 ## 1.1.0 (2026-12-31)
 
 With Flutter Auth Generator 1.6.0, Auth Test Servers 1.6.0 and Android SDK Manager 1.1.0.

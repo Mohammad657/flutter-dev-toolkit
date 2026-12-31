@@ -5,7 +5,7 @@
 The installers are not digitally signed. Compare the checksum with `SHA256SUMS.txt` in the [release](https://github.com/Mohammad657/flutter-dev-toolkit/releases/latest):
 
 ```powershell
-Get-FileHash .\FlutterAuthGen-Setup.exe -Algorithm SHA256
+Get-FileHash .\FlutterDevToolkit-Setup.exe -Algorithm SHA256
 ```
 
 If it matches, the file is the one that GitHub Actions built from this repository. You can also [build it yourself](../CONTRIBUTING.md).

@@ -1,44 +1,41 @@
-<p align="center"><img src="https://github.com/Mohammad657/flutter-dev-toolkit/raw/v1.1.0/docs/images/banner.png" alt="Flutter Dev Toolkit"></p>
+<p align="center"><img src="https://github.com/Mohammad657/flutter-dev-toolkit/raw/v1.2.0/docs/images/banner.png" alt="Flutter Dev Toolkit"></p>
 
-From an API contract to a tested Flutter app: English windows, much more in every tool, and new packages for Windows, Linux and macOS.
+One installer with all the tools, for Windows, Linux and macOS. Project Doctor can now fix a project without changing its files.
 
 ## Download
 
-| File | For | Contains |
-|---|---|---|
-| `FlutterAuthGen-Setup.exe` | Windows | Flutter Auth Generator 1.6.0 and Auth Test Servers 1.6.0 |
-| `AndroidSdkManager-Setup.exe` | Windows | Android SDK Manager 1.1.0 |
-| `FlutterDevToolkit-win-x64.zip` | Windows | Preview: all the new windows and terminal programs |
-| `FlutterDevToolkit-linux-x64.tar.gz` | Linux | The same |
-| `FlutterDevToolkit-osx-arm64.tar.gz` | macOS with Apple silicon | The same |
-| `SHA256SUMS.txt` | | Checksums of all files |
+| System | File |
+|---|---|
+| Windows 10 or 11, 64-bit | `FlutterDevToolkit-Setup.exe` |
+| Ubuntu 22.04, Debian 12 or newer, x64 | `FlutterDevToolkit-linux-x64.deb` |
+| macOS 14 or newer with Apple silicon | `FlutterDevToolkit-macos-arm64.pkg` |
 
-The installers need 64-bit Windows 10 or 11 with .NET Framework 4.8, and no administrator rights. The packages need nothing: unpack one and start a program. Everything is in English and Arabic.
+`SHA256SUMS.txt` has the checksums. On Windows no administrator rights are needed, and the older Flutter Auth Generator and Android SDK Manager are replaced. Settings and projects stay.
 
-## New in the installers
+## What is in it
 
-- **English** windows, next to the Arabic ones
-- **Test servers** with data that changes, users and roles, conditional answers, scenarios, WebSocket, Server-Sent Events, PKCE and OpenID Connect
-- **Apps** with Bloc or Riverpod, Freezed, flavors, offline data, lists that load more, and sign-in with a browser, a code, a cookie, an API key or Basic Auth
-- **Several requests** in one addition. See every changed line first, and undo it also later
+- **Workspace:** the whole way from an API contract to the real backend, in seven steps
+- **Flutter Auth Generator:** Flutter apps with sign-in, and features from a contract
+- **Auth Test Servers:** local servers for every kind of sign-in
+- **Flutter Environment Manager:** Flutter versions, Android SDK, JDK, phones, emulators and disk space
+- **Project Doctor:** whether a project fits this computer
 
-## Only in the packages
+## New
 
-- **API contracts:** a local backend and the features of an app from OpenAPI or Postman, and a comparison with the real backend
-- **Project Doctor:** whether a project fits the tools on your computer
-- **Environment:** Flutter versions, phones, emulators and disk space
-- **Workspace:** the whole way from a contract to the real backend, in seven steps
+- **Fix compatibility** asks where: in the environment, with another Flutter or JDK for this project only, or in the files of the project
+- A Flutter version that accepts the project is found and downloaded beside the current one
+- Terminal programs for all of it. On Linux and macOS, `workspace` is called `flutter-workspace`
 
-New here? Follow the [quick start](https://github.com/Mohammad657/flutter-dev-toolkit/blob/v1.1.0/docs/quick-start.md). All changes are in the [changelog](https://github.com/Mohammad657/flutter-dev-toolkit/blob/v1.1.0/CHANGELOG.md).
+New here? Follow the [quick start](https://github.com/Mohammad657/flutter-dev-toolkit/blob/v1.2.0/docs/quick-start.md). All changes are in the [changelog](https://github.com/Mohammad657/flutter-dev-toolkit/blob/v1.2.0/CHANGELOG.md).
 
 ## Known limits
 
-- Nothing is digitally signed, so Windows and macOS may show a warning. [Check your download](https://github.com/Mohammad657/flutter-dev-toolkit/blob/v1.1.0/docs/troubleshooting.md#windows-shows-a-smartscreen-warning).
-- The packages for Linux and macOS were tested on GitHub only, not on a real Mac.
-- Generated apps were tried on Windows. A real phone without a cable and an iOS build were not tried.
+- Nothing is digitally signed, so Windows and macOS may show a warning. [Check your download](https://github.com/Mohammad657/flutter-dev-toolkit/blob/v1.2.0/docs/troubleshooting.md#windows-shows-a-smartscreen-warning).
+- The installers for Linux and macOS were tested on GitHub only, not on a real Mac.
+- Android Studio and other editors do not know the tools that were chosen for one project.
 
 <div dir="rtl">
 
-**بالعربية:** من عقد الـ API إلى تطبيق Flutter مجرَّب، مع حزم جديدة لويندوز وLinux وmacOS. [اقرأ التعريف بالعربية](https://github.com/Mohammad657/flutter-dev-toolkit/blob/v1.1.0/README.ar.md).
+**بالعربية:** مثبّت واحد فيه كل الأدوات لويندوز وLinux وmacOS، ويصلح Project Doctor المشروع في البيئة أو في ملفاته كما تختار. [اقرأ التعريف بالعربية](https://github.com/Mohammad657/flutter-dev-toolkit/blob/v1.2.0/README.ar.md).
 
 </div>

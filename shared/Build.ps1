@@ -28,8 +28,15 @@ function Build-Wpf([string]$Out, [string]$Icon, [string[]]$Sources, [hashtable]$
 }
 
 # The installer. The description file names the app, its shortcuts and the folder.
-function Build-Setup([string]$Out, [string]$Icon, [string]$Description, [string[]]$Files) {
+# -Package: one archive with all files. Its uninstaller is then a small program of its own.
+function Build-Setup([string]$Out, [string]$Icon, [string]$Description, [string[]]$Files, [string]$Package) {
     $r = @{ 'setup.txt' = $Description; 'SetupWindow.xaml' = "$Shared\src\SetupWindow.xaml" }
     foreach ($f in $Files) { $r["payload/$([IO.Path]::GetFileName($f))"] = $f }
-    Build-Wpf $Out $Icon @("$Shared\src\Setup.cs") $r @('Microsoft.CSharp.dll', 'System.Core.dll')
+    $references = 'Microsoft.CSharp.dll', 'System.Core.dll', 'System.IO.Compression.dll', 'System.IO.Compression.FileSystem.dll'
+    if ($Package) {
+        $small = Join-Path ([IO.Path]::GetTempPath()) ('u' + [Guid]::NewGuid().ToString('N').Substring(0, 6) + '.exe')
+        try { Build-Wpf $small $Icon @("$Shared\src\Setup.cs") $r $references; Build-Wpf $Out $Icon @("$Shared\src\Setup.cs") ($r + @{ 'package.zip' = $Package; 'uninstall.exe' = $small }) $references } finally { Remove-Item $small -ErrorAction SilentlyContinue }
+        return
+    }
+    Build-Wpf $Out $Icon @("$Shared\src\Setup.cs") $r $references
 }

@@ -1,6 +1,6 @@
 # Flutter Environment Manager
 
-Flutter versions, phones and emulators, disk space, and moving to another computer. It is a preview: the terminal program `flutterenv`, and four pages in the new window of [Android SDK Manager](android-sdk-manager.md). Both are in the [new package](https://github.com/Mohammad657/flutter-dev-toolkit/releases/latest), not in the installers.
+Flutter versions, phones and emulators, disk space, and moving to another computer. There is the terminal program `flutterenv`, and four pages in the window [Flutter Environment Manager](android-sdk-manager.md).
 
 ## Flutter versions
 

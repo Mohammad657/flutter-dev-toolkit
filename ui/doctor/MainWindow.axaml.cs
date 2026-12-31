@@ -62,6 +62,7 @@ namespace ProjectDoctorApp
         async void OnSaveTools(object s, RoutedEventArgs e) { await model.SaveTools(); }
         async void OnClearTools(object s, RoutedEventArgs e) { await model.ClearTools(); }
         async void OnBuildStart(object s, RoutedEventArgs e) { await model.Build(); }
+        void OnTerminal(object s, RoutedEventArgs e) { model.OpenTerminal(); }
         void OnStop(object s, RoutedEventArgs e) { model.Stop(); }
     }
 

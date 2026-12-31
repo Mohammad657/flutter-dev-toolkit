@@ -74,7 +74,7 @@ sequenceDiagram
 | API key | `AuthType`: `api_key`, and `ApiKeyHeader` | [`api_key.json`](../examples/sign-in/api_key.json) |
 | Basic Auth | `AuthType`: `basic` | [`basic.json`](../examples/sign-in/basic.json) |
 
-Each one was tried as a real app that signs in to [Auth Test Servers](auth-test-servers.md). Cookies do not work on the web, because a browser does not give them to the app. In the new window, the kind is on the page for the token.
+Each one was tried as a real app that signs in to [Auth Test Servers](auth-test-servers.md). Cookies do not work on the web, because a browser does not give them to the app. In the window, the kind is on the page for the token.
 
 **With a browser**, the user types the password on the page of the server, and the app never sees it. `SignInPath` is then the address of the tokens. Register the address to come back to at the server: it is made from the name of the app, such as `com.example.my-app://signin`, or is your `RedirectUri`. It works on Android and iOS only, and iOS was not tried. The app does not read the ID token, so show the user with a request of your own, such as `userinfo`. After signing out, the browser can still know the user.
 
@@ -100,7 +100,7 @@ The choice is in `flutter_dev_toolkit.json` in the project. Keep that file in Gi
 
 **Flavors.** On Android, `flutter run --flavor dev` makes an app that can be installed beside the real one. On other systems use `flutter run --dart-define=FLAVOR=dev`. iOS schemes are not made. Without a flavor, a release uses `prod` and everything else uses the first one.
 
-**Saved settings.** The new window keeps all pages under a name, for the next project. The files are in the folder of your settings and contain your examples, so use invented values.
+**Saved settings.** The window keeps all pages under a name, for the next project. The files are in the folder of your settings and contain your examples, so use invented values.
 
 **Your own templates.** `authgen templates my-templates` writes the templates to a folder. Change some of them, delete the others, and add `--templates my-templates` to any command, or choose the folder in the window.
 
@@ -153,7 +153,7 @@ authgen feature features.json
 authgen feature-undo my_shop
 ```
 
-Contracts work in the new window and in `apicontract`. Both are in the [new package](https://github.com/Mohammad657/flutter-dev-toolkit/releases/latest), not in the installers. A download does not work in a browser.
+Contracts work in the window and in `apicontract`. A download does not work in a browser.
 
 ## Command line
 

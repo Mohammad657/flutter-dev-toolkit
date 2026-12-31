@@ -11,7 +11,7 @@
         <Border Background="{DynamicResource Sunken}" CornerRadius="8" Padding="14,10" IsVisible="{Binding HasLong}"><SelectableTextBlock x:Name="DialogLong" Text="{Binding Long}" FlowDirection="LeftToRight" TextWrapping="Wrap" FontSize="12.5" Foreground="{DynamicResource Text}"/></Border>
       </StackPanel></ScrollViewer>
       <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,18,0,0">
-        <Button x:Name="DialogCancel" Content="{Binding Cancel}" Click="OnNo" IsCancel="True"/><Button x:Name="DialogAccept" Classes="primary" Content="{Binding Accept}" IsVisible="{Binding HasAccept}" Click="OnYes"/>
+        <Button x:Name="DialogCancel" Content="{Binding Cancel}" Click="OnNo" IsCancel="True"/><Button x:Name="DialogOther" Content="{Binding Other}" IsVisible="{Binding HasOther}" Click="OnOther"/><Button x:Name="DialogAccept" Classes="primary" Content="{Binding Accept}" IsVisible="{Binding HasAccept}" Click="OnYes"/>
       </StackPanel>
     </Grid>
   </Border>

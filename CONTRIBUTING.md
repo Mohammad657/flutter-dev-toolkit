@@ -27,7 +27,7 @@ On Linux and macOS, use `pwsh test-net.ps1`. GitHub runs the same tests on all t
 
 After `test-net.ps1`, `test-flutter.ps1 -Flutter <path>` makes twenty real apps, one for each kind of sign-in and each way to build them. It signs in to the local servers with each one, and uses the features of `examples/shop-api.yaml` and `examples/feed-api.yaml`. It needs the internet and takes about five minutes. GitHub does not run it yet.
 
-`package.ps1 -Test` makes one archive for the system it runs on, in `dist`, then unpacks it and starts every program and window for a moment. Give programs different names also when upper and lower case do not count, because Windows and macOS see them as the same file.
+`package.ps1 -Test` makes the installer for the system it runs on, in `dist`, then starts every program and window in it for a moment. `-Install` also installs and removes it for real, so use that only on a computer for tests. Give programs different names also when upper and lower case do not count, because Windows and macOS see them as the same file.
 
 To build real apps from the window of Project Doctor, each with its own JDK, run `DoctorWindowTests <work folder> --real <project> <JDK> [<project> <JDK>]`. It needs Flutter and the Android SDK, and Gradle may download files.
 
@@ -73,7 +73,7 @@ Keep a pull request to one change, say what is different for the user, and add a
 
 ## Publish a version
 
-1. Update `Version` in the `setup.txt` files, `CHANGELOG.md` and `RELEASE.md`.
+1. Update `Version` in `installer/setup.txt`, `CHANGELOG.md` and `RELEASE.md`.
 2. Push a tag such as `v1.1.0`.
 
-GitHub Actions builds, tests and publishes the installers and the packages of the three systems.
+GitHub Actions builds, tests and publishes the installers of the three systems.

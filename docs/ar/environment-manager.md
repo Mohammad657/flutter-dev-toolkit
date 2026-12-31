@@ -2,7 +2,7 @@
 
 # Flutter Environment Manager
 
-إصدارات Flutter، والهواتف والمحاكيات، ومساحة القرص، والانتقال إلى جهاز آخر. هو نسخة أولية: برنامج الطرفية `flutterenv`، وأربع صفحات في النافذة الجديدة لـ [Android SDK Manager](android-sdk-manager.md). كلاهما في [الحزمة الجديدة](https://github.com/Mohammad657/flutter-dev-toolkit/releases/latest)، وليس في المثبّتات.
+إصدارات Flutter، والهواتف والمحاكيات، ومساحة القرص، والانتقال إلى جهاز آخر. تجدها في برنامج الطرفية `flutterenv`، وأربع صفحات في نافذة [Flutter Environment Manager](android-sdk-manager.md).
 
 ## إصدارات Flutter
 

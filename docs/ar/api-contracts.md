@@ -2,7 +2,7 @@
 
 # عقود الـ API
 
-يقرأ `apicontract` وصف الـ API، وينشئ منه سيرفرًا محليًا، ويبيّن ما يختلف في السيرفر الحقيقي. هو برنامج طرفية في [الحزمة الجديدة](https://github.com/Mohammad657/flutter-dev-toolkit/releases/latest).
+يقرأ `apicontract` وصف الـ API، وينشئ منه سيرفرًا محليًا، ويبيّن ما يختلف في السيرفر الحقيقي. هو برنامج طرفية ضمن الأدوات.
 
 يقرأ OpenAPI 3.0 و3.1، وSwagger 2 ‏(JSON أو YAML)، ومجموعات Postman 2، وملفات مشاريع [Auth Test Servers](auth-test-servers.md).
 

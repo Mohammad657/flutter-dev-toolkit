@@ -84,6 +84,14 @@ namespace ProjectDoctor
         /// <summary>Official Flutter releases, newest first. Empty without a connection.</summary>
         public List<FlutterRelease> Releases = new();
 
+        /// <summary>The same computer, but the project uses this Flutter. With null only a copy.</summary>
+        public Machine With(FlutterSdk f)
+        {
+            var m = (Machine)MemberwiseClone(); m.Flutters = Flutters.ToList(); m.Jdks = Jdks.ToList();
+            if (f != null) { m.ProfileFlutter = f; if (!m.Flutters.Contains(f)) m.Flutters.Add(f); }
+            return m;
+        }
+
         public static Machine Detect(ProjectInfo project, IEnumerable<string> extraJdks = null)
         {
             var m = new Machine();

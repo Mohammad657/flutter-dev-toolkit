@@ -100,7 +100,7 @@ sub blocks {
 }
 
 # ---- Pages ----
-my ($auth) = slurp("$repo/flutter_auth_gen/setup.txt") =~ /^Version=(.+)$/m; my ($sdk) = slurp("$repo/android_sdk_manager/setup.txt") =~ /^Version=(.+)$/m;
+my ($version) = slurp("$repo/installer/setup.txt") =~ /^Version=(.+)$/m;
 my $layout = slurp("$site/layout.html");
 # [[English||Arabic]] in a template gives the text of the language.
 sub fill {
@@ -114,7 +114,7 @@ sub fill {
 my @map;
 sub page {
     my ($path, $title, $about, $body, $kind) = @_; my $ar = $lang eq 'ar'; (my $plain = $path) =~ s{^ar/}{};
-    my %v = (root => $root, home => $root . ($ar ? 'ar/' : ''), git => $git, auth => $auth, sdk => $sdk, title => $title, about => esc($about), kind => $kind, lang => $lang, dir => $ar ? 'rtl' : 'ltr',
+    my %v = (root => $root, home => $root . ($ar ? 'ar/' : ''), git => $git, version => $version, title => $title, about => esc($about), kind => $kind, lang => $lang, dir => $ar ? 'rtl' : 'ltr',
         url => $url, self => $url . ($path =~ s/index\.html$//r), en => $url . ($plain =~ s/index\.html$//r), arabic => "${url}ar/" . ($plain =~ s/index\.html$//r), other => $root . ($ar ? '' : 'ar/') . $plain);
     $v{body} = fill($body, %v);
     spew("$out/$path", fill($layout, %v)); push @map, $v{self};

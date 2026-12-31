@@ -7,12 +7,8 @@ Tells you whether an existing Flutter project fits the tools on your computer, b
   <img src="images/project-doctor-light.png" alt="A project whose Gradle and JDK do not fit">
 </picture>
 
-> [!NOTE]
-> Project Doctor is a preview. It is in the [new package](https://github.com/Mohammad657/flutter-dev-toolkit/releases/latest), not in the installers. To build it from the source, use the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). The first build downloads the packages of Avalonia from nuget.org.
-
 ```powershell
-dotnet run --project ui/doctor                                   # the window
-dotnet run --project cli/projectdoctor -- C:\path\to\my_app      # the terminal program
+projectdoctor C:\path\to\my_app
 ```
 
 ## The window
@@ -61,6 +57,15 @@ Each problem comes with the reason, a fix, the official source, and versions on 
 
 Exit codes: `0` nothing is incompatible or missing, `1` the check failed, `2` wrong usage, `3` something is incompatible or missing.
 
+## Fix the environment or the project
+
+**Fix compatibility** asks where the change belongs:
+
+- **In the environment:** other tools for this project only. The tool looks for a Flutter version that accepts the Gradle, Android Gradle Plugin and Kotlin of the project, first on this computer and then in the official releases, and for a JDK that fits. The files of the project and all other projects stay as they are. From the terminal: `projectdoctor fix <folder> --environment`.
+- **In the project:** new versions in its files, as described below.
+
+A new Flutter is downloaded beside the current one, into the folder that FVM uses, and that takes several minutes. To find it, only version numbers are asked from GitHub. A problem between two files of the project, such as a Gradle that is too old for its Android Gradle Plugin, can be solved in the project only.
+
 ## Fix the project files
 
 `projectdoctor fix <folder>` suggests versions of Gradle, Android Gradle Plugin and Kotlin that work together, and corrects `compileSdk` and `minSdk` when they cause a problem. It shows every changed line and asks before it writes. A copy of the files is kept outside the project.
@@ -78,7 +83,7 @@ projectdoctor profile C:\apps\old_app --flutter C:\flutter_3_22 --jdk C:\jdk-17
 projectdoctor run C:\apps\old_app -- flutter build apk
 ```
 
-Only programs that you start with `projectdoctor run` use the profile. `JAVA_HOME`, the `PATH` and `flutter config` stay as they are, so two projects can run at the same time with different versions. Flutter itself still writes its paths into `android/local.properties` of the project, as it always does.
+Only programs that you start with `projectdoctor run`, or in the terminal that the **Project tools** page opens on Windows, use the profile. Android Studio and other editors do not know it when you start a build in them. `JAVA_HOME`, the `PATH` and `flutter config` stay as they are, so two projects can run at the same time with different versions. Flutter itself still writes its paths into `android/local.properties` of the project, as it always does.
 
 `--clear` removes the profile.
 

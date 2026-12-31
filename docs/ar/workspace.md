@@ -2,7 +2,7 @@
 
 # مساحة العمل
 
-الطريق كله من عقد الـ API إلى تطبيق مُختبَر يعمل مع الـ Backend الحقيقي. يربط ملف واحد اسمه `workspace.json` كل الأجزاء، وتعمل كل أداة بدونه أيضًا. هي نسخة أولية: برنامج الطرفية `workspace`، ونافذة فيها الخطوات السبع. كلاهما في [الحزمة الجديدة](https://github.com/Mohammad657/flutter-dev-toolkit/releases/latest)، وليس في المثبّتات.
+الطريق كله من عقد الـ API إلى تطبيق مُختبَر يعمل مع الـ Backend الحقيقي. يربط ملف واحد اسمه `workspace.json` كل الأجزاء، وتعمل كل أداة بدونه أيضًا. هي النافذة الرئيسية للأدوات، وبرنامج الطرفية `workspace`. اسم البرنامج على Linux وmacOS هو `flutter-workspace`. تجده على ويندوز في `%LOCALAPPDATA%\Programs\FlutterDevToolkit`.
 
 ```powershell
 workspace new shop

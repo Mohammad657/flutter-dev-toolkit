@@ -76,7 +76,7 @@ sequenceDiagram
 | API Key | `AuthType`: `api_key`، و`ApiKeyHeader` | [`api_key.json`](../../examples/sign-in/api_key.json) |
 | Basic Auth | `AuthType`: `basic` | [`basic.json`](../../examples/sign-in/basic.json) |
 
-جُرّبت كل طريقة كتطبيق حقيقي يدخل إلى [Auth Test Servers](auth-test-servers.md). لا تعمل الـ Cookies مع الويب، لأن المتصفح لا يعطيها للتطبيق. في النافذة الجديدة تجد الطريقة في صفحة التوكن.
+جُرّبت كل طريقة كتطبيق حقيقي يدخل إلى [Auth Test Servers](auth-test-servers.md). لا تعمل الـ Cookies مع الويب، لأن المتصفح لا يعطيها للتطبيق. في النافذة تجد الطريقة في صفحة التوكن.
 
 **مع المتصفح** يكتب المستخدم كلمة المرور في صفحة السيرفر، ولا يراها التطبيق. يكون `SignInPath` عندها عنوان التوكن. سجّل عنوان العودة في السيرفر: يُصنع من اسم التطبيق، مثل `com.example.my-app://signin`، أو تكتبه في `RedirectUri`. يعمل مع Android وiOS فقط، ولم يُجرَّب iOS. لا يقرأ التطبيق الـ ID token، فاعرض بيانات المستخدم بطلب خاص بك، مثل `userinfo`. بعد الخروج قد يبقى المتصفح يعرف المستخدم.
 
@@ -102,7 +102,7 @@ sequenceDiagram
 
 **الـ Flavors.** على Android ينشئ `flutter run --flavor dev` تطبيقًا يُثبَّت بجانب التطبيق الحقيقي. على الأنظمة الأخرى استخدم `flutter run --dart-define=FLAVOR=dev`. لا تُنشأ iOS schemes. بدون تحديد، تستخدم نسخة release بيئة `prod` ويستخدم غيرها البيئة الأولى.
 
-**الإعدادات المحفوظة.** تحفظ النافذة الجديدة كل الصفحات باسم واحد للمشروع التالي. الملفات في مجلد إعداداتك وفيها أمثلتك، فاستخدم قيمًا وهمية.
+**الإعدادات المحفوظة.** تحفظ النافذة كل الصفحات باسم واحد للمشروع التالي. الملفات في مجلد إعداداتك وفيها أمثلتك، فاستخدم قيمًا وهمية.
 
 **قوالبك الخاصة.** يكتب `authgen templates my-templates` القوالب في مجلد. عدّل بعضها واحذف الباقي، ثم أضف `--templates my-templates` إلى أي أمر، أو اختر المجلد في النافذة.
 
@@ -155,7 +155,7 @@ authgen feature features.json
 authgen feature-undo my_shop
 ```
 
-تعمل العقود في النافذة الجديدة وفي `apicontract`. كلاهما في [الحزمة الجديدة](https://github.com/Mohammad657/flutter-dev-toolkit/releases/latest)، وليس في المثبّتات. لا يعمل التنزيل في المتصفح.
+تعمل العقود في النافذة وفي `apicontract`. لا يعمل التنزيل في المتصفح.
 
 ## سطر الأوامر
 

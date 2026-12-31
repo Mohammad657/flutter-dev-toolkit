@@ -9,6 +9,7 @@ using System.Text;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using FlutterEnvironment;
 using ProjectDoctor;
 using SdkManager;
 using Toolkit;
@@ -71,6 +72,9 @@ namespace ProjectDoctorApp
         public Func<Repository> Repository = () => new Repository(System.IO.Path.Combine(Settings.Folder, "cache"));
         public Func<string, Task> Copy = _ => Task.CompletedTask;
         public Func<string, Task<string>> PickFolder = _ => Task.FromResult<string>(null);
+        public EnvironmentFix Environments = new(); public VersionManager Versions; public Func<int, CancellationToken, Task<JdkInfo>> GetJdk;
+        /// <summary>Opens a terminal in the project with these variables.</summary>
+        public Action<string, Dictionary<string, string>> StartTerminal = Terminal;
         /// <summary>Runs on the thread of the window.</summary>
         public Action<Action> OnWindow = a => a();
 
@@ -79,7 +83,7 @@ namespace ProjectDoctorApp
 
         public MainModel(string folder = null)
         {
-            this.folder = folder ?? Profiles.DefaultFolder; profiles = new Profiles(this.folder); fixer = new ProjectFixer(System.IO.Path.Combine(this.folder, "backups"));
+            this.folder = folder ?? Profiles.DefaultFolder; profiles = new Profiles(this.folder); fixer = new ProjectFixer(System.IO.Path.Combine(this.folder, "backups")); Versions = new VersionManager(profiles: profiles); GetJdk = DownloadJdk;
             try { if (File.Exists(FilePath)) saved = JsonSerializer.Deserialize<Saved>(File.ReadAllText(FilePath)) ?? new(); }
             catch (Exception e) when (e is IOException || e is JsonException || e is UnauthorizedAccessException) { }
             Recent = new(saved.Recent.Where(Directory.Exists));
@@ -121,7 +125,7 @@ namespace ProjectDoctorApp
         };
         public string Counts => report == null ? "" : string.Join("   •   ", report.Items.GroupBy(i => i.Status).OrderByDescending(g => g.Key).Select(g => Name(g.Key) + ": " + g.Count()));
         public bool SummaryOk => report?.Worst == Status.Compatible; public bool SummaryWarn => report?.Worst is Status.Warning or Status.Missing; public bool SummaryBad => report?.Worst == Status.Incompatible;
-        public bool CanFix => Idle && report != null && report.Items.Any(i => i.Status is Status.Warning or Status.Incompatible);
+        public bool CanFix => Idle && report != null && report.Items.Any(i => i.Status is Status.Warning or Status.Incompatible || i.Status == Status.Missing && i.Id is "flutter" or "jdk");
         public bool CanUndo => Idle && HasProject && fixer.Backups(project).Count > 0;
 
         // ---- One operation at a time ----
@@ -193,10 +197,48 @@ namespace ProjectDoctorApp
 
         // ---- Fix and undo ----
 
+        /// <summary>The person chooses whether the tools or the files of the project change.</summary>
         public async Task Fix()
         {
             if (report == null || busy) return;
-            var plan = await Task.Run(() => ProjectFixer.Plan(report));
+            EnvironmentPlan tools = null; FixPlan files = null; var r = report;
+            await Work(Lang.T("أبحث عن أدوات تناسب المشروع…"), async ct => { files = await Task.Run(() => ProjectFixer.Plan(r), ct); tools = new EnvironmentPlan(); tools = await Task.Run(() => Environments.Plan(r, ct), ct); });
+            if (files == null || stop.IsCancellationRequested) return;
+            if (tools.Empty) { await FixFiles(files); return; }
+            var names = r.Items.GroupBy(i => i.Id).ToDictionary(g => g.Key, g => g.First().Title);
+            var text = Lang.T("في البيئة: أدوات أخرى لهذا المشروع وحده. لا تتغير ملفاته ولا المشاريع الأخرى.") + "\n" + List(tools.Steps()) + (tools.Rest().Length > 0 ? "\n" + tools.Rest() : "");
+            if (files.Files.Count > 0) text += "\n\n" + Lang.T("في المشروع: إصدارات جديدة في ملفاته، مع نسخة احتياطية.") + "\n" + List(files.Edits.Select(e => names.GetValueOrDefault(e.Item, e.Item) + "  \u200E" + e.From + " → " + e.To + "\u200E"));
+            var d = new Dialog { Title = files.Files.Count > 0 ? Lang.T("أين تريد الإصلاح؟") : Lang.T("استخدام أدوات أخرى لهذا المشروع؟"), Text = text, Accept = Lang.T("في البيئة"), Other = files.Files.Count > 0 ? Lang.T("في المشروع") : null, Cancel = Lang.T("إلغاء") };
+            if (!await Ask(d)) return;
+            if (d.TookOther) { await FixFiles(files); return; }
+            var done = false;
+            await Work(Lang.T("تُجهَّز أدوات المشروع…"), async ct =>
+            {
+                await Task.Run(() => Environments.Apply(project, tools, Versions, profiles, GetJdk, l => { if (l.Trim().Length > 0) OnWindow(() => BusyText = l.Trim()); }, ct), ct);
+                await Check(await Task.Run(() => ProjectInfo.Load(project)), ct); done = true;
+            });
+            if (done && await Ask(new Dialog { Title = Lang.T("أدوات هذا المشروع جاهزة"), Text = List(tools.Steps()) + "\n\n" + Lang.T("تعمل بها تجربة البناء هنا، والطرفية التي تفتحها من صفحة أدوات المشروع. لا يعرف Android Studio والمحررات الأخرى هذا الاختيار عندما تبدأ البناء من داخلها."), Accept = HasTerminal ? Lang.T("فتح طرفية المشروع") : null, Cancel = Lang.T("إغلاق") })) OpenTerminal();
+        }
+
+        static string List(IEnumerable<string> lines) { return string.Join("\n", lines.Select(l => "• " + l)); }
+
+        async Task<JdkInfo> DownloadJdk(int major, CancellationToken ct)
+        {
+            var s = Settings.Load(); var m = new JdkManager(s.JdkRoot.Length > 0 ? s.JdkRoot : System.IO.Path.Combine(Settings.Folder, "jdk"));
+            var x = (await m.Releases(ct)).FirstOrDefault(x => x.Major == major) ?? throw new UserException(Lang.T("لم يُرجع موقع Adoptium أي إصدار لهذا النظام."));
+            return await m.Install(x, Progress(x.Title), ct);
+        }
+
+        public bool HasTerminal => Os.Windows;
+        public void OpenTerminal() { try { StartTerminal(project, profiles.Variables(profile)); } catch (Exception e) when (e is UserException || e is IOException || e is Win32Exception || e is UnauthorizedAccessException) { Message = e.Message; } }
+        static void Terminal(string folder, Dictionary<string, string> variables)
+        {
+            var info = new System.Diagnostics.ProcessStartInfo("powershell.exe", "-NoLogo -NoExit") { WorkingDirectory = folder, UseShellExecute = false };
+            foreach (var v in variables) info.Environment[v.Key] = v.Value; System.Diagnostics.Process.Start(info)?.Dispose();
+        }
+
+        async Task FixFiles(FixPlan plan)
+        {
             var lines = plan.Files.SelectMany(f => f.Diff().Select(l => new DiffLine { Text = l }).Prepend(new DiffLine { Text = f.Name })).ToList();
             var notes = string.Join("\n", plan.Notes.Distinct().Select(n => "• " + n));
             var yes = await Ask(new Dialog

@@ -35,6 +35,8 @@ namespace Toolkit
     {
         public string Title { get; set; } = ""; public string Text { get; set; } = ""; public string Long { get; set; } = "";
         public List<DiffLine> Lines { get; set; } = new(); public string Accept { get; set; } public string Cancel { get; set; }
+        /// <summary>A second way to say yes. TookOther tells whether it was chosen.</summary>
+        public string Other { get; set; } public bool HasOther => Other != null; public bool TookOther { get; internal set; }
         public bool HasText => Text.Length > 0; public bool HasLong => Long.Length > 0; public bool HasLines => Lines.Count > 0; public bool HasAccept => Accept != null;
         internal readonly TaskCompletionSource<bool> Result = new(TaskCreationOptions.RunContinuationsAsynchronously);
     }
@@ -46,6 +48,7 @@ namespace Toolkit
         public Dialog Dialog { get => dialog; private set { if (Set(ref dialog, value)) Raise(nameof(HasDialog)); } }
         public bool HasDialog => dialog != null;
         protected Task<bool> Ask(Dialog d) { Dialog = d; return d.Result.Task; }
+        public void AnswerOther() { if (Dialog != null) Dialog.TookOther = true; Answer(true); }
         public void Answer(bool yes) { var d = Dialog; Dialog = null; d?.Result.TrySetResult(yes); }
     }
 

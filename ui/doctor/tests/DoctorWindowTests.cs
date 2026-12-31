@@ -136,13 +136,14 @@ static class DoctorWindowTests
 
         var before = File.ReadAllText(Os.Join(project, "android/gradle/wrapper/gradle-wrapper.properties"));
         Get<ScrollViewer>(w, "CheckScroll").Offset = default; await Settle(w);
-        await Click(w, "FixButton"); await Until(() => model.HasDialog, "fix question"); await Settle(w);
+        await Click(w, "FixButton"); await Until(() => model.HasDialog, "where to fix"); await Settle(w); Check("the environment or the project", model.Dialog.HasOther && model.Dialog.Text.Contains("JDK 21.0.5") && model.Dialog.Text.Contains("9.4.0 → 9.5.0") && File.ReadAllText(Os.Join(project, "android/gradle/wrapper/gradle-wrapper.properties")) == before, model.Dialog.Text); Page(w, "3a-where", language, dark);
+        await Click(w, "DialogOther"); await Until(() => model.HasDialog, "fix question"); await Settle(w);
         Check("the difference is shown first", model.Dialog.Lines.Any(l => l.Added && l.Text.Contains("9.5.0")) && model.Dialog.Lines.Any(l => l.Removed && l.Text.Contains("9.4.0")) && File.ReadAllText(Os.Join(project, "android/gradle/wrapper/gradle-wrapper.properties")) == before);
         Check("the window behind a question cannot be used", !Get<Button>(w, "RecheckButton").IsEffectivelyEnabled);
         Page(w, "3-fix", language, dark);
         w.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null); await Settle(w);
         Check("Escape says no and nothing changes", !model.HasDialog && File.ReadAllText(Os.Join(project, "android/gradle/wrapper/gradle-wrapper.properties")) == before);
-        await Click(w, "FixButton"); await Until(() => model.HasDialog, "fix question"); await Settle(w); await Click(w, "DialogAccept"); await Until(() => model.Idle && !model.HasDialog, "fix"); await Settle(w);
+        await Click(w, "FixButton"); await Until(() => model.HasDialog, "where to fix"); await Settle(w); await Click(w, "DialogOther"); await Until(() => model.HasDialog, "fix question"); await Settle(w); await Click(w, "DialogAccept"); await Until(() => model.Idle && !model.HasDialog, "fix"); await Settle(w);
         Check("after yes the file is changed and checked again", File.ReadAllText(Os.Join(project, "android/gradle/wrapper/gradle-wrapper.properties")).Contains("9.5.0") && model.Items.First(i => i.Item.Id == "gradle").Ok && model.CanUndo);
 
         // Another JDK for this project only
@@ -154,6 +155,12 @@ static class DoctorWindowTests
         Page(w, "4-tools", language, dark);
         await Click(w, "SaveTools"); await Until(() => model.Idle, "save"); await Settle(w);
         Check("the check uses the chosen JDK", model.OnCheck && model.HasProfile && model.Items.First(i => i.Item.Id == "jdk").Ok && Environment.GetEnvironmentVariable("JAVA_HOME") == java);
+
+        // The same with one answer: other tools, and the files stay
+        await Click(w, "NavTools"); await Click(w, "ClearTools"); await Until(() => model.Idle, "clear"); await Settle(w); var sums = Directory.GetFiles(project, "*", SearchOption.AllDirectories).ToDictionary(f => f, File.ReadAllText); string opened = null; System.Collections.Generic.Dictionary<string, string> with = null; model.StartTerminal = (f, v) => { opened = f; with = v; };
+        await Click(w, "FixButton"); await Until(() => model.HasDialog, "tools"); await Settle(w); Check("only the environment is left to change", !model.Dialog.HasOther && model.Items.First(i => i.Item.Id == "jdk").Bad); await Click(w, "DialogAccept"); await Until(() => model.HasDialog, "ready"); await Settle(w); Page(w, "4b-ready", language, dark);
+        Check("the tools changed and the files did not", model.HasProfile && model.Items.First(i => i.Item.Id == "jdk").Ok && sums.All(x => File.ReadAllText(x.Key) == x.Value) && Environment.GetEnvironmentVariable("JAVA_HOME") == java); model.Answer(true); await Settle(w);
+        Check("the terminal gets the tools", !model.HasTerminal || opened == project && with["JAVA_HOME"].Contains("jdk-21.0.5"));
 
         // Real build
         model.Page = 2; await Settle(w); await Click(w, "BuildButton"); await Until(() => model.HasDialog, "build question"); await Settle(w);
