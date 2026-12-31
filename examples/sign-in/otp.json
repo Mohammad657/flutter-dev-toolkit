@@ -1,0 +1,14 @@
+{
+  "ProjectName": "app_otp",
+  "OutputDir": ".",
+  "Platforms": "android,ios",
+  "Language": "en",
+  "BaseUrl": "http://10.0.2.2:8005/",
+  "SendCodePath": "auth/send-code",
+  "SendCodeRequest": "{\"phone\":\"+9647700000000\"}",
+  "SignInPath": "auth/verify-code",
+  "SignInRequest": "{\"phone\":\"+9647700000000\",\"code\":\"123456\"}",
+  "SignInResponse": "{\"access_token\":\"a\",\"refresh_token\":\"r\",\"user\":{\"id\":1,\"phone\":\"+9647700000000\"}}",
+  "RefreshPath": "auth/refresh",
+  "LogoutPath": "auth/logout"
+}

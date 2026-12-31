@@ -43,6 +43,13 @@ namespace FlutterAuthGen
         public string RefreshRequest = "";
         public string RefreshResponse = "";
         public string LogoutPath = "";
+        /// <summary>How requests show who sends them: bearer, api_key, cookie or basic.</summary>
+        public string AuthType = "bearer";
+        public string ApiKeyHeader = "X-API-Key";
+        /// <summary>For codes by SMS or email: the request that sends the code. Its fields are some of the fields of sign-in.</summary>
+        public string SendCodePath = "";
+        public string SendCodeRequest = "";
+        public bool RefreshForm = false;
         /// <summary>Optional dotted paths that replace the detected ones.</summary>
         public string AccessTokenPath = "";
         public string RefreshTokenPath = "";
@@ -76,13 +83,18 @@ namespace FlutterAuthGen
         public bool UseRefresh;
         public bool SignInIsJwt;
         public List<Field> SignInFields, SignUpFields;
-        public object SignInBody, SignUpBody, RefreshBody;
+        public object SignInBody, SignUpBody, RefreshBody, CodeBody;
+        /// <summary>The fields of sign-in that ask for a code.</summary>
+        public List<Field> CodeFields;
+        public string AuthType, Header; public bool Given { get { return AuthType == "cookie" || AuthType == "basic"; } }
 
         public string Summary()
         {
             var s = new StringBuilder();
-            s.AppendLine(Lang.T("التوكن: ") + string.Join(".", SignIn.Access) + (SignInIsJwt ? Lang.T("، بصيغة JWT") : Lang.T("، ليس JWT في المثال")));
-            s.AppendLine(Lang.T("توكن التحديث: ") + (SignIn.Refresh == null ? Lang.T("غير موجود") : string.Join(".", SignIn.Refresh)));
+            if (AuthType != "bearer") s.AppendLine(Lang.T("طريقة الدخول: ") + (AuthType == "cookie" ? "Session Cookie" : AuthType == "basic" ? "Basic Auth" : "API Key") + "  \u200E" + Header + "\u200E");
+            if (CodeFields != null) s.AppendLine(Lang.T("يُرسل رمز أولًا إلى: ") + string.Join(Lang.T("، "), CodeFields.Select(f => f.Name)));
+            if (!Given) s.AppendLine(Lang.T("التوكن: ") + string.Join(".", SignIn.Access) + (SignInIsJwt ? Lang.T("، بصيغة JWT") : Lang.T("، ليس JWT في المثال")));
+            if (AuthType == "bearer") s.AppendLine(Lang.T("توكن التحديث: ") + (SignIn.Refresh == null ? Lang.T("غير موجود") : string.Join(".", SignIn.Refresh)));
             s.AppendLine(Lang.T("بيانات المستخدم: ") + (SignIn.User == null ? Lang.T("غير موجودة") : SignIn.User.Count == 0 ? Lang.T("في جذر الرد") : string.Join(".", SignIn.User)));
             s.AppendLine(Lang.T("حقول تسجيل الدخول: ") + string.Join(Lang.T("، "), SignInFields.Select(f => f.Name)));
             if (SignUpFields != null)
@@ -99,7 +111,7 @@ namespace FlutterAuthGen
 
     public static class Analyzer
     {
-        static readonly string[] AccessKeys = { "accesstoken", "token", "jwt", "jwttoken", "authtoken", "bearertoken", "apitoken", "access", "idtoken" };
+        static readonly string[] AccessKeys = { "accesstoken", "token", "jwt", "jwttoken", "authtoken", "bearertoken", "apitoken", "apikey", "access", "idtoken" };
         static readonly string[] RefreshKeys = { "refreshtoken", "refresh" };
         static readonly string[] UserKeys = { "user", "userdata", "userinfo", "profile", "account", "customer", "member" };
         static readonly string[] IdentityKeys = { "id", "userid", "email", "name", "username", "fullname", "firstname", "phone", "mobile" };
@@ -217,7 +229,12 @@ namespace FlutterAuthGen
         public static Analysis Run(GenConfig c)
         {
             if (string.IsNullOrWhiteSpace(c.SignInPath)) throw new InputException(Lang.T("تسجيل الدخول: أدخل مسار الـ API."));
-            var a = new Analysis();
+            var a = new Analysis { AuthType = string.IsNullOrWhiteSpace(c.AuthType) ? "bearer" : c.AuthType.Trim() };
+            if (!new[] { "bearer", "api_key", "cookie", "basic" }.Contains(a.AuthType)) throw new InputException(Lang.T("طريقة الدخول يجب أن تكون bearer أو api_key أو cookie أو basic."));
+            a.Header = a.AuthType == "cookie" ? "Cookie" : a.AuthType == "api_key" ? (c.ApiKeyHeader ?? "").Trim() : "Authorization";
+            if (!Regex.IsMatch(a.Header, @"\A[A-Za-z][\w-]*\z")) throw new InputException(Lang.T("اسم الـ Header غير صحيح. مثال: X-API-Key"));
+            if (a.AuthType != "bearer" && (c.TokenMode == "refresh" || !string.IsNullOrWhiteSpace(c.RefreshPath))) throw new InputException(Lang.T("تحديث التوكن يعمل مع Bearer فقط."));
+            if (a.AuthType == "cookie" && (c.Platforms ?? "").Split(',').Contains("web")) throw new InputException(Lang.T("المتصفح يحفظ الـ Cookie بنفسه ولا يعطيها للتطبيق، فلا يعمل هذا النوع مع الويب. أزل منصة web."));
             var response = ParseObject(c.SignInResponse, Lang.T("رد تسجيل الدخول"));
             a.SignIn = ReadResponse(response);
             if (!string.IsNullOrWhiteSpace(c.AccessTokenPath)) a.SignIn.Access = Override(c.AccessTokenPath, response, Lang.T("مسار التوكن"), false);
@@ -227,12 +244,22 @@ namespace FlutterAuthGen
                 a.SignIn.User = Override(c.UserPath, response, Lang.T("مسار المستخدم"), true);
                 a.SignIn.UserObject = (Dictionary<string, object>)Get(response, a.SignIn.User);
             }
-            if (a.SignIn.Access == null)
+            if (a.Given) a.SignIn.Access = a.SignIn.Refresh = null;
+            else if (a.SignIn.Access == null)
                 throw new InputException(Lang.T("لم أجد التوكن في رد تسجيل الدخول. اكتب مساره في صفحة التوكن، مثل data.my_token."));
-            a.SignInIsJwt = IsJwt(Get(response, a.SignIn.Access));
+            a.SignInIsJwt = !a.Given && IsJwt(Get(response, a.SignIn.Access));
 
             a.SignInFields = new List<Field>();
             a.SignInBody = Fields.Read(ParseObject(c.SignInRequest, Lang.T("طلب تسجيل الدخول")), a.SignInFields, c.Language);
+
+            if (a.AuthType == "basic" && (a.SignInFields.All(f => !f.Password) || a.SignInFields.All(f => f.Password || f.Kind != "string"))) throw new InputException(Lang.T("Basic Auth يحتاج في طلب الدخول حقلًا للمستخدم وحقلًا لكلمة المرور."));
+            if (!string.IsNullOrWhiteSpace(c.SendCodePath))
+            {
+                var fields = new List<Field>(); a.CodeBody = Fields.Read(ParseObject(c.SendCodeRequest, Lang.T("طلب إرسال الرمز")), fields, c.Language);
+                a.CodeFields = fields.Select(f => a.SignInFields.FirstOrDefault(x => x.Name == f.Name)).ToList();
+                if (fields.Count == 0 || a.CodeFields.Contains(null)) throw new InputException(Lang.T("حقول طلب إرسال الرمز يجب أن تكون من حقول تسجيل الدخول، مثل phone."));
+                if (a.CodeFields.Count == a.SignInFields.Count) throw new InputException(Lang.T("طلب تسجيل الدخول يحتاج حقلًا للرمز، مثل code."));
+            }
 
             if (c.SignUpEnabled)
             {
@@ -240,7 +267,8 @@ namespace FlutterAuthGen
                 var up = ParseObject(c.SignUpResponse, Lang.T("رد إنشاء الحساب"));
                 a.SignUp = ReadResponse(up);
                 // The same paths as in sign-in win when they exist here too.
-                if (Get(up, a.SignIn.Access) is string) a.SignUp.Access = a.SignIn.Access;
+                if (a.Given) a.SignUp.Access = a.SignUp.Refresh = null;
+                else if (Get(up, a.SignIn.Access) is string) a.SignUp.Access = a.SignIn.Access;
                 if (a.SignIn.Refresh != null && Get(up, a.SignIn.Refresh) is string) a.SignUp.Refresh = a.SignIn.Refresh;
                 a.SignUpFields = new List<Field>();
                 a.SignUpBody = Fields.Read(ParseObject(c.SignUpRequest, Lang.T("طلب إنشاء الحساب")), a.SignUpFields, c.Language);
@@ -249,6 +277,7 @@ namespace FlutterAuthGen
             var hasPath = !string.IsNullOrWhiteSpace(c.RefreshPath);
             if (c.TokenMode == "refresh" && !hasPath) throw new InputException(Lang.T("تحديث التوكن: أدخل مسار الـ API الخاص بالتحديث."));
             a.UseRefresh = c.TokenMode == "refresh" || c.TokenMode == "auto" && hasPath;
+            if (a.AuthType == "api_key") a.SignIn.Refresh = null;
             if (c.TokenMode == "auto" && !hasPath && a.SignIn.Refresh != null)
                 throw new InputException(Lang.T("رد تسجيل الدخول فيه توكن تحديث. أدخل مسار API التحديث في صفحة التوكن، أو اختر \"توكن لا ينتهي\"."));
             if (a.UseRefresh)
@@ -453,7 +482,7 @@ namespace FlutterAuthGen
             return Dart.Literal(body, v => v is FieldRef ? (((FieldRef)v).Field.Omit ? "?" : "") + "params." + ((FieldRef)v).Field.Name : null);
         }
 
-        static void Page(string prefix, List<Field> fields, Dictionary<string, string> vars, HashSet<string> flags)
+        static void Page(string prefix, List<Field> fields, Dictionary<string, string> vars, HashSet<string> flags, List<Field> first = null)
         {
             var text = fields.Where(f => f.Kind != "bool").ToList();
             if (text.Count > 0) flags.Add(prefix + "Text");
@@ -465,8 +494,13 @@ namespace FlutterAuthGen
             vars[prefix + "Args"] = fields.Count == 0
                 ? "      const " + char.ToUpperInvariant(prefix[0]) + prefix.Substring(1) + "Params(),"
                 : "      " + char.ToUpperInvariant(prefix[0]) + prefix.Substring(1) + "Params(\n" + Lines(8, fields.Select(f => f.Name + ": " + Read(f) + ",")) + "\n      ),";
-            var password = fields.FirstOrDefault(f => f.Password && !f.Confirm);
-            var w = new List<string>();
+            vars[prefix + "Fields"] = FieldCode(prefix, fields.Where(f => first == null || first.Contains(f)), text, vars);
+            if (first != null) vars[prefix + "CodeFields"] = FieldCode(prefix, fields.Except(first), text, vars);
+        }
+
+        static string FieldCode(string prefix, IEnumerable<Field> fields, List<Field> text, Dictionary<string, string> vars)
+        {
+            var password = text.FirstOrDefault(f => f.Password && !f.Confirm); var w = new List<string>();
             foreach (var f in fields)
             {
                 if (f.Kind == "bool")
@@ -496,7 +530,7 @@ namespace FlutterAuthGen
                 }
                 w.Add("const SizedBox(height: 16),");
             }
-            vars[prefix + "Fields"] = Lines(14, w);
+            return Lines(14, w);
         }
 
         internal static string Read(Field f)
@@ -602,6 +636,7 @@ namespace FlutterAuthGen
                 Tuple.Create("wrongCredentials", ar ? "بيانات الدخول غير صحيحة" : "Wrong sign-in details"),
                 Tuple.Create("unknownError", ar ? "حدث خطأ. حاول مجددًا" : "Something went wrong. Try again")
             };
+            if (a.CodeFields != null) { s.Add(Tuple.Create("sendCode", ar ? "إرسال الرمز" : "Send code")); s.Add(Tuple.Create("sendCodeAgain", ar ? "إرسال الرمز مجددًا" : "Send the code again")); s.Add(Tuple.Create("codeSent", ar ? "أُرسل الرمز" : "The code was sent")); }
             if (a.SignUp != null)
             {
                 s.Add(Tuple.Create("signUp", ar ? "إنشاء حساب" : "Create account"));
@@ -629,10 +664,23 @@ namespace FlutterAuthGen
             if (c.SignInForm) flags.Add("signInForm");
             vars["signInParams"] = ParamsClass("SignInParams", a.SignInFields);
             vars["signInBody"] = Body(a.SignInBody);
-            vars["signInAccessPath"] = Dart.Path(a.SignIn.Access);
-            Page("signIn", a.SignInFields, vars, flags);
+            vars["authHeader"] = Dart.Str(a.Header); vars["authPrefix"] = Dart.Str(a.AuthType == "bearer" ? "Bearer " : a.AuthType == "basic" ? "Basic " : "");
+            if (a.Given) flags.Add("given"); else { flags.Add("reads"); vars["signInAccessPath"] = Dart.Path(a.SignIn.Access); }
+            if (a.AuthType == "cookie") flags.Add("cookie");
+            if (a.AuthType == "basic")
+            {
+                var password = a.SignInFields.First(f => f.Password); var user = a.SignInFields.FirstOrDefault(f => f.Email || f.Phone || f.UserName) ?? a.SignInFields.First(f => !f.Password && f.Kind == "string");
+                flags.Add("basic"); vars["basicUser"] = "params." + user.Name; vars["basicPassword"] = "params." + password.Name;
+            }
+            if (a.CodeFields != null)
+            {
+                flags.Add("sendCode"); flags.Add("ensures"); vars["sendCodePath"] = Endpoint(c.SendCodePath); vars["sendCodeBody"] = Dart.Literal(a.CodeBody, v => v is FieldRef ? ((FieldRef)v).Field.Name : null);
+                vars["sendCodeParams"] = string.Join(", ", a.CodeFields.Select(f => "required " + f.DartType + " " + f.Name)); vars["sendCodePass"] = string.Join(", ", a.CodeFields.Select(f => f.Name + ": " + f.Name)); vars["sendCodeArgs"] = string.Join(", ", a.CodeFields.Select(f => f.Name + ": " + Read(f)));
+            }
+            if (c.RefreshForm) flags.Add("refreshForm");
+            Page("signIn", a.SignInFields, vars, flags, a.CodeFields);
             if (a.SignIn.Refresh != null) { flags.Add("signInRefresh"); flags.Add("anyRefresh"); vars["signInRefreshPath"] = Dart.Path(a.SignIn.Refresh); }
-            vars["testSignInJson"] = Dart.Nested(new KeyValuePair<List<string>, string>(a.SignIn.Access, "access-1"), new KeyValuePair<List<string>, string>(a.SignIn.Refresh, "refresh-1"));
+            if (!a.Given) vars["testSignInJson"] = Dart.Nested(new KeyValuePair<List<string>, string>(a.SignIn.Access, "access-1"), new KeyValuePair<List<string>, string>(a.SignIn.Refresh, "refresh-1"));
             if (a.SignUp != null)
             {
                 flags.Add("signup");
@@ -641,7 +689,7 @@ namespace FlutterAuthGen
                 vars["signUpParams"] = ParamsClass("SignUpParams", a.SignUpFields);
                 vars["signUpBody"] = Body(a.SignUpBody);
                 Page("signUp", a.SignUpFields, vars, flags);
-                if (a.SignUp.Access == null) flags.Add("signupNoToken");
+                if (a.SignUp.Access == null) { flags.Add("signupNoToken"); flags.Add("ensures"); }
                 else
                 {
                     flags.Add("signupToken");
@@ -651,7 +699,7 @@ namespace FlutterAuthGen
             }
             if (!string.IsNullOrWhiteSpace(c.LogoutPath)) { flags.Add("logout"); vars["logoutPath"] = Endpoint(c.LogoutPath); }
             if (a.UseRefresh) { flags.Add("refresh"); vars["refreshPath"] = Endpoint(c.RefreshPath); Refresh(a, vars, flags); }
-            User(a, vars, flags);
+            User(a, vars, flags); if (flags.Contains("user")) flags.Add("reads");
 
             var files = new SortedDictionary<string, string>(StringComparer.Ordinal);
             var asm = Assembly.GetExecutingAssembly();
@@ -659,6 +707,7 @@ namespace FlutterAuthGen
             {
                 var path = res.Substring(0, res.Length - 5);
                 if (path.Contains("sign_up") && !flags.Contains("signup")) continue;
+                if (path.EndsWith("/send_code.dart") && !flags.Contains("sendCode")) continue;
                 if (path.EndsWith("token_refresher.dart") && !flags.Contains("refresh")) continue;
                 if ((path.EndsWith("/user.dart") || path.EndsWith("/user_model.dart")) && !flags.Contains("user")) continue;
                 using (var r = new StreamReader(asm.GetManifestResourceStream(res), Encoding.UTF8))

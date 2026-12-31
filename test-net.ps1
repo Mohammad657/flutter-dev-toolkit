@@ -45,6 +45,16 @@ function Test-Generator {
         if (Get-ChildItem "$work/new-$language" -Recurse -File | Where-Object { [IO.File]::ReadAllText($_.FullName) -match "`r|\{\{\w+\}\}|^//#" }) { $bad++; 'FAIL  unfinished text or a wrong line end' }
         if ($sums.old) { if (Compare-Object $sums.old $sums.new) { $bad++; 'FAIL  different from the Windows program' } else { 'ok    the same as the Windows program' } }
     }
+    # The other kinds of sign-in
+    foreach ($f in Get-ChildItem "$root/examples/sign-in" -Filter *.json) {
+        $kind = Get-Content $f.FullName -Raw -Encoding UTF8 | ConvertFrom-Json; $sums = @{}
+        foreach ($b in $builds.Keys) {
+            $out = "$work/$b-kinds"; New-Item -ItemType Directory $out -Force | Out-Null; $kind.OutputDir = $out; [IO.File]::WriteAllText("$out.json", ($kind | ConvertTo-Json -Depth 9))
+            & $builds[$b] preview "$out.json" | Out-Null; if ($LASTEXITCODE) { $bad++; "FAIL  $b $($f.BaseName), exit code $LASTEXITCODE" } else { $sums[$b] = @(Get-Sums "$out/$($kind.ProjectName)") }
+        }
+        if (Get-ChildItem "$work/new-kinds" -Recurse -File | Where-Object { [IO.File]::ReadAllText($_.FullName) -match "`r|\{\{\w+\}\}|^//#" }) { $bad++; "FAIL  unfinished text in $($f.BaseName)" }
+        if ($sums.old -and (Compare-Object $sums.old $sums.new)) { $bad++; "FAIL  $($f.BaseName) is different from the Windows program" } else { "ok    $($f.BaseName)" }
+    }
     # Several requests of a contract as one addition
     $app = "$work/new-en/$($config.ProjectName)"; [IO.File]::WriteAllText("$app/pubspec.yaml", "name: $($config.ProjectName)`ndependencies:`n  dio: ^5.0.0`n")
     & (Program apicontract) features "$root/examples/shop-api.yaml" --app $app --out "$work/features.json" | Out-Null

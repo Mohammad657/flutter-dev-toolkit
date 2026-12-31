@@ -17,6 +17,7 @@ With Flutter Auth Generator 1.6.0, Auth Test Servers 1.6.0 and Android SDK Manag
 - Authorization Code with PKCE and OpenID Connect on the `oauth2` server, with a sign-in page and a signed ID token
 - `authgen` adds several requests as one addition, connects their pages, and shows every changed line first with `feature-diff`
 - Lists that load more while scrolling, with search and filters. Pages to edit and delete an item. Upload and download of files with progress
+- Apps that sign in with a code, a session cookie, an API key, Basic Auth or OAuth2 with a password
 - `authgen feature-undo` takes an addition back, also after the tool was closed
 
 For contributors, not in the installers yet:

@@ -1,0 +1,41 @@
+import 'dart:io';
+import 'package:dio/dio.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_test/flutter_test.dart';
+import '{{material}}';
+import 'package:{{pkg}}/app/app.dart';
+import 'package:{{pkg}}/app/injection.dart';
+import 'package:{{pkg}}/core/session/session_manager.dart';
+import 'package:{{pkg}}/features/auth/domain/usecases/sign_out.dart';
+
+void main() {
+  testWidgets('sign in with {{kind}}', (t) async {
+    HttpOverrides.global = null;
+    FlutterSecureStorage.setMockInitialValues({});
+    Future<void> settle([int times = 8]) async { for (var i = 0; i < times; i++) { await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 60))); await t.pump(const Duration(milliseconds: 120)); } }
+    configureDependencies();
+    final session = getIt<SessionManager>();
+    await t.runAsync(session.restore); await t.pumpWidget(const App()); await settle();
+    final fields = find.byType(TextFormField);
+    if ('{{kind}}' == 'otp') {
+      expect(fields, findsOneWidget, reason: 'the code is asked for later');
+      await t.enterText(fields.at(0), '+9647700000000'); await t.tap(find.byType(FilledButton)); await settle();
+      expect(fields, findsNWidgets(2));
+      await t.enterText(fields.at(1), '000000'); await t.tap(find.byType(FilledButton)); await settle(); expect(session.status, SessionStatus.signedOut);
+      await t.enterText(fields.at(1), '123456');
+    } else {
+      await t.enterText(fields.at(0), 'user@example.com'); await t.enterText(fields.at(1), 'wrong-one'); await t.tap(find.byType(FilledButton)); await settle();
+      expect(session.status, SessionStatus.signedOut, reason: 'a wrong password'); expect(find.byType(SnackBar), findsOneWidget);
+      await t.enterText(fields.at(1), 'secret123');
+    }
+    await t.tap(find.byType(FilledButton)); await settle(12);
+    expect(session.status, SessionStatus.signedIn);
+    Future<int?> me() => t.runAsync(() async { try { return (await getIt<Dio>().get<dynamic>('me')).statusCode; } on DioException catch (e) { return e.response?.statusCode; } }).then((x) => x);
+    expect(await me(), 200);
+    final refreshes = '{{kind}}' == 'otp' || '{{kind}}' == 'oauth2'; final before = session.accessToken;
+    if (refreshes) { await t.runAsync(() => Future<void>.delayed(const Duration(seconds: 3))); expect(await me(), 200, reason: 'after the token ended'); expect(session.accessToken, isNot(before)); }
+    final last = session.accessToken; await t.runAsync(() => getIt<SignOut>()()); await settle();
+    expect(session.status, SessionStatus.signedOut);
+    if ('{{kind}}' != 'basic') { await t.runAsync(() => session.start(accessToken: last!)); expect(await me(), 401, reason: 'the server ended it'); await settle(); expect(session.status, SessionStatus.signedOut); }
+  });
+}

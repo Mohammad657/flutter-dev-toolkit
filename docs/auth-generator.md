@@ -62,6 +62,19 @@ sequenceDiagram
 - The user is signed out only when the server rejects the refresh, not when the network fails.
 - The token is never sent to another host.
 
+## Kinds of sign-in
+
+| Kind | Settings | Example |
+|---|---|---|
+| JWT, with or without refresh, and permanent tokens | `AuthType`: `bearer` | [`project.json`](../examples/project.json) |
+| OAuth2 with a password | `SignInForm` and `RefreshForm` | [`oauth2.json`](../examples/sign-in/oauth2.json) |
+| A code by SMS or email | `SendCodePath` and `SendCodeRequest` | [`otp.json`](../examples/sign-in/otp.json) |
+| Session cookie | `AuthType`: `cookie` | [`session.json`](../examples/sign-in/session.json) |
+| API key | `AuthType`: `api_key`, and `ApiKeyHeader` | [`api_key.json`](../examples/sign-in/api_key.json) |
+| Basic Auth | `AuthType`: `basic` | [`basic.json`](../examples/sign-in/basic.json) |
+
+Each one was tried as a real app that signs in to [Auth Test Servers](auth-test-servers.md). Cookies do not work on the web, because a browser does not give them to the app. The generator does not write Authorization Code with PKCE yet. In the new window, the kind is on the page for the token.
+
 ## Add a feature or an API call
 
 <picture>
@@ -140,6 +153,9 @@ See [`examples/project.json`](../examples/project.json). Examples of requests an
 | `TokenMode` | `auto` | `auto`, `refresh` or `permanent` |
 | `RefreshPath`, `RefreshRequest`, `RefreshResponse` | | Token refresh |
 | `LogoutPath` | | Optional sign-out request |
+| `AuthType`, `ApiKeyHeader` | `bearer`, `X-API-Key` | How requests show who sends them |
+| `SendCodePath`, `SendCodeRequest` | | The request that sends a code before signing in |
+| `RefreshForm` | `false` | Send the refresh form-urlencoded |
 | `AccessTokenPath`, `RefreshTokenPath`, `UserPath` | detected | Paths such as `data.token`, if detection is wrong |
 | `FlutterPath` | detected | Folder of Flutter |
 

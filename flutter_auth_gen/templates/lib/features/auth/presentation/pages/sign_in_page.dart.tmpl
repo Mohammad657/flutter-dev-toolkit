@@ -29,6 +29,9 @@ class SignInPage extends StatefulWidget {
 class _SignInPageState extends State<SignInPage> {
   final _formKey = GlobalKey<FormState>();
 {{signInState}}
+//#if sendCode
+  bool _codeSent = false;
+//#endif
 //#if signInText
 
   @override
@@ -38,7 +41,18 @@ class _SignInPageState extends State<SignInPage> {
   }
 //#endif
 
+//#if sendCode
+  void _sendCode() {
+    if (!_formKey.currentState!.validate()) return;
+    context.read<SignInCubit>().sendCode({{sendCodeArgs}});
+  }
+
+//#endif
   void _submit() {
+//#if sendCode
+    // The keyboard can send the form before there is a code.
+    if (!_codeSent) return _sendCode();
+//#endif
     if (!_formKey.currentState!.validate()) return;
     FocusScope.of(context).unfocus();
     context.read<SignInCubit>().submit(
@@ -51,6 +65,12 @@ class _SignInPageState extends State<SignInPage> {
     return BlocConsumer<SignInCubit, SubmitState>(
       listener: (context, state) {
         if (state is SubmitFailure) showFailure(context, state.failure);
+//#if sendCode
+        if (state is SubmitCodeSent) {
+          setState(() => _codeSent = true);
+          showMessage(context, AppStrings.codeSent);
+        }
+//#endif
       },
       builder: (context, state) {
         final loading = state is SubmitInProgress;
@@ -59,6 +79,11 @@ class _SignInPageState extends State<SignInPage> {
           formKey: _formKey,
           children: [
 {{signInFields}}
+//#if sendCode
+              if (_codeSent) ...[
+{{signInCodeFields}}
+              ],
+//#endif
               FilledButton(
                 onPressed: loading ? null : _submit,
                 child: loading
@@ -66,8 +91,18 @@ class _SignInPageState extends State<SignInPage> {
                         dimension: 20,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
+//#if sendCode
+                    : Text(_codeSent ? AppStrings.signIn : AppStrings.sendCode),
+              ),
+              if (_codeSent)
+                TextButton(
+                  onPressed: loading ? null : _sendCode,
+                  child: const Text(AppStrings.sendCodeAgain),
+                ),
+//#else
                     : const Text(AppStrings.signIn),
               ),
+//#endif
 //#if signup
               const SizedBox(height: 8),
               TextButton(

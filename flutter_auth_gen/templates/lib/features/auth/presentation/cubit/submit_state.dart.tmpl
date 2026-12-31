@@ -12,6 +12,13 @@ final class SubmitInProgress extends SubmitState {
   const SubmitInProgress();
 }
 
+//#if sendCode
+/// The code is on its way to the user.
+final class SubmitCodeSent extends SubmitState {
+  const SubmitCodeSent();
+}
+
+//#endif
 final class SubmitSuccess extends SubmitState {
   const SubmitSuccess();
 }

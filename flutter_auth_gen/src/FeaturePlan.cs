@@ -227,6 +227,7 @@ namespace FlutterAuthGen
                 for (var d = Path.GetDirectoryName(Full(f.Path)); d.Length > Project.Length; d = Path.GetDirectoryName(d)) { if (!Directory.Exists(d)) continue; if (Directory.EnumerateFileSystemEntries(d).Any()) break; Directory.Delete(d); }
             }
             Directory.Delete(home, true);
+            var parent = Path.GetDirectoryName(home); if (!Directory.EnumerateFileSystemEntries(parent).Any()) Directory.Delete(parent);
         }
     }
 

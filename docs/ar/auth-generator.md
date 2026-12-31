@@ -64,6 +64,19 @@ sequenceDiagram
 - يخرج المستخدم فقط إذا رفض السيرفر التجديد، لا عند انقطاع الشبكة.
 - لا يُرسل التوكن إلى أي سيرفر آخر.
 
+## طرق الدخول
+
+| الطريقة | الإعدادات | مثال |
+|---|---|---|
+| JWT مع تحديث أو بدونه، والتوكن الدائم | `AuthType`: `bearer` | [`project.json`](../../examples/project.json) |
+| OAuth2 بكلمة مرور | `SignInForm` و`RefreshForm` | [`oauth2.json`](../../examples/sign-in/oauth2.json) |
+| رمز برسالة SMS أو بريد | `SendCodePath` و`SendCodeRequest` | [`otp.json`](../../examples/sign-in/otp.json) |
+| Session Cookie | `AuthType`: `cookie` | [`session.json`](../../examples/sign-in/session.json) |
+| API Key | `AuthType`: `api_key`، و`ApiKeyHeader` | [`api_key.json`](../../examples/sign-in/api_key.json) |
+| Basic Auth | `AuthType`: `basic` | [`basic.json`](../../examples/sign-in/basic.json) |
+
+جُرّبت كل طريقة كتطبيق حقيقي يدخل إلى [Auth Test Servers](auth-test-servers.md). لا تعمل الـ Cookies مع الويب، لأن المتصفح لا يعطيها للتطبيق. لا يكتب المولّد Authorization Code مع PKCE بعد. في النافذة الجديدة تجد الطريقة في صفحة التوكن.
+
 ## إضافة ميزة أو API
 
 <picture>
@@ -142,6 +155,9 @@ authgen feature-undo my_shop
 | `TokenMode` | `auto` | `auto` أو `refresh` أو `permanent` |
 | `RefreshPath`, `RefreshRequest`, `RefreshResponse` | | تجديد التوكن |
 | `LogoutPath` | | طلب الخروج، اختياري |
+| `AuthType`, `ApiKeyHeader` | `bearer`, `X-API-Key` | كيف تبيّن الطلبات من يرسلها |
+| `SendCodePath`, `SendCodeRequest` | | الطلب الذي يرسل رمزًا قبل الدخول |
+| `RefreshForm` | `false` | إرسال التحديث بصيغة form-urlencoded |
 | `AccessTokenPath`, `RefreshTokenPath`, `UserPath` | تلقائي | مسار مثل `data.token` إذا أخطأ الاكتشاف |
 | `FlutterPath` | تلقائي | مجلد Flutter |
 

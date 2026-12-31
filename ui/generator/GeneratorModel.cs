@@ -40,6 +40,7 @@ namespace AuthGeneratorApp
             Log = new LogText(this);
             outputDir = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments); flutterPath = flutter ?? Generator.FindFlutter(); found = flutterPath.Length > 0;
             language = Lang.Arabic ? 0 : 1;
+            CodeRequest.Text = "{\n  \"phone\": \"+9647700000000\"\n}";
             SignInRequest.Text = "{\n  \"email\": \"user@example.com\",\n  \"password\": \"secret\"\n}";
             Feature = new FeatureModel(this, Path.Combine(settings ?? Path.Combine(Os.Config, "FlutterAuthGen"), "project.txt"));
         }
@@ -60,7 +61,7 @@ namespace AuthGeneratorApp
         }
         void ShowPage() { Raise(nameof(PageTitle), nameof(PageHint), nameof(OnProject), nameof(OnSignIn), nameof(OnSignUp), nameof(OnToken), nameof(OnCreate), nameof(OnFeature), nameof(CanNext), nameof(CanBack)); }
         /// <summary>After a change of the language.</summary>
-        public void Translate() { ShowStatus("", true); ShowPage(); Raise(nameof(TokenHint), nameof(FlutterHint)); if (OnCreate) Analyze(); Feature.Translate(); }
+        public void Translate() { ShowStatus("", true); ShowPage(); Raise(nameof(TokenHint), nameof(FlutterHint), nameof(AuthHint)); if (OnCreate) Analyze(); Feature.Translate(); }
         public string PageTitle => page switch { 0 => Lang.T("المشروع"), 1 => Lang.T("تسجيل الدخول"), 2 => Lang.T("إنشاء حساب"), 3 => Lang.T("التوكن والجلسة"), 4 => Lang.T("المراجعة والإنشاء"), _ => Lang.T("إضافة ميزة أو API") };
         public string PageHint => page switch
         {
@@ -92,7 +93,14 @@ namespace AuthGeneratorApp
         public string SignInPath { get => signInPath; set => Set(ref signInPath, value); } public JsonText SignInRequest { get; } = new(); public JsonText SignInResponse { get; } = new(); public bool SignInForm { get => signInForm; set => Set(ref signInForm, value); }
         public bool SignUpEnabled { get => signUp; set => Set(ref signUp, value); } public string SignUpPath { get => signUpPath; set => Set(ref signUpPath, value); } public JsonText SignUpRequest { get; } = new(); public JsonText SignUpResponse { get; } = new(); public bool SignUpForm { get => signUpForm; set => Set(ref signUpForm, value); }
         public int TokenMode { get => tokenMode; set { if (value >= 0 && Set(ref tokenMode, value)) Raise(nameof(TokenHint), nameof(HasRefresh)); } }
-        public bool HasRefresh => tokenMode != 2;
+        static readonly string[] AuthTypes = { "bearer", "cookie", "api_key", "basic" };
+        int authType; string keyHeader = "X-API-Key", codePath = "auth/send-code"; bool sendsCode, refreshForm;
+        /// <summary>Bearer, cookie, API key or Basic.</summary>
+        public int AuthType { get => authType; set { if (value >= 0 && Set(ref authType, value)) Raise(nameof(IsBearer), nameof(IsKey), nameof(HasRefresh), nameof(AuthHint)); } }
+        public bool IsBearer => authType == 0; public bool IsKey => authType == 2; public string KeyHeader { get => keyHeader; set => Set(ref keyHeader, value); }
+        public string AuthHint => authType switch { 0 => Lang.T("التوكن من رد تسجيل الدخول يُرسل في Authorization: Bearer. يناسب JWT وOAuth2."), 1 => Lang.T("السيرفر يرسل Cookie بعد الدخول، والتطبيق يحفظها ويرسلها. لا يعمل مع الويب."), 2 => Lang.T("المفتاح من رد تسجيل الدخول يُرسل في Header خاص."), _ => Lang.T("اسم المستخدم وكلمة المرور يُرسلان مع كل طلب، ويُحفظان مشفّرين على الجهاز.") };
+        public bool SendsCode { get => sendsCode; set => Set(ref sendsCode, value); } public string CodePath { get => codePath; set => Set(ref codePath, value); } public JsonText CodeRequest { get; } = new(); public bool RefreshForm { get => refreshForm; set => Set(ref refreshForm, value); }
+        public bool HasRefresh => tokenMode != 2 && IsBearer;
         public string TokenHint => tokenMode switch { 0 => Lang.T("تتحدد من بياناتك: إذا كتبت مسار التحديث تُحدَّث الجلسة، وإلا فالتوكن ثابت."), 1 => Lang.T("عند انتهاء التوكن يطلب التطبيق توكنًا جديدًا ثم يعيد الطلب."), _ => Lang.T("لا يوجد تحديث. رد 401 يخرج المستخدم.") };
         public string RefreshPath { get => refreshPath; set => Set(ref refreshPath, value); } public JsonText RefreshRequest { get; } = new(); public JsonText RefreshResponse { get; } = new(); public string LogoutPath { get => logoutPath; set => Set(ref logoutPath, value); }
         public bool FixPaths { get => fixPaths; set => Set(ref fixPaths, value); } public string AccessTokenPath { get => accessPath; set => Set(ref accessPath, value); } public string RefreshTokenPath { get => refreshTokenPath; set => Set(ref refreshTokenPath, value); } public string UserPath { get => userPath; set => Set(ref userPath, value); }
@@ -108,7 +116,8 @@ namespace AuthGeneratorApp
                 ProjectName = Trim(ProjectName), Org = Trim(Org), OutputDir = Trim(OutputDir), FlutterPath = Trim(FlutterPath), BaseUrl = Trim(BaseUrl), Platforms = string.Join(",", platforms), Language = AppLanguage == 0 ? "ar" : "en",
                 SignInPath = Trim(SignInPath), SignInRequest = SignInRequest.Text.Trim(), SignInResponse = SignInResponse.Text.Trim(), SignInForm = SignInForm,
                 SignUpEnabled = SignUpEnabled, SignUpPath = Trim(SignUpPath), SignUpRequest = SignUpRequest.Text.Trim(), SignUpResponse = SignUpResponse.Text.Trim(), SignUpForm = SignUpForm,
-                TokenMode = new[] { "auto", "refresh", "permanent" }[TokenMode], RefreshPath = Trim(RefreshPath), RefreshRequest = RefreshRequest.Text.Trim(), RefreshResponse = RefreshResponse.Text.Trim(), LogoutPath = Trim(LogoutPath),
+                AuthType = AuthTypes[AuthType], ApiKeyHeader = Trim(KeyHeader), SendCodePath = SendsCode ? Trim(CodePath) : "", SendCodeRequest = CodeRequest.Text.Trim(), RefreshForm = RefreshForm,
+                TokenMode = IsBearer ? new[] { "auto", "refresh", "permanent" }[TokenMode] : "permanent", RefreshPath = IsBearer ? Trim(RefreshPath) : "", RefreshRequest = RefreshRequest.Text.Trim(), RefreshResponse = RefreshResponse.Text.Trim(), LogoutPath = Trim(LogoutPath),
                 AccessTokenPath = FixPaths ? Trim(AccessTokenPath) : "", RefreshTokenPath = FixPaths ? Trim(RefreshTokenPath) : "", UserPath = FixPaths ? Trim(UserPath) : ""
             };
         }

@@ -1,5 +1,9 @@
+//#if basic
+import 'dart:convert';
+
+//#endif
 import 'package:dio/dio.dart';
-//#if signupNoToken
+//#if ensures
 import 'package:{{pkg}}/core/error/error_mapper.dart';
 //#endif
 import 'package:{{pkg}}/core/network/api_endpoints.dart';
@@ -30,8 +34,43 @@ class AuthRemoteDataSource {
       options: Options(contentType: Headers.formUrlEncodedContentType),
 //#endif
     );
+//#if cookie
+    return AuthResponseModel.fromSignIn(
+      response.data,
+      _cookies(response.headers),
+    );
+  }
+
+  /// `name=value` of each cookie, without its settings. An empty value
+  /// deletes a cookie.
+  String _cookies(Headers headers) => [
+    for (final cookie in headers['set-cookie'] ?? const <String>[])
+      cookie.split(';').first.trim(),
+  ].where((cookie) => !cookie.endsWith('=')).join('; ');
+//#else
+//#if basic
+    // The server accepted the sign-in, so the same details go with every
+    // request from now on.
+    return AuthResponseModel.fromSignIn(
+      response.data,
+      base64Encode(utf8.encode('${{{basicUser}}}:${{{basicPassword}}}')),
+    );
+  }
+//#else
     return AuthResponseModel.fromSignIn(response.data);
   }
+//#endif
+//#endif
+//#if sendCode
+
+  Future<void> sendCode({{{sendCodeParams}}}) async {
+    final response = await publicDio.post<dynamic>(
+      ApiEndpoints.sendCode,
+      data: {{sendCodeBody}},
+    );
+    ensureSuccess(response.data);
+  }
+//#endif
 //#if signup
 
 //#if signupToken

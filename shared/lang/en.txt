@@ -3043,3 +3043,41 @@ Flutter يبحث عن Chrome فقط. لاستخدام متصفح آخر مبني
 = Files
 التغييرات
 = Changes
+طريقة الدخول:
+= Kind of sign-in:
+يُرسل رمز أولًا إلى:
+= A code is sent first to:
+طريقة الدخول يجب أن تكون bearer أو api_key أو cookie أو basic.
+= The kind of sign-in must be bearer, api_key, cookie or basic.
+تحديث التوكن يعمل مع Bearer فقط.
+= Refreshing the token works only with Bearer.
+المتصفح يحفظ الـ Cookie بنفسه ولا يعطيها للتطبيق، فلا يعمل هذا النوع مع الويب. أزل منصة web.
+= A browser keeps cookies to itself and does not give them to the app, so this kind does not work on the web. Remove the platform web.
+Basic Auth يحتاج في طلب الدخول حقلًا للمستخدم وحقلًا لكلمة المرور.
+= Basic Auth needs a field for the user and one for the password in the sign-in request.
+طلب إرسال الرمز
+= Request for the code
+حقول طلب إرسال الرمز يجب أن تكون من حقول تسجيل الدخول، مثل phone.
+= The fields of the request for the code must be fields of the sign-in, such as phone.
+طلب تسجيل الدخول يحتاج حقلًا للرمز، مثل code.
+= The sign-in request needs a field for the code, such as code.
+التوكن من رد تسجيل الدخول يُرسل في Authorization: Bearer. يناسب JWT وOAuth2.
+= The token of the sign-in response goes in Authorization: Bearer. For JWT and OAuth2.
+السيرفر يرسل Cookie بعد الدخول، والتطبيق يحفظها ويرسلها. لا يعمل مع الويب.
+= The server sends a cookie after signing in. The app keeps it and sends it. Does not work on the web.
+المفتاح من رد تسجيل الدخول يُرسل في Header خاص.
+= The key of the sign-in response goes in a header of its own.
+اسم المستخدم وكلمة المرور يُرسلان مع كل طلب، ويُحفظان مشفّرين على الجهاز.
+= The user name and the password go with every request. The device keeps them encrypted.
+كيف يعرف السيرفر المستخدم؟
+= How does the server know the user?
+اسم الـ Header
+= Name of the header
+يُرسل رمز (OTP) قبل الدخول
+= A code (OTP) is sent before signing in
+مسار طلب الرمز (POST)
+= Path that sends the code (POST)
+مثال الطلب، وحقوله من حقول تسجيل الدخول
+= Example request, with fields of the sign-in
+إرسال بصيغة form-urlencoded، مثل OAuth2
+= Send as form-urlencoded, as in OAuth2

@@ -1,0 +1,12 @@
+{
+  "ProjectName": "app_basic",
+  "OutputDir": ".",
+  "Platforms": "android,ios",
+  "Language": "en",
+  "BaseUrl": "http://10.0.2.2:8008/",
+  "AuthType": "basic",
+  "SignInPath": "auth/login",
+  "SignInRequest": "{\"email\":\"user@example.com\",\"password\":\"secret123\"}",
+  "SignInResponse": "{\"user\":{\"id\":1,\"name\":\"Test User\",\"email\":\"user@example.com\"}}",
+  "LogoutPath": "auth/logout"
+}

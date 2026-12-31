@@ -70,6 +70,7 @@ static class FeatureTests
         var changes = FeatureChange.For(root); Check("both additions are remembered, the newest first", changes.Count == 2 && changes[0].Title.Contains("reviews"), string.Join(" | ", changes.Select(c => c.Title)));
         changes[0].Undo(false); Check("undo of the second", Same(one, Sums(root)));
         var cubit = Os.Join(root, "lib/features/orders/presentation/cubit/get_orders_cubit.dart"); File.AppendAllText(cubit, "// my work\n"); Check("undo keeps work of the user", Error(() => FeatureChange.For(root)[0].Undo(false)).Contains("get_orders_cubit") && File.ReadAllText(cubit).EndsWith("// my work\n"));
+        var home = Directory.GetDirectories(FeatureChange.Folder).Single();
         FeatureChange.For(root)[0].Undo(true); Check("undo of everything, also the packages", Same(touched, Sums(root)) && FeatureChange.For(root).Count == 0 && !Directory.Exists(Os.Join(root, "lib/features/products")));
 
         // Names and wrong input
@@ -77,7 +78,7 @@ static class FeatureTests
         plan = Features.Plan(new[] { C("PUT", "things/{id}", "{\"name\":\"x\"}"), C("PATCH", "things/{id}", "{\"name\":\"x\"}"), C("GET", "shops/{shop}/items", "", "[{\"id\":1}]"), C("GET", "users/{user}/items", "", "[{\"id\":1}]") }); Check("four requests with the same words get four names", plan.Created.Keys.Count(f => f.Contains("/usecases/")) == 4, string.Join(", ", plan.Created.Keys.Where(f => f.Contains("/usecases/"))));
         Check("a problem names its request", Error(() => Features.Plan(new[] { C("PUT", "things/{id}"), C("GET", "bad", "", "") })).Contains("GET bad"));
         Check("a file needs multipart", Error(() => Features.Plan(C("POST", "files", "{\"file\":\"@file\"}"))).Contains("multipart")); Check("nothing chosen", Error(() => Features.Plan(new FeatureConfig[0])).Length > 5);
-        var home = Directory.GetDirectories(FeatureChange.Folder).Single(); var fake = Path.Combine(home, "99990101-000000000"); Directory.CreateDirectory(fake); File.WriteAllText(Path.Combine(fake, "change.json"), "{\"Files\":[{\"Path\":\"../../outside.txt\",\"Copy\":\"\",\"Hash\":\"\"}]}"); Check("a changed list of files cannot leave the project", FeatureChange.For(root).Count == 0);
+        Check("no empty folder is left", !Directory.Exists(home)); var fake = Path.Combine(home, "99990101-000000000"); Directory.CreateDirectory(fake); File.WriteAllText(Path.Combine(fake, "change.json"), "{\"Files\":[{\"Path\":\"../../outside.txt\",\"Copy\":\"\",\"Hash\":\"\"}]}"); Check("a changed list of files cannot leave the project", FeatureChange.For(root).Count == 0);
         Console.WriteLine("\n" + passed + " passed, " + failed + " failed"); return failed;
     }
 }

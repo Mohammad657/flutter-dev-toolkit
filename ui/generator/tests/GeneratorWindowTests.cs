@@ -53,6 +53,12 @@ static class GeneratorWindowTests
         await Click(w, "OpenButton"); for (var i = 0; i < 40 && opened == null; i++) await Task.Delay(25); Check("the folder opens", opened == demo, "opened " + opened + ", can open " + model.CanOpen + ", button " + Get<Button>(w, "OpenButton").Bounds + " " + Get<Button>(w, "OpenButton").IsEffectivelyEnabled + " " + Shown(Get<Button>(w, "OpenButton")));
         await Click(w, "CreateButton"); await Until(() => model.Idle, "used folder"); Check("a folder that is not empty is not touched", model.StatusBad && Directory.GetFiles(demo, "*.dart", SearchOption.AllDirectories).Length == files.Length);
 
+        // The other ways of signing in
+        await Click(w, "NavToken"); await Click(w, "AuthCookie"); Check("a cookie has no refresh", !Shown(Get<Control>(w, "RefreshPanel")) && model.AuthHint.Contains("cookie", StringComparison.OrdinalIgnoreCase)); await Click(w, "NavCreate"); await Settle(w); Check("the review names the cookie", model.StatusOk && model.Summary.Contains("Session Cookie"), model.Summary + model.Status);
+        await Click(w, "NavToken"); await Click(w, "AuthKey"); await Type(w, "KeyHeader", "bad header"); await Click(w, "NavCreate"); await Settle(w); Check("a wrong header is explained", model.StatusBad && model.Status.Contains("X-API-Key"), model.Status); await Click(w, "NavToken"); await Type(w, "KeyHeader", "X-Shop-Key"); await Click(w, "SendsCode"); Page(w, "4b-kinds", language, dark);
+        await Click(w, "NavCreate"); await Settle(w); Check("a code needs a field of the sign-in", model.StatusBad && model.Status.Contains("phone"), model.Status); await Click(w, "NavToken"); await Type(w, "CodeRequest", "{\"email\": \"user@example.com\"}"); await Click(w, "NavCreate"); await Settle(w); Check("a code first", model.StatusOk && model.Summary.Contains("X-Shop-Key") && model.Summary.Contains("email"), model.Summary + model.Status);
+        await Click(w, "NavToken"); await Click(w, "SendsCode"); await Click(w, "AuthBearer"); Check("Bearer again", Shown(Get<Control>(w, "RefreshPanel")));
+
         // A project with the pretend Flutter
         await Click(w, "NavProject"); await Type(w, "ProjectName", "real_demo"); await Click(w, "NavCreate");
         var slow = Path.Combine(Path.GetDirectoryName(flutter), "slow.txt"); File.WriteAllText(slow, ""); var clock = System.Diagnostics.Stopwatch.StartNew();

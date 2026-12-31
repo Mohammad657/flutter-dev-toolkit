@@ -4,7 +4,11 @@ import 'package:{{pkg}}/features/auth/data/models/auth_response_model.dart';
 
 void main() {
   test('reads the tokens of a sign-in response', () {
+//#if given
+    final model = AuthResponseModel.fromSignIn(const {}, 'access-1');
+//#else
     final model = AuthResponseModel.fromSignIn({{testSignInJson}});
+//#endif
 
     expect(model.accessToken, 'access-1');
 //#if signInRefresh
@@ -14,7 +18,11 @@ void main() {
 
   test('a response without a token is an error with the server text', () {
     expect(
+//#if given
+      () => AuthResponseModel.fromSignIn({'message': 'blocked'}, ''),
+//#else
       () => AuthResponseModel.fromSignIn({'message': 'blocked'}),
+//#endif
       throwsA(
         isA<ApiException>().having((e) => e.message, 'message', 'blocked'),
       ),

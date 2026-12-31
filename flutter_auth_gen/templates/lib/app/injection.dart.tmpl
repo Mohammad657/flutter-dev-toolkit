@@ -11,6 +11,9 @@ import 'package:{{pkg}}/core/storage/secure_store.dart';
 import 'package:{{pkg}}/features/auth/data/datasources/auth_remote_data_source.dart';
 import 'package:{{pkg}}/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:{{pkg}}/features/auth/domain/repositories/auth_repository.dart';
+//#if sendCode
+import 'package:{{pkg}}/features/auth/domain/usecases/send_code.dart';
+//#endif
 import 'package:{{pkg}}/features/auth/domain/usecases/sign_in.dart';
 import 'package:{{pkg}}/features/auth/domain/usecases/sign_out.dart';
 import 'package:{{pkg}}/features/auth/presentation/cubit/sign_in_cubit.dart';
@@ -63,7 +66,12 @@ void configureDependencies() {
     )
     ..registerLazySingleton<SignIn>(() => SignIn(getIt()))
     ..registerLazySingleton<SignOut>(() => SignOut(getIt()))
+//#if sendCode
+    ..registerLazySingleton<SendCode>(() => SendCode(getIt()))
+    ..registerFactory<SignInCubit>(() => SignInCubit(getIt(), getIt()))
+//#else
     ..registerFactory<SignInCubit>(() => SignInCubit(getIt()))
+//#endif
 //#if signup
     ..registerLazySingleton<SignUp>(() => SignUp(getIt()))
     ..registerFactory<SignUpCubit>(() => SignUpCubit(getIt()))
