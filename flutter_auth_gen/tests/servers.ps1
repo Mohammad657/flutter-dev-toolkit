@@ -76,7 +76,19 @@ try {
     Start-Auth jwt_refresh 18016 @{ Scenario = 'parallel' }
     Start-Auth jwt_refresh 18017 @{ Scenario = 'refresh_offline' }
     Start-Auth jwt_refresh 18018 @{ Scenario = @(@{ On = 'login'; Do = 'answer'; Status = 500 }, @{ On = 'GET /a/{x}'; Do = 'answer'; Status = 418; Response = @{ tea = $true } }, @{ Do = 'delay'; Seconds = 0.8 }, @{ Do = 'timeout'; Seconds = 0.7 }, @{ Do = 'disconnect'; Times = 2 }) }
-    foreach ($port in 18001..18010 + 18012..18018) {
+    # Data that requests change, with roles. The build for .NET 10 keeps it in a file.
+    $sqlite = $null -ne (Get-Item "$(Split-Path $Exe)/FlutterDevToolkit.Core.dll" -ErrorAction SilentlyContinue)
+    $shop = @{ Version = 1; Servers = @(@{ Kind = 'jwt_refresh'; Port = 18019 }); DefaultRoles = @('viewer'); Roles = @{ admin = @('*'); editor = @('products:*', 'notes:read'); viewer = @('products:read') }
+        Users = @(@{ Login = 'admin@example.com'; Password = 'admin-pass'; Roles = @('admin'); Values = @{ name = 'Adam' } }, @{ Login = 'editor@example.com'; Password = 'editor-pass'; Roles = @('editor') })
+        Collections = @(
+            @{ Path = 'products'; Request = @{ title = 'x'; price = 1.5 }; Seed = @(@{ id = 1; title = 'Pen'; price = 2.5; tags = @('blue', 'small') }, @{ id = 2; title = 'Book'; price = 12; tags = @('paper') }, @{ id = 5; title = 'apple'; price = 1; tags = @() }) }
+            @{ Path = 'products/groups'; Protected = $false; Wrap = ''; WrapItem = ''; IdField = 'key'; Seed = @(@{ key = 'a'; name = 'A' }) }
+            @{ Path = 'notes' })
+        Apis = @(@{ Method = 'GET'; Path = 'report'; Permission = 'reports:read'; Responses = @{ '200' = @{ ok = $true } } }, @{ Method = 'DELETE'; Path = 'products/5'; Status = 500; Responses = @{ '500' = @{ message = 'own route' } } }) }
+    if ($sqlite) { $shop.DataFile = 'shop data/shop.db' }
+    [IO.File]::WriteAllText("$dir/shop.json", ($shop | ConvertTo-Json -Depth 9))
+    $shopServer = Start-Server '--project' "$dir/shop.json" "$dir/s18019.log" "$dir/s18019.err"; $procs += $shopServer
+    foreach ($port in 18001..18010 + 18012..18019) {
         for ($i = 0; $i -lt 50; $i++) { try { (New-Object Net.Sockets.TcpClient('127.0.0.1', $port)).Close(); break } catch { Start-Sleep -Milliseconds 100 } }
     }
     $dead = @($procs | Where-Object HasExited)
@@ -206,6 +218,38 @@ try {
     $clock.Restart(); Check 'scenario: timeout without an answer' ((Test-Dropped 18018 b $a.access_token) -and $clock.ElapsedMilliseconds -ge 650)
     Check 'scenario: two broken connections, then normal' ((Test-Dropped 18018 b $a.access_token) -and (Test-Dropped 18018 b $a.access_token) -and (Send 18018 GET b $null $t).Status -eq 200)
 
+    # Data that requests change
+    $v = Bearer (Send 18019 POST auth/login $login).Json.access_token; $a = Bearer (Send 18019 POST auth/login '{"email":"admin@example.com","password":"admin-pass"}').Json.access_token; $e = Bearer (Send 18019 POST auth/login '{"email":"editor@example.com","password":"editor-pass"}').Json.access_token
+    $r = (Send 18019 GET products $null $v).Json; Check 'data: the first items' ($r.total -eq 3 -and $r.data[0].title -eq 'Pen' -and $r.data[1].price -eq 12)
+    $r = Send 18019 POST products '{"title":"Lamp","price":30.5,"color":"red"}' $e
+    Check 'data: a new item gets the next id' ($r.Status -eq 201 -and $r.Json.data.id -eq 6 -and $r.Headers.Location -eq '/products/6' -and (Send 18019 GET products/6 $null $v).Json.data.color -eq 'red')
+    Check 'data: required fields and types' ((Send 18019 POST products '{"title":"x"}' $e).Status -eq 422 -and $last.Json.errors.price -and (Send 18019 PATCH products/6 '{"price":"much"}' $e).Status -eq 422)
+    Check 'data: PATCH keeps other fields' ((Send 18019 PATCH products/6 '{"price":31,"id":99}' $e).Json.data.price -eq 31 -and $last.Json.data.color -eq 'red' -and $last.Json.data.id -eq 6)
+    Check 'data: PUT replaces the item' ((Send 18019 PUT products/6 '{"title":"Lamp 2","price":5}' $e).Status -eq 200 -and -not (Send 18019 GET products/6 $null $v).Json.data.color)
+    Check 'data: an id twice, a wrong id and a wrong method' ((Send 18019 POST products '{"id":2,"title":"x","price":1.5}' $e).Status -eq 409 -and (Send 18019 GET products/77 $null $v).Status -eq 404 -and (Send 18019 DELETE products $null $a).Status -eq 405)
+    function Titles($query) { @((Send 18019 GET "products?$query" $null $v).Json.data | ForEach-Object title) -join ',' }
+    Check 'data: filter' ((Titles 'title=pen') -eq 'Pen' -and (Titles 'price_gte=5') -eq 'Book,Lamp 2' -and (Titles 'price_lt=2') -eq 'apple' -and (Titles 'tags=paper') -eq 'Book' -and (Titles 'id=1,5') -eq 'Pen,apple' -and (Titles 'title_like=PE') -eq 'Pen')
+    Check 'data: search and sort' ((Titles 'q=blue') -eq 'Pen' -and (Titles 'sort=title') -eq 'apple,Book,Lamp 2,Pen' -and (Titles 'sort=-price') -eq 'Book,Lamp 2,Pen,apple' -and (Titles 'sort=price&order=desc') -eq 'Book,Lamp 2,Pen,apple')
+    $r = (Send 18019 GET 'products?page=2&limit=3&sort=title' $null $v).Json; Check 'data: pages' ($r.data.Count -eq 1 -and $r.data[0].title -eq 'Pen' -and $r.total -eq 4 -and $r.pages -eq 2 -and (Send 18019 GET 'products?page=0' $null $v).Status -eq 422)
+    $r = Send 18019 GET products/groups; Check 'data: a bare list, without sign-in, with text ids' ($r.Text -eq '[{"key":"a","name":"A"}]' -and $r.Headers['X-Total-Count'] -eq '1' -and (Send 18019 POST products/groups '{"name":"B"}').Json.key.Length -gt 30)
+    Check 'data: an own route wins' ((Send 18019 DELETE products/5 $null $a).Status -eq 500)
+    Check 'data: DELETE' ((Send 18019 DELETE products/6 $null $e).Status -eq 204 -and (Send 18019 GET products/6 $null $v).Status -eq 404 -and (Send 18019 POST products '{"title":"New","price":1.5}' $e).Json.data.id -eq 7)
+
+    # Roles
+    Check 'roles: a viewer reads only' ((Send 18019 POST products '{"title":"x","price":1.5}' $v).Status -eq 403 -and $last.Json.message -match 'products:create' -and (Send 18019 DELETE products/1 $null $v).Status -eq 403)
+    Check 'roles: another list and an own route' ((Send 18019 GET notes $null $e).Status -eq 200 -and (Send 18019 POST notes '{"t":1}' $e).Status -eq 403 -and (Send 18019 GET report $null $e).Status -eq 403 -and (Send 18019 GET report $null $a).Json.ok)
+    $r = (Send 18019 GET me $null $e).Json; Check 'roles: in the profile and in the token' ($r.roles -contains 'editor' -and $r.permissions -contains 'products:*' -and (Send 18019 GET me $null $a).Json.name -eq 'Adam' -and [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($e.Authorization.Split('.')[1].Replace('-', '+').Replace('_', '/').PadRight([Math]::Ceiling($e.Authorization.Split('.')[1].Length / 4) * 4, '='))) -match '"roles":\["editor"\]')
+    $r = Send 18019 POST auth/register '{"email":"new@example.com","password":"new-pass-1"}'; Check 'roles: a new account' ((Send 18019 GET me $null (Bearer $r.Json.access_token)).Json.roles -contains 'viewer' -and (Send 18019 GET products $null (Bearer $r.Json.access_token)).Status -eq 200)
+    $r = (Send 18019 GET openapi.json).Json; Check 'data: in the docs' ($r.paths.'/products'.post.requestBody -and $r.paths.'/products/{id}'.patch -and $r.paths.'/products/{id}'.delete)
+    if ($sqlite) {
+        Stop-Process -Id $shopServer.Id; [void]$shopServer.WaitForExit(3000); $procs = @($procs | Where-Object { $_.Id -ne $shopServer.Id })
+        $shopServer = Start-Server '--project' "$dir/shop.json" "$dir/t18019.log" "$dir/t18019.err"; $procs += $shopServer
+        for ($i = 0; $i -lt 50; $i++) { try { (New-Object Net.Sockets.TcpClient('127.0.0.1', 18019)).Close(); break } catch { Start-Sleep -Milliseconds 100 } }
+        $a = Bearer (Send 18019 POST auth/login '{"email":"admin@example.com","password":"admin-pass"}').Json.access_token; $v = $a
+        Check 'data: still there after a restart' ((Titles 'sort=id') -eq 'Pen,Book,apple,New' -and (Test-Path "$dir/shop data/shop.db") -and (Send 18019 POST products '{"title":"y","price":1.5}' $a).Json.data.id -eq 8)
+    }
+    Check 'data: reset' ((Send 18019 POST _test/reset).Status -eq 204 -and (Send 18019 GET products $null $a).Json.total -eq 3 -and (Send 18019 POST products '{"title":"z","price":1.5}' $a).Json.data.id -eq 6)
+
     # Docs pages: public, HTML, and an OpenAPI file whose sign-in example really works
     foreach ($port in 18001..18010) {
         $api = (Send $port GET openapi.json).Json; $good = $script:last.Status -eq 200 -and $api.openapi -eq '3.0.3' -and $api.servers[0].url -eq "http://127.0.0.1:$port"
@@ -242,7 +286,7 @@ try {
     $saved = @{}; foreach ($f in Get-ChildItem $dir -Filter *.jsonl) {
         $s = New-Object IO.StreamReader((New-Object IO.FileStream($f.FullName, 'Open', 'Read', 'ReadWrite'))); $saved[($f.Name -replace '\D*(\d+)\.log\.jsonl$', '$1')] = $s.ReadToEnd(); $s.Close()
     }
-    $everything = $saved.Values -join "`n"; [void]$secrets.Add('secret123'); [void]$secrets.Add('secret%31'); [void]$secrets.Add([Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes('user@example.com:secret123')))
+    $everything = $saved.Values -join "`n"; foreach ($x in 'secret123', 'admin-pass', 'editor-pass', 'new-pass-1') { [void]$secrets.Add($x) }; [void]$secrets.Add('secret%31'); [void]$secrets.Add([Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes('user@example.com:secret123')))
     $leaks = @($secrets | Where-Object { $everything.Contains($_) })
     Check "no secret in the saved requests ($($secrets.Count) known ones)" ($secrets.Count -gt 40 -and -not $leaks -and -not $saved['18005'].Contains('"123456"') -and -not $saved['18009'].Contains('1234'))
     $rows = @($saved['18012'].Trim().Split("`n") | ForEach-Object { $_ | ConvertFrom-Json }); $pen = $rows | Where-Object { $_.method -eq 'POST' -and $_.path -eq '/products' -and $_.status -eq 201 }
@@ -252,7 +296,7 @@ try {
     Check 'the docs pages are left out' (-not ($rows | Where-Object path -match 'swagger|openapi'))
 
     # Bad settings must stop with a message
-    $bad = @{ 'a condition that nobody understands' = @{ Apis = @(@{ Path = 'x'; Rules = @(@{ When = 'page is 2' }) }) }; 'an unknown scenario' = @{ Scenario = 'nothing' }; 'a refresh scenario without a refresh' = @{ Scenario = 'refresh_fails' }; 'an unknown key in a route' = @{ Apis = @(@{ Path = 'x'; Stats = 200 }) }; 'busy port' = @{ Port = 18003 }; 'no password field' = @{ Request = '{"email":"a"}' }; 'no token in response' = @{ Response = '{"ok":true}' }; 'bad JSON' = @{ Request = '{' }; 'same path twice' = @{ ProfilePath = 'auth/login' }; "custom route on sign-in" = @{ Apis = @(@{ Method = "POST"; Path = "auth/login" }) }; "custom route twice" = @{ Apis = @(@{ Path = "a/{x}" }, @{ Path = "a/:y" }) }; "bad custom answer" = @{ Apis = @(@{ Path = "a"; Responses = @{ "200" = "{" } }) }; "zero token time" = @{ Kind = "jwt"; TokenSeconds = 0 } }
+    $bad = @{ 'an unknown role' = @{ Roles = @{ a = @('*') }; DefaultRoles = @('b') }; 'items that are no list' = @{ Collections = @(@{ Path = 'x'; Seed = @{ a = 1 } }) }; 'a collection on the sign-in' = @{ Collections = @(@{ Path = 'auth' }) }; 'a condition that nobody understands' = @{ Apis = @(@{ Path = 'x'; Rules = @(@{ When = 'page is 2' }) }) }; 'an unknown scenario' = @{ Scenario = 'nothing' }; 'a refresh scenario without a refresh' = @{ Scenario = 'refresh_fails' }; 'an unknown key in a route' = @{ Apis = @(@{ Path = 'x'; Stats = 200 }) }; 'busy port' = @{ Port = 18003 }; 'no password field' = @{ Request = '{"email":"a"}' }; 'no token in response' = @{ Response = '{"ok":true}' }; 'bad JSON' = @{ Request = '{' }; 'same path twice' = @{ ProfilePath = 'auth/login' }; "custom route on sign-in" = @{ Apis = @(@{ Method = "POST"; Path = "auth/login" }) }; "custom route twice" = @{ Apis = @(@{ Path = "a/{x}" }, @{ Path = "a/:y" }) }; "bad custom answer" = @{ Apis = @(@{ Path = "a"; Responses = @{ "200" = "{" } }) }; "zero token time" = @{ Kind = "jwt"; TokenSeconds = 0 } }
     foreach ($n in $bad.Keys) {
         $f = "$dir/bad.json"; $c = @{ Port = 18011 } + @{}; foreach ($k in $bad[$n].Keys) { $c[$k] = $bad[$n][$k] }
         [IO.File]::WriteAllText($f, ($c | ConvertTo-Json -Depth 9))

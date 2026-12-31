@@ -112,6 +112,15 @@ static class ServersWindowTests
         play.Up(play.Steps[2]); play.Up(play.Steps[1]); Check("steps can be moved", play.Steps[0].On == "GET /me" && play.Steps[0].Number == "1"); play.Remove(play.Steps[2]); play.Remove(play.Steps[1]); await Settle(w); await Click(w, "StartScenario"); r = await Ask(u + "/auth/login", sign); token = Field(r.Text, "access_token");
         Check("an own scenario", !play.HasError && (await Ask(u + "/me", null, token)).Code == 429 && (await Ask(u + "/me", null, token)).Code == 200, play.Error); Check("own steps are kept", new ServersModel(folder).Scenarios.Steps.Single().On == "GET /me"); await Click(w, "TabApis");
 
+        // Data that changes
+        await Click(w, "TabData"); Check("no data at first", model.Data.IsEmpty); await Click(w, "AddData"); await Click(w, "SaveData"); Check("a missing path of the data is explained", model.Data.HasEditor && model.Data.Editor.Error.Length > 5);
+        await Type(w, "DataPath", "books"); await Click(w, "DataProtected"); await Type(w, "DataRequest", "{\"title\": \"x\"}"); Page(w, "6e-data-edit", language, dark); await Click(w, "SaveData");
+        Check("data works on the running server at once", !model.Data.HasEditor && (await Ask(u + "/books")).Text.Contains("\"total\":2") && (await Ask(u + "/books", "{\"title\":\"Third\"}")).Code == 201 && (await Ask(u + "/books", "{}")).Code == 422);
+        model.Data.Tick(); Check("the number of items is shown", model.Data.Rows.Single().Count.Contains("3"), model.Data.Rows[0].Count); Page(w, "6f-data", language, dark);
+        await Click(w, "ResetData"); await Until(() => model.HasDialog, "reset"); await Settle(w); await Click(w, "DialogAccept"); await Settle(w); Check("reset", (await Ask(u + "/books")).Text.Contains("\"total\":2"));
+        await Click(w, "EditRoles"); Check("an example of roles", model.Data.Editor.Seed.Good); var given = model.Data.Editor.Seed.Text; await Type(w, "DataSeed", "{\"Roles\": {\"a\": [\"*\"]}, \"DefaultRoles\": [\"b\"]}"); await Click(w, "SaveData"); Check("an unknown role is explained", model.Data.HasEditor && model.Data.Editor.Error.Contains("b")); await Type(w, "DataSeed", given); await Click(w, "SaveData"); await Click(w, "KeepData");
+        Check("data and roles are saved", new ServersModel(folder).Data is { Keep: true } again && again.Rows.Count == 1 && !again.RolesText.Equals(new ServersModel(Path.Combine(folder, "empty")).Data.RolesText)); model.Data.Keep = false; await Click(w, "TabApis");
+
         // The language changes while the server goes on
         var next = await OtherLanguage<MainWindow>(w);
         Check("the language changes and the server goes on", next.FlowDirection != w.FlowDirection && (await Ask(u + "/auth/login", sign)).Code == 200 && model.Cards.First(c => c.Id == "jwt").Title != (language == "ar" ? "JWT \u0628\u062F\u0648\u0646 \u062A\u062D\u062F\u064A\u062B" : "") && Regex.IsMatch(model.Cards.First(c => c.Id == "otp").Description, "[\u0600-\u06FF]") == (language == "en"));

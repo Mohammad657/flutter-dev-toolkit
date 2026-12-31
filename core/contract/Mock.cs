@@ -34,6 +34,35 @@ namespace ApiContract
             return result;
         }
 
+        /// <summary>Every path that has a list and a way to add or open an item becomes data that requests really change. Gives the routes that are then not needed.</summary>
+        public static List<Collection> Collections(Contract c, List<CustomApi> routes)
+        {
+            var result = new List<Collection>();
+            foreach (var list in c.Operations.Where(o => o.Method == "GET" && !o.Path.Contains('{')))
+            {
+                var answer = list.Answers.FirstOrDefault(a => a.Key < 300).Value; var body = answer?.Body ?? (answer?.Example == null ? null : Examples.Type(answer.Example)); if (body == null) continue;
+                var wrap = body.Type == "array" ? "" : body.Properties.FirstOrDefault(p => p.Field.Type == "array" && p.Field.Items?.Type == "object")?.Name; if (wrap == null) continue;
+                var item = (wrap == "" ? body : body.Find(wrap).Field).Items; if (item?.Type != "object") continue;
+                var one = c.Operations.Where(o => Regex.IsMatch(o.Path, "\\A" + Regex.Escape(list.Path) + @"/\{[^}/]+\}\z")).ToList(); var create = c.Find("POST", list.Path); if (one.Count == 0 && create == null) continue;
+                var id = item.Properties.FirstOrDefault(p => Analyzer.Norm(p.Name) is "id" or "uuid")?.Name ?? one.SelectMany(o => Regex.Matches(o.Path, @"\{([^}]+)\}\z").Select(m => m.Groups[1].Value)).FirstOrDefault(n => item.Find(n) != null) ?? "id";
+                var single = one.FirstOrDefault(o => o.Method == "GET")?.Answers.FirstOrDefault(a => a.Key < 300).Value?.Body;
+                var data = new Collection { Path = list.Path.Trim('/'), IdField = id, Protected = list.Secured, Wrap = wrap, WrapItem = single == null || single.Find(id) != null ? "" : single.Properties.FirstOrDefault(p => p.Field.Type == "object")?.Name ?? "" };
+                var seed = new List<object>(); var text = item.Find(id)?.Field.Type == "string";
+                for (var i = 1; i <= 3; i++)
+                {
+                    var x = (Dictionary<string, object>)Examples.Of(item); x[id] = text ? "00000000-0000-4000-8000-00000000000" + i : i;
+                    // Only texts without a meaning of their own get a number, so that the items can be told apart.
+                    foreach (var p in item.Properties.Where(p => p.Name != id && p.Field is { Type: "string", Format: "", Enum.Count: 0 } && Analyzer.Norm(p.Name) is "title" or "name" or "label" or "description" or "text")) x[p.Name] = x[p.Name] + " " + i;
+                    seed.Add(x);
+                }
+                data.Seed = Text(seed);
+                var route = routes.FirstOrDefault(a => a.Method == "POST" && a.Route == list.Path); if (route != null) data.Request = route.Request;
+                try { data.Validate(); } catch (InputException) { continue; }
+                result.Add(data); var pattern = "\\A" + Regex.Escape(data.Route) + @"(/\{\w+\})?\z"; routes.RemoveAll(a => Regex.IsMatch(a.Route, pattern) && a.Rules.Count == 0);
+            }
+            return result;
+        }
+
         static string Text(object v) { return System.Text.Json.JsonSerializer.Serialize(v, new System.Text.Json.JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }); }
 
         /// <summary>The kind of server that fits the way this API signs in.</summary>
@@ -44,7 +73,7 @@ namespace ApiContract
         }
 
         /// <summary>Adds a contract to a project file. Routes that are already there stay as they are, unless replace is set. Gives the numbers of new, changed and kept routes.</summary>
-        public static (int New, int Replaced, int Kept) AddTo(ServersFile file, Contract c, bool replace, string kind = null)
+        public static (int New, int Replaced, int Kept) AddTo(ServersFile file, Contract c, bool replace, string kind = null, bool data = false)
         {
             if (file.Servers.Count == 0)
             {
@@ -52,8 +81,10 @@ namespace ApiContract
                 var header = c.Security.FirstOrDefault(s => s.Kind == "apiKey")?.Name; if (k.KeyHeader && !string.IsNullOrEmpty(header)) config.ApiKeyHeader = header;
                 file.Servers.Add(config);
             }
-            var taken = file.Servers.SelectMany(s => new AuthServer(s, _ => { }).OwnRoutes()); int added = 0, changed = 0, kept = 0;
-            foreach (var a in Routes(c, taken))
+            var taken = file.Servers.SelectMany(s => { var copy = ServersFile.Copy(s); copy.DataFile = ""; return new AuthServer(copy, _ => { }).OwnRoutes(); }); int added = 0, changed = 0, kept = 0;
+            var routes = Routes(c, taken);
+            if (data) foreach (var x in Collections(c, routes)) if (!file.Collections.Any(y => y.Route == x.Route)) { file.Collections.Add(x); added++; } else kept++;
+            foreach (var a in routes)
             {
                 var at = file.Apis.FindIndex(x => x.Shape == a.Shape);
                 if (at < 0) { file.Apis.Add(a); added++; } else if (replace) { a.Rules = file.Apis[at].Rules; file.Apis[at] = a; changed++; } else kept++;
@@ -65,7 +96,7 @@ namespace ApiContract
         public static Contract FromProject(ServersFile file, string name)
         {
             if (file.Servers.Count == 0) throw new InputException("The project file has no servers.");
-            var s = file.Servers[0]; s.Apis = file.Apis.Concat(s.Apis).ToList();
+            var s = file.Ready()[0]; s.DataFile = "";
             var c = Reader.Read(new AuthServer(s, _ => { }).OpenApiText(), name); c.Title = Path.GetFileNameWithoutExtension(name); return c;
         }
 

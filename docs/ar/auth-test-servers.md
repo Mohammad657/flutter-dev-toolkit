@@ -159,6 +159,41 @@ authserver --project servers.json
 
 في الملف `Servers`، ولكل سيرفر `Kind` والمفاتيح السابقة، و`Apis` مشتركة بينها. انظر [`examples/servers-project.json`](../../examples/servers-project.json). يمكنك حفظه في Git مع التطبيق. فيه حساب التجربة، فاستخدم كلمات مرور وهمية فقط.
 
+### بيانات تتغير فعلًا
+
+```json
+"DataFile": "shop.db",
+"Collections": [
+  { "Path": "products", "Request": { "title": "x", "price": 1.5 }, "Seed": [{ "id": 1, "title": "Pen", "price": 2.5 }] }
+]
+```
+
+تعمل `GET` و`POST` و`PUT` و`PATCH` و`DELETE` على `/products` و`/products/{id}`: ما يضيفه `POST` يظهر في `GET` التالي. المفتاح `Request` مثال حقوله مطلوبة.
+
+| في العنوان | المعنى |
+|---|---|
+| `?title=Pen` و`?id=1,5` | قيمة الحقل هي هذه، أو إحدى هذه |
+| `?price_gte=5` و`_lte` و`_gt` و`_lt` و`_ne` و`_like` | مقارنة |
+| `?q=blue pen` | العناصر التي فيها كل هذه الكلمات |
+| `?sort=-price,title` | الترتيب، والعلامة `-` من الأعلى إلى الأدنى |
+| `?page=2&limit=10` | صفحة واحدة. في الرد `total` و`pages` |
+
+رد القائمة هو `{ "data": [...], "total": 3 }`. يحدد `Wrap` اسم القائمة و`WrapItem` اسم العنصر الواحد. إذا كان النص فارغًا يرجع المحتوى وحده، ويكون العدد في الـ Header المسمى `X-Total-Count`.
+
+مع `DataFile` تبقى العناصر في ملف SQLite بعد إعادة التشغيل، ويحتاج هذا برنامج ‎.NET 10. يعيد `POST /_test/reset` أو `authserver --reset` العناصر الأولى. مساراتك الخاصة لها الأولوية على البيانات في المسار نفسه، فتستطيع تجربة الأخطاء.
+
+ينشئ `apicontract mock shop.yaml --project servers.json --data` هذا كله من عقد.
+
+### المستخدمون والأدوار
+
+```json
+"Roles": { "admin": ["*"], "editor": ["products:*"], "viewer": ["products:read"] },
+"DefaultRoles": ["viewer"],
+"Users": [{ "Login": "admin@example.com", "Password": "secret123", "Roles": ["admin"], "Values": { "name": "Adam" } }]
+```
+
+تحتاج البيانات إلى `products:read` أو `products:create` أو `products:update` أو `products:delete`. ويمكن لمسارك الخاص أن يطلب `Permission`. بدونها يكون الرد `403`. يأخذ حساب المثال والحسابات الجديدة `DefaultRoles`. تظهر الأدوار في `GET /me` وفي التوكن. إذا لم تكتب `Roles` فكل من سجّل الدخول يستطيع كل شيء.
+
 ### Docker وCI
 
 ```powershell

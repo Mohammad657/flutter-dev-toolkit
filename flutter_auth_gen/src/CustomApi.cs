@@ -13,6 +13,8 @@ namespace FlutterAuthGen
         /// <summary>For example products/{id}. A query like ?page=1 is only documentation.</summary>
         public string Path = "";
         public bool Protected = true;
+        /// <summary>What a role needs for this route, such as reports:read. Only with roles in the settings.</summary>
+        public string Permission = "";
         /// <summary>A JSON object to check requests against. Empty: every request is accepted.</summary>
         public string Request = "";
         /// <summary>The status it answers now. Each status keeps its own body in Responses.</summary>
@@ -125,7 +127,7 @@ namespace FlutterAuthGen
         double Answer(CustomApi api, Dictionary<string, object> values, HttpRequest r, HttpResponse response)
         {
             string token; double wait;
-            if (api.Protected) Authenticate(r, out token);
+            if (api.Protected) Need(Authenticate(r, out token), api.Permission);
             if (AnswerByRule(api, values, r, response, out wait)) return wait;
             var body = new Dictionary<string, object>();
             // An error that the user chose is sent for every request, so the request is not checked then.

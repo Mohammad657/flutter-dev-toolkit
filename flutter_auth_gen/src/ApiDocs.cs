@@ -103,6 +103,7 @@ namespace FlutterAuthGen
             if (HasLogout) add("post", Route(Config.LogoutPath), Lang.T("تسجيل الخروج"), null, "200", Message("Signed out"), true);
 
             AddApiDocs(paths, secured);
+            AddRecordDocs(paths, secured);
             return Map("openapi", "3.0.3",
                 "info", Map("title", Kind.Title, "version", "1.0.0", "description", Kind.Description + Lang.T(".\n\nطريقة الإرسال: `") + HowSent + Lang.T("`\n\nأي مسار آخر محمي، ويرد بـ 200 إذا كان الدخول صحيحًا.")),
                 "servers", new object[] { Map("url", root) },

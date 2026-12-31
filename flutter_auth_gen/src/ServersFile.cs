@@ -15,13 +15,41 @@ namespace FlutterAuthGen
         public List<ServerConfig> Servers = new List<ServerConfig>();
         /// <summary>Routes that every server of the file has.</summary>
         public List<CustomApi> Apis = new List<CustomApi>();
+        /// <summary>Data, users and roles that every server of the file has.</summary>
+        public List<Collection> Collections = new List<Collection>();
+        /// <summary>From the folder of the project file, when it is not a whole path.</summary>
+        public string DataFile = "";
+        public List<TestUser> Users = new List<TestUser>();
+        public Dictionary<string, List<string>> Roles = new Dictionary<string, List<string>>();
+        public List<string> DefaultRoles = new List<string>();
+        string folder = "";
+
+        /// <summary>The settings of each server with everything that the file shares. The originals stay as they are.</summary>
+        public List<ServerConfig> Ready()
+        {
+            return Servers.Select(s =>
+            {
+                var c = Copy(s);
+                c.Apis = Apis.Concat(c.Apis).ToList(); c.Collections = Collections.Concat(c.Collections).ToList(); c.Users = Users.Concat(c.Users).ToList();
+                if (c.Roles.Count == 0) c.Roles = Roles;
+                if (c.DefaultRoles.Count == 0) c.DefaultRoles = DefaultRoles;
+                if (c.DataFile.Length == 0) c.DataFile = DataFile;
+                if (c.DataFile.Length > 0 && !Path.IsPathRooted(c.DataFile)) c.DataFile = Path.Combine(folder, c.DataFile);
+                return c;
+            }).ToList();
+        }
+
+        /// <summary>All settings except the servers and routes, for a window that changes only those.</summary>
+        public ServersFile Shared() { var f = (ServersFile)MemberwiseClone(); f.Servers = new List<ServerConfig>(); f.Apis = new List<CustomApi>(); return f; }
 
         public static ServersFile Load(string file)
         {
             var d = Analyzer.Parse(File.ReadAllText(file), file) as Dictionary<string, object>;
             if (d == null) throw new InputException("The project file must be a JSON object.");
-            var result = new ServersFile(); object v;
-            foreach (var k in d.Keys) if (k != "Version" && k != "Servers" && k != "Apis") throw new InputException("Unknown key in the project file: " + k);
+            var result = new ServersFile { folder = Path.GetDirectoryName(Path.GetFullPath(file)) }; object v; var json = new JavaScriptSerializer();
+            foreach (var k in d.Keys) if (k != "Version" && typeof(ServersFile).GetField(k) == null) throw new InputException("Unknown key in the project file: " + k);
+            foreach (var k in new[] { "DataFile", "Users", "Roles", "DefaultRoles" }) if (d.TryGetValue(k, out v)) { var f = typeof(ServersFile).GetField(k); f.SetValue(result, json.ConvertToType(v, f.FieldType)); }
+            if (d.TryGetValue("Collections", out v)) result.Collections = Collections_(v);
             if (d.TryGetValue("Version", out v) && !1.Equals(v)) throw new InputException(Lang.T("هذا الملف من إصدار أحدث من الأداة: ") + file);
             if (d.TryGetValue("Apis", out v)) result.Apis = Apis_(v);
             foreach (var s in List(d.TryGetValue("Servers", out v) ? v : null, "Servers"))
@@ -66,6 +94,14 @@ namespace FlutterAuthGen
             return result;
         }
 
+        /// <summary>The items may be a JSON list, not only text.</summary>
+        static List<Collection> Collections_(object value)
+        {
+            var json = new JavaScriptSerializer(); var result = new List<Collection>(); object x;
+            foreach (var c in List(value, "Collections")) { Known(c, typeof(Collection)); foreach (var k in new[] { "Seed", "Request" }) if (c.TryGetValue(k, out x)) c[k] = Text(x) ?? ""; result.Add(json.ConvertToType<Collection>(c)); }
+            return result;
+        }
+
         static void Known(Dictionary<string, object> d, Type type)
         {
             // Files of the window also have the values that are only calculated.
@@ -81,6 +117,8 @@ namespace FlutterAuthGen
                 var field = typeof(ServerConfig).GetField(kv.Key);
                 if (field == null) throw new InputException("Unknown key in the config file: " + kv.Key);
                 if (kv.Key == "Apis") config.Apis = Apis_(kv.Value);
+                else if (kv.Key == "Collections") config.Collections = Collections_(kv.Value);
+                else if (kv.Key == "Roles") config.Roles = json.ConvertToType<Dictionary<string, List<string>>>(kv.Value);
                 else if (kv.Key == "Scenario")
                 {
                     var name = kv.Value as string;
@@ -96,12 +134,12 @@ namespace FlutterAuthGen
         }
 
         /// <summary>The same settings, with its own lists.</summary>
-        public static ServerConfig Copy(ServerConfig c) { var r = Clone(c); r.Apis = c.Apis.ToList(); r.Scenario = c.Scenario.ToList(); return r; }
+        public static ServerConfig Copy(ServerConfig c) { var r = Clone(c); r.Apis = c.Apis.ToList(); r.Scenario = c.Scenario.ToList(); r.Collections = c.Collections.ToList(); r.Users = c.Users.ToList(); r.Roles = c.Roles; r.DefaultRoles = c.DefaultRoles.ToList(); return r; }
 
         static ServerConfig Clone(ServerConfig c)
         {
             var result = new ServerConfig();
-            foreach (var f in typeof(ServerConfig).GetFields(BindingFlags.Public | BindingFlags.Instance)) if (f.Name != "Apis" && f.Name != "Scenario") f.SetValue(result, f.GetValue(c));
+            foreach (var f in typeof(ServerConfig).GetFields(BindingFlags.Public | BindingFlags.Instance)) if (f.FieldType == typeof(string) || !typeof(IEnumerable).IsAssignableFrom(f.FieldType)) f.SetValue(result, f.GetValue(c));
             return result;
         }
 
@@ -109,7 +147,9 @@ namespace FlutterAuthGen
 
         public void Save(string file)
         {
+            folder = Path.GetDirectoryName(Path.GetFullPath(file));
             var d = new Dictionary<string, object> { { "Version", 1 }, { "Servers", Servers.Select(s => (object)Different(s, AuthKind.Find(s.Kind).Defaults, "Kind", "Port")).ToArray() }, { "Apis", Apis.Select(Api).ToArray() } };
+            foreach (var kv in Different(this, new ServersFile())) if (kv.Key != "Servers" && kv.Key != "Apis") d[kv.Key] = kv.Value;
             var temp = file + ".tmp";
             File.WriteAllText(temp, Indent(AuthServer.Serialize(d)) + "\n", new UTF8Encoding(false));
             // The old file stays until the new one is complete.
@@ -132,10 +172,16 @@ namespace FlutterAuthGen
                 if (steps != null) { if (steps.Count > 0) d[f.Name] = steps.Select(s => (object)Different(s, new ScenarioStep(), "On", "Do")).ToArray(); continue; }
                 if (v is List<CustomApi>) { if (((List<CustomApi>)v).Count > 0) d[f.Name] = ((List<CustomApi>)v).Select(Api).ToArray(); continue; }
                 if (v is IDictionary && ((IDictionary)v).Count == 0) continue;
+                if (v is List<Collection>) { if (((List<Collection>)v).Count > 0) d[f.Name] = ((List<Collection>)v).Select(c => (object)Tree(Different(c, new Collection(), "Path"), "Seed", "Request")).ToArray(); continue; }
+                if (v is List<TestUser>) { if (((List<TestUser>)v).Count > 0) d[f.Name] = ((List<TestUser>)v).Select(u => (object)Different(u, new TestUser(), "Login")).ToArray(); continue; }
+                if (v is IList && ((IList)v).Count == 0) continue;
                 if (always.Contains(f.Name) || !Equals(v, f.GetValue(normal))) d[f.Name] = v;
             }
             return d;
         }
+
+        /// <summary>Items are easier to read and change as JSON than inside a text.</summary>
+        static Dictionary<string, object> Tree(Dictionary<string, object> d, params string[] names) { foreach (var n in names) if (d.ContainsKey(n)) d[n] = Analyzer.Parse((string)d[n], n); return d; }
 
         /// <summary>JSON over several lines, so that a change is easy to see in Git.</summary>
         static string Indent(string json)

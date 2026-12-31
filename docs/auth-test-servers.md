@@ -157,6 +157,41 @@ authserver --project servers.json
 
 The file has `Servers`, with a `Kind` and the keys above for each one, and `Apis` that all of them share. See [`examples/servers-project.json`](../examples/servers-project.json). You can keep it in Git with the app. The example account is in it, so use only pretend passwords.
 
+### Data that really changes
+
+```json
+"DataFile": "shop.db",
+"Collections": [
+  { "Path": "products", "Request": { "title": "x", "price": 1.5 }, "Seed": [{ "id": 1, "title": "Pen", "price": 2.5 }] }
+]
+```
+
+`GET`, `POST`, `PUT`, `PATCH` and `DELETE` work on `/products` and `/products/{id}`: what `POST` adds is in the next `GET`. `Request` is an example whose fields are required.
+
+| In the address | Meaning |
+|---|---|
+| `?title=Pen`, `?id=1,5` | The field has this value, or one of these |
+| `?price_gte=5`, `_lte`, `_gt`, `_lt`, `_ne`, `_like` | Compare |
+| `?q=blue pen` | Items with all these words |
+| `?sort=-price,title` | Order, `-` from high to low |
+| `?page=2&limit=10` | One page. The answer has `total` and `pages` |
+
+A list answer is `{ "data": [...], "total": 3 }`. `Wrap` sets the name of the list and `WrapItem` the one for a single item. With an empty text there is nothing around it, and the number is in the header `X-Total-Count`.
+
+With `DataFile`, the items stay in an SQLite file after a restart. This needs the .NET 10 program. `POST /_test/reset` or `authserver --reset` brings back the first items. Your own endpoints win over data on the same path, so you can still try an error.
+
+`apicontract mock shop.yaml --project servers.json --data` makes this from a contract.
+
+### Users and roles
+
+```json
+"Roles": { "admin": ["*"], "editor": ["products:*"], "viewer": ["products:read"] },
+"DefaultRoles": ["viewer"],
+"Users": [{ "Login": "admin@example.com", "Password": "secret123", "Roles": ["admin"], "Values": { "name": "Adam" } }]
+```
+
+Data needs `products:read`, `products:create`, `products:update` or `products:delete`. An endpoint of yours can name a `Permission`. Without it the answer is `403`. The example account and new accounts get `DefaultRoles`. The roles are in `GET /me` and in the token. Without `Roles`, everybody who signed in may do everything.
+
 ### Docker and CI
 
 ```powershell

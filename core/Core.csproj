@@ -8,7 +8,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../shared/src/Lang.cs;../shared/src/Os.cs" Link="shared/%(Filename)%(Extension)" />
-    <Compile Include="$(Auth)/src/Engine.cs;$(Auth)/src/Features.cs;$(Auth)/src/HttpServer.cs;$(Auth)/src/AuthServer.cs;$(Auth)/src/CustomApi.cs;$(Auth)/src/ApiDocs.cs;$(Auth)/src/Inspector.cs;$(Auth)/src/Rules.cs;$(Auth)/src/Scenario.cs;$(Auth)/src/ServersFile.cs" Link="auth/%(Filename)%(Extension)" />
+    <Compile Include="$(Auth)/src/Engine.cs;$(Auth)/src/Features.cs;$(Auth)/src/HttpServer.cs;$(Auth)/src/AuthServer.cs;$(Auth)/src/CustomApi.cs;$(Auth)/src/ApiDocs.cs;$(Auth)/src/Inspector.cs;$(Auth)/src/Rules.cs;$(Auth)/src/Scenario.cs;$(Auth)/src/ServersFile.cs;$(Auth)/src/Records.cs" Link="auth/%(Filename)%(Extension)" />
     <Compile Include="$(Sdk)/src/Model.cs;$(Sdk)/src/Files.cs;$(Sdk)/src/ZipReader.cs;$(Sdk)/src/Repository.cs;$(Sdk)/src/Sdk.cs;$(Sdk)/src/Jdk.cs;$(Sdk)/src/Flutter.cs;$(Sdk)/src/GoogleTools.cs" Link="sdk/%(Filename)%(Extension)" />
     <EmbeddedResource Include="../shared/lang/en.txt" LogicalName="en.txt" />
     <EmbeddedResource Include="doctor/versions.txt" LogicalName="versions.txt" />
@@ -16,6 +16,7 @@
   <ItemGroup>
     <!-- API contracts are often YAML. -->
     <PackageReference Include="YamlDotNet" Version="16.3.0" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.0" />
   </ItemGroup>
   <!-- The names use "/" on every system. -->
   <Target Name="Templates" BeforeTargets="AssignTargetPaths">

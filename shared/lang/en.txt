@@ -2828,3 +2828,81 @@ Flutter يبحث عن Chrome فقط. لاستخدام متصفح آخر مبني
 = Import a contract
 تصدير
 = Export
+
+# Data and roles
+بيانات تتغير فعلًا:
+= data that really changes:
+يعيد البيانات إلى بدايتها
+= sets the data back to the start
+مسار البيانات غير صحيح. مثال: products:
+= The path of the data is not valid. Example: products:
+اسم حقل المعرّف غير صحيح:
+= The name of the id field is not valid:
+: المعرّف مكرر في البيانات الأولية:
+= : this id is twice in the first items:
+، البيانات الأولية
+= , first items
+، البيانات الأولية: يجب أن تكون قائمة كائنات JSON تبدأ بـ [ .
+= , first items: must be a list of JSON objects that starts with [ .
+حفظ البيانات في ملف متاح في النسخة الجديدة فقط.
+= Keeping data in a file works only in the new version.
+مسار البيانات مكرر:
+= The path of the data is used twice:
+عادت البيانات إلى بدايتها.
+= The data is back at its start.
+هذا الدور غير موجود في الأدوار:
+= This role is not in the roles:
+اكتب اسم الدخول لكل مستخدم.
+= Write a sign-in name for every user.
+اكتب كلمة مرور للمستخدم
+= Write a password for the user
+، في البداية:
+= , at the start:
+المستخدمون والأدوار
+= Users and roles
+بيانات جديدة
+= New data
+تعديل البيانات
+= Edit the data
+الصلاحية مثل products:read أو products:create أو products:* أو *. حساب المثال والحسابات الجديدة تأخذ DefaultRoles. تعمل التغييرات عند التشغيل التالي.
+= A permission is like products:read, products:create, products:* or *. The example account and new accounts get DefaultRoles. Changes work from the next start.
+يعمل GET وPOST وPUT وPATCH وDELETE على هذا المسار، ويتغير ما يرجعه السيرفر فعلًا. جرّب ?q= و?sort=-price و?page=1&limit=10 و?price_gte=5.
+= GET, POST, PUT, PATCH and DELETE work on this path and really change what the server answers. Try ?q=, ?sort=-price, ?page=1&limit=10 and ?price_gte=5.
+البيانات الأولية (قائمة JSON)
+= First items (a JSON list)
+يعمل هذا الاختيار عند التشغيل التالي للسيرفر.
+= This choice works from the next start of the server.
+لا توجد أدوار، فكل من سجّل الدخول يستطيع كل شيء.
+= No roles, so everybody who signed in may do everything.
+الأدوار:
+= Roles:
+•   المستخدمون:
+= •   Users:
+الآن:
+= Now:
+حذف البيانات؟
+= Delete the data?
+لن يعمل المسار بعد الحذف:
+= This path will no longer work:
+إعادة البيانات إلى بدايتها؟
+= Set the data back to the start?
+يُحذف كل ما أضافته الطلبات أو عدّلته في السيرفرات العاملة.
+= Everything that requests added or changed in the running servers is removed.
+إعادة
+= Reset
+البيانات
+= Data
+قوائم تتغير فعلًا: ما يضيفه POST يظهر في GET. تعمل على كل السيرفرات.
+= Lists that really change: what POST adds is in the next GET. They work on all servers.
+إعادة إلى البداية
+= Back to the start
+إضافة بيانات
+= Add data
+احفظ البيانات في ملف بعد إيقاف السيرفر
+= Keep the data in a file after the server stops
+لا توجد بيانات بعد.
+= No data yet.
+حقل القائمة في الرد
+= Field of the list in the answer
+مثال عنصر جديد، وحقوله مطلوبة (فارغ = يقبل أي شيء)
+= Example of a new item. Its fields are required (empty = accepts everything)

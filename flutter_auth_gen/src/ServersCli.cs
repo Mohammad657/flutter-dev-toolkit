@@ -14,6 +14,7 @@ namespace FlutterAuthGen
             Console.WriteLine("Usage: authserver <kind> [config.json] [options]   (Ctrl+C stops it)\n       authserver --project servers.json [options]   starts every server of a project file\n\nOptions:");
             Console.WriteLine("  --requests <file>    adds every request and its answer to the file, one JSON object in each line, with tokens and passwords hidden");
             Console.WriteLine("  --scenario <name>    " + string.Join(", ", ScenarioPreset.All.Select(p => p.Id)));
+            Console.WriteLine("  --reset              starts with the first items again, also when they are kept in a file");
             Console.WriteLine("  --lan                other devices can connect too. Only for your own network, or inside a container\n\nKinds:");
             foreach (var k in AuthKind.All) Console.WriteLine("  " + k.Id.PadRight(12) + " port " + k.Defaults.Port + "  " + k.Title);
         }
@@ -21,10 +22,11 @@ namespace FlutterAuthGen
         public static int Main(string[] args)
         {
             Console.OutputEncoding = new UTF8Encoding(false);
-            string requests = null, scenario = null, project = null; var lan = false; var rest = new List<string>();
+            string requests = null, scenario = null, project = null; bool lan = false, reset = false; var rest = new List<string>();
             for (var i = 0; i < args.Length; i++)
             {
                 if (args[i] == "--lan") { lan = true; continue; }
+                if (args[i] == "--reset") { reset = true; continue; }
                 if (args[i] != "--requests" && args[i] != "--scenario" && args[i] != "--project")
                 {
                     if (args[i].StartsWith("-")) { Console.Error.WriteLine("Unknown option: " + args[i]); return 2; }
@@ -41,9 +43,8 @@ namespace FlutterAuthGen
                 if (project != null)
                 {
                     var file = ServersFile.Load(project);
-                    configs = file.Servers;
+                    configs = file.Ready();
                     if (configs.Count == 0) throw new InputException("The project file has no servers.");
-                    foreach (var c in configs) c.Apis = file.Apis.Concat(c.Apis).ToList();
                 }
                 else
                 {
@@ -61,6 +62,7 @@ namespace FlutterAuthGen
                     var name = configs.Count > 1 ? "[" + config.Kind + "] " : "";
                     var server = new AuthServer(config, line => Console.WriteLine(name + line));
                     if (saved != null) server.Seen = e => { lock (saved) saved.WriteLine(e.ToJson()); };
+                    if (reset) server.ResetData();
                     server.Start(); servers.Add(server);
                     Console.WriteLine(name + "http://localhost:" + config.Port + "/");
                     foreach (var line in server.Describe()) Console.WriteLine("  " + line);

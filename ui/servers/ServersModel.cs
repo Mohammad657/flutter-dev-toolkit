@@ -115,7 +115,7 @@ namespace AuthServersApp
             {
                 Kind = Kind.Id, Lan = Lan, Request = T(Request.Text), Response = T(Response.Text), RegisterResponse = T(RegisterResponse.Text), RefreshResponse = T(RefreshResponse.Text), LoginPath = T(LoginPath), RegisterPath = T(RegisterPath),
                 RefreshPath = T(RefreshPath), LogoutPath = T(LogoutPath), ProfilePath = T(ProfilePath), SendCodePath = T(SendCodePath), ApiKeyHeader = T(ApiKeyHeader),
-                Apis = given.Apis, Scenario = given.Scenario // only in project files
+                Apis = given.Apis, Scenario = given.Scenario, Collections = given.Collections, Users = given.Users, Roles = given.Roles, DefaultRoles = given.DefaultRoles, DataFile = given.DataFile // only in project files
             };
             if (!int.TryParse(T(Port), out c.Port)) throw new InputException(Lang.T("رقم المنفذ غير صحيح."));
             if (Kind.Expires) c.TokenSeconds = Time.Seconds;
@@ -211,6 +211,7 @@ namespace AuthServersApp
         {
             folder ??= System.IO.Path.Combine(Os.Config, "FlutterAuthGen"); settingsFile = System.IO.Path.Combine(folder, "servers.json"); apisFile = System.IO.Path.Combine(folder, "apis.json");
             scenarioFile = System.IO.Path.Combine(folder, "scenario.json"); projectNote = System.IO.Path.Combine(folder, "project.txt");
+            Data = new DataModel(this); sharedFile = System.IO.Path.Combine(folder, "data.json");
             Scenarios = new ScenariosModel(this) { Keep = steps => Store(scenarioFile, steps, Lang.T("لم تُحفظ الإعدادات: ")) };
             try { if (File.Exists(scenarioFile)) Scenarios.Fill(new JavaScriptSerializer().Deserialize<List<ScenarioStep>>(File.ReadAllText(scenarioFile)) ?? new()); } catch (Exception e) { Write(Lang.T("لم تُقرأ الإعدادات المحفوظة: ") + e.Message); }
             LoadOwn();
@@ -222,7 +223,8 @@ namespace AuthServersApp
         /// <summary>The settings that are used without a project file.</summary>
         void LoadOwn()
         {
-            saved = new(); apis = new();
+            saved = new(); apis = new(); Shared = new();
+            try { if (File.Exists(sharedFile)) Shared = ServersFile.Load(sharedFile); } catch (Exception e) when (e is InputException || e is IOException || e is UnauthorizedAccessException || e is InvalidOperationException) { Write(Lang.T("لم تُقرأ الإعدادات المحفوظة: ") + e.Message); }
             try { if (File.Exists(settingsFile)) saved = new JavaScriptSerializer().Deserialize<Dictionary<string, ServerConfig>>(File.ReadAllText(settingsFile)) ?? saved; }
             catch (Exception e) { Write(Lang.T("لم تُقرأ الإعدادات المحفوظة: ") + e.Message); }
             try { if (File.Exists(apisFile)) apis = new JavaScriptSerializer().Deserialize<List<CustomApi>>(File.ReadAllText(apisFile)) ?? apis; }
@@ -235,11 +237,11 @@ namespace AuthServersApp
         public Func<string, Task<string>> PickSave = _ => Task.FromResult<string>(null); public Func<Task<string>> PickOpen = () => Task.FromResult<string>(null);
         public bool HasProject => projectFile.Length > 0; public string ProjectPath => projectFile;
         public string ProjectText => HasProject ? Lang.T("المشروع: ") + "\u200E" + System.IO.Path.GetFileName(projectFile) : Lang.T("الإعدادات العامة");
-        void ProjectChanged() { ShowApis(); Raise(nameof(HasProject), nameof(ProjectText), nameof(ProjectPath)); try { Directory.CreateDirectory(System.IO.Path.GetDirectoryName(projectNote)); File.WriteAllText(projectNote, projectFile); } catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { Write(e.Message); } }
-        void Use(string file) { var f = ServersFile.Load(file); foreach (var a in f.Apis) a.Validate(); saved = f.Servers.ToDictionary(s => s.Kind); apis = f.Apis; projectFile = file; }
+        void ProjectChanged() { ShowApis(); Data.Show(); Raise(nameof(HasProject), nameof(ProjectText), nameof(ProjectPath)); try { Directory.CreateDirectory(System.IO.Path.GetDirectoryName(projectNote)); File.WriteAllText(projectNote, projectFile); } catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { Write(e.Message); } }
+        void Use(string file) { var f = ServersFile.Load(file); foreach (var a in f.Apis) a.Validate(); saved = f.Servers.ToDictionary(s => s.Kind); apis = f.Apis; Shared = f.Shared(); projectFile = file; }
         void StoreProject()
         {
-            try { new ServersFile { Servers = AuthKind.All.Where(k => saved.ContainsKey(k.Id)).Select(k => saved[k.Id]).ToList(), Apis = apis }.Save(projectFile); }
+            try { var f = Shared.Shared(); f.Servers = AuthKind.All.Where(k => saved.ContainsKey(k.Id)).Select(k => saved[k.Id]).ToList(); f.Apis = apis; f.Save(projectFile); Shared = f.Shared(); }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { Write(Lang.T("لم يُحفظ ملف المشروع: ") + e.Message); }
         }
 
@@ -268,18 +270,24 @@ namespace AuthServersApp
         public void Translate()
         {
             Cards.Clear(); foreach (var k in AuthKind.All) Cards.Add(new Card(k, this));
-            ShowApis(); Scenarios.Translate(); Raise(nameof(RunningText), nameof(ProjectText));
+            ShowApis(); Data.Show(); Scenarios.Translate(); Raise(nameof(RunningText), nameof(ProjectText));
         }
 
         public ObservableCollection<Card> Cards { get; } = new(); public ObservableCollection<ApiRow> Apis { get; } = new();
         public string Log { get => logText; private set => Set(ref logText, value); }
-        public int Tab { get => tab; set { if (value >= 0 && Set(ref tab, value)) Raise(nameof(OnServers), nameof(OnApis), nameof(OnRequests), nameof(OnScenarios)); } }
-        public bool OnServers => tab == 0; public bool OnApis => tab == 1; public bool OnRequests => tab == 2; public bool OnScenarios => tab == 3; public ScenariosModel Scenarios { get; } public RequestsModel Requests { get; } = new(); public bool NoApis => Apis.Count == 0;
+        public int Tab { get => tab; set { if (value >= 0 && Set(ref tab, value)) Raise(nameof(OnServers), nameof(OnApis), nameof(OnRequests), nameof(OnScenarios), nameof(OnData)); } }
+        public bool OnServers => tab == 0; public bool OnApis => tab == 1; public bool OnRequests => tab == 2; public bool OnScenarios => tab == 3; public ScenariosModel Scenarios { get; } public bool OnData => tab == 4; public DataModel Data { get; }
+        /// <summary>Data, users and roles of all servers.</summary>
+        internal ServersFile Shared = new(); string sharedFile;
+        internal ServerConfig Own(AuthServer s) { return saved.GetValueOrDefault(s.Kind.Id) ?? new ServerConfig(); }
+        internal void PageChanged() { Raise(nameof(HasPage)); }
+        internal Task<bool> Sure(string title, string text, string yes) { return Ask(new Dialog { Title = title, Text = text, Accept = yes, Cancel = Lang.T("إلغاء") }); }
+        internal void StoreShared() { if (HasProject) { StoreProject(); return; } try { Directory.CreateDirectory(System.IO.Path.GetDirectoryName(sharedFile)); Shared.Save(sharedFile); } catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { Write(Lang.T("لم تُحفظ الإعدادات: ") + e.Message); } } public RequestsModel Requests { get; } = new(); public bool NoApis => Apis.Count == 0;
         public string RunningText => Running.Count == 0 ? Lang.T("اختر نوع الـ Auth لتشغيل سيرفره. يمكن تشغيل أكثر من سيرفر معًا.") : Lang.T("السيرفرات العاملة: ") + Running.Count;
         public Setup Setup { get => setup; private set { if (Set(ref setup, value)) Raise(nameof(HasSetup), nameof(HasPage)); } } public bool HasSetup => setup != null;
         public ApiEditor Editor { get => editor; private set { if (Set(ref editor, value)) Raise(nameof(HasEditor), nameof(HasPage)); } } public bool HasEditor => editor != null;
-        public bool HasPage => HasSetup || HasEditor;
-        public void Tick() { foreach (var c in Cards) c.Tick(); Scenarios.Tick(); }
+        public bool HasPage => HasSetup || HasEditor || Data.HasEditor;
+        public void Tick() { foreach (var c in Cards) c.Tick(); Scenarios.Tick(); Data.Tick(); }
 
         public void Write(string line)
         {
@@ -304,8 +312,8 @@ namespace AuthServersApp
             try
             {
                 var c = page.Read(); var title = page.Kind.Title;
-                var server = new AuthServer(c, line => Write("[" + title + "] " + line));
-                server.SetApis(apis.Concat(c.Apis));
+                var all = Shared.Shared(); all.Servers = new() { c }; all.Apis = apis;
+                var server = new AuthServer(all.Ready()[0], line => Write("[" + title + "] " + line));
                 server.Seen = e => OnWindow(() => Requests.Add(e));
                 server.Start();
                 Running[c.Kind] = server; Save(c); Announce(title, server);
@@ -330,7 +338,7 @@ namespace AuthServersApp
             var s = Running[card.Id];
             try { s.SetTokenSeconds(card.Time.Seconds); }
             catch (InputException e) { await Ask(new Dialog { Title = Lang.T("مدة التوكن"), Text = e.Message, Cancel = Lang.T("إغلاق") }); return; }
-            Save(s.Config);
+            var kept = saved.GetValueOrDefault(card.Id); if (kept != null) { kept.TokenSeconds = card.Time.Seconds; Save(kept); }
             Write("[" + card.Title + Lang.T("] مدة التوكنات القادمة ") + card.Time.Seconds + Lang.T(" ثانية. الحالي يبقى على وقته، واضغط \"إنهاء صلاحية التوكنات\" لتجديده الآن."));
         }
 
@@ -355,8 +363,8 @@ namespace AuthServersApp
             foreach (var a in list) a.Validate();
             var twice = list.GroupBy(a => a.Shape).FirstOrDefault(g => g.Count() > 1);
             if (twice != null) throw new InputException(Lang.T("الـ API موجود من قبل: \u200E") + twice.Key + "\u200E.");
-            foreach (var s in Running.Values) s.CheckApis(list.Concat(s.Config.Apis).ToList());
-            foreach (var s in Running.Values) s.SetApis(list.Concat(s.Config.Apis));
+            foreach (var s in Running.Values) s.CheckApis(list.Concat(Own(s).Apis).ToList());
+            foreach (var s in Running.Values) s.SetApis(list.Concat(Own(s).Apis));
             apis = list; if (HasProject) StoreProject(); else Store(apisFile, apis, Lang.T("لم تُحفظ الـ APIs: "));
         }
 

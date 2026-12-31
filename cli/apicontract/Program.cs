@@ -17,8 +17,9 @@ static class Program
           apicontract show <contract>                              the requests in it, and what was not understood
           apicontract convert <contract> --to <format> --out <file>
                                                                    format: openapi, swagger or postman
-          apicontract mock <contract> --project <servers.json> [--kind <kind>] [--replace]
-                                                                   makes the routes for "authserver --project". Routes that exist stay, unless --replace is given
+          apicontract mock <contract> --project <servers.json> [--kind <kind>] [--data] [--replace]
+                                                                   makes the routes for "authserver --project". Routes that exist stay, unless --replace is given.
+                                                                   --data: lists that POST, PUT, PATCH and DELETE really change
           apicontract compare <contract> <real contract>           what an app made for the first one would miss in the second one
           apicontract check <contract> --url <address> [--token-env <name>] [--api-key-env <header>=<name>] [--changes]
                                                                    sends requests to a backend and compares the answers. Only GET, unless --changes is given
@@ -39,7 +40,7 @@ static class Program
         {
             var rest = new List<string>(); var options = new Dictionary<string, string>();
             for (var i = 1; i < args.Length; i++)
-                if (args[i] is "--replace" or "--changes") options[args[i]] = "";
+                if (args[i] is "--replace" or "--changes" or "--data") options[args[i]] = "";
                 else if (args[i].StartsWith("--")) { var name = args[i]; if (++i == args.Length) throw new Usage(name + " needs a value."); options[name] = args[i]; }
                 else rest.Add(args[i]);
             string Need(string name) => options.GetValueOrDefault(name) ?? throw new Usage(name + " is missing.");
@@ -48,7 +49,7 @@ static class Program
             {
                 case "show": Expect(1); Show(Mock.Load(rest[0])); return 0;
                 case "convert": Expect(1, "--to", "--out"); return Convert(Mock.Load(rest[0]), Need("--to"), Need("--out"));
-                case "mock": Expect(1, "--project", "--kind", "--replace"); return Make(Mock.Load(rest[0]), Need("--project"), options);
+                case "mock": Expect(1, "--project", "--kind", "--replace", "--data"); return Make(Mock.Load(rest[0]), Need("--project"), options);
                 case "compare": Expect(2); return Differences(Compare.Contracts(Mock.Load(rest[0]), await Real(rest[1], stop.Token)));
                 case "check": Expect(1, "--url", "--token-env", "--api-key-env", "--changes"); return await Check(Mock.Load(rest[0]), Need("--url"), options, stop.Token);
                 default: throw new Usage("Unknown command: " + args[0]);
@@ -84,7 +85,7 @@ static class Program
     static int Make(Contract c, string file, Dictionary<string, string> options)
     {
         var project = File.Exists(file) ? ServersFile.Load(file) : new ServersFile();
-        var (added, changed, kept) = Mock.AddTo(project, c, options.ContainsKey("--replace"), options.GetValueOrDefault("--kind")); project.Save(file);
+        var (added, changed, kept) = Mock.AddTo(project, c, options.ContainsKey("--replace"), options.GetValueOrDefault("--kind"), options.ContainsKey("--data")); project.Save(file);
         Console.WriteLine(file + "\n  " + Lang.T("جديد: ") + added + Lang.T("، مستبدل: ") + changed + Lang.T("، باقٍ كما كان: ") + kept + "\n\nauthserver --project \"" + file + "\""); Notes(c); return 0;
     }
 

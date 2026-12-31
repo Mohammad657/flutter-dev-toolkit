@@ -33,6 +33,15 @@ namespace FlutterAuthGen
         public List<CustomApi> Apis = new List<CustomApi>();
         /// <summary>Events that happen one after the other. In a file it can also be the name of a ready scenario.</summary>
         public List<ScenarioStep> Scenario = new List<ScenarioStep>();
+        /// <summary>Lists that requests really change.</summary>
+        public List<Collection> Collections = new List<Collection>();
+        /// <summary>The file for their items. Empty: they are gone when the server stops.</summary>
+        public string DataFile = "";
+        public List<TestUser> Users = new List<TestUser>();
+        /// <summary>What each role may do, such as products:read, products:* or *.</summary>
+        public Dictionary<string, List<string>> Roles = new Dictionary<string, List<string>>();
+        /// <summary>For the account of the example and for new accounts.</summary>
+        public List<string> DefaultRoles = new List<string>();
     }
 
     public class AuthKind
@@ -96,7 +105,7 @@ namespace FlutterAuthGen
     /// </summary>
     public partial class AuthServer
     {
-        class Account { public object Id; public string Name, Pass; public Dictionary<string, object> Values = new Dictionary<string, object>(); }
+        class Account { public List<string> Roles = new List<string>(); public object Id; public string Name, Pass; public Dictionary<string, object> Values = new Dictionary<string, object>(); }
         class Session { public Account Account; public DateTime Expires = DateTime.MaxValue; public string Family; public bool Used; }
         class Leaf { public List<string> Path; public object Value; public string Key { get { return Analyzer.Norm(Path.Last()); } } }
 
@@ -163,13 +172,15 @@ namespace FlutterAuthGen
             var test = new Account { Name = Value(sample, identifier), Pass = Value(sample, secret) };
             foreach (var l in Leaves(sample)) test.Values[l.Key] = l.Value;
             accounts.Add(test);
+            AddUsers();
             http = new HttpServer(Handle, log);
             SetApis(config.Apis ?? new List<CustomApi>());
             SetScenario(config.Scenario);
+            OpenRecords();
         }
 
         public void Start() { http.Start(Config.Port, Config.Lan); }
-        public void Stop() { http.Stop(); }
+        public void Stop() { http.Stop(); lock (gate) records.Dispose(); }
 
         /// <summary>Makes every access token expire now, to test the refresh.</summary>
         public void ExpireTokens() { lock (gate) { foreach (var s in access.Values) s.Expires = DateTime.MinValue; if (lastExpiry != null) lastExpiry = DateTime.MinValue; } }
@@ -189,6 +200,8 @@ namespace FlutterAuthGen
             if (HasLogout) yield return "POST " + Route(Config.LogoutPath) + Lang.T("  تسجيل الخروج");
             yield return "GET " + Route(Config.ProfilePath) + Lang.T("  بيانات المستخدم (محمي)");
             foreach (var a in apis) yield return a.Method + " " + a.Route + Lang.T("  API خاص بك، يرد بـ ") + a.Status + (a.Protected ? Lang.T(" (محمي)") : "");
+            foreach (var c in collections) yield return c.Route + Lang.T("  بيانات تتغير فعلًا: ") + "GET, POST, PUT, PATCH, DELETE" + (c.Protected ? Lang.T(" (محمي)") : "");
+            if (collections.Count > 0) yield return "POST " + ResetPath + Lang.T("  يعيد البيانات إلى بدايتها");
             yield return Lang.T("أي مسار آخر محمي ويرد بـ 200 إذا كان الدخول صحيحًا. طريقة الإرسال: ") + HowSent;
         }
 
@@ -243,7 +256,7 @@ namespace FlutterAuthGen
                     Dictionary<string, object> values;
                     var api = FindApi(r.Method, Route(r.Path), out values);
                     if (api != null) { delay += Answer(api, values, r, response); }
-                    else if (!Docs(r, response)) response.Json = Serialize(Dispatch(r, response));
+                    else if (!Docs(r, response) && !AnswerRecords(r, response)) response.Json = Serialize(Dispatch(r, response));
                 }
             }
             catch (ApiError e)
@@ -309,7 +322,12 @@ namespace FlutterAuthGen
                 if (Kind.Id == "session") Add(response, "Set-Cookie", "session_id=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax");
                 return Message("Signed out");
             }
-            if (path == Route(Config.ProfilePath)) return Profile(account);
+            if (path == Route(Config.ProfilePath))
+            {
+                var profile = Profile(account);
+                if (HasRoles) { ((Dictionary<string, object>)profile)["roles"] = account.Roles; ((Dictionary<string, object>)profile)["permissions"] = Permissions(account); }
+                return profile;
+            }
             return new Dictionary<string, object> { { "message", "OK" }, { "method", r.Method }, { "path", path } };
         }
 
@@ -459,6 +477,7 @@ namespace FlutterAuthGen
             foreach (var l in Leaves(body)) a.Values[l.Key] = l.Value;
             a.Name = Value(body, identifier);
             a.Pass = Value(body, secret);
+            a.Roles = Config.DefaultRoles ?? new List<string>();
             accounts.Add(a);
             return a;
         }
@@ -474,6 +493,7 @@ namespace FlutterAuthGen
                 lastExpiry = s.Expires;
                 log(Lang.T("توكن جديد، ينتهي عند ") + s.Expires.ToLocalTime().ToString("HH:mm:ss"));
                 var claims = new Dictionary<string, object> { { "sub", (a.Id ?? 1).ToString() }, { "iat", Unix(now) }, { "exp", Unix(s.Expires) }, { "jti", Guid.NewGuid().ToString("N") } };
+                if (HasRoles) claims["roles"] = a.Roles;
                 var data = Base64Url(Encoding.UTF8.GetBytes("{\"alg\":\"HS256\",\"typ\":\"JWT\"}")) + "." + Base64Url(Encoding.UTF8.GetBytes(Serialize(claims)));
                 using (var h = new HMACSHA256(key)) token = data + "." + Base64Url(h.ComputeHash(Encoding.ASCII.GetBytes(data)));
             }

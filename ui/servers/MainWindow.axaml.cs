@@ -31,7 +31,7 @@ namespace AuthServersApp
             RulesHint.Text = Lang.T("شرط في كل سطر، ويجب أن تتحقق كلها. أول رد مناسب يفوز. أمثلة:\n\u200Equery.page = 2\u200E، \u200Eheader.X-Role = admin\u200E، \u200Ebody.user.age > 17\u200E، \u200Ebody.title contains pen\u200E، \u200Epath.id exists\u200E، \u200Equery.q missing\u200E");
             model.Requests.PickSave = async name => (await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions { SuggestedFileName = name }))?.TryGetLocalPath();
             Questions.Behind = Main;
-            Buttons(ThemeButton, LanguageButton, SharedTheme.Save, () => { model.CloseSetup(); model.CloseEditor(); model.Translate(); return new MainWindow(model); });
+            Buttons(ThemeButton, LanguageButton, SharedTheme.Save, () => { model.CloseSetup(); model.CloseEditor(); model.Data.Close(); model.Translate(); return new MainWindow(model); });
             clock.Tick += (s, e) => model.Tick(); clock.Start();
             model.PropertyChanged += OnModel;
             Closed += (s, e) => { clock.Stop(); model.PropertyChanged -= OnModel; if (!Replaced) model.StopAll(); };
@@ -48,8 +48,8 @@ namespace AuthServersApp
         {
             base.OnKeyDown(e);
             if (e.Handled || model.HasDialog || !model.HasPage) return;
-            if (e.Key == Avalonia.Input.Key.Escape) { model.CloseSetup(); model.CloseEditor(); e.Handled = true; }
-            else if (e.Key == Avalonia.Input.Key.Enter) { if (model.HasSetup) model.Start(); else model.SaveApi(); e.Handled = true; }
+            if (e.Key == Avalonia.Input.Key.Escape) { model.CloseSetup(); model.CloseEditor(); model.Data.Close(); e.Handled = true; }
+            else if (e.Key == Avalonia.Input.Key.Enter) { if (model.HasSetup) model.Start(); else if (model.HasEditor) model.SaveApi(); else model.Data.Save(); e.Handled = true; }
         }
 
         static Card Of(object s) { return (Card)((Control)s).DataContext; }
@@ -75,6 +75,13 @@ namespace AuthServersApp
         void OnStepUp(object s, RoutedEventArgs e) { model.Scenarios.Up((StepRow)((Control)s).DataContext); }
         void OnRemoveStep(object s, RoutedEventArgs e) { model.Scenarios.Remove((StepRow)((Control)s).DataContext); }
         void OnAddRule(object s, RoutedEventArgs e) { model.Editor.AddRule(); }
+        void OnAddData(object s, RoutedEventArgs e) { model.Data.Edit(null); }
+        void OnEditData(object s, RoutedEventArgs e) { model.Data.Edit((DataRow)((Control)s).DataContext); }
+        async void OnDeleteData(object s, RoutedEventArgs e) { await model.Data.Delete((DataRow)((Control)s).DataContext); }
+        async void OnResetData(object s, RoutedEventArgs e) { await model.Data.Reset(); }
+        void OnEditRoles(object s, RoutedEventArgs e) { model.Data.EditRoles(); }
+        void OnSaveData(object s, RoutedEventArgs e) { model.Data.Save(); }
+        void OnCloseData(object s, RoutedEventArgs e) { model.Data.Close(); }
         void OnRemoveRule(object s, RoutedEventArgs e) { model.Editor.RemoveRule((RuleRow)((Control)s).DataContext); }
         void OnReset(object s, RoutedEventArgs e) { model.Setup.Reset(); }
         void OnStart(object s, RoutedEventArgs e) { model.Start(); }
