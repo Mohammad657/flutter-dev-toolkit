@@ -109,14 +109,14 @@ static class SdkWindowTests
         // JDK and Flutter
         await Click(w, "NavJdk"); await Until(() => model.HasJdkMessage && model.JdkMessage.Contains("Adoptium"), "message"); var mine = model.Jdks.First(j => j.Path == jdk); Check("the JDK is found, and no connection is explained", mine.CanLink && !mine.Linked && mine.Vendor == "Pretend");
         for (var i = 0; i < 400 && !Regex(model.JdkMessage); i++) await Task.Delay(25); await Settle(w); Page(w, "8-jdk", language, dark);
-        await Click(w, w.GetVisualDescendants().OfType<Button>().First(b => b.DataContext == model.Jdks.First(j => j.Path == jdk) && (string)b.Tag == "link")); await Until(() => File.Exists(calls) && model.CanToggle, "link"); Check("the JDK is linked through Flutter", File.ReadAllText(calls).Contains("config --jdk-dir") && File.ReadAllText(calls).Contains("jdk-21"));
+        await Click(w, w.GetVisualDescendants().OfType<Button>().First(b => b.DataContext == model.Jdks.First(j => j.Path == jdk) && (string)b.Tag == "link")); await Until(() => Calls(calls).Contains("jdk-21") && model.CanToggle, "link"); Check("the JDK is linked through Flutter", Calls(calls).Contains("config --jdk-dir") && Calls(calls).Contains("jdk-21"));
         if (Os.Windows)
         {
             var set = model.SetJavaHome(mine.Info); await Until(() => model.HasDialog, "JAVA_HOME"); Check("JAVA_HOME asks first", Environment.GetEnvironmentVariable("JAVA_HOME") == null); model.Answer(true); await set; Check("JAVA_HOME is set", Environment.GetEnvironmentVariable("JAVA_HOME") == jdk && model.Jdks.First(j => j.Path == jdk).Home);
         }
         await Click(w, "NavFlutter"); Check("Flutter is found", model.FlutterTitle == "Flutter 3.50.4" && model.CanLinkSdk && model.Platforms.Count == 6);
-        await Click(w, "LinkSdk"); await Until(() => model.CanToggle && File.ReadAllText(calls).Contains("--android-sdk"), "link the SDK"); await Settle(w);
-        await Click(w, "platform_Windows"); await Until(() => File.ReadAllText(calls).Contains("--no-enable-windows-desktop") && model.CanToggle, "platform"); Check("a platform is switched off through Flutter", true); await Settle(w);
+        await Click(w, "LinkSdk"); await Until(() => model.CanToggle && Calls(calls).Contains("--android-sdk"), "link the SDK"); await Settle(w);
+        await Click(w, "platform_Windows"); await Until(() => Calls(calls).Contains("--no-enable-windows-desktop") && model.CanToggle, "platform"); Check("a platform is switched off through Flutter", true); await Settle(w);
         await Click(w, "RunDoctor"); await Until(() => !model.Checking, "doctor"); await Settle(w); Check("the doctor is shown", model.Doctor.Count == 2 && model.Doctor[0].Ok && model.Doctor[1].Warn && model.Doctor[1].Details.Contains("Pretend"), model.DoctorLog);
         Get<Control>(w, "ShowRaw").BringIntoView(); await Settle(w); Page(w, "9-flutter", language, dark); await Click(w, "ShowRaw"); Check("the whole output", Shown(Get<TextBox>(w, "DoctorLog")));
         await Click(w, "fix_android"); Check("a problem of Android leads to the steps", model.OnHome);
@@ -127,5 +127,7 @@ static class SdkWindowTests
         next.Width = 980; next.Height = 620; foreach (var p in new[] { 0, 1, 2, 3, 5 }) { model.Page = p; await Settle(next); Page(next, "10-small-" + p, language == "ar" ? "en" : "ar", dark); }
         next.Close(); await Settle(next); Check("the window closes", !next.IsVisible);
     }
+    /// <summary>The pretend Flutter can be writing at the same moment. Then the next look finds it.</summary>
+    static string Calls(string file) { try { return File.ReadAllText(file); } catch (IOException) { return ""; } }
     static bool Regex(string message) { return System.Text.RegularExpressions.Regex.IsMatch(message, @"\("); }
 }
