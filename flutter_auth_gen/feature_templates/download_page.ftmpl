@@ -1,0 +1,52 @@
+import '{{material}}';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:{{pkg}}/core/constants/app_strings.dart';
+import 'package:{{pkg}}/core/presentation/failure_view.dart';
+import 'package:{{pkg}}/core/presentation/request_state.dart';
+{{imports}}
+import 'package:{{pkg}}/features/{{feature}}/presentation/cubit/{{action_}}_cubit.dart';
+
+class {{Action}}Page extends StatelessWidget {
+  const {{Action}}Page({{{pageArgs}}super.key});
+
+{{pageFields}}
+
+  @override
+  Widget build(BuildContext context) {
+    final cubit = context.read<{{Action}}Cubit>();
+    void download() => cubit.submit({{pass}});
+    return Scaffold(
+      appBar: AppBar(title: const Text(AppStrings.{{action}}Title)),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: BlocBuilder<{{Action}}Cubit, RequestState<String>>(
+            builder: (context, state) => switch (state) {
+              RequestInitial() => FilledButton.icon(
+                onPressed: download,
+                icon: const Icon(Icons.download),
+                label: const Text(AppStrings.download),
+              ),
+              RequestLoading() => ValueListenableBuilder(
+                valueListenable: cubit.progress,
+                builder: (_, value, _) => LinearProgressIndicator(value: value),
+              ),
+              RequestFailure(:final failure) => FailureView(
+                failure: failure,
+                onRetry: download,
+              ),
+              RequestSuccess(:final data) => Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text(AppStrings.savedIn),
+                  const SizedBox(height: 8),
+                  SelectableText(data, textDirection: TextDirection.ltr),
+                ],
+              ),
+            },
+          ),
+        ),
+      ),
+    );
+  }
+}

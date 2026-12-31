@@ -1,0 +1,15 @@
+{
+  "ProjectName": "app_oauth2",
+  "OutputDir": ".",
+  "Platforms": "android,ios",
+  "Language": "en",
+  "BaseUrl": "http://10.0.2.2:8004/",
+  "SignInPath": "oauth/token",
+  "SignInRequest": "{\"grant_type\":\"=password\",\"username\":\"user@example.com\",\"password\":\"secret123\"}",
+  "SignInResponse": "{\"access_token\":\"a\",\"token_type\":\"bearer\",\"expires_in\":300,\"refresh_token\":\"r\"}",
+  "SignInForm": true,
+  "RefreshPath": "oauth/token",
+  "RefreshRequest": "{\"grant_type\":\"=refresh_token\",\"refresh_token\":\"\"}",
+  "RefreshForm": true,
+  "LogoutPath": "logout"
+}

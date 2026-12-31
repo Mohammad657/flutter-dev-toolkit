@@ -1,0 +1,56 @@
+openapi: 3.1.0
+info: { title: Shop, version: "2.0" }
+servers: [{ url: "https://{env}.shop.test/v1", variables: { env: { default: api } } }]
+security: [{ token: [] }]
+paths:
+  /auth/login:
+    post:
+      security: []
+      requestBody: { content: { application/json: { schema: { type: object, properties: { email: { type: string }, password: { type: string } } } } } }
+      responses: { "200": { description: ok } }
+  /products:
+    parameters: [{ $ref: "#/components/parameters/Page" }]
+    get:
+      tags: [products]
+      summary: All products
+      security: []
+      responses:
+        "200":
+          description: A page
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { type: array, items: { $ref: "#/components/schemas/Product" } }
+                  next: { type: [string, "null"] }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/NewProduct" } } }
+      responses:
+        "201": { description: made, content: { application/json: { schema: { $ref: "#/components/schemas/Product" } } } }
+        4XX: { description: wrong }
+  /products/{product-id}:
+    get:
+      responses: { "200": { description: one, content: { application/json: { schema: { $ref: "#/components/schemas/Product" }, example: { id: 7, title: Pen, price: 2.5 } } } } }
+    delete: { responses: { "204": { description: gone } } }
+    trace: { responses: { "200": { description: x } } }
+  /photos:
+    post:
+      requestBody: { content: { multipart/form-data: { schema: { type: object, required: [file], properties: { file: { type: string, format: binary }, title: { type: string } } } } } }
+      responses: { "200": { description: ok, content: { application/xml: { schema: { type: string } } } } }
+  /outside: { get: { responses: { "200": { description: x, content: { application/json: { schema: { $ref: "other.yaml#/X" } } } } } } }
+components:
+  securitySchemes: { token: { type: http, scheme: bearer } }
+  parameters: { Page: { name: page, in: query, schema: { type: integer, default: 1 } } }
+  responses: { Problem: { description: wrong, content: { application/json: { schema: { type: object, properties: { message: { type: string } } } } } } }
+  schemas:
+    NewProduct: { type: object, required: [title, price], properties: { title: { type: string, example: Pen }, price: { type: number }, note: { type: string } } }
+    Product:
+      allOf:
+        - { $ref: "#/components/schemas/NewProduct" }
+        - { type: object, required: [id], properties: { id: { type: integer }, category: { $ref: "#/components/schemas/Category" }, state: { enum: [new, used] }, made: { type: string, format: date-time } } }
+    Category: { type: object, required: [name], properties: { name: { type: string }, parent: { $ref: "#/components/schemas/Category" }, children: { type: array, items: { $ref: "#/components/schemas/Category" } } } }

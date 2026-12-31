@@ -1,0 +1,112 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:{{pkg}}/app/injection.dart';
+import 'package:{{pkg}}/core/error/result.dart';
+import 'package:{{pkg}}/core/presentation/paged_state.dart';
+{{imports}}
+import 'package:{{pkg}}/features/{{feature}}/domain/usecases/{{action_}}.dart';
+
+//#if path
+/// One list for each value of the params.
+final {{action}}Provider = NotifierProvider.autoDispose
+    .family<{{Action}}Notifier, PagedState<{{Item}}>, {{Action}}Params>(
+      {{Action}}Notifier.new,
+    );
+//#else
+final {{action}}Provider =
+    NotifierProvider.autoDispose<{{Action}}Notifier, PagedState<{{Item}}>>(
+      {{Action}}Notifier.new,
+    );
+//#endif
+
+class {{Action}}Notifier extends Notifier<PagedState<{{Item}}>> {
+//#if path
+  {{Action}}Notifier(this._params);
+
+  {{Action}}Params _params;
+//#else
+  {{Action}}Params _params = const {{Action}}Params();
+//#endif
+  final {{Action}} _{{action}} = getIt();
+//#if counted
+  int _pages = 0;
+//#endif
+//#if cursor
+  String? _next;
+//#endif
+  int _latest = 0;
+
+  @override
+  PagedState<{{Item}}> build() {
+    // The state cannot change before this method has ended.
+    scheduleMicrotask(retry);
+    return const PagedState();
+  }
+
+  /// Starts again at the first page.
+  Future<void> load({{Action}}Params params) {
+    _params = params;
+    return _fetch(first: true);
+  }
+
+  Future<void> more() async {
+    if (state.loading || state.done || state.failure != null) return;
+    await _fetch(first: false);
+  }
+
+  Future<void> retry() async {
+    if (ref.mounted) await _fetch(first: state.items.isEmpty);
+  }
+
+  Future<void> _fetch({required bool first}) async {
+    if (!ref.mounted) return;
+    final params = _params;
+    final request = ++_latest;
+//#if counted
+    if (first) _pages = 0;
+//#endif
+//#if cursor
+    if (first) _next = null;
+//#endif
+    state = PagedState(items: state.items, loading: true, refreshing: first);
+    final result = await _{{action}}(
+      {{Action}}Params(
+{{next}}
+      ),
+    );
+    // The page was closed, or a newer request is running.
+    if (!ref.mounted || request != _latest) return;
+    final old = first ? const <{{Item}}>[] : state.items;
+    switch (result) {
+      case Ok(:final value):
+//#if counted
+        _pages++;
+//#endif
+//#if cursor
+        // The same cursor again would never end.
+        final done = value.next == null || value.next == _next;
+        _next = value.next;
+//#endif
+//#if known
+        // New items on the server move the others to the next page.
+        final known = {for (final item in old) item.{{id}}};
+        final fresh = [
+          for (final item in {{part}})
+            if (!known.contains(item.{{id}})) item,
+        ];
+        state = PagedState(items: [...old, ...fresh], done: {{done}});
+//#else
+        state = PagedState(items: [...old, ...{{part}}], done: {{done}});
+//#endif
+//#if cursor
+        // A part can be empty although more follow, for example with a filter.
+        if (state.items.isEmpty && !state.done) {
+          await _fetch(first: false);
+        }
+//#endif
+      case Err(:final failure):
+        state = PagedState(items: old, failure: failure);
+    }
+  }
+}

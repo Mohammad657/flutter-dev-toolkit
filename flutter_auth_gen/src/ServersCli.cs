@@ -4,57 +4,76 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading;
-using System.Web.Script.Serialization;
 
 namespace FlutterAuthGen
 {
     public static class ServersCli
     {
+        static void Usage()
+        {
+            Console.WriteLine("Usage: authserver <kind> [config.json] [options]   (Ctrl+C stops it)\n       authserver --project servers.json [options]   starts every server of a project file\n\nOptions:");
+            Console.WriteLine("  --requests <file>    adds every request and its answer to the file, one JSON object in each line, with tokens and passwords hidden");
+            Console.WriteLine("  --scenario <name>    " + string.Join(", ", ScenarioPreset.All.Select(p => p.Id)));
+            Console.WriteLine("  --reset              starts with the first items again, also when they are kept in a file");
+            Console.WriteLine("  --lan                other devices can connect too. Only for your own network, or inside a container\n\nKinds:");
+            foreach (var k in AuthKind.All) Console.WriteLine("  " + k.Id.PadRight(12) + " port " + k.Defaults.Port + "  " + k.Title);
+        }
+
         public static int Main(string[] args)
         {
             Console.OutputEncoding = new UTF8Encoding(false);
-            if (args.Length == 0)
+            string requests = null, scenario = null, project = null; bool lan = false, reset = false; var rest = new List<string>();
+            for (var i = 0; i < args.Length; i++)
             {
-                Console.WriteLine("Usage: authserver <kind> [config.json]   (Ctrl+C stops it)");
-                foreach (var k in AuthKind.All) Console.WriteLine("  " + k.Id.PadRight(12) + " port " + k.Defaults.Port + "  " + k.Title);
-                return 2;
+                if (args[i] == "--lan") { lan = true; continue; }
+                if (args[i] == "--reset") { reset = true; continue; }
+                if (args[i] != "--requests" && args[i] != "--scenario" && args[i] != "--project")
+                {
+                    if (args[i].StartsWith("-")) { Console.Error.WriteLine("Unknown option: " + args[i]); return 2; }
+                    rest.Add(args[i]); continue;
+                }
+                if (i + 1 >= args.Length) { Console.Error.WriteLine(args[i] + " needs a value."); return 2; }
+                if (args[i] == "--requests") requests = args[++i]; else if (args[i] == "--scenario") scenario = args[++i]; else project = args[++i];
             }
+            if (project == null ? rest.Count == 0 || rest.Count > 2 : rest.Count > 0) { Usage(); return 2; }
+            var servers = new List<AuthServer>();
             try
             {
-                var config = AuthKind.Find(args[0]).Defaults;
-                if (args.Length > 1)
+                List<ServerConfig> configs;
+                if (project != null)
                 {
-                    // Keys that are not in the file keep the defaults of this kind.
-                    var json = new JavaScriptSerializer();
-                    var file = Analyzer.Parse(File.ReadAllText(args[1]), args[1]) as System.Collections.Generic.Dictionary<string, object>;
-                    if (file == null) throw new InputException("The config file must be a JSON object.");
-                    foreach (var kv in file)
-                    {
-                        var field = typeof(ServerConfig).GetField(kv.Key);
-                        if (field == null) throw new InputException("Unknown key in the config file: " + kv.Key);
-                        if (kv.Key == "Apis") foreach (var api in ((kv.Value as System.Collections.IEnumerable) ?? new object[0]).OfType<Dictionary<string, object>>())
-                        {
-                            object x;
-                            if (api.TryGetValue("Request", out x) && x != null && !(x is string)) api["Request"] = json.Serialize(x);
-                            var replies = api.TryGetValue("Responses", out x) ? x as Dictionary<string, object> : null;
-                            if (replies != null) foreach (var k in replies.Keys.ToList()) if (!(replies[k] is string)) replies[k] = json.Serialize(replies[k]);
-                        }
-                        // Request and response samples may be written as JSON, not only as text.
-                        var value = kv.Value is System.Collections.IDictionary ? json.Serialize(kv.Value) : kv.Value;
-                        field.SetValue(config, json.ConvertToType(value, field.FieldType));
-                    }
+                    var file = ServersFile.Load(project);
+                    configs = file.Ready();
+                    if (configs.Count == 0) throw new InputException("The project file has no servers.");
                 }
-                config.Kind = args[0];
-                var server = new AuthServer(config, Console.WriteLine);
-                server.Start();
-                Console.WriteLine("http://localhost:" + config.Port + "/");
-                foreach (var line in server.Describe()) Console.WriteLine("  " + line);
+                else
+                {
+                    var values = new Dictionary<string, object>();
+                    if (rest.Count > 1) values = Analyzer.Parse(File.ReadAllText(rest[1]), rest[1]) as Dictionary<string, object>;
+                    if (values == null) throw new InputException("The config file must be a JSON object.");
+                    configs = new List<ServerConfig> { ServersFile.ReadConfig(AuthKind.Find(rest[0]), values) };
+                }
+                StreamWriter saved = null;
+                if (requests != null) saved = new StreamWriter(new FileStream(requests, FileMode.Append, FileAccess.Write, FileShare.Read), new UTF8Encoding(false)) { AutoFlush = true };
+                foreach (var config in configs)
+                {
+                    if (scenario != null) config.Scenario = ScenarioPreset.Find(scenario);
+                    if (lan) config.Lan = true;
+                    var name = configs.Count > 1 ? "[" + config.Kind + "] " : "";
+                    var server = new AuthServer(config, line => Console.WriteLine(name + line));
+                    if (saved != null) server.Seen = e => { lock (saved) saved.WriteLine(e.ToJson()); };
+                    if (reset) server.ResetData();
+                    server.Start(); servers.Add(server);
+                    Console.WriteLine(name + "http://localhost:" + config.Port + "/");
+                    foreach (var line in server.Describe()) Console.WriteLine("  " + line);
+                }
                 Thread.Sleep(Timeout.Infinite);
                 return 0;
             }
             catch (Exception e)
             {
-                if (!(e is InputException || e is IOException || e is ArgumentException || e is InvalidOperationException)) throw;
+                foreach (var s in servers) s.Stop();
+                if (!(e is InputException || e is IOException || e is ArgumentException || e is InvalidOperationException || e is UnauthorizedAccessException)) throw;
                 Console.Error.WriteLine(e.Message);
                 return 1;
             }

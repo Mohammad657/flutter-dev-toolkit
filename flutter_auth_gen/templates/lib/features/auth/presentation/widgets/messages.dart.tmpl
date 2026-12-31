@@ -13,6 +13,9 @@ void showFailure(BuildContext context, Failure failure) {
       failure.message ??
       switch (failure) {
         NetworkFailure() => AppStrings.networkError,
+//#if offlineApp
+        KeptOffline() => AppStrings.keptOffline,
+//#endif
         UnauthorizedFailure() => AppStrings.wrongCredentials,
         ServerFailure() => AppStrings.unknownError,
       };

@@ -1,0 +1,52 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:{{pkg}}/app/injection.dart';
+import 'package:{{pkg}}/core/error/result.dart';
+import 'package:{{pkg}}/core/presentation/request_state.dart';
+{{imports}}
+import 'package:{{pkg}}/features/{{feature}}/domain/usecases/{{action_}}.dart';
+
+//#if params
+/// One state for each value of the params.
+final {{action}}Provider = NotifierProvider.autoDispose
+    .family<{{Action}}Notifier, RequestState<{{Type}}>, {{Action}}Params>(
+      {{Action}}Notifier.new,
+    );
+//#else
+final {{action}}Provider =
+    NotifierProvider.autoDispose<{{Action}}Notifier, RequestState<{{Type}}>>(
+      {{Action}}Notifier.new,
+    );
+//#endif
+
+class {{Action}}Notifier extends Notifier<RequestState<{{Type}}>> {
+//#if params
+  {{Action}}Notifier(this.params);
+
+  final {{Action}}Params params;
+//#endif
+  final {{Action}} _{{action}} = getIt();
+  int _latest = 0;
+
+  @override
+  RequestState<{{Type}}> build() {
+    // The state cannot change before this method has ended.
+    scheduleMicrotask(load);
+    return const RequestLoading();
+  }
+
+  Future<void> load() async {
+    if (!ref.mounted) return;
+    final request = ++_latest;
+    // Pull to refresh keeps the old data visible.
+    if (state is! RequestSuccess<{{Type}}>) state = const RequestLoading();
+    final result = await _{{action}}({{pass}});
+    // The page was closed, or a newer request is running.
+    if (!ref.mounted || request != _latest) return;
+    state = switch (result) {
+      Ok(:final value) => RequestSuccess(value),
+      Err(:final failure) => RequestFailure(failure),
+    };
+  }
+}

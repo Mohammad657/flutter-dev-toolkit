@@ -5,8 +5,8 @@
 يجهّز ويندوز لبناء تطبيقات Flutter لنظام Android، دون تثبيت Android Studio.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../images/sdk-manager-dark.png">
-  <img src="../images/sdk-manager-light.png" alt="الحزم الموصى بها">
+  <source media="(prefers-color-scheme: dark)" srcset="../images/ar/sdk-manager-dark.png">
+  <img src="../images/ar/sdk-manager-light.png" alt="الحزم الموصى بها">
 </picture>
 
 ## التجهيز في خمس خطوات

@@ -1,0 +1,32 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:{{pkg}}/app/injection.dart';
+import 'package:{{pkg}}/core/error/result.dart';
+import 'package:{{pkg}}/features/auth/domain/entities/sign_up_params.dart';
+import 'package:{{pkg}}/features/auth/domain/usecases/sign_up.dart';
+import 'package:{{pkg}}/features/auth/presentation/providers/submit_state.dart';
+
+final signUpProvider =
+    NotifierProvider.autoDispose<SignUpNotifier, SubmitState>(SignUpNotifier.new);
+
+class SignUpNotifier extends Notifier<SubmitState> {
+  @override
+  SubmitState build() => const SubmitIdle();
+
+  Future<void> submit(SignUpParams params) =>
+      _run(() => getIt<SignUp>()(params), const SubmitSuccess());
+
+  Future<void> _run(
+    Future<Result<void>> Function() action,
+    SubmitState success,
+  ) async {
+    if (state is SubmitInProgress) return;
+    state = const SubmitInProgress();
+    final result = await action();
+    // On success the router may already have closed the page.
+    if (!ref.mounted) return;
+    state = switch (result) {
+      Ok() => success,
+      Err(:final failure) => SubmitFailure(failure),
+    };
+  }
+}

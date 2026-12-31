@@ -1,0 +1,71 @@
+import 'dart:async';
+
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:{{pkg}}/core/error/failure.dart';
+import 'package:{{pkg}}/core/live/live_feed.dart';
+{{imports}}
+import 'package:{{pkg}}/features/{{feature}}/domain/repositories/{{action_}}_source.dart';
+
+sealed class {{Action}}Event {
+  const {{Action}}Event();
+}
+
+/// Opens the connection, and again after a failure.
+final class {{Action}}Requested extends {{Action}}Event {
+//#if params
+  const {{Action}}Requested(this.params);
+
+  final {{Action}}Params params;
+//#else
+  const {{Action}}Requested();
+//#endif
+}
+
+final class _Changed extends {{Action}}Event {
+  const _Changed(this.change);
+
+  final LiveState<{{Item}}> Function(LiveState<{{Item}}> state) change;
+}
+
+class {{Action}}Bloc extends Bloc<{{Action}}Event, LiveState<{{Item}}>> {
+  {{Action}}Bloc(this._source) : super(const LiveState()) {
+    on<{{Action}}Requested>(_onRequested);
+    on<_Changed>((event, emit) => emit(event.change(state)));
+  }
+
+  final {{Action}}Source _source;
+  LiveFeed<{{Item}}>? _feed;
+
+  void load({{signature}}) => add({{constEvent}}{{Action}}Requested({{pass}}));
+
+  bool send(String text) => _feed?.send(text) ?? false;
+
+  Future<void> _onRequested(
+    {{Action}}Requested event,
+    Emitter<LiveState<{{Item}}>> emit,
+  ) async {
+    await _feed?.close();
+    if (isClosed) return;
+    final feed = _feed = _source.open({{eventPass}});
+    emit(LiveState(messages: state.messages));
+    feed.status.addListener(() {
+      final status = feed.status.value;
+      add(_Changed((state) => state.withStatus(status)));
+    });
+    feed.messages.listen(
+      (message) => add(_Changed((state) => state.withMessage(message))),
+      onError: (Object e) => add(
+        _Changed(
+          (state) =>
+              state.withFailure(e is Failure ? e : const NetworkFailure()),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Future<void> close() async {
+    await _feed?.close();
+    return super.close();
+  }
+}

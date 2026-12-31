@@ -50,6 +50,9 @@ class TokenRefresher {
       final response = await _dio.post<dynamic>(
         ApiEndpoints.refreshToken,
 {{refreshArgs}}
+//#if refreshForm
+        options: Options(contentType: Headers.formUrlEncodedContentType),
+//#endif
       );
       // Signed out, or another user signed in, while waiting.
       if (_session.accessToken != accessToken) return null;

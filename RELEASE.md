@@ -1,35 +1,44 @@
-<p align="center"><img src="https://github.com/Mohammad657/flutter-dev-toolkit/raw/v1.0.0/docs/images/banner.png" alt="Flutter Dev Toolkit"></p>
+<p align="center"><img src="https://github.com/Mohammad657/flutter-dev-toolkit/raw/v1.1.0/docs/images/banner.png" alt="Flutter Dev Toolkit"></p>
 
-The first public release: three Windows tools that take you from an empty computer to a Flutter app with tested sign-in.
+From an API contract to a tested Flutter app: English windows, much more in every tool, and new packages for Windows, Linux and macOS.
 
 ## Download
 
-| File | Contains | Version |
+| File | For | Contains |
 |---|---|---|
-| `FlutterAuthGen-Setup.exe` | Flutter Auth Generator and Auth Test Servers | 1.5.1 |
-| `AndroidSdkManager-Setup.exe` | Android SDK Manager | 1.0.2 |
-| `SHA256SUMS.txt` | Checksums of the installers | |
+| `FlutterAuthGen-Setup.exe` | Windows | Flutter Auth Generator 1.6.0 and Auth Test Servers 1.6.0 |
+| `AndroidSdkManager-Setup.exe` | Windows | Android SDK Manager 1.1.0 |
+| `FlutterDevToolkit-win-x64.zip` | Windows | Preview: all the new windows and terminal programs |
+| `FlutterDevToolkit-linux-x64.tar.gz` | Linux | The same |
+| `FlutterDevToolkit-osx-arm64.tar.gz` | macOS with Apple silicon | The same |
+| `SHA256SUMS.txt` | | Checksums of all files |
 
-For 64-bit Windows 10 or 11 with .NET Framework 4.8. No administrator rights needed. The windows are in Arabic.
+The installers need 64-bit Windows 10 or 11 with .NET Framework 4.8, and no administrator rights. The packages need nothing: unpack one and start a program. Everything is in English and Arabic.
 
-## Highlights
+## New in the installers
 
-- **Generate** a Clean Architecture project with sign-in and token refresh from examples of your API
-- **Add** features and API calls later, with a page and a test, and undo them if you change your mind
-- **Test** against eight kinds of auth, and decide when the token expires
-- **Create** endpoints with any status and response, and switch between them while the app runs
-- **Prepare** Android and the JDK from official sources with verified downloads
+- **English** windows, next to the Arabic ones
+- **Test servers** with data that changes, users and roles, conditional answers, scenarios, WebSocket, Server-Sent Events, PKCE and OpenID Connect
+- **Apps** with Bloc or Riverpod, Freezed, flavors, offline data, lists that load more, and sign-in with a browser, a code, a cookie, an API key or Basic Auth
+- **Several requests** in one addition. See every changed line first, and undo it also later
 
-New here? Follow the [quick start](https://github.com/Mohammad657/flutter-dev-toolkit/blob/v1.0.0/docs/quick-start.md).
+## Only in the packages
+
+- **API contracts:** a local backend and the features of an app from OpenAPI or Postman, and a comparison with the real backend
+- **Project Doctor:** whether a project fits the tools on your computer
+- **Environment:** Flutter versions, phones, emulators and disk space
+- **Workspace:** the whole way from a contract to the real backend, in seven steps
+
+New here? Follow the [quick start](https://github.com/Mohammad657/flutter-dev-toolkit/blob/v1.1.0/docs/quick-start.md). All changes are in the [changelog](https://github.com/Mohammad657/flutter-dev-toolkit/blob/v1.1.0/CHANGELOG.md).
 
 ## Known limits
 
-- The installers are not digitally signed, so SmartScreen may show a warning. [Check your download](https://github.com/Mohammad657/flutter-dev-toolkit/blob/v1.0.0/docs/troubleshooting.md#windows-shows-a-smartscreen-warning).
-- Features can be added only to projects that Flutter Auth Generator created.
-- Your endpoints return fixed responses and do not store data.
+- Nothing is digitally signed, so Windows and macOS may show a warning. [Check your download](https://github.com/Mohammad657/flutter-dev-toolkit/blob/v1.1.0/docs/troubleshooting.md#windows-shows-a-smartscreen-warning).
+- The packages for Linux and macOS were tested on GitHub only, not on a real Mac.
+- Generated apps were tried on Windows. A real phone without a cable and an iOS build were not tried.
 
 <div dir="rtl">
 
-**بالعربية:** أول إصدار عام. ثلاث أدوات توصلك من جهاز فارغ إلى تطبيق Flutter بتسجيل دخول مجرَّب. [اقرأ التعريف بالعربية](https://github.com/Mohammad657/flutter-dev-toolkit/blob/v1.0.0/README.ar.md).
+**بالعربية:** من عقد الـ API إلى تطبيق Flutter مجرَّب، مع حزم جديدة لويندوز وLinux وmacOS. [اقرأ التعريف بالعربية](https://github.com/Mohammad657/flutter-dev-toolkit/blob/v1.1.0/README.ar.md).
 
 </div>

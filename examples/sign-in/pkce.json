@@ -1,0 +1,12 @@
+{
+  "ProjectName": "app_pkce",
+  "OutputDir": ".",
+  "Platforms": "android,ios",
+  "Language": "en",
+  "BaseUrl": "http://10.0.2.2:8004/",
+  "AuthorizePath": "authorize",
+  "ClientId": "my-app",
+  "SignInPath": "oauth/token",
+  "SignInResponse": "{\"access_token\":\"a\",\"token_type\":\"Bearer\",\"expires_in\":300,\"refresh_token\":\"r\",\"id_token\":\"i\"}",
+  "LogoutPath": "logout"
+}

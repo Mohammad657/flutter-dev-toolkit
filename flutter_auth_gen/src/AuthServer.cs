@@ -31,6 +31,25 @@ namespace FlutterAuthGen
         public int TokenSeconds = 300;
         /// <summary>Routes of the user. The window keeps one list for all servers, so there it is empty.</summary>
         public List<CustomApi> Apis = new List<CustomApi>();
+        /// <summary>Events that happen one after the other. In a file it can also be the name of a ready scenario.</summary>
+        public List<ScenarioStep> Scenario = new List<ScenarioStep>();
+        /// <summary>Lists that requests really change.</summary>
+        public List<Collection> Collections = new List<Collection>();
+        /// <summary>The file for their items. Empty: they are gone when the server stops.</summary>
+        public string DataFile = "";
+        /// <summary>Paths that stay open: WebSocket and Server-Sent Events.</summary>
+        public List<LiveRoute> Live = new List<LiveRoute>();
+        public List<TestUser> Users = new List<TestUser>();
+        /// <summary>What each role may do, such as products:read, products:* or *.</summary>
+        public Dictionary<string, List<string>> Roles = new Dictionary<string, List<string>>();
+        /// <summary>For the account of the example and for new accounts.</summary>
+        public List<string> DefaultRoles = new List<string>();
+        /// <summary>The OAuth2 server also signs in with a browser: Authorization Code, PKCE and OpenID Connect.</summary>
+        public bool OpenId = true;
+        /// <summary>Empty: every client is accepted.</summary>
+        public string ClientId = "";
+        /// <summary>Empty: this computer, the emulator, and addresses of apps such as com.example.app:/callback.</summary>
+        public List<string> RedirectUris = new List<string>();
     }
 
     public class AuthKind
@@ -42,41 +61,48 @@ namespace FlutterAuthGen
         const string User = "\"user\": {\n    \"id\": 1,\n    \"name\": \"Test User\",\n    \"email\": \"user@example.com\"\n  }";
         const string EmailLogin = "{\n  \"email\": \"user@example.com\",\n  \"password\": \"secret123\"\n}";
 
-        public static readonly AuthKind[] All =
+        static AuthKind[] all; static string language;
+        /// <summary>The texts are in the language of now, because a window can change it.</summary>
+        public static AuthKind[] All { get { if (language != Lang.Code) { all = Make(); language = Lang.Code; } return all; } }
+
+        static AuthKind[] Make()
         {
+            return new[]
+            {
             new AuthKind { Id = "jwt_refresh", Title = "JWT + Refresh Token", Refresh = true, Expires = true, HowSent = "Authorization: Bearer <access_token>",
-                Description = "توكن قصير العمر مع توكن تحديث يتغيّر كل مرة",
+                Description = Lang.T("توكن قصير العمر مع توكن تحديث يتغيّر كل مرة"),
                 Defaults = new ServerConfig { Port = 8001, Request = EmailLogin, Response = "{\n  \"access_token\": \"\",\n  \"refresh_token\": \"\",\n  \"expires_in\": 300,\n  " + User + "\n}" } },
-            new AuthKind { Id = "jwt", Title = "JWT بدون تحديث", Expires = true, HowSent = "Authorization: Bearer <token>",
-                Description = "عند انتهاء التوكن يسجّل المستخدم الدخول من جديد",
+            new AuthKind { Id = "jwt", Title = Lang.T("JWT بدون تحديث"), Expires = true, HowSent = "Authorization: Bearer <token>",
+                Description = Lang.T("عند انتهاء التوكن يسجّل المستخدم الدخول من جديد"),
                 Defaults = new ServerConfig { Port = 8002, Request = EmailLogin, TokenSeconds = 3600, Response = "{\n  \"token\": \"\",\n  " + User + "\n}" } },
-            new AuthKind { Id = "permanent", Title = "توكن لا ينتهي", HowSent = "Authorization: Bearer <token>",
-                Description = "مثل Laravel Sanctum، يبقى حتى تسجيل الخروج",
+            new AuthKind { Id = "permanent", Title = Lang.T("توكن لا ينتهي"), HowSent = "Authorization: Bearer <token>",
+                Description = Lang.T("مثل Laravel Sanctum، يبقى حتى تسجيل الخروج"),
                 Defaults = new ServerConfig { Port = 8003, Request = EmailLogin, Response = "{\n  \"token\": \"\",\n  " + User + "\n}" } },
             new AuthKind { Id = "oauth2", Title = "OAuth2 Password", Refresh = true, Expires = true, HowSent = "Authorization: Bearer <access_token>",
-                Description = "طلب form-urlencoded مع grant_type، مثل FastAPI وPassport",
+                Description = Lang.T("طلب form-urlencoded مع grant_type، مثل FastAPI وPassport"),
                 Defaults = new ServerConfig { Port = 8004, LoginPath = "oauth/token", RefreshPath = "oauth/token", RegisterPath = "register", LogoutPath = "logout",
                     Request = "{\n  \"grant_type\": \"=password\",\n  \"username\": \"user@example.com\",\n  \"password\": \"secret123\"\n}",
                     Response = "{\n  \"access_token\": \"\",\n  \"token_type\": \"bearer\",\n  \"expires_in\": 300,\n  \"refresh_token\": \"\"\n}" } },
-            new AuthKind { Id = "otp", Title = "OTP برقم الهاتف", Refresh = true, Expires = true, Register = false, SendCode = true, HowSent = "Authorization: Bearer <access_token>",
-                Description = "يطلب رمزًا للهاتف ثم يؤكده ويستلم JWT",
+            new AuthKind { Id = "otp", Title = Lang.T("OTP برقم الهاتف"), Refresh = true, Expires = true, Register = false, SendCode = true, HowSent = "Authorization: Bearer <access_token>",
+                Description = Lang.T("يطلب رمزًا للهاتف ثم يؤكده ويستلم JWT"),
                 Defaults = new ServerConfig { Port = 8005, LoginPath = "auth/verify-code", Request = "{\n  \"phone\": \"+9647700000000\",\n  \"code\": \"123456\"\n}",
                     Response = "{\n  \"access_token\": \"\",\n  \"refresh_token\": \"\",\n  \"user\": {\n    \"id\": 1,\n    \"phone\": \"+9647700000000\"\n  }\n}" } },
             new AuthKind { Id = "session", Title = "Session Cookie", HowSent = "Cookie: session_id=...",
-                Description = "السيرفر يحفظ الجلسة ويرسل Cookie",
+                Description = Lang.T("السيرفر يحفظ الجلسة ويرسل Cookie"),
                 Defaults = new ServerConfig { Port = 8006, Request = EmailLogin, Response = "{\n  \"message\": \"Signed in\",\n  " + User + "\n}" } },
             new AuthKind { Id = "api_key", Title = "API Key", KeyHeader = true, HowSent = "X-API-Key: <api_key>",
-                Description = "تسجيل الدخول يعطي مفتاحًا يُرسل في Header خاص",
+                Description = Lang.T("تسجيل الدخول يعطي مفتاحًا يُرسل في Header خاص"),
                 Defaults = new ServerConfig { Port = 8007, Request = EmailLogin, Response = "{\n  \"api_key\": \"\",\n  " + User + "\n}" } },
             new AuthKind { Id = "basic", Title = "Basic Auth", HowSent = "Authorization: Basic base64(user:password)",
-                Description = "اسم المستخدم وكلمة المرور مع كل طلب، دون توكن",
+                Description = Lang.T("اسم المستخدم وكلمة المرور مع كل طلب، دون توكن"),
                 Defaults = new ServerConfig { Port = 8008, Request = EmailLogin, Response = "{\n  " + User + "\n}" } }
-        };
+            };
+        }
 
         public static AuthKind Find(string id)
         {
             var k = All.FirstOrDefault(x => x.Id == id);
-            if (k == null) throw new InputException("نوع غير معروف: " + id + ". الأنواع: " + string.Join(", ", All.Select(x => x.Id)));
+            if (k == null) throw new InputException(Lang.T("نوع غير معروف: ") + id + Lang.T(". الأنواع: ") + string.Join(", ", All.Select(x => x.Id)));
             return k;
         }
     }
@@ -87,7 +113,7 @@ namespace FlutterAuthGen
     /// </summary>
     public partial class AuthServer
     {
-        class Account { public object Id; public string Name, Pass; public Dictionary<string, object> Values = new Dictionary<string, object>(); }
+        class Account { public List<string> Roles = new List<string>(); public object Id; public string Name, Pass; public Dictionary<string, object> Values = new Dictionary<string, object>(); }
         class Session { public Account Account; public DateTime Expires = DateTime.MaxValue; public string Family; public bool Used; }
         class Leaf { public List<string> Path; public object Value; public string Key { get { return Analyzer.Norm(Path.Last()); } } }
 
@@ -122,44 +148,48 @@ namespace FlutterAuthGen
             Kind = AuthKind.Find(config.Kind);
             Config = config;
             this.log = log;
-            if (config.Port < 1 || config.Port > 65535) throw new InputException("رقم المنفذ يجب أن يكون بين 1 و65535.");
-            if (Kind.Expires && config.TokenSeconds < 1) throw new InputException("مدة التوكن يجب أن تكون ثانية واحدة على الأقل.");
-            if (Route(config.LoginPath) == "/") throw new InputException("أدخل مسار تسجيل الدخول.");
+            if (config.Port < 1 || config.Port > 65535) throw new InputException(Lang.T("رقم المنفذ يجب أن يكون بين 1 و65535."));
+            if (Kind.Expires && config.TokenSeconds < 1) throw new InputException(Lang.T("مدة التوكن يجب أن تكون ثانية واحدة على الأقل."));
+            if (Route(config.LoginPath) == "/") throw new InputException(Lang.T("أدخل مسار تسجيل الدخول."));
             CheckPaths();
 
-            sample = ParseObject(config.Request, "معلومات تسجيل الدخول");
+            sample = ParseObject(config.Request, Lang.T("معلومات تسجيل الدخول"));
             var leaves = Leaves(sample).Where(l => !IsConstant(l.Value) && (l.Value is string || Fields.KindOf(l.Value) == "int")).ToList();
             var secretLeaf = leaves.FirstOrDefault(l => IsSecret(l.Key));
             if (secretLeaf == null) throw new InputException(Kind.SendCode
-                ? "معلومات تسجيل الدخول تحتاج حقلًا للرمز، مثل code أو otp."
-                : "معلومات تسجيل الدخول تحتاج حقلًا لكلمة المرور، مثل password.");
+                ? Lang.T("معلومات تسجيل الدخول تحتاج حقلًا للرمز، مثل code أو otp.")
+                : Lang.T("معلومات تسجيل الدخول تحتاج حقلًا لكلمة المرور، مثل password."));
             var others = leaves.Where(l => !IsSecret(l.Key)).ToList();
             var id = others.FirstOrDefault(l => Regex.IsMatch(l.Key, "email|phone|mobile|^(user|username|login|identifier|account)$")) ?? others.FirstOrDefault();
-            if (id == null) throw new InputException("معلومات تسجيل الدخول تحتاج حقلًا يعرّف المستخدم، مثل email أو phone.");
+            if (id == null) throw new InputException(Lang.T("معلومات تسجيل الدخول تحتاج حقلًا يعرّف المستخدم، مثل email أو phone."));
             if (id.Value.ToString().Trim().Length == 0 || secretLeaf.Value.ToString().Length == 0)
-                throw new InputException("اكتب قيمة لكل من " + id.Path.Last() + " و" + secretLeaf.Path.Last() + "، فهي حساب التجربة الذي ستدخل به.");
+                throw new InputException(Lang.T("اكتب قيمة لكل من ") + id.Path.Last() + Lang.T(" و") + secretLeaf.Path.Last() + Lang.T("، فهي حساب التجربة الذي ستدخل به."));
             identifier = id.Key;
             secret = secretLeaf.Key;
 
-            var response = ParseObject(config.Response, "شكل الرد");
+            var response = ParseObject(config.Response, Lang.T("شكل الرد"));
             tokenPath = FindToken(response);
             refreshPath = Analyzer.ReadResponse(response).Refresh;
             if (tokenPath == null && Kind.Id != "session" && Kind.Id != "basic")
-                throw new InputException("لم أجد مكان التوكن في شكل الرد. أضف حقلًا مثل " + (Kind.KeyHeader ? "api_key" : "access_token") + ".");
-            if (config.RegisterResponse.Trim().Length > 0) ParseObject(config.RegisterResponse, "رد إنشاء الحساب");
-            if (config.RefreshResponse.Trim().Length > 0 && FindToken(ParseObject(config.RefreshResponse, "رد التحديث")) == null)
-                throw new InputException("لم أجد مكان التوكن الجديد في رد التحديث.");
-            if (Kind.KeyHeader && !Regex.IsMatch(config.ApiKeyHeader ?? "", @"\A[A-Za-z0-9-]+\z")) throw new InputException("اسم الـ Header غير صحيح. مثال: X-API-Key");
+                throw new InputException(Lang.T("لم أجد مكان التوكن في شكل الرد. أضف حقلًا مثل ") + (Kind.KeyHeader ? "api_key" : "access_token") + ".");
+            if (config.RegisterResponse.Trim().Length > 0) ParseObject(config.RegisterResponse, Lang.T("رد إنشاء الحساب"));
+            if (config.RefreshResponse.Trim().Length > 0 && FindToken(ParseObject(config.RefreshResponse, Lang.T("رد التحديث"))) == null)
+                throw new InputException(Lang.T("لم أجد مكان التوكن الجديد في رد التحديث."));
+            if (Kind.KeyHeader && !Regex.IsMatch(config.ApiKeyHeader ?? "", @"\A[A-Za-z0-9-]+\z")) throw new InputException(Lang.T("اسم الـ Header غير صحيح. مثال: X-API-Key"));
 
             var test = new Account { Name = Value(sample, identifier), Pass = Value(sample, secret) };
             foreach (var l in Leaves(sample)) test.Values[l.Key] = l.Value;
             accounts.Add(test);
+            AddUsers();
             http = new HttpServer(Handle, log);
             SetApis(config.Apis ?? new List<CustomApi>());
+            SetScenario(config.Scenario);
+            OpenRecords();
+            SetLive(config.Live ?? new List<LiveRoute>());
         }
 
         public void Start() { http.Start(Config.Port, Config.Lan); }
-        public void Stop() { http.Stop(); }
+        public void Stop() { http.Stop(); StopLive(); lock (gate) records.Dispose(); }
 
         /// <summary>Makes every access token expire now, to test the refresh.</summary>
         public void ExpireTokens() { lock (gate) { foreach (var s in access.Values) s.Expires = DateTime.MinValue; if (lastExpiry != null) lastExpiry = DateTime.MinValue; } }
@@ -172,14 +202,19 @@ namespace FlutterAuthGen
         {
             yield return Url(SwaggerPath) + "  Swagger";
             yield return Url(ScalarPath) + "  Scalar";
-            if (Kind.SendCode) yield return "POST " + Route(Config.SendCodePath) + "  طلب الرمز";
-            yield return "POST " + Route(Config.LoginPath) + "  تسجيل الدخول";
-            if (HasRegister) yield return "POST " + Route(Config.RegisterPath) + "  إنشاء حساب";
-            if (HasRefresh) yield return "POST " + Route(Config.RefreshPath) + "  تحديث التوكن";
-            if (HasLogout) yield return "POST " + Route(Config.LogoutPath) + "  تسجيل الخروج";
-            yield return "GET " + Route(Config.ProfilePath) + "  بيانات المستخدم (محمي)";
-            foreach (var a in apis) yield return a.Method + " " + a.Route + "  API خاص بك، يرد بـ " + a.Status + (a.Protected ? " (محمي)" : "");
-            yield return "أي مسار آخر محمي ويرد بـ 200 إذا كان الدخول صحيحًا. طريقة الإرسال: " + HowSent;
+            if (Kind.SendCode) yield return "POST " + Route(Config.SendCodePath) + Lang.T("  طلب الرمز");
+            yield return "POST " + Route(Config.LoginPath) + Lang.T("  تسجيل الدخول");
+            if (HasRegister) yield return "POST " + Route(Config.RegisterPath) + Lang.T("  إنشاء حساب");
+            if (HasRefresh) yield return "POST " + Route(Config.RefreshPath) + Lang.T("  تحديث التوكن");
+            if (HasLogout) yield return "POST " + Route(Config.LogoutPath) + Lang.T("  تسجيل الخروج");
+            yield return "GET " + Route(Config.ProfilePath) + Lang.T("  بيانات المستخدم (محمي)");
+            foreach (var a in apis) yield return a.Method + " " + a.Route + Lang.T("  API خاص بك، يرد بـ ") + a.Status + (a.Protected ? Lang.T(" (محمي)") : "");
+            if (HasOpenId) yield return Url(DiscoveryPath) + "  OpenID Connect, PKCE";
+            foreach (var c in collections) yield return c.Route + Lang.T("  بيانات تتغير فعلًا: ") + "GET, POST, PUT, PATCH, DELETE" + (c.Protected ? Lang.T(" (محمي)") : "");
+            foreach (var l in live) yield return l.Route + "  WebSocket, SSE" + (l.Protected ? Lang.T(" (محمي)") : "");
+            if (live.Count > 0) yield return "POST " + PushPath + Lang.T("  يرسل رسالة إلى المتصلين: ") + "{ path, event, data }";
+            if (collections.Count > 0) yield return "POST " + ResetPath + Lang.T("  يعيد البيانات إلى بدايتها");
+            yield return Lang.T("أي مسار آخر محمي ويرد بـ 200 إذا كان الدخول صحيحًا. طريقة الإرسال: ") + HowSent;
         }
 
         public string Url(string path) { return "http://localhost:" + Config.Port + path; }
@@ -190,10 +225,10 @@ namespace FlutterAuthGen
 
         void CheckPaths()
         {
-            if (Kind.SendCode && Route(Config.SendCodePath) == "/") throw new InputException("أدخل مسار طلب الرمز.");
+            if (Kind.SendCode && Route(Config.SendCodePath) == "/") throw new InputException(Lang.T("أدخل مسار طلب الرمز."));
             var paths = Routes();
             var twice = paths.GroupBy(p => p).FirstOrDefault(g => g.Count() > 1);
-            if (twice != null) throw new InputException("المسار " + twice.Key + " مستخدم لأكثر من عملية.");
+            if (twice != null) throw new InputException(Lang.T("المسار ") + twice.Key + Lang.T(" مستخدم لأكثر من عملية."));
         }
 
         /// <summary>The routes of the settings, with a route twice when two operations use it by mistake.</summary>
@@ -211,6 +246,11 @@ namespace FlutterAuthGen
             return paths;
         }
 
+        /// <summary>The routes that belong to signing in, such as POST /auth/login.</summary>
+        public IEnumerable<string> OwnRoutes() { foreach (var p in Routes()) yield return (p == Route(Config.ProfilePath) ? "GET " : "POST ") + p; }
+        /// <summary>The description of all routes, without starting the server.</summary>
+        public string OpenApiText() { return Serialize(OpenApi("")); }
+
         static string Route(string path) { return "/" + (path ?? "").Trim().Trim('/'); }
 
         // ---- Requests ----
@@ -218,16 +258,17 @@ namespace FlutterAuthGen
         HttpResponse Handle(HttpRequest r)
         {
             var response = new HttpResponse();
-            var delay = 0.0;
+            var delay = 0.0; var time = DateTime.UtcNow; var clock = System.Diagnostics.Stopwatch.StartNew();
             try
             {
                 if (r.Method == "OPTIONS") response.Status = 204;
+                else if (PlayScenario(r, response, ref delay)) { }
                 else lock (gate)
                 {
                     Dictionary<string, object> values;
                     var api = FindApi(r.Method, Route(r.Path), out values);
-                    if (api != null) { delay = api.DelaySeconds; Answer(api, values, r, response); }
-                    else if (!Docs(r, response)) response.Json = Serialize(Dispatch(r, response));
+                    if (api != null) { delay += Answer(api, values, r, response); }
+                    else if (!AnswerOpenId(r, response) && !AnswerLive(r, response) && !Docs(r, response) && !AnswerRecords(r, response)) response.Json = Serialize(Dispatch(r, response));
                 }
             }
             catch (ApiError e)
@@ -252,8 +293,15 @@ namespace FlutterAuthGen
                     if (asked.Length > 0) Add(response, "Access-Control-Allow-Headers", asked);
                 }
             }
+            if (response.Drop)
+            {
+                log(r.Method + " " + r.Path + Lang.T(" -> أُغلق الاتصال دون رد"));
+                Record(r, response, time, clock.ElapsedMilliseconds);
+                return response;
+            }
             var note = response.Status >= 400 ? "  " + Regex.Match(response.Json, "\"message\":\"([^\"]*)\"").Groups[1].Value : "";
             log(r.Method + " " + r.Path + " -> " + response.Status + note);
+            Record(r, response, time, clock.ElapsedMilliseconds);
             return response;
         }
 
@@ -286,7 +334,12 @@ namespace FlutterAuthGen
                 if (Kind.Id == "session") Add(response, "Set-Cookie", "session_id=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax");
                 return Message("Signed out");
             }
-            if (path == Route(Config.ProfilePath)) return Profile(account);
+            if (path == Route(Config.ProfilePath))
+            {
+                var profile = Profile(account);
+                if (HasRoles) { ((Dictionary<string, object>)profile)["roles"] = account.Roles; ((Dictionary<string, object>)profile)["permissions"] = Permissions(account); }
+                return profile;
+            }
             return new Dictionary<string, object> { { "message", "OK" }, { "method", r.Method }, { "path", path } };
         }
 
@@ -339,7 +392,7 @@ namespace FlutterAuthGen
                 throw new ApiError(422, "The given data was invalid", new Dictionary<string, object> { { field, new object[] { "This field is required" } } });
             }
             codes[name.ToLowerInvariant()] = DateTime.UtcNow.AddMinutes(5);
-            log("الرمز المرسل إلى " + name + " هو: " + accounts[0].Pass);
+            log(Lang.T("الرمز المرسل إلى ") + name + Lang.T(" هو: ") + accounts[0].Pass);
             return Message("Code sent");
         }
 
@@ -436,6 +489,7 @@ namespace FlutterAuthGen
             foreach (var l in Leaves(body)) a.Values[l.Key] = l.Value;
             a.Name = Value(body, identifier);
             a.Pass = Value(body, secret);
+            a.Roles = Config.DefaultRoles ?? new List<string>();
             accounts.Add(a);
             return a;
         }
@@ -449,8 +503,9 @@ namespace FlutterAuthGen
             {
                 s.Expires = now.AddSeconds(Config.TokenSeconds);
                 lastExpiry = s.Expires;
-                log("توكن جديد، ينتهي عند " + s.Expires.ToLocalTime().ToString("HH:mm:ss"));
+                log(Lang.T("توكن جديد، ينتهي عند ") + s.Expires.ToLocalTime().ToString("HH:mm:ss"));
                 var claims = new Dictionary<string, object> { { "sub", (a.Id ?? 1).ToString() }, { "iat", Unix(now) }, { "exp", Unix(s.Expires) }, { "jti", Guid.NewGuid().ToString("N") } };
+                if (HasRoles) claims["roles"] = a.Roles;
                 var data = Base64Url(Encoding.UTF8.GetBytes("{\"alg\":\"HS256\",\"typ\":\"JWT\"}")) + "." + Base64Url(Encoding.UTF8.GetBytes(Serialize(claims)));
                 using (var h = new HMACSHA256(key)) token = data + "." + Base64Url(h.ComputeHash(Encoding.ASCII.GetBytes(data)));
             }
@@ -577,9 +632,9 @@ namespace FlutterAuthGen
 
         static Dictionary<string, object> ParseObject(string json, string what)
         {
-            if (string.IsNullOrWhiteSpace(json)) throw new InputException(what + ": الحقل فارغ.");
+            if (string.IsNullOrWhiteSpace(json)) throw new InputException(what + Lang.T(": الحقل فارغ."));
             var d = Analyzer.Parse(json, what) as Dictionary<string, object>;
-            if (d == null) throw new InputException(what + ": يجب أن يكون JSON كائنًا يبدأ بـ { .");
+            if (d == null) throw new InputException(what + Lang.T(": يجب أن يكون JSON كائنًا يبدأ بـ { ."));
             return d;
         }
 
@@ -614,6 +669,6 @@ namespace FlutterAuthGen
         static bool IsConstant(object v) { var s = v as string; return s != null && s.StartsWith("="); }
         static object Message(string text) { return new Dictionary<string, object> { { "message", text } }; }
         static void Add(HttpResponse r, string name, string value) { r.Headers.Add(new KeyValuePair<string, string>(name, value)); }
-        static string Serialize(object o) { return new JavaScriptSerializer { MaxJsonLength = 20000000 }.Serialize(o); }
+        internal static string Serialize(object o) { return new JavaScriptSerializer { MaxJsonLength = 20000000 }.Serialize(o); }
     }
 }

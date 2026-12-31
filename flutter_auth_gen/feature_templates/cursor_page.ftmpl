@@ -1,0 +1,24 @@
+/// One part of a list, and where the next part starts.
+class CursorPage<T> {
+  const CursorPage({required this.items, this.next});
+
+  final List<T> items;
+
+  /// Null after the last part.
+  final String? next;
+
+  CursorPage<R> map<R>(R Function(T item) change) => CursorPage(
+    items: [for (final item in items) change(item)],
+    next: next,
+  );
+}
+
+/// [value] is the cursor itself, or an address that has it in [key].
+/// There is no next part when [more] is false.
+String? nextCursor(Object? value, String key, {Object? more}) {
+  if (value == null || more == false) return null;
+  final text = value.toString();
+  if (text.isEmpty) return null;
+  if (!text.contains('?')) return text;
+  return Uri.tryParse(text)?.queryParameters[key] ?? text;
+}

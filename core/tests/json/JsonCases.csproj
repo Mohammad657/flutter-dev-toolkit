@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../shared/tests/JsonCases.cs" />
+    <ProjectReference Include="../../Core.csproj" />
+  </ItemGroup>
+</Project>

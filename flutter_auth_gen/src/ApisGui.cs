@@ -16,13 +16,13 @@ namespace FlutterAuthGen
     {
         static readonly int[] Units = { 1, 60, 3600 };
         public readonly TextBox Box = new TextBox { Width = 76, FlowDirection = FlowDirection.LeftToRight };
-        public readonly ComboBox Unit = new ComboBox { Width = 104, Margin = new Thickness(8, 0, 0, 0), ItemsSource = new[] { "ثانية", "دقيقة", "ساعة" }, SelectedIndex = 0 };
+        public readonly ComboBox Unit = new ComboBox { Width = 104, Margin = new Thickness(8, 0, 0, 0), ItemsSource = new[] { Lang.T("ثانية"), Lang.T("دقيقة"), Lang.T("ساعة") }, SelectedIndex = 0 };
         public readonly StackPanel View = new StackPanel { Orientation = Orientation.Horizontal };
 
         public DurationInput(string id)
         {
             AutomationProperties.SetAutomationId(Box, "time_" + id); AutomationProperties.SetAutomationId(Unit, "unit_" + id);
-            AutomationProperties.SetName(Box, "مدة الـ access token"); AutomationProperties.SetName(Unit, "وحدة المدة");
+            AutomationProperties.SetName(Box, Lang.T("مدة الـ access token")); AutomationProperties.SetName(Unit, Lang.T("وحدة المدة"));
             View.Children.Add(Box); View.Children.Add(Unit);
         }
 
@@ -31,7 +31,7 @@ namespace FlutterAuthGen
             get
             {
                 long n;
-                if (!long.TryParse(Box.Text.Trim(), out n) || n < 1 || n > int.MaxValue / 3600) throw new InputException("مدة التوكن غير صحيحة. اكتب رقمًا من 1 فأكثر.");
+                if (!long.TryParse(Box.Text.Trim(), out n) || n < 1 || n > int.MaxValue / 3600) throw new InputException(Lang.T("مدة التوكن غير صحيحة. اكتب رقمًا من 1 فأكثر."));
                 return (int)n * Units[Unit.SelectedIndex];
             }
             set
@@ -55,7 +55,7 @@ namespace FlutterAuthGen
         {
             this.window = window; this.file = file; this.running = running; this.log = log;
             try { if (File.Exists(file)) apis = new JavaScriptSerializer().Deserialize<List<CustomApi>>(File.ReadAllText(file)) ?? apis; }
-            catch (Exception e) { log("لم تُقرأ الـ APIs المحفوظة: " + e.Message); }
+            catch (Exception e) { log(Lang.T("لم تُقرأ الـ APIs المحفوظة: ") + e.Message); }
             window.Find<Button>("AddApi").Click += (s, e) => Edit(null);
             Show();
         }
@@ -69,7 +69,7 @@ namespace FlutterAuthGen
             var servers = running().ToList();
             foreach (var a in list) a.Validate();
             var twice = list.GroupBy(a => a.Shape).FirstOrDefault(g => g.Count() > 1);
-            if (twice != null) throw new InputException("الـ API موجود من قبل: \u200E" + twice.Key + "\u200E.");
+            if (twice != null) throw new InputException(Lang.T("الـ API موجود من قبل: \u200E") + twice.Key + "\u200E.");
             foreach (var s in servers) s.CheckApis(list);
             foreach (var s in servers) s.SetApis(list);
             apis = list;
@@ -78,8 +78,8 @@ namespace FlutterAuthGen
                 Directory.CreateDirectory(Path.GetDirectoryName(file));
                 File.WriteAllText(file, new JavaScriptSerializer().Serialize(apis), new UTF8Encoding(false));
             }
-            catch (IOException e) { log("لم تُحفظ الـ APIs: " + e.Message); }
-            catch (UnauthorizedAccessException e) { log("لم تُحفظ الـ APIs: " + e.Message); }
+            catch (IOException e) { log(Lang.T("لم تُحفظ الـ APIs: ") + e.Message); }
+            catch (UnauthorizedAccessException e) { log(Lang.T("لم تُحفظ الـ APIs: ") + e.Message); }
         }
 
         static void FillStatuses(ComboBox box, int selected)
@@ -108,8 +108,8 @@ namespace FlutterAuthGen
             var line = new StackPanel { Orientation = Orientation.Horizontal, FlowDirection = FlowDirection.LeftToRight, HorizontalAlignment = HorizontalAlignment.Left };
             line.Children.Add(method); line.Children.Add(path);
 
-            var status = new ComboBox { Width = 200, FlowDirection = FlowDirection.LeftToRight, ToolTip = "الحالة التي يرجعها السيرفر الآن" };
-            AutomationProperties.SetAutomationId(status, "status_api_" + index); AutomationProperties.SetName(status, "حالة رد " + api.Route);
+            var status = new ComboBox { Width = 200, FlowDirection = FlowDirection.LeftToRight, ToolTip = Lang.T("الحالة التي يرجعها السيرفر الآن") };
+            AutomationProperties.SetAutomationId(status, "status_api_" + index); AutomationProperties.SetName(status, Lang.T("حالة رد ") + api.Route);
             FillStatuses(status, api.Status);
             status.SelectionChanged += (s, e) =>
             {
@@ -118,15 +118,15 @@ namespace FlutterAuthGen
                 if (now.Status == apis[index].Status) return;
                 if (!now.Responses.ContainsKey(now.Status.ToString())) now.Responses[now.Status.ToString()] = CustomApi.Example(now.Status, now.Method);
                 Change(apis.Select((a, i) => i == index ? now : a).ToList());
-                log(now.Method + " " + now.Route + " يرد الآن بـ " + now.Status);
+                log(now.Method + " " + now.Route + Lang.T(" يرد الآن بـ ") + now.Status);
             };
-            var info = Ui.Text((api.Protected ? "محمي" : "عام") + (api.DelaySeconds > 0 ? "، تأخير " + api.DelaySeconds.ToString(CultureInfo.InvariantCulture) + " ث" : "") + (string.IsNullOrWhiteSpace(api.Request) ? "" : "، يتحقق من الطلب"), "Muted");
+            var info = Ui.Text((api.Protected ? Lang.T("محمي") : Lang.T("عام")) + (api.DelaySeconds > 0 ? Lang.T("، تأخير ") + api.DelaySeconds.ToString(CultureInfo.InvariantCulture) + Lang.T(" ث") : "") + (string.IsNullOrWhiteSpace(api.Request) ? "" : Lang.T("، يتحقق من الطلب")), "Muted");
             info.VerticalAlignment = VerticalAlignment.Center; info.Margin = new Thickness(12, 0, 0, 0);
-            var edit = Quiet("تعديل", "edit_api_" + index); edit.Click += (s, e) => Edit(index);
-            var delete = Quiet("حذف", "delete_api_" + index); delete.SetResourceReference(Control.ForegroundProperty, "Bad");
+            var edit = Quiet(Lang.T("تعديل"), "edit_api_" + index); edit.Click += (s, e) => Edit(index);
+            var delete = Quiet(Lang.T("حذف"), "delete_api_" + index); delete.SetResourceReference(Control.ForegroundProperty, "Bad");
             delete.Click += (s, e) =>
             {
-                if (!Ui.Confirm(window, "حذف الـ API", "سيُحذف \u200E" + api.Method + " " + api.Route + "\u200E مع ردوده المحفوظة.", "حذف", true)) return;
+                if (!Ui.Confirm(window, Lang.T("حذف الـ API"), Lang.T("سيُحذف \u200E") + api.Method + " " + api.Route + Lang.T("\u200E مع ردوده المحفوظة."), Lang.T("حذف"), true)) return;
                 Change(apis.Where((a, i) => i != index).ToList());
                 Show();
             };
@@ -154,7 +154,7 @@ namespace FlutterAuthGen
             var api = index == null ? new CustomApi() : apis[index.Value].Copy();
             var d = Ui.Window("ApiDialog.xaml");
             d.Owner = window;
-            d.Title = index == null ? "API جديد" : "تعديل الـ API";
+            d.Title = index == null ? Lang.T("API جديد") : Lang.T("تعديل الـ API");
             d.Find<TextBlock>("ApiHeading").Text = d.Title;
             TextBox path = d.Find<TextBox>("ApiPath"), request = d.Find<TextBox>("ApiRequest"), response = d.Find<TextBox>("ApiResponse"), delay = d.Find<TextBox>("ApiDelay");
             var method = d.Find<ListBox>("ApiMethod"); var status = d.Find<ComboBox>("ApiStatus"); var locked = d.Find<CheckBox>("ApiProtected");
@@ -189,11 +189,11 @@ namespace FlutterAuthGen
                     now.Method = CustomApi.Methods[method.SelectedIndex]; now.Path = path.Text.Trim(); now.Protected = locked.IsChecked == true;
                     now.Request = now.Method == "GET" ? "" : request.Text.Trim();
                     now.Status = shown; now.Responses[shown.ToString()] = response.Text;
-                    if (!double.TryParse(delay.Text.Trim().Length == 0 ? "0" : delay.Text.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out now.DelaySeconds)) throw new InputException("التأخير يجب أن يكون رقمًا، مثل 2 أو 0.5.");
+                    if (!double.TryParse(delay.Text.Trim().Length == 0 ? "0" : delay.Text.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out now.DelaySeconds)) throw new InputException(Lang.T("التأخير يجب أن يكون رقمًا، مثل 2 أو 0.5."));
                     var list = apis.Select((a, i) => i == index ? now : a).ToList();
                     if (index == null) list.Add(now);
                     Change(list);
-                    log((index == null ? "أُضيف " : "عُدّل ") + now.Method + " " + now.Route + "، يرد بـ " + now.Status);
+                    log((index == null ? Lang.T("أُضيف ") : Lang.T("عُدّل ")) + now.Method + " " + now.Route + Lang.T("، يرد بـ ") + now.Status);
                     d.DialogResult = true;
                 }
                 catch (InputException x) { d.Find<TextBlock>("ApiError").Text = x.Message; }
@@ -208,7 +208,7 @@ namespace FlutterAuthGen
             {
                 var ok = true;
                 try { Analyzer.Parse(box.Text, ""); } catch (InputException) { ok = false; }
-                label.Text = box.Text.Trim().Length == 0 ? "" : ok ? "JSON صالح" : "JSON غير مكتمل";
+                label.Text = box.Text.Trim().Length == 0 ? "" : ok ? Lang.T("JSON صالح") : Lang.T("JSON غير مكتمل");
                 label.SetResourceReference(TextBlock.ForegroundProperty, ok ? "Ok" : "Warn");
             };
         }

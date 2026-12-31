@@ -1,0 +1,60 @@
+//#if progress
+import 'package:flutter/foundation.dart';
+//#endif
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:{{pkg}}/app/injection.dart';
+import 'package:{{pkg}}/core/error/result.dart';
+//#if download
+import 'package:{{pkg}}/core/files/downloads.dart';
+//#endif
+import 'package:{{pkg}}/core/presentation/request_state.dart';
+{{imports}}
+import 'package:{{pkg}}/features/{{feature}}/domain/usecases/{{action_}}.dart';
+
+final {{action}}Provider =
+    NotifierProvider.autoDispose<{{Action}}Notifier, RequestState<{{Type}}>>(
+      {{Action}}Notifier.new,
+    );
+
+class {{Action}}Notifier extends Notifier<RequestState<{{Type}}>> {
+  final {{Action}} _{{action}} = getIt();
+//#if progress
+
+  /// From 0 to 1 while the file is on its way. Null when nobody knows.
+  final progress = ValueNotifier<double?>(null);
+
+  void _onProgress(int done, int total) {
+    if (ref.mounted) progress.value = total > 0 ? done / total : null;
+  }
+//#endif
+
+  @override
+  RequestState<{{Type}}> build() {
+//#if progress
+    ref.onDispose(progress.dispose);
+//#endif
+    return const RequestInitial();
+  }
+
+  Future<void> submit({{signature}}) async {
+    if (state is RequestLoading<{{Type}}>) return;
+//#if progress
+    progress.value = null;
+//#endif
+    state = const RequestLoading();
+//#if download
+    final folder = await downloadsFolder();
+    if (!ref.mounted) return;
+//#endif
+    final result = await _{{action}}({{cubitPass}});
+    if (!ref.mounted) return;
+    state = switch (result) {
+//#if void
+      Ok() => const RequestSuccess(null),
+//#else
+      Ok(:final value) => RequestSuccess(value),
+//#endif
+      Err(:final failure) => RequestFailure(failure),
+    };
+  }
+}

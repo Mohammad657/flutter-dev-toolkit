@@ -13,6 +13,9 @@ abstract interface class AuthRepository {
   User? get currentUser;
 
 //#endif
+//#if sendCode
+  Future<Result<void>> sendCode({{{sendCodeParams}}});
+//#endif
   Future<Result<void>> signIn(SignInParams params);
 //#if signup
   Future<Result<void>> signUp(SignUpParams params);

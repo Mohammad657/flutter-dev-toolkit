@@ -1,0 +1,22 @@
+<Application xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="AndroidSdkApp.App">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light"><SolidColorBrush x:Key="Accent" Color="#0E7A55"/><SolidColorBrush x:Key="AccentSoft" Color="#DFF3EB"/><Color x:Key="SystemAccentColor">#0E7A55</Color></ResourceDictionary>
+        <ResourceDictionary x:Key="Dark"><SolidColorBrush x:Key="Accent" Color="#4FD1A0"/><SolidColorBrush x:Key="AccentSoft" Color="#17352B"/><Color x:Key="SystemAccentColor">#4FD1A0</Color></ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+      <!-- 20 x 20, only lines, like the ones in the shared theme. -->
+      <StreamGeometry x:Key="IconHome">M3,9.5 L10,3.5 L17,9.5 M5,8.5 L5,16.5 L15,16.5 L15,8.5 M8.5,16.5 L8.5,12 L11.5,12 L11.5,16.5</StreamGeometry>
+      <StreamGeometry x:Key="IconStar">M10,2.5 L12.2,7.6 L17.7,8.1 L13.5,11.7 L14.8,17.1 L10,14.2 L5.2,17.1 L6.5,11.7 L2.3,8.1 L7.8,7.6 Z</StreamGeometry>
+      <StreamGeometry x:Key="IconBox">M3,6 L10,2.5 L17,6 L17,14 L10,17.5 L3,14 Z M3,6 L10,9.5 L17,6 M10,9.5 L10,17.5</StreamGeometry>
+      <StreamGeometry x:Key="IconCup">M4,7 L14,7 L14,12 A4,4 0 0 1 10,16 L8,16 A4,4 0 0 1 4,12 Z M14,8.5 L15.5,8.5 A2,2 0 0 1 15.5,12.5 L14,12.5 M7,2.5 L7,4.5 M11,2.5 L11,4.5</StreamGeometry>
+      <StreamGeometry x:Key="IconPage">M5,2.5 L12,2.5 L15.5,6 L15.5,17.5 L5,17.5 Z M12,2.5 L12,6 L15.5,6 M7.5,10 L13,10 M7.5,13.5 L13,13.5</StreamGeometry>
+      <StreamGeometry x:Key="IconCode">M7,5.5 L2.5,10 L7,14.5 M13,5.5 L17.5,10 L13,14.5</StreamGeometry>
+      <StreamGeometry x:Key="IconDown">M10,3 L10,12.5 M6,8.5 L10,12.5 L14,8.5 M3.5,16.5 L16.5,16.5</StreamGeometry>
+    </ResourceDictionary>
+  </Application.Resources>
+  <Application.Styles>
+    <FluentTheme/>
+    <StyleInclude Source="avares://FlutterDevToolkit.Ui/Theme.axaml"/>
+  </Application.Styles>
+</Application>

@@ -1,0 +1,75 @@
+//#if progress
+import 'package:flutter/foundation.dart';
+//#endif
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:{{pkg}}/core/error/result.dart';
+//#if download
+import 'package:{{pkg}}/core/files/downloads.dart';
+//#endif
+import 'package:{{pkg}}/core/presentation/request_state.dart';
+{{imports}}
+import 'package:{{pkg}}/features/{{feature}}/domain/usecases/{{action_}}.dart';
+
+sealed class {{Action}}Event {
+  const {{Action}}Event();
+}
+
+final class {{Action}}Submitted extends {{Action}}Event {
+//#if params
+  const {{Action}}Submitted(this.params);
+
+  final {{Action}}Params params;
+//#else
+  const {{Action}}Submitted();
+//#endif
+}
+
+class {{Action}}Bloc extends Bloc<{{Action}}Event, RequestState<{{Type}}>> {
+  {{Action}}Bloc(this._{{action}}) : super(const RequestInitial()) {
+    on<{{Action}}Submitted>(_onSubmitted);
+  }
+
+  final {{Action}} _{{action}};
+//#if progress
+
+  /// From 0 to 1 while the file is on its way. Null when nobody knows.
+  final progress = ValueNotifier<double?>(null);
+
+  void _onProgress(int done, int total) {
+    if (!isClosed) progress.value = total > 0 ? done / total : null;
+  }
+
+  @override
+  Future<void> close() {
+    progress.dispose();
+    return super.close();
+  }
+//#endif
+
+  void submit({{signature}}) => add({{Action}}Submitted({{pass}}));
+
+  Future<void> _onSubmitted(
+    {{Action}}Submitted event,
+    Emitter<RequestState<{{Type}}>> emit,
+  ) async {
+    if (state is RequestLoading<{{Type}}>) return;
+//#if progress
+    progress.value = null;
+//#endif
+    emit(const RequestLoading());
+//#if download
+    final folder = await downloadsFolder();
+    if (emit.isDone) return;
+//#endif
+    final result = await _{{action}}({{eventPass}});
+    if (emit.isDone) return;
+    emit(switch (result) {
+//#if void
+      Ok() => const RequestSuccess(null),
+//#else
+      Ok(:final value) => RequestSuccess(value),
+//#endif
+      Err(:final failure) => RequestFailure(failure),
+    });
+  }
+}

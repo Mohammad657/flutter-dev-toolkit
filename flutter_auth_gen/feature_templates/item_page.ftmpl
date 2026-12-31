@@ -1,0 +1,133 @@
+import '{{material}}';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:{{pkg}}/core/constants/app_strings.dart';
+//#if offlineApp
+import 'package:{{pkg}}/core/error/failure.dart';
+//#endif
+import 'package:{{pkg}}/core/presentation/failure_view.dart';
+import 'package:{{pkg}}/core/presentation/request_state.dart';
+{{imports}}
+import 'package:{{pkg}}/features/{{feature}}/presentation/cubit/{{action_}}_cubit.dart';
+
+class {{Action}}Page extends StatefulWidget {
+  const {{Action}}Page({{{pageArgs}}super.key});
+
+{{pageFields}}
+
+  @override
+  State<{{Action}}Page> createState() => _{{Action}}PageState();
+}
+
+class _{{Action}}PageState extends State<{{Action}}Page> {
+  bool _changed = false;
+
+  Future<void> _load() => context.read<{{Action}}Cubit>().load(widget.params);
+
+//#if edit
+  Future<void> _edit({{Type}} data) async {
+    if (!(await widget.onEdit(data) ?? false) || !mounted) return;
+    setState(() => _changed = true);
+    await _load();
+  }
+
+//#endif
+//#if delete
+  Future<void> _delete() async {
+    final sure = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: const Text(AppStrings.deleteQuestion),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialog),
+            child: const Text(AppStrings.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialog, true),
+            child: const Text(AppStrings.delete),
+          ),
+        ],
+      ),
+    );
+    if (!(sure ?? false) || !mounted) return;
+    context.read<{{Delete}}Cubit>().submit(
+      {{deleteParams}},
+    );
+  }
+
+//#endif
+  @override
+  Widget build(BuildContext context) {
+    final page = Scaffold(
+      appBar: AppBar(
+        title: const Text(AppStrings.{{action}}Title),
+        actions: [
+//#if edit
+          BlocBuilder<{{Action}}Cubit, RequestState<{{Type}}>>(
+            builder: (context, state) => IconButton(
+              onPressed: state is RequestSuccess<{{Type}}>
+                  ? () => _edit(state.data)
+                  : null,
+              tooltip: AppStrings.edit,
+              icon: const Icon(Icons.edit),
+            ),
+          ),
+//#endif
+//#if delete
+          IconButton(
+            onPressed: _delete,
+            tooltip: AppStrings.delete,
+            icon: const Icon(Icons.delete),
+          ),
+//#endif
+        ],
+      ),
+      body: BlocBuilder<{{Action}}Cubit, RequestState<{{Type}}>>(
+        builder: (context, state) => switch (state) {
+          RequestInitial() || RequestLoading() => const Center(
+            child: CircularProgressIndicator(),
+          ),
+          RequestFailure(:final failure) => FailureView(
+            failure: failure,
+            onRetry: _load,
+          ),
+          RequestSuccess({{data}}) => RefreshIndicator(
+            onRefresh: _load,
+            child: ListView(
+              children: [
+{{rows}}
+              ],
+            ),
+          ),
+        },
+      ),
+    );
+    // Tells the list behind this page to load again.
+    return PopScope<Object?>(
+      canPop: !_changed,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) Navigator.pop(context, true);
+      },
+//#if delete
+      child: BlocListener<{{Delete}}Cubit, RequestState<{{DeleteType}}>>(
+        listener: (context, state) {
+          if (state is RequestFailure<{{DeleteType}}>) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(failureText(state.failure))),
+            );
+//#if offlineApp
+            if (state.failure is KeptOffline) Navigator.pop(context, true);
+//#endif
+          }
+          if (state is RequestSuccess<{{DeleteType}}>) {
+            Navigator.pop(context, true);
+          }
+        },
+        child: page,
+      ),
+//#else
+      child: page,
+//#endif
+    );
+  }
+}

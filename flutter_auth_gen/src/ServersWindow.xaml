@@ -4,6 +4,7 @@
     <Grid.ColumnDefinitions><ColumnDefinition Width="1.35*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
     <DockPanel Margin="28,22,20,0">
       <DockPanel DockPanel.Dock="Top" Margin="0,0,0,20">
+        <Button x:Name="LanguageButton" DockPanel.Dock="Right" Style="{DynamicResource Quiet}" Foreground="{DynamicResource Text2}" VerticalAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True"/>
         <Button x:Name="ThemeButton" DockPanel.Dock="Right" Style="{DynamicResource Quiet}" Foreground="{DynamicResource Text2}" VerticalAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True"/>
         <Image x:Name="Logo" Width="44" Height="44" RenderOptions.BitmapScalingMode="HighQuality" FlowDirection="LeftToRight"/>
         <StackPanel Margin="14,0,0,0" VerticalAlignment="Center"><TextBlock Text="Auth Test Servers" FontSize="20" FontWeight="SemiBold"/><TextBlock x:Name="Running" Style="{DynamicResource Muted}"/></StackPanel>

@@ -1,0 +1,27 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_web_auth_2/flutter_web_auth_2.dart';
+
+/// Shows the sign-in page of the server. The app never sees the password.
+abstract interface class SignInBrowser {
+  /// Returns the address that the server sent the user back to, or null when
+  /// the user closed the page.
+  Future<Uri?> open(Uri page, {required String backScheme});
+}
+
+class SystemBrowser implements SignInBrowser {
+  const SystemBrowser();
+
+  @override
+  Future<Uri?> open(Uri page, {required String backScheme}) async {
+    try {
+      final address = await FlutterWebAuth2.authenticate(
+        url: page.toString(),
+        callbackUrlScheme: backScheme,
+      );
+      return Uri.parse(address);
+    } on PlatformException catch (e) {
+      if (e.code == 'CANCELED') return null;
+      rethrow;
+    }
+  }
+}

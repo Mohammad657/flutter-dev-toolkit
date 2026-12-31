@@ -70,7 +70,7 @@ void main() {
         return onRefresh(options);
       }
 //#endif
-      final valid = options.headers['Authorization'] == 'Bearer new';
+      final valid = options.headers[authHeader] == '${authPrefix}new';
       return _json(valid ? 200 : 401, {'ok': valid});
     }
 
@@ -146,7 +146,7 @@ void main() {
   test('another server never gets the token', () async {
     Object? sent = 'no request';
     dio.httpClientAdapter = _FakeAdapter((options) async {
-      sent = options.headers['Authorization'];
+      sent = options.headers[authHeader];
       return _json(200, {});
     });
 

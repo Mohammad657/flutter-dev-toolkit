@@ -4,8 +4,9 @@ import 'package:{{pkg}}/core/network/token_refresher.dart';
 //#endif
 import 'package:{{pkg}}/core/session/session_manager.dart';
 
-const _authorization = 'Authorization';
-const _bearer = 'Bearer ';
+/// Where the server looks for the credential of the session.
+const authHeader = {{authHeader}};
+const authPrefix = {{authPrefix}};
 
 /// False for a full URL of another server, which must never see the token.
 bool _isApi(RequestOptions options) {
@@ -42,7 +43,7 @@ class DioInterceptor extends Interceptor {
       // When offline this gives null and the old token is still there.
       token = await _refresher.refresh(token) ?? _session.accessToken;
     }
-    if (token != null) options.headers[_authorization] = '$_bearer$token';
+    if (token != null) options.headers[authHeader] = '$authPrefix$token';
     handler.next(options);
   }
 
@@ -52,22 +53,22 @@ class DioInterceptor extends Interceptor {
     ErrorInterceptorHandler handler,
   ) async {
     final request = err.requestOptions;
-    final sent = request.headers[_authorization];
+    final sent = request.headers[authHeader];
     if (err.response?.statusCode != 401 ||
         !_isApi(request) ||
         sent is! String ||
-        !sent.startsWith(_bearer)) {
+        !sent.startsWith(authPrefix)) {
       handler.next(err);
       return;
     }
 
-    final token = await _refresher.refresh(sent.substring(_bearer.length));
+    final token = await _refresher.refresh(sent.substring(authPrefix.length));
     if (token == null) {
       handler.next(err);
       return;
     }
 
-    request.headers[_authorization] = '$_bearer$token';
+    request.headers[authHeader] = '$authPrefix$token';
     final body = request.data;
     // A FormData can be sent only once.
     if (body is FormData) request.data = body.clone();
@@ -89,7 +90,7 @@ class DioInterceptor extends Interceptor {
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
     final token = _isApi(options) ? _session.accessToken : null;
-    if (token != null) options.headers[_authorization] = '$_bearer$token';
+    if (token != null) options.headers[authHeader] = '$authPrefix$token';
     handler.next(options);
   }
 
@@ -99,11 +100,11 @@ class DioInterceptor extends Interceptor {
     ErrorInterceptorHandler handler,
   ) async {
     final token = _session.accessToken;
-    final sent = err.requestOptions.headers[_authorization];
+    final sent = err.requestOptions.headers[authHeader];
     // A late 401 for an older token must not end a newer session.
     if (err.response?.statusCode == 401 &&
         token != null &&
-        sent == '$_bearer$token') {
+        sent == '$authPrefix$token') {
       await _session.end();
     }
     handler.next(err);

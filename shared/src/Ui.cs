@@ -26,7 +26,7 @@ public static class Ui
         return s;
     }
 
-    public static object Xaml(string name) { using (var s = Resource(name)) return XamlReader.Load(s); }
+    public static object Xaml(string name) { using (var r = new StreamReader(Resource(name))) return XamlReader.Parse(Lang.Layout(r.ReadToEnd())); }
 
     /// <summary>Call once at the start. The accents are the color of the app in light and dark mode.</summary>
     public static Application Start(string light, string dark, string theme)
@@ -39,7 +39,7 @@ public static class Ui
         {
             e.Handled = true;
             var error = e.Exception is AggregateException && e.Exception.InnerException != null ? e.Exception.InnerException : e.Exception;
-            Message(app.MainWindow, "حدث خطأ غير متوقع", error.Message);
+            Message(app.MainWindow, Lang.T("حدث خطأ غير متوقع"), error.Message);
         };
         SetDark(theme == "dark" || theme != "light" && SystemDark());
         return app;
@@ -114,8 +114,8 @@ public static class Ui
 
     // ---- Dialogs ----
 
-    public static void Message(Window owner, string title, string text) { Ask(owner, title, text, null, "حسنًا", false); }
-    public static bool Confirm(Window owner, string title, string text, string yes, bool danger = false) { return Ask(owner, title, text, yes, "إلغاء", danger); }
+    public static void Message(Window owner, string title, string text) { Ask(owner, title, text, null, Lang.T("حسنًا"), false); }
+    public static bool Confirm(Window owner, string title, string text, string yes, bool danger = false) { return Ask(owner, title, text, yes, Lang.T("إلغاء"), danger); }
 
     static bool Ask(Window owner, string title, string text, string yes, string no, bool danger)
     {
@@ -177,6 +177,28 @@ public static class Ui
     }
 }
 
+/// <summary>The button that changes the language. The window has to start again, so it asks first.</summary>
+public static class LanguageChoice
+{
+    public static void Attach(Button b, Window w)
+    {
+        b.Content = Lang.Arabic ? "English" : "\u0627\u0644\u0639\u0631\u0628\u064A\u0629";
+        b.Click += (s, e) =>
+        {
+            if (!Ui.Confirm(w, Lang.T("تغيير اللغة؟"), Lang.T("تُفتح الأداة من جديد باللغة الأخرى. ما لم تحفظه يضيع، والسيرفرات العاملة تتوقف."), Lang.T("تغيير وإعادة الفتح"))) return;
+            var closed = false;
+            EventHandler done = (o, x) => closed = true;
+            w.Closed += done;
+            w.Close();
+            if (!closed) { w.Closed -= done; return; } // running operations, and the user chose to stay
+            try { Lang.Save(Lang.Arabic ? "en" : "ar"); }
+            catch (IOException x) { Ui.Message(null, Lang.T("لم تُحفظ اللغة"), x.Message); return; }
+            catch (UnauthorizedAccessException x) { Ui.Message(null, Lang.T("لم تُحفظ اللغة"), x.Message); return; }
+            System.Diagnostics.Process.Start(Assembly.GetExecutingAssembly().Location);
+        };
+    }
+}
+
 /// <summary>Remembers the light or dark choice of the smaller apps in one text file.</summary>
 public static class ThemeChoice
 {
@@ -185,7 +207,7 @@ public static class ThemeChoice
 
     public static void Attach(Button b)
     {
-        Action label = () => b.Content = Ui.Dark ? "الوضع الفاتح" : "الوضع الداكن";
+        Action label = () => b.Content = Ui.Dark ? Lang.T("الوضع الفاتح") : Lang.T("الوضع الداكن");
         label();
         b.Click += (s, e) =>
         {

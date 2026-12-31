@@ -1,3 +1,15 @@
+//#if flavors
+import 'package:{{pkg}}/core/config/environment.dart';
+
+abstract final class ApiEndpoints {
+  static const _override = String.fromEnvironment('API_BASE_URL');
+
+  /// From the environment. For one run only, another address can be given:
+  /// `flutter run --dart-define=API_BASE_URL=http://192.168.1.5:8001/`
+  static final baseUrl = _override.isEmpty
+      ? Environment.current.baseUrl
+      : _override;
+//#else
 abstract final class ApiEndpoints {
   /// Override per environment:
   /// `flutter run --dart-define=API_BASE_URL=https://staging.example.com/`
@@ -6,10 +18,22 @@ abstract final class ApiEndpoints {
     'API_BASE_URL',
     defaultValue: {{baseUrl}},
   );
+//#endif
 
   static const signIn = {{signInPath}};
+//#if browser
+  static const authorize = {{authorizePath}};
+  static const clientId = {{clientId}};
+
+  /// Where the browser comes back to the app. Register it at the server. The
+  /// part before the colon is also in AndroidManifest.xml.
+  static const signInBack = {{signInBack}};
+//#endif
 //#if signup
   static const signUp = {{signUpPath}};
+//#endif
+//#if sendCode
+  static const sendCode = {{sendCodePath}};
 //#endif
 //#if refresh
   static const refreshToken = {{refreshPath}};

@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The window of Project Doctor for Windows, Linux and macOS. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!-- Not ProjectDoctor: on Windows and macOS that is the same file name as the terminal program projectdoctor. -->
+    <AssemblyName>ProjectDoctorApp</AssemblyName>
+    <ApplicationIcon>../../shared/assets/doctor.ico</ApplicationIcon>
+    <RootNamespace>ProjectDoctorApp</RootNamespace>
+    <DefaultItemExcludes>$(DefaultItemExcludes);tests/**</DefaultItemExcludes>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../common/Common.csproj" />
+  </ItemGroup>
+</Project>

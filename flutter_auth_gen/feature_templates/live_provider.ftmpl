@@ -1,0 +1,55 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:{{pkg}}/app/injection.dart';
+import 'package:{{pkg}}/core/error/failure.dart';
+import 'package:{{pkg}}/core/live/live_feed.dart';
+{{imports}}
+import 'package:{{pkg}}/features/{{feature}}/domain/repositories/{{action_}}_source.dart';
+
+//#if params
+/// One connection for each value of the params.
+final {{action}}Provider = NotifierProvider.autoDispose
+    .family<{{Action}}Notifier, LiveState<{{Item}}>, {{Action}}Params>(
+      {{Action}}Notifier.new,
+    );
+//#else
+final {{action}}Provider =
+    NotifierProvider.autoDispose<{{Action}}Notifier, LiveState<{{Item}}>>(
+      {{Action}}Notifier.new,
+    );
+//#endif
+
+class {{Action}}Notifier extends Notifier<LiveState<{{Item}}>> {
+//#if params
+  {{Action}}Notifier(this.params);
+
+  final {{Action}}Params params;
+//#endif
+  LiveFeed<{{Item}}>? _feed;
+
+  @override
+  LiveState<{{Item}}> build() {
+    ref.onDispose(() => _feed?.close());
+    // The state cannot change before this method has ended.
+    scheduleMicrotask(load);
+    return const LiveState();
+  }
+
+  /// Opens the connection, and again after a failure.
+  Future<void> load() async {
+    await _feed?.close();
+    if (!ref.mounted) return;
+    final feed = _feed = getIt<{{Action}}Source>().open({{pass}});
+    state = LiveState(messages: state.messages);
+    feed.status.addListener(() => state = state.withStatus(feed.status.value));
+    feed.messages.listen(
+      (message) => state = state.withMessage(message),
+      onError: (Object e) => state = state.withFailure(
+        e is Failure ? e : const NetworkFailure(),
+      ),
+    );
+  }
+
+  bool send(String text) => _feed?.send(text) ?? false;
+}

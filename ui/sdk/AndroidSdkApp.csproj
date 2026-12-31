@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Android SDK Manager for Windows, Linux and macOS. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>AndroidSdkApp</AssemblyName>
+    <ApplicationIcon>../../shared/assets/sdk.ico</ApplicationIcon>
+    <DefaultItemExcludes>$(DefaultItemExcludes);tests/**</DefaultItemExcludes>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+  <ItemGroup>
+    <AvaloniaResource Include="../../shared/assets/sdk.png" Link="sdk.png" />
+    <ProjectReference Include="../common/Common.csproj" />
+  </ItemGroup>
+</Project>

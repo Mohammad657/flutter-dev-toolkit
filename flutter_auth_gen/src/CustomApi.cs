@@ -13,12 +13,16 @@ namespace FlutterAuthGen
         /// <summary>For example products/{id}. A query like ?page=1 is only documentation.</summary>
         public string Path = "";
         public bool Protected = true;
+        /// <summary>What a role needs for this route, such as reports:read. Only with roles in the settings.</summary>
+        public string Permission = "";
         /// <summary>A JSON object to check requests against. Empty: every request is accepted.</summary>
         public string Request = "";
         /// <summary>The status it answers now. Each status keeps its own body in Responses.</summary>
         public int Status = 200;
         public Dictionary<string, string> Responses = new Dictionary<string, string>();
         public double DelaySeconds;
+        /// <summary>Other answers for requests that fit. The first one wins.</summary>
+        public List<AnswerRule> Rules = new List<AnswerRule>();
 
         public static readonly string[] Methods = { "GET", "POST", "PUT", "PATCH", "DELETE" };
         public static readonly int[] Statuses = { 200, 201, 202, 204, 400, 401, 403, 404, 409, 422, 429, 500, 502, 503 };
@@ -33,6 +37,7 @@ namespace FlutterAuthGen
         {
             var c = (CustomApi)MemberwiseClone();
             c.Responses = new Dictionary<string, string>(Responses);
+            c.Rules = (Rules ?? new List<AnswerRule>()).ToList();
             return c;
         }
 
@@ -56,15 +61,17 @@ namespace FlutterAuthGen
         {
             Method = (Method ?? "").Trim().ToUpperInvariant();
             if (Responses == null) Responses = new Dictionary<string, string>();
-            if (!Methods.Contains(Method)) throw new InputException("نوع الطلب يجب أن يكون GET أو POST أو PUT أو PATCH أو DELETE.");
-            if (Route == "/") throw new InputException("اكتب مسار الـ API، مثل products أو \u200Eproducts/{id}\u200E.");
+            if (Rules == null) Rules = new List<AnswerRule>();
+            if (!Methods.Contains(Method)) throw new InputException(Lang.T("نوع الطلب يجب أن يكون GET أو POST أو PUT أو PATCH أو DELETE."));
+            if (Route == "/") throw new InputException(Lang.T("اكتب مسار الـ API، مثل products أو \u200Eproducts/{id}\u200E."));
             var name = "\u200E" + Method + " " + Route + "\u200E";
-            if (Regex.IsMatch(Path.Trim(), "^https?:")) throw new InputException("اكتب المسار فقط دون رابط السيرفر، مثل products.");
-            if (Regex.IsMatch(Regex.Replace(Route, @"(?<=/)\{[A-Za-z_]\w*\}(?=/|\z)", ""), @"[\s{}#]")) throw new InputException(name + ": المسار غير صحيح. المتغيّر يكون جزءًا كاملًا بين قوسين، مثل \u200Eproducts/{id}\u200E.");
-            if (Status < 200 || Status > 599) throw new InputException(name + ": حالة الرد يجب أن تكون بين 200 و599.");
-            if (!(DelaySeconds >= 0 && DelaySeconds <= 60)) throw new InputException(name + ": التأخير يجب أن يكون بين 0 و60 ثانية.");
-            if (!string.IsNullOrWhiteSpace(Request) && !(Analyzer.Parse(Request, name + "، الطلب") is Dictionary<string, object>)) throw new InputException(name + "، الطلب: يجب أن يكون JSON كائنًا يبدأ بـ { .");
-            foreach (var r in Responses) if (!string.IsNullOrWhiteSpace(r.Value)) Analyzer.Parse(r.Value, name + "، رد الحالة " + r.Key);
+            if (Regex.IsMatch(Path.Trim(), "^https?:")) throw new InputException(Lang.T("اكتب المسار فقط دون رابط السيرفر، مثل products."));
+            if (Regex.IsMatch(Regex.Replace(Route, @"(?<=/)\{[A-Za-z_]\w*\}(?=/|\z)", ""), @"[\s{}#]")) throw new InputException(name + Lang.T(": المسار غير صحيح. المتغيّر يكون جزءًا كاملًا بين قوسين، مثل \u200Eproducts/{id}\u200E."));
+            if (Status < 200 || Status > 599) throw new InputException(name + Lang.T(": حالة الرد يجب أن تكون بين 200 و599."));
+            if (!(DelaySeconds >= 0 && DelaySeconds <= 60)) throw new InputException(name + Lang.T(": التأخير يجب أن يكون بين 0 و60 ثانية."));
+            if (!string.IsNullOrWhiteSpace(Request) && !(Analyzer.Parse(Request, name + Lang.T("، الطلب")) is Dictionary<string, object>)) throw new InputException(name + Lang.T("، الطلب: يجب أن يكون JSON كائنًا يبدأ بـ { ."));
+            foreach (var r in Responses) if (!string.IsNullOrWhiteSpace(r.Value)) Analyzer.Parse(r.Value, name + Lang.T("، رد الحالة ") + r.Key);
+            foreach (var r in Rules) r.Validate(name);
         }
 
         /// <summary>The values of the variables in the path, or null when the path is another one.</summary>
@@ -101,10 +108,10 @@ namespace FlutterAuthGen
         {
             foreach (var a in list) a.Validate();
             var twice = list.GroupBy(a => a.Shape).FirstOrDefault(g => g.Count() > 1);
-            if (twice != null) throw new InputException("الـ API مكرر: \u200E" + twice.Key + "\u200E.");
+            if (twice != null) throw new InputException(Lang.T("الـ API مكرر: \u200E") + twice.Key + "\u200E.");
             foreach (var a in list)
                 if (Routes().Contains(a.Route) && a.Method == (a.Route == Route(Config.ProfilePath) ? "GET" : "POST"))
-                    throw new InputException("المسار \u200E" + a.Method + " " + a.Route + "\u200E يستخدمه الـ Auth في سيرفر " + Kind.Title + ".");
+                    throw new InputException(Lang.T("المسار \u200E") + a.Method + " " + a.Route + Lang.T("\u200E يستخدمه الـ Auth في سيرفر ") + Kind.Title + ".");
         }
 
         CustomApi FindApi(string method, string path, out Dictionary<string, object> values)
@@ -116,10 +123,12 @@ namespace FlutterAuthGen
             return null;
         }
 
-        void Answer(CustomApi api, Dictionary<string, object> values, HttpRequest r, HttpResponse response)
+        /// <summary>Gives the seconds to wait before the answer is sent.</summary>
+        double Answer(CustomApi api, Dictionary<string, object> values, HttpRequest r, HttpResponse response)
         {
-            string token;
-            if (api.Protected) Authenticate(r, out token);
+            string token; double wait;
+            if (api.Protected) Need(Authenticate(r, out token), api.Permission);
+            if (AnswerByRule(api, values, r, response, out wait)) return wait;
             var body = new Dictionary<string, object>();
             // An error that the user chose is sent for every request, so the request is not checked then.
             var check = api.Status < 400 && !string.IsNullOrWhiteSpace(api.Request);
@@ -137,9 +146,10 @@ namespace FlutterAuthGen
             }
             response.Status = api.Status;
             response.Json = api.Body;
-            if (!api.Body.Contains("{{")) return;
+            if (!api.Body.Contains("{{")) return api.DelaySeconds;
             foreach (var q in Form(r.Query)) if (!values.ContainsKey(q.Key)) values[q.Key] = q.Value;
             response.Json = Serialize(Insert(Parse(api.Body), values, body));
+            return api.DelaySeconds;
         }
 
         /// <summary>Replaces {{name}} with a value of the path, the query or the request body.</summary>
@@ -189,7 +199,7 @@ namespace FlutterAuthGen
                 if (!name.Success) continue;
                 var file = Regex.Match(head, "[;\\s]filename=(?:\"([^\"]*)\"|([^;\\s]+))", RegexOptions.IgnoreCase);
                 var value = part.Substring(at + 4);
-                if (value.EndsWith("\r\n")) value = value.Substring(0, value.Length - 2);
+                if (value.EndsWith("\r\n", StringComparison.Ordinal)) value = value.Substring(0, value.Length - 2);
                 form[name.Groups[1].Value + name.Groups[2].Value] = file.Success ? file.Groups[1].Value + file.Groups[2].Value : Encoding.UTF8.GetString(latin.GetBytes(value));
             }
             return form;
@@ -205,7 +215,7 @@ namespace FlutterAuthGen
         /// <summary>For the tokens from now on. A token that was already sent carries its own end time.</summary>
         public void SetTokenSeconds(int seconds)
         {
-            if (seconds < 1) throw new InputException("مدة التوكن يجب أن تكون ثانية واحدة على الأقل.");
+            if (seconds < 1) throw new InputException(Lang.T("مدة التوكن يجب أن تكون ثانية واحدة على الأقل."));
             lock (gate) Config.TokenSeconds = seconds;
         }
 
@@ -220,7 +230,7 @@ namespace FlutterAuthGen
                 answers[a.Status.ToString()] = Reply(a.Status.ToString(), a.Body);
                 var parameters = Regex.Matches(a.Route, @"\{(\w+)\}").Cast<Match>().Select(m => (object)Map("name", m.Groups[1].Value, "in", "path", "required", true, "schema", Map("type", "string"), "example", "1"))
                     .Concat(Form(a.Query).Select(q => (object)Map("name", q.Key, "in", "query", "schema", Map("type", "string"), "example", q.Value))).ToArray();
-                var o = Map("summary", "API خاص بك" + (a.Protected ? " (محمي)" : ""), "tags", new object[] { "APIs" }, "operationId", a.Method.ToLowerInvariant() + "_api" + Regex.Replace(a.Route, @"\W+", "_"), "parameters", parameters, "responses", answers);
+                var o = Map("summary", Lang.T("API خاص بك") + (a.Protected ? Lang.T(" (محمي)") : ""), "tags", new object[] { "APIs" }, "operationId", a.Method.ToLowerInvariant() + "_api" + Regex.Replace(a.Route, @"\W+", "_"), "parameters", parameters, "responses", answers);
                 if (!string.IsNullOrWhiteSpace(a.Request) && a.Method != "GET") o["requestBody"] = Json(Clean(Parse(a.Request)));
                 if (a.Protected) o["security"] = secured;
                 object at;

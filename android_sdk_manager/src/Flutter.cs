@@ -29,7 +29,7 @@ namespace SdkManager
         public bool Enabled { get; set; }
     }
 
-    public class FlutterNeeds { public string CompileSdk, Ndk; }
+    public class FlutterNeeds { public string CompileSdk, Ndk, MinSdk, TargetSdk; }
 
     /// <summary>The Flutter program on this computer.</summary>
     public class Flutter
@@ -40,25 +40,13 @@ namespace SdkManager
         public Flutter(string bat) { Bat = bat; }
         public string Root { get { return Path.GetDirectoryName(Path.GetDirectoryName(Bat)); } }
 
-        public static string Find()
-        {
-            var dirs = new List<string>();
-            foreach (var t in new[] { EnvironmentVariableTarget.User, EnvironmentVariableTarget.Machine, EnvironmentVariableTarget.Process }) dirs.AddRange((Environment.GetEnvironmentVariable("PATH", t) ?? "").Split(';'));
-            var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-            dirs.AddRange(new[] { @"C:\src\flutter\bin", @"C:\flutter\bin", @"C:\dev\flutter\bin", @"C:\tools\flutter\bin", home + @"\flutter\bin", home + @"\develop\flutter\bin", home + @"\fvm\default\bin" });
-            foreach (var d in dirs)
-            {
-                try { var p = Path.Combine(d.Trim().Trim('"'), "flutter.bat"); if (d.Trim().Length > 0 && File.Exists(p)) return p; }
-                catch (ArgumentException) { } // a malformed PATH entry
-            }
-            return null;
-        }
+        public static string Find() { return Os.FindFlutter(true); }
 
         public string Version
         {
             get
             {
-                var f = Path.Combine(Root, @"bin\cache\flutter.version.json");
+                var f = Path.Combine(Root, "bin", "cache", "flutter.version.json");
                 return File.Exists(f) ? Regex.Match(File.ReadAllText(f), "\"flutterVersion\"\\s*:\\s*\"([^\"]+)").Groups[1].Value : "";
             }
         }
@@ -74,20 +62,33 @@ namespace SdkManager
         {
             var output = new List<string>();
             var code = await Run("config " + args, output.Add, ct).ConfigureAwait(false);
-            if (code != 0) throw new UserException("فشل ضبط Flutter: " + string.Join(" ", output.Where(l => l.Trim().Length > 0).Take(3)));
+            if (code != 0) throw new UserException(Lang.T("فشل ضبط Flutter: ") + string.Join(" ", output.Where(l => l.Trim().Length > 0).Take(3)));
         }
 
-        public Task LinkSdk(string path, CancellationToken ct) { return Config("--android-sdk \"" + path.TrimEnd('\\') + "\"", ct); }
-        public Task LinkJdk(string path, CancellationToken ct) { return Config("--jdk-dir \"" + path.TrimEnd('\\') + "\"", ct); }
+        public Task LinkSdk(string path, CancellationToken ct) { return Config("--android-sdk \"" + Os.Trim(path) + "\"", ct); }
+        public Task LinkJdk(string path, CancellationToken ct) { return Config("--jdk-dir \"" + Os.Trim(path) + "\"", ct); }
 
         // ---- Settings ----
+
+        /// <summary>The same rules as in packages/flutter_tools/lib/src/base/config.dart.</summary>
+        public static string SettingsFile
+        {
+            get
+            {
+                string folder;
+                if (Os.Windows) return Path.Combine(Proc.Environment.TryGetValue("APPDATA", out folder) ? folder : Folders.Roaming, ".flutter_settings");
+                var old = Path.Combine(Os.Home, ".flutter_settings");
+                if (File.Exists(old)) return old;
+                // Flutter puts its file directly into this folder, without a folder of its own.
+                if (!Proc.Environment.TryGetValue("XDG_CONFIG_HOME", out folder)) folder = Environment.GetEnvironmentVariable("XDG_CONFIG_HOME") ?? Path.Combine(Os.Home, ".config", "flutter");
+                return Path.Combine(folder, "settings");
+            }
+        }
 
         /// <summary>The settings that Flutter saved. Reading the file is instant, unlike starting Flutter.</summary>
         public static Dictionary<string, object> Settings()
         {
-            string appData;
-            if (!Proc.Environment.TryGetValue("APPDATA", out appData)) appData = Folders.Roaming;
-            var f = Path.Combine(appData, ".flutter_settings");
+            var f = SettingsFile;
             try { if (File.Exists(f)) return new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(File.ReadAllText(f)) ?? new Dictionary<string, object>(); }
             catch (ArgumentException) { }
             catch (InvalidOperationException) { }
@@ -102,12 +103,12 @@ namespace SdkManager
             var s = Settings();
             var list = new List<FlutterPlatform>
             {
-                new FlutterPlatform { Id = "android", Setting = "enable-android", Title = "Android", Description = "يحتاج Android SDK وJDK" },
-                new FlutterPlatform { Id = "ios", Setting = "enable-ios", Title = "iOS", Description = "البناء يحتاج جهاز Mac" },
-                new FlutterPlatform { Id = "web", Setting = "enable-web", Title = "Web", Description = "يحتاج Chrome أو متصفح Chromium" },
-                new FlutterPlatform { Id = "windows", Setting = "enable-windows-desktop", Title = "Windows", Description = "يحتاج Visual Studio مع C++" },
-                new FlutterPlatform { Id = "macos", Setting = "enable-macos-desktop", Title = "macOS", Description = "البناء يحتاج جهاز Mac" },
-                new FlutterPlatform { Id = "linux", Setting = "enable-linux-desktop", Title = "Linux", Description = "البناء يحتاج جهاز Linux" }
+                new FlutterPlatform { Id = "android", Setting = "enable-android", Title = "Android", Description = Lang.T("يحتاج Android SDK وJDK") },
+                new FlutterPlatform { Id = "ios", Setting = "enable-ios", Title = "iOS", Description = Lang.T("البناء يحتاج جهاز Mac") },
+                new FlutterPlatform { Id = "web", Setting = "enable-web", Title = "Web", Description = Lang.T("يحتاج Chrome أو متصفح Chromium") },
+                new FlutterPlatform { Id = "windows", Setting = "enable-windows-desktop", Title = "Windows", Description = Lang.T("يحتاج Visual Studio مع C++") },
+                new FlutterPlatform { Id = "macos", Setting = "enable-macos-desktop", Title = "macOS", Description = Lang.T("البناء يحتاج جهاز Mac") },
+                new FlutterPlatform { Id = "linux", Setting = "enable-linux-desktop", Title = "Linux", Description = Lang.T("البناء يحتاج جهاز Linux") }
             };
             object v;
             foreach (var p in list) p.Enabled = !(s.TryGetValue(p.Setting, out v) && v is bool && !(bool)v); // on unless switched off
@@ -120,7 +121,7 @@ namespace SdkManager
 
         public FlutterNeeds Needs()
         {
-            var dir = Path.Combine(Root, @"packages\flutter_tools\gradle");
+            var dir = Path.Combine(Root, "packages", "flutter_tools", "gradle");
             if (!Directory.Exists(dir)) return null;
             foreach (var f in Directory.EnumerateFiles(dir, "*.*", SearchOption.AllDirectories).Where(f => Regex.IsMatch(Path.GetFileName(f), @"^(FlutterExtension\.(kt|groovy)|flutter\.groovy)$")))
             {
@@ -134,7 +135,8 @@ namespace SdkManager
         {
             var sdk = Regex.Match(source, @"\bcompileSdkVersion\b[^=\r\n]*=\s*(\d+)");
             var ndk = Regex.Match(source, "\\bndkVersion\\b[^=\r\n]*=\\s*[\"']([\\d.]+)[\"']");
-            return sdk.Success ? new FlutterNeeds { CompileSdk = sdk.Groups[1].Value, Ndk = ndk.Success ? ndk.Groups[1].Value : null } : null;
+            Func<string, string> number = name => { var m = Regex.Match(source, @"\b" + name + @"\b[^=\r\n]*=\s*(\d+)"); return m.Success ? m.Groups[1].Value : null; };
+            return sdk.Success ? new FlutterNeeds { CompileSdk = sdk.Groups[1].Value, Ndk = ndk.Success ? ndk.Groups[1].Value : null, MinSdk = number("minSdkVersion"), TargetSdk = number("targetSdkVersion") } : null;
         }
 
         // ---- Doctor ----
@@ -169,8 +171,11 @@ namespace SdkManager
     /// <summary>Flutter web starts any Chromium browser that CHROME_EXECUTABLE points to.</summary>
     public static class Browsers
     {
-        public static List<Browser> Detect()
+        static IEnumerable<string> Paths()
         {
+            if (Os.Mac) return new[] { "Google Chrome", "Brave Browser", "Microsoft Edge", "Vivaldi", "Chromium", "Opera" }.SelectMany(n => new[] { "/Applications/", Os.Home + "/Applications/" }.Select(d => d + n + ".app/Contents/MacOS/" + n));
+            if (!Os.Windows) return new[] { "google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "brave-browser", "microsoft-edge", "vivaldi", "opera" }
+                .SelectMany(n => Os.PathFolders(EnvironmentVariableTarget.Process).Select(d => Path.Combine(d, n))).Where(File.Exists);
             var pf = Environment.GetEnvironmentVariable("ProgramW6432") ?? ""; var x86 = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86);
             var local = Folders.Local;
             var paths = new List<string>();
@@ -182,20 +187,26 @@ namespace SdkManager
                 using (var k = h.OpenSubKey(@"SOFTWARE\Clients\StartMenuInternet"))
                     if (k != null) foreach (var n in k.GetSubKeyNames())
                             using (var c = k.OpenSubKey(n + @"\shell\open\command")) if (c != null) paths.Add(Regex.Match(c.GetValue("") as string ?? "", "^\"?(.+?\\.exe)", RegexOptions.IgnoreCase).Groups[1].Value);
+            return paths;
+        }
+
+        public static List<Browser> Detect()
+        {
+            var paths = Paths().ToList();
             var active = Active;
             if (!string.IsNullOrEmpty(active)) paths.Add(active);
-            return paths.Where(p => p.Length > 0 && IsChromium(p)).Distinct(StringComparer.OrdinalIgnoreCase)
-                .Select(p => new Browser { Path = p, Name = NameOf(p), Active = string.Equals(p, active, StringComparison.OrdinalIgnoreCase) }).ToList();
+            return paths.Where(p => p.Length > 0 && IsChromium(p)).Distinct(Os.PathComparer)
+                .Select(p => new Browser { Path = p, Name = NameOf(p), Active = string.Equals(p, active, Os.PathCase) }).ToList();
         }
 
         public static string Active { get { return UserEnv.Get("CHROME_EXECUTABLE"); } }
 
-        /// <summary>All Chromium builds ship this resource file next to the program or in its version folder.</summary>
+        /// <summary>On Windows all Chromium builds ship this resource file next to the program or in its version folder. Elsewhere the known names have to do, because the program is often a script.</summary>
         public static bool IsChromium(string exe)
         {
             try
             {
-                if (!File.Exists(exe)) return false;
+                if (!File.Exists(exe) || !Os.Windows) return File.Exists(exe);
                 var dir = Path.GetDirectoryName(exe);
                 return new[] { dir }.Concat(Directory.GetDirectories(dir)).Any(d => Directory.EnumerateFiles(d, "*_100_percent.pak").Any());
             }
@@ -206,6 +217,7 @@ namespace SdkManager
 
         static string NameOf(string exe)
         {
+            if (!Os.Windows) return Path.GetFileName(exe);
             var n = System.Diagnostics.FileVersionInfo.GetVersionInfo(exe).ProductName;
             return string.IsNullOrWhiteSpace(n) ? Path.GetFileNameWithoutExtension(exe) : n;
         }
@@ -213,7 +225,7 @@ namespace SdkManager
         /// <summary>Null goes back to the normal search for Chrome.</summary>
         public static void Use(string exe)
         {
-            if (exe != null && !IsChromium(exe)) throw new UserException("هذا البرنامج لا يبدو متصفحًا مبنيًا على Chromium: " + exe);
+            if (exe != null && !IsChromium(exe)) throw new UserException(Lang.T("هذا البرنامج لا يبدو متصفحًا مبنيًا على Chromium: ") + exe);
             UserEnv.Set("CHROME_EXECUTABLE", exe);
         }
     }

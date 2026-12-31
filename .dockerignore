@@ -1,0 +1,9 @@
+.git
+**/bin
+**/obj
+**/dist
+artifacts
+_site
+docs
+site
+ui

@@ -1,0 +1,62 @@
+/// All visible texts of the app.
+abstract final class AppStrings {
+  static const appName = 'Shop App';
+  static const signIn = 'Sign in';
+  static const signOut = 'Sign out';
+  static const requiredField = 'This field is required';
+  static const invalidEmail = 'Enter a valid email';
+  static const invalidNumber = 'Enter a valid number';
+  static const passwordsDoNotMatch = 'Passwords do not match';
+  static const networkError =
+      'Could not connect. Check your internet and try again';
+  static const wrongCredentials = 'Wrong sign-in details';
+  static const unknownError = 'Something went wrong. Try again';
+  static const keptOffline =
+      'Saved on the device. It is sent when you are online again';
+  static const offlineNow = 'No connection. The data can be old';
+  static const changesWaiting = 'Changes that wait:';
+  static const changeRefused = 'The server refused a change:';
+  static const discard = 'Discard';
+  static const sendNow = 'Send now';
+  static const fieldEmail = 'Email';
+  static const fieldPassword = 'Password';
+  static const getProductsTitle = 'Products';
+  static const retry = 'Try again';
+  static const add = 'Add';
+  static const noData = 'Nothing here yet';
+  static const search = 'Search';
+  static const fieldSort = 'Sort';
+  static const fieldPriceGte = 'Price gte';
+  static const filter = 'Filter';
+  static const apply = 'Apply';
+  static const clearFilters = 'Clear filters';
+  static const createProductTitle = 'New product';
+  static const save = 'Save';
+  static const saved = 'Saved';
+  static const fieldTitle = 'Title';
+  static const fieldPrice = 'Price';
+  static const fieldInStock = 'In stock';
+  static const getProductTitle = 'Product';
+  static const fieldId = 'Id';
+  static const fieldMadeAt = 'Made at';
+  static const edit = 'Edit';
+  static const delete = 'Delete';
+  static const deleteQuestion = 'Delete this?';
+  static const cancel = 'Cancel';
+  static const updateProductTitle = 'Edit product';
+  static const getOrdersTitle = 'Orders';
+  static const createOrderTitle = 'New order';
+  static const fieldCustomer = 'Customer';
+  static const fieldNote = 'Note';
+  static const createPhotoTitle = 'Photo';
+  static const chooseFile = 'Choose the file first';
+  static const fieldPhoto = 'Photo';
+  static const fieldCaption = 'Caption';
+  static const downloadInvoiceTitle = 'Invoice';
+  static const download = 'Download';
+  static const savedIn = 'The file was saved in:';
+  static const watchOrderEventsTitle = 'New orders';
+  static const watchChatTitle = 'Support chat';
+  static const message = 'Message';
+  static const send = 'Send';
+}

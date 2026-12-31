@@ -1,0 +1,106 @@
+import '{{material}}';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:{{pkg}}/core/constants/app_strings.dart';
+import 'package:{{pkg}}/core/live/live_feed.dart';
+import 'package:{{pkg}}/core/presentation/failure_view.dart';
+{{imports}}
+import 'package:{{pkg}}/features/{{feature}}/presentation/cubit/{{action_}}_cubit.dart';
+
+class {{Action}}Page extends StatefulWidget {
+  const {{Action}}Page({{{pageArgs}}super.key});
+
+{{pageFields}}
+
+  @override
+  State<{{Action}}Page> createState() => _{{Action}}PageState();
+}
+
+class _{{Action}}PageState extends State<{{Action}}Page> {
+//#if socket
+  final _text = TextEditingController();
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  void _send() {
+    final text = _text.text.trim();
+    if (text.isEmpty) return;
+    // The text stays when there is no connection.
+    if (context.read<{{Action}}Cubit>().send(text)) _text.clear();
+  }
+
+//#endif
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text(AppStrings.{{action}}Title)),
+      body: BlocBuilder<{{Action}}Cubit, LiveState<{{Item}}>>(
+        builder: (context, state) {
+          final failure = state.failure;
+          return Column(
+            children: [
+              if (state.status != LiveStatus.open && failure == null)
+                const LinearProgressIndicator(),
+              if (failure != null)
+                FailureView(
+                  failure: failure,
+                  onRetry: () => context.read<{{Action}}Cubit>().load({{pageParams}}),
+                ),
+              Expanded(
+                child: state.messages.isEmpty
+                    ? const Center(child: Text(AppStrings.noData))
+                    : ListView.builder(
+                        reverse: true,
+                        itemCount: state.messages.length,
+                        itemBuilder: (context, index) {
+                          final message = state.messages[index];
+//#if item
+                          final item = message.data;
+//#endif
+                          return ListTile(
+                            title: {{tile}},
+{{subtitle}}
+                            trailing: message.event == 'message'
+                                ? null
+                                : Text(message.event),
+                          );
+                        },
+                      ),
+              ),
+//#if socket
+              SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: _text,
+                          onSubmitted: (_) => _send(),
+                          decoration: const InputDecoration(
+                            hintText: AppStrings.message,
+                            border: OutlineInputBorder(),
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        onPressed: _send,
+                        tooltip: AppStrings.send,
+                        icon: const Icon(Icons.send),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+//#endif
+            ],
+          );
+        },
+      ),
+    );
+  }
+}

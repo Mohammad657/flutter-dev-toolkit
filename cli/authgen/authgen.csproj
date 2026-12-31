@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../flutter_auth_gen/src/Cli.cs" />
+    <ProjectReference Include="../../core/Core.csproj" />
+  </ItemGroup>
+</Project>

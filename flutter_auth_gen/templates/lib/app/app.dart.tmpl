@@ -1,7 +1,13 @@
 import '{{material}}';
+//#if riverpod
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+//#endif
 import 'package:{{pkg}}/app/injection.dart';
 import 'package:{{pkg}}/app/router.dart';
 import 'package:{{pkg}}/core/constants/app_strings.dart';
+//#if offlineApp
+import 'package:{{pkg}}/core/offline/offline_banner.dart';
+//#endif
 
 class App extends StatefulWidget {
   const App({super.key});
@@ -21,6 +27,12 @@ class _AppState extends State<App> {
 
   @override
   Widget build(BuildContext context) {
+//#if riverpod
+    return ProviderScope(child: _app());
+  }
+
+  Widget _app() {
+//#endif
     return MaterialApp.router(
       title: AppStrings.appName,
       debugShowCheckedModeBanner: false,
@@ -33,8 +45,22 @@ class _AppState extends State<App> {
 //#if arabic
       builder: (context, child) => Directionality(
         textDirection: TextDirection.rtl,
+//#if offlineApp
+        child: OfflineBanner(
+          outbox: getIt(),
+          child: child ?? const SizedBox.shrink(),
+        ),
+//#else
+        child: child ?? const SizedBox.shrink(),
+//#endif
+      ),
+//#else
+//#if offlineApp
+      builder: (context, child) => OfflineBanner(
+        outbox: getIt(),
         child: child ?? const SizedBox.shrink(),
       ),
+//#endif
 //#endif
     );
   }

@@ -1,0 +1,44 @@
+import 'dart:io';
+
+import 'package:dio/dio.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:{{pkg}}/core/error/result.dart';
+import '{{remoteImport}}';
+import '{{implImport}}';
+{{paramsImport}}
+
+import '../../helpers/fake_adapter.dart';
+
+void main() {
+  {{ImplClass}} repository(FakeAdapter adapter) => {{ImplClass}}(
+    {{RemoteClass}}(
+      Dio(BaseOptions(baseUrl: 'https://example.com/'))
+        ..httpClientAdapter = adapter,
+    ),
+  );
+  late Directory folder;
+  setUp(() async => folder = await Directory.systemTemp.createTemp('app'));
+  tearDown(() => folder.delete(recursive: true));
+
+  test('{{action}} saves the file and never writes over another one', () async {
+    final adapter = FakeAdapter(200, {'a': 1});
+
+    final first = await repository(adapter).{{action}}({{args}}{{folder}});
+    final second = await repository(adapter).{{action}}({{args}}{{folder}});
+
+    expect(adapter.sent.method, '{{method}}');
+    expect(adapter.sent.path, {{path}});
+    final paths = [for (final x in [first, second]) (x as Ok<String>).value];
+    expect(paths.toSet(), hasLength(2));
+    expect(File(paths.first).readAsStringSync(), '{"a":1}');
+  });
+
+  test('{{action}} gives a failure and leaves no file', () async {
+    final adapter = FakeAdapter(404, {'message': 'not there'});
+
+    final result = await repository(adapter).{{action}}({{args}}{{folder}});
+
+    expect(result, isA<Err<String>>());
+    expect(folder.listSync(), isEmpty);
+  });
+}

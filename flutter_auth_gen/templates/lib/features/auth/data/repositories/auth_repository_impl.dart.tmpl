@@ -38,6 +38,12 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<Result<void>> signIn(SignInParams params) => _guard(
     () async => _startSession(await _remote.signIn(params)),
   );
+//#if sendCode
+
+  @override
+  Future<Result<void>> sendCode({{{sendCodeParams}}}) =>
+      _guard(() => _remote.sendCode({{sendCodePass}}));
+//#endif
 //#if signup
 
   @override

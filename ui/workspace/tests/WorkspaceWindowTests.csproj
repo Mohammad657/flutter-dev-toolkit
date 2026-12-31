@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <StartupObject>WorkspaceWindowTests</StartupObject>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../common/tests/Harness.cs" />
+    <!-- Its pretend Flutter -->
+    <Compile Include="../../../core/tests/workspace/WorkspaceTests.cs" />
+    <PackageReference Include="Avalonia.Headless" Version="12.2.2" />
+    <ProjectReference Include="../WorkspaceApp.csproj" />
+  </ItemGroup>
+</Project>

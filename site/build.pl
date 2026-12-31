@@ -10,6 +10,8 @@ sub slurp { my $f = shift; open my $h, '<:encoding(UTF-8)', $f or die "$f: $!"; 
 sub spew { my ($f, $t) = @_; make_path(dirname($f)); open my $h, '>:encoding(UTF-8)', $f or die "$f: $!"; print $h $t }
 sub esc { my $t = shift; $t =~ s/&/&amp;/g; $t =~ s/</&lt;/g; $t =~ s/>/&gt;/g; $t =~ s/"/&quot;/g; $t }
 
+my ($root, $lang, @toc); # of the page that is being built
+
 # Width and height, so that the page does not jump while pictures load.
 sub size {
     my $f = shift; open my $h, '<:raw', $f or die "$f: $!"; read $h, my $b, 24;
@@ -18,6 +20,8 @@ sub size {
 }
 sub image {
     my ($root, $name, $alt) = @_;
+    # The windows in the pictures have the language of the page.
+    $name = "ar/$name" if $lang eq 'ar' && (-e "$repo/docs/images/ar/$name" || -e "$repo/docs/images/ar/$name-light.png");
     my $one = sub { my ($file, $class) = @_; qq(<img$class src="${root}assets/$file" alt="$alt" loading="lazy" ) . size("$repo/docs/images/$file") . '>' };
     return $one->($name, '') if $name =~ /\./;
     return $one->("$name-light.png", ' class="on-light"') . $one->("$name-dark.png", ' class="on-dark"');
@@ -35,7 +39,6 @@ sub highlight {
 }
 
 # ---- Markdown: the parts of it that the guides use ----
-my ($root, $lang, @toc); # of the page that is being built
 sub link_to {
     my $l = shift; return $l if $l =~ /^(https?:|#)/;
     return "$git/blob/main/$1" if $l =~ m{^(?:\.\./)+((?:CONTRIBUTING|examples|flutter_auth_gen).*)$};
@@ -76,8 +79,8 @@ sub blocks {
             $o .= $n == 1 ? "<h1>$t</h1>\n" : qq(<h$n id="$id">$t<a class="anchor" href="#$id" aria-hidden="true" tabindex="-1">#</a></h$n>\n);
         } elsif ($l =~ /^<picture>/) {
             my $p = ''; while (@l) { my $x = shift @l; last if $x =~ m{</picture>}; $p .= $x }
-            my ($name, $alt) = $p =~ m{images/([\w-]+)-light\.png" alt="([^"]*)"} or die $p; $o .= '<figure class="shot">' . image($root, $name, $alt) . "</figure>\n";
-        } elsif ($l =~ m{^!\[([^\]]*)\]\([^)]*images/([^)]+)\)}) { $o .= '<figure class="shot">' . image($root, $2, esc($1)) . "</figure>\n"
+            my ($name, $alt) = $p =~ m{images/(?:ar/)?([\w-]+)-light\.png" alt="([^"]*)"} or die $p; $o .= '<figure class="shot">' . image($root, $name, $alt) . "</figure>\n";
+        } elsif ($l =~ m{^!\[([^\]]*)\]\([^)]*images/(?:ar/)?([^)]+)\)}) { $o .= '<figure class="shot">' . image($root, $2, esc($1)) . "</figure>\n"
         } elsif ($l =~ /^> \[!(\w+)\]/) {
             my $k = lc $1; my @q; push @q, shift(@l) =~ s/^> ?//r while @l && $l[0] =~ /^>/; $o .= qq(<aside class="note $k">) . blocks(join "\n", @q) . "</aside>\n";
         } elsif ($l =~ /^\|/) {
@@ -117,7 +120,7 @@ sub page {
     spew("$out/$path", fill($layout, %v)); push @map, $v{self};
 }
 my @docs = (['index', 'README', 'Overview', 'نظرة عامة'], ['quick-start', 'quick-start', 'Quick start', 'البداية السريعة'], ['auth-generator', 'auth-generator', 'Flutter Auth Generator', 'Flutter Auth Generator'],
-    ['auth-test-servers', 'auth-test-servers', 'Auth Test Servers', 'Auth Test Servers'], ['android-sdk-manager', 'android-sdk-manager', 'Android SDK Manager', 'Android SDK Manager'], ['troubleshooting', 'troubleshooting', 'Troubleshooting', 'حل المشاكل']);
+    ['auth-test-servers', 'auth-test-servers', 'Auth Test Servers', 'Auth Test Servers'], ['android-sdk-manager', 'android-sdk-manager', 'Android SDK Manager', 'Android SDK Manager'], ['project-doctor', 'project-doctor', 'Project Doctor', 'Project Doctor'], ['workspace', 'workspace', 'Workspace', 'مساحة العمل'], ['environment-manager', 'environment-manager', 'Flutter Environment Manager', 'Flutter Environment Manager'], ['api-contracts', 'api-contracts', 'API contracts', 'عقود الـ API'], ['troubleshooting', 'troubleshooting', 'Troubleshooting', 'حل المشاكل']);
 my %about = (en => 'Three free Windows tools for Flutter: prepare Android, generate an app with working sign-in, and test it on a local backend.', ar => 'ثلاث أدوات ويندوز مجانية لـ Flutter: تجهيز Android، وإنشاء تطبيق بتسجيل دخول كامل، وتجربته على سيرفر محلي.');
 for (['en', ''], ['ar', 'ar/']) {
     ($lang, my $dir) = @$_; my $n = $lang eq 'ar' ? 3 : 2;
@@ -136,7 +139,8 @@ for (['en', ''], ['ar', 'ar/']) {
         page("${dir}docs/$d->[0].html", "$d->[$n] · Flutter Dev Toolkit", $about, $body, 'doc');
     }
 }
-make_path("$out/assets"); copy($_, "$out/assets/") or die "$_: $!" for glob("$repo/docs/images/*"), "$site/style.css", "$site/site.js", "$site/favicon.svg";
+make_path("$out/assets/ar"); copy($_, "$out/assets/ar/") or die "$_: $!" for glob("$repo/docs/images/ar/*");
+copy($_, "$out/assets/") or die "$_: $!" for grep({ -f } glob("$repo/docs/images/*")), "$site/style.css", "$site/site.js", "$site/favicon.svg";
 spew("$out/sitemap.xml", qq(<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">) . join('', map { "<url><loc>$_</loc></url>" } @map) . "</urlset>\n");
 spew("$out/.nojekyll", '');
 # Every local link and picture must exist.

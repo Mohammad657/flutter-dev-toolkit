@@ -1,0 +1,40 @@
+# Lists that give a cursor instead of page numbers, in the three usual ways.
+openapi: 3.0.3
+info: { title: Feed, version: 1.0.0 }
+servers: [{ url: http://localhost:8001 }]
+security: [{ token: [] }]
+paths:
+  /auth/login:
+    post:
+      security: []
+      requestBody: { content: { application/json: { example: { email: user@example.com, password: secret123 } } } }
+      responses: { "200": { description: ok, content: { application/json: { example: { access_token: a, refresh_token: b } } } } }
+  /posts:
+    get:
+      tags: [posts]
+      parameters:
+        - { name: cursor, in: query, schema: { type: string } }
+        - { name: limit, in: query, schema: { type: integer } }
+        - { name: q, in: query, schema: { type: string } }
+      responses: { "200": { description: ok, content: { application/json: { example: { data: [{ id: 1, title: Hello }], meta: { next_cursor: abc, count: 1 } } } } } }
+    post:
+      tags: [posts]
+      requestBody: { content: { application/json: { schema: { type: object, required: [title], properties: { title: { type: string, example: Hello } } } } } }
+      responses: { "201": { description: made, content: { application/json: { example: { id: 1, title: Hello } } } } }
+  /events:
+    get:
+      tags: [events]
+      parameters:
+        - { name: starting_after, in: query, schema: { type: string } }
+        - { name: limit, in: query, schema: { type: integer } }
+      responses: { "200": { description: ok, content: { application/json: { example: { data: [{ id: 1, text: Started }], has_more: true } } } } }
+    post:
+      tags: [events]
+      requestBody: { content: { application/json: { schema: { type: object, required: [text], properties: { text: { type: string, example: Started } } } } } }
+      responses: { "201": { description: made, content: { application/json: { example: { id: 1, text: Started } } } } }
+  /files:
+    get:
+      tags: [files]
+      parameters:
+        - { name: page_token, in: query, schema: { type: string } }
+      responses: { "200": { description: ok, content: { application/json: { example: { files: [{ name: a.txt, size: 3 }], next_page_token: "" } } } } }

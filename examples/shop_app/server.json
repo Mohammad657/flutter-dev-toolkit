@@ -1,0 +1,156 @@
+{
+  "Version": 1,
+  "Servers": [
+    {
+      "Kind": "jwt_refresh",
+      "Port": 8001
+    }
+  ],
+  "Apis": [
+    {
+      "Method": "POST",
+      "Path": "products/{id}/photo",
+      "Request": "{\r\n  \"photo\": \"file\"\r\n}",
+      "Responses": {
+        "200": "{\r\n  \"url\": \"https://example.com/1\"\r\n}"
+      }
+    },
+    {
+      "Method": "GET",
+      "Path": "orders/{id}/invoice"
+    }
+  ],
+  "Collections": [
+    {
+      "Path": "products",
+      "Seed": [
+        {
+          "id": 1,
+          "category": {
+            "id": 1,
+            "name": "Office"
+          },
+          "tags": [
+            "blue"
+          ],
+          "made_at": "2026-01-15",
+          "title": "Pen 1",
+          "price": 2.5,
+          "in_stock": true
+        },
+        {
+          "id": 2,
+          "category": {
+            "id": 1,
+            "name": "Office"
+          },
+          "tags": [
+            "blue"
+          ],
+          "made_at": "2026-01-15",
+          "title": "Pen 2",
+          "price": 2.5,
+          "in_stock": true
+        },
+        {
+          "id": 3,
+          "category": {
+            "id": 1,
+            "name": "Office"
+          },
+          "tags": [
+            "blue"
+          ],
+          "made_at": "2026-01-15",
+          "title": "Pen 3",
+          "price": 2.5,
+          "in_stock": true
+        }
+      ],
+      "Request": {
+        "title": "Pen",
+        "price": 2.5
+      }
+    },
+    {
+      "Path": "orders",
+      "WrapItem": "",
+      "Seed": [
+        {
+          "id": 1,
+          "customer": "Sara",
+          "total": 12.5,
+          "created_at": "2026-01-15T10:30:00Z",
+          "lines": [
+            {
+              "product_id": 1,
+              "title": "Pen",
+              "count": 2
+            }
+          ],
+          "extra": null
+        },
+        {
+          "id": 2,
+          "customer": "Sara",
+          "total": 12.5,
+          "created_at": "2026-01-15T10:30:00Z",
+          "lines": [
+            {
+              "product_id": 1,
+              "title": "Pen",
+              "count": 2
+            }
+          ],
+          "extra": null
+        },
+        {
+          "id": 3,
+          "customer": "Sara",
+          "total": 12.5,
+          "created_at": "2026-01-15T10:30:00Z",
+          "lines": [
+            {
+              "product_id": 1,
+              "title": "Pen",
+              "count": 2
+            }
+          ],
+          "extra": null
+        }
+      ],
+      "Request": {
+        "customer": "customer"
+      }
+    }
+  ],
+  "Live": [
+    {
+      "Path": "order-events",
+      "Changes": "orders",
+      "Messages": [
+        {
+          "After": 1,
+          "Data": {
+            "id": 1,
+            "customer": "Sara",
+            "total": 12.5,
+            "created_at": "2026-01-15T10:30:00Z",
+            "lines": [
+              {
+                "product_id": 1,
+                "title": "Pen",
+                "count": 2
+              }
+            ],
+            "extra": null
+          }
+        }
+      ]
+    },
+    {
+      "Path": "chat",
+      "Chat": true
+    }
+  ]
+}

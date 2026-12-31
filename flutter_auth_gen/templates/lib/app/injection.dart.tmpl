@@ -6,17 +6,32 @@ import 'package:{{pkg}}/core/network/dio_interceptor.dart';
 //#if refresh
 import 'package:{{pkg}}/core/network/token_refresher.dart';
 //#endif
+//#if offlineApp
+import 'package:{{pkg}}/core/offline/local_store.dart';
+import 'package:{{pkg}}/core/offline/offline_interceptor.dart';
+import 'package:{{pkg}}/core/offline/outbox.dart';
+//#endif
 import 'package:{{pkg}}/core/session/session_manager.dart';
 import 'package:{{pkg}}/core/storage/secure_store.dart';
 import 'package:{{pkg}}/features/auth/data/datasources/auth_remote_data_source.dart';
+//#if browser
+import 'package:{{pkg}}/features/auth/data/datasources/sign_in_browser.dart';
+//#endif
 import 'package:{{pkg}}/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:{{pkg}}/features/auth/domain/repositories/auth_repository.dart';
+//#if sendCode
+import 'package:{{pkg}}/features/auth/domain/usecases/send_code.dart';
+//#endif
 import 'package:{{pkg}}/features/auth/domain/usecases/sign_in.dart';
 import 'package:{{pkg}}/features/auth/domain/usecases/sign_out.dart';
+//#if holders
 import 'package:{{pkg}}/features/auth/presentation/cubit/sign_in_cubit.dart';
+//#endif
 //#if signup
 import 'package:{{pkg}}/features/auth/domain/usecases/sign_up.dart';
+//#if holders
 import 'package:{{pkg}}/features/auth/presentation/cubit/sign_up_cubit.dart';
+//#endif
 //#endif
 
 final getIt = GetIt.instance;
@@ -25,6 +40,12 @@ final getIt = GetIt.instance;
 /// auth endpoints. Inject the unnamed [Dio] everywhere else.
 const publicDio = 'publicDio';
 
+//#if offlineApp
+/// Names of the two stores on the device.
+const answersStore = 'answers';
+const changesStore = 'changes';
+
+//#endif
 void configureDependencies() {
   getIt
     // Core
@@ -47,14 +68,41 @@ void configureDependencies() {
           getIt(instanceName: publicDio),
 //#endif
         ),
+//#if offlineApp
+        offline: OfflineInterceptor(
+          getIt(instanceName: answersStore),
+          getIt(),
+          getIt(),
+        ),
+//#endif
       ),
     )
+//#if offlineApp
+    // Offline
+    ..registerLazySingleton<LocalStore>(
+      () => HiveStore(answersStore),
+      instanceName: answersStore,
+    )
+    ..registerLazySingleton<LocalStore>(
+      () => HiveStore(changesStore),
+      instanceName: changesStore,
+    )
+    ..registerLazySingleton<Outbox>(
+      () => Outbox(getIt(instanceName: changesStore), getIt(), getIt.call),
+    )
+//#endif
     // Auth
+//#if browser
+    ..registerLazySingleton<SignInBrowser>(() => const SystemBrowser())
+//#endif
     ..registerLazySingleton<AuthRemoteDataSource>(
       () => AuthRemoteDataSource(
         publicDio: getIt(instanceName: publicDio),
 //#if logout
         dio: getIt(),
+//#endif
+//#if browser
+        browser: getIt(),
 //#endif
       ),
     )
@@ -63,10 +111,21 @@ void configureDependencies() {
     )
     ..registerLazySingleton<SignIn>(() => SignIn(getIt()))
     ..registerLazySingleton<SignOut>(() => SignOut(getIt()))
+//#if sendCode
+    ..registerLazySingleton<SendCode>(() => SendCode(getIt()))
+//#if holders
+    ..registerFactory<SignInCubit>(() => SignInCubit(getIt(), getIt()))
+//#endif
+//#else
+//#if holders
     ..registerFactory<SignInCubit>(() => SignInCubit(getIt()))
+//#endif
+//#endif
 //#if signup
     ..registerLazySingleton<SignUp>(() => SignUp(getIt()))
+//#if holders
     ..registerFactory<SignUpCubit>(() => SignUpCubit(getIt()))
+//#endif
 //#endif
     ;
 }

@@ -1,0 +1,105 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:crypto/crypto.dart';
+import 'package:dio/dio.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:{{pkg}}/core/error/error_mapper.dart';
+import 'package:{{pkg}}/core/network/api_endpoints.dart';
+import 'package:{{pkg}}/features/auth/data/datasources/auth_remote_data_source.dart';
+import 'package:{{pkg}}/features/auth/data/datasources/sign_in_browser.dart';
+import 'package:{{pkg}}/features/auth/domain/entities/sign_in_params.dart';
+
+void main() {
+  AuthRemoteDataSource source(_Browser browser, _Server server) {
+    final dio = Dio(BaseOptions(baseUrl: 'https://example.com/'))
+      ..httpClientAdapter = server;
+    return AuthRemoteDataSource(
+      publicDio: dio,
+//#if logout
+      dio: dio,
+//#endif
+      browser: browser,
+    );
+  }
+
+  test('sends the code with the verifier of its challenge', () async {
+    final browser = _Browser((q) => {'code': 'c1', 'state': q['state']!});
+    final server = _Server();
+
+    final tokens = await source(browser, server).signIn(const SignInParams());
+
+    expect(tokens.accessToken, 'access-1');
+    final sent = server.sent! as Map<String, dynamic>;
+    final digest = sha256.convert(
+      ascii.encode(sent['code_verifier'] as String),
+    );
+    expect(sent['code'], 'c1');
+    expect(sent['redirect_uri'], ApiEndpoints.signInBack);
+    expect(browser.query['code_challenge_method'], 'S256');
+    expect(
+      browser.query['code_challenge'],
+      base64Url.encode(digest.bytes).replaceAll('=', ''),
+    );
+  });
+
+  test('refuses an answer to another request', () async {
+    final server = _Server();
+    final browser = _Browser((_) => {'code': 'c1', 'state': 'other'});
+
+    await expectLater(
+      source(browser, server).signIn(const SignInParams()),
+      throwsA(isA<ApiException>()),
+    );
+    expect(server.sent, isNull);
+  });
+
+  test('a closed page is not a sign-in', () async {
+    final server = _Server();
+
+    await expectLater(
+      source(_Browser((_) => null), server).signIn(const SignInParams()),
+      throwsA(isA<ApiException>()),
+    );
+    expect(server.sent, isNull);
+  });
+}
+
+class _Browser implements SignInBrowser {
+  _Browser(this._answer);
+
+  final Map<String, String>? Function(Map<String, String> query) _answer;
+  Map<String, String> query = const {};
+
+  @override
+  Future<Uri?> open(Uri page, {required String backScheme}) async {
+    query = page.queryParameters;
+    final answer = _answer(query);
+    return answer == null
+        ? null
+        : Uri.parse(query['redirect_uri']!).replace(queryParameters: answer);
+  }
+}
+
+class _Server implements HttpClientAdapter {
+  Object? sent;
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    sent = options.data;
+    return ResponseBody.fromString(
+      jsonEncode({{testSignInJson}}),
+      200,
+      headers: {
+        Headers.contentTypeHeader: [Headers.jsonContentType],
+      },
+    );
+  }
+
+  @override
+  void close({bool force = false}) {}
+}

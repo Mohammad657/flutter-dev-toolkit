@@ -1,0 +1,99 @@
+# A small shop. "apicontract features" makes the app from it, and "apicontract mock --data" the server.
+openapi: 3.0.3
+info: { title: Shop, version: 1.0.0 }
+servers: [{ url: http://localhost:8001 }]
+security: [{ token: [] }]
+paths:
+  /auth/login:
+    post:
+      security: []
+      requestBody: { content: { application/json: { schema: { type: object, properties: { email: { type: string }, password: { type: string } } } } } }
+      responses: { "200": { description: ok, content: { application/json: { schema: { type: object, properties: { access_token: { type: string }, refresh_token: { type: string } } } } } } }
+  /products:
+    get:
+      tags: [products]
+      summary: Products
+      parameters:
+        - { name: page, in: query, schema: { type: integer } }
+        - { name: limit, in: query, schema: { type: integer } }
+        - { name: q, in: query, schema: { type: string } }
+        - { name: sort, in: query, schema: { type: string, enum: [title, price, -price] } }
+        - { name: price_gte, in: query, description: The lowest price, schema: { type: number } }
+      responses:
+        "200":
+          description: One page
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { type: array, items: { $ref: "#/components/schemas/Product" } }
+                  total: { type: integer }
+    post:
+      tags: [products]
+      summary: New product
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/NewProduct" } } } }
+      responses: { "201": { description: made, content: { application/json: { schema: { $ref: "#/components/schemas/OneProduct" } } } } }
+  /products/{id}:
+    parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+    get:
+      tags: [products]
+      summary: Product
+      responses: { "200": { description: ok, content: { application/json: { schema: { $ref: "#/components/schemas/OneProduct" } } } } }
+    put:
+      tags: [products]
+      summary: Edit product
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/NewProduct" } } } }
+      responses: { "200": { description: ok, content: { application/json: { schema: { $ref: "#/components/schemas/OneProduct" } } } } }
+    delete:
+      tags: [products]
+      responses: { "204": { description: gone } }
+  /orders:
+    get:
+      tags: [orders]
+      summary: Orders
+      responses: { "200": { description: ok, content: { application/json: { schema: { type: object, properties: { data: { type: array, items: { $ref: "#/components/schemas/Order" } } } } } } } }
+    post:
+      tags: [orders]
+      summary: New order
+      requestBody: { content: { application/json: { schema: { type: object, required: [customer], properties: { customer: { type: string }, note: { type: string } } } } } }
+      responses: { "201": { description: made, content: { application/json: { schema: { type: object, properties: { data: { $ref: "#/components/schemas/Order" } } } } } } }
+  /products/{id}/photo:
+    post:
+      tags: [products]
+      summary: Photo
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      requestBody: { content: { multipart/form-data: { schema: { type: object, required: [photo], properties: { photo: { type: string, format: binary }, caption: { type: string } } } } } }
+      responses: { "200": { description: ok, content: { application/json: { schema: { type: object, properties: { url: { type: string } } } } } } }
+  /orders/{id}/invoice:
+    get:
+      tags: [orders]
+      summary: Invoice
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses: { "200": { description: A PDF, content: { application/pdf: { schema: { type: string, format: binary } } } } }
+  /order-events:
+    get:
+      tags: [orders]
+      summary: New orders
+      responses: { "200": { description: Each new order, content: { text/event-stream: { schema: { $ref: "#/components/schemas/Order" } } } } }
+  /chat:
+    get:
+      tags: [support]
+      summary: Support chat
+      x-websocket: true
+      responses: { "200": { description: Texts that everybody writes } }
+components:
+  securitySchemes: { token: { type: http, scheme: bearer } }
+  schemas:
+    NewProduct:
+      type: object
+      required: [title, price]
+      properties: { title: { type: string, example: Pen }, price: { type: number, example: 2.5 }, in_stock: { type: boolean, example: true } }
+    Product:
+      allOf:
+        - { type: object, required: [id], properties: { id: { type: integer }, category: { $ref: "#/components/schemas/Category" }, tags: { type: array, items: { type: string, example: blue } }, made_at: { type: string, format: date } } }
+        - { $ref: "#/components/schemas/NewProduct" }
+    OneProduct: { type: object, properties: { data: { $ref: "#/components/schemas/Product" } } }
+    Order: { type: object, required: [id], properties: { id: { type: integer }, customer: { type: string, example: Sara }, total: { type: number, example: 12.5 }, created_at: { type: string, format: date-time }, lines: { type: array, items: { $ref: "#/components/schemas/OrderLine" } }, extra: {} } }
+    OrderLine: { type: object, properties: { product_id: { type: integer }, title: { type: string, example: Pen }, count: { type: integer, example: 2 } } }
+    Category: { type: object, properties: { id: { type: integer }, name: { type: string, example: Office } } }

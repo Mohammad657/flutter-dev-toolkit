@@ -1,0 +1,3681 @@
+# Arabic text of the tools, then the English one after "= ". \n is a new line. shared\tests\lang.ps1 checks this file.
+
+
+لم تكتمل العملية. أغلق الأداة إن كانت مفتوحة ثم حاول مجددًا.
+= The operation did not finish. Close the tool if it is open, then try again.
+
+إلغاء تثبيت
+= Uninstall
+
+؟
+= ?
+
+إلغاء التثبيت
+= Uninstall
+
+لم يُلغَ التثبيت
+= Not uninstalled
+
+أُلغي التثبيت
+= Uninstalled
+
+حُذفت ملفات
+= Removed
+
+واختصاراته.
+= and its shortcuts.
+
+تثبيت
+= Install
+
+الإصدار
+= Version
+
+•   لحسابك فقط، دون صلاحيات المدير
+= •   for your account only, without administrator rights
+
+اختر مكان التثبيت
+= Choose where to install
+
+اكتب مسارًا كاملًا، مثل C:\Tools\
+= Enter a full path, such as C:\Tools\
+
+تشغيل
+= Start
+
+إغلاق
+= Close
+
+حدث خطأ غير متوقع
+= Something unexpected went wrong
+
+حسنًا
+= OK
+
+إلغاء
+= Cancel
+
+الوضع الفاتح
+= Light mode
+
+الوضع الداكن
+= Dark mode
+
+onerror="document.body.innerHTML='<p dir=rtl style=&quot;font:16px sans-serif;padding:40px&quot;>تعذّر تحميل الصفحة. تحتاج اتصالًا بالإنترنت. ملف الوصف متاح دونه: <a href=/openapi.json>openapi.json</a></p>'"
+= onerror="document.body.innerHTML='<p style=&quot;font:16px sans-serif;padding:40px&quot;>The page could not be loaded. It needs the internet. The description works without it: <a href=/openapi.json>openapi.json</a></p>'"
+
+نفّذ تسجيل الدخول أولًا، والمتصفح يحفظ الـ Cookie ويرسله وحده.
+= Sign in first. The browser keeps the cookie and sends it by itself.
+
+نجاح
+= Success
+
+حقول ناقصة أو خاطئة
+= Missing or wrong fields
+
+غير مصرّح
+= Not signed in
+
+طلب الرمز
+= Request the code
+
+فقط مع grant_type=refresh_token
+= Only with grant_type=refresh_token
+
+تسجيل الدخول وتحديث التوكن
+= Sign in and refresh the token
+
+تسجيل الدخول
+= Sign in
+
+إنشاء حساب
+= Create account
+
+تحديث التوكن
+= Refresh the token
+
+بيانات المستخدم (محمي)
+= User details (protected)
+
+تسجيل الخروج
+= Sign out
+
+.\n\nطريقة الإرسال: `
+= .\n\nHow it is sent: `
+
+`\n\nأي مسار آخر محمي، ويرد بـ 200 إذا كان الدخول صحيحًا.
+= `\n\nAny other path is protected, and answers with 200 if the sign-in is valid.
+
+ثانية
+= seconds
+
+دقيقة
+= minutes
+
+ساعة
+= hours
+
+مدة الـ access token
+= Access token life
+
+وحدة المدة
+= Unit of time
+
+مدة التوكن غير صحيحة. اكتب رقمًا من 1 فأكثر.
+= The token life is not valid. Enter a number from 1 up.
+
+لم تُقرأ الـ APIs المحفوظة:
+= The saved APIs could not be read:
+
+الـ API موجود من قبل:
+= This API already exists:
+
+لم تُحفظ الـ APIs:
+= The APIs could not be saved:
+
+الحالة التي يرجعها السيرفر الآن
+= The status that the server returns now
+
+حالة رد
+= Status of
+
+يرد الآن بـ
+= now answers with
+
+محمي
+= Protected
+
+عام
+= Public
+
+، تأخير
+= , delay
+
+ث
+= s
+
+، يتحقق من الطلب
+= , checks the request
+
+تعديل
+= Edit
+
+حذف
+= Delete
+
+حذف الـ API
+= Delete the API
+
+سيُحذف
+= This deletes
+
+مع ردوده المحفوظة.
+= and its saved responses.
+
+API جديد
+= New API
+
+تعديل الـ API
+= Edit the API
+
+التأخير يجب أن يكون رقمًا، مثل 2 أو 0.5.
+= The delay must be a number, such as 2 or 0.5.
+
+أُضيف
+= Added
+
+عُدّل
+= Changed
+
+، يرد بـ
+= , answers with
+
+JSON صالح
+= Valid JSON
+
+JSON غير مكتمل
+= Incomplete JSON
+
+توكن قصير العمر مع توكن تحديث يتغيّر كل مرة
+= A short-lived token with a refresh token that changes every time
+
+JWT بدون تحديث
+= JWT without refresh
+
+عند انتهاء التوكن يسجّل المستخدم الدخول من جديد
+= When the token expires, the user signs in again
+
+توكن لا ينتهي
+= Permanent token
+
+مثل Laravel Sanctum، يبقى حتى تسجيل الخروج
+= Like Laravel Sanctum, valid until the user signs out
+
+طلب form-urlencoded مع grant_type، مثل FastAPI وPassport
+= A form-urlencoded request with grant_type, like FastAPI and Passport
+
+OTP برقم الهاتف
+= Phone code (OTP)
+
+يطلب رمزًا للهاتف ثم يؤكده ويستلم JWT
+= Requests a code for the phone, confirms it and gets a JWT
+
+السيرفر يحفظ الجلسة ويرسل Cookie
+= The server keeps the session and sends a cookie
+
+تسجيل الدخول يعطي مفتاحًا يُرسل في Header خاص
+= Signing in returns a key that is sent in its own header
+
+اسم المستخدم وكلمة المرور مع كل طلب، دون توكن
+= Username and password with every request, without a token
+
+نوع غير معروف:
+= Unknown kind:
+
+. الأنواع:
+= . Kinds:
+
+رقم المنفذ يجب أن يكون بين 1 و65535.
+= The port must be between 1 and 65535.
+
+مدة التوكن يجب أن تكون ثانية واحدة على الأقل.
+= The token life must be at least one second.
+
+أدخل مسار تسجيل الدخول.
+= Enter the sign-in path.
+
+معلومات تسجيل الدخول
+= Sign-in details
+
+معلومات تسجيل الدخول تحتاج حقلًا للرمز، مثل code أو otp.
+= The sign-in details need a field for the code, such as code or otp.
+
+معلومات تسجيل الدخول تحتاج حقلًا لكلمة المرور، مثل password.
+= The sign-in details need a password field, such as password.
+
+معلومات تسجيل الدخول تحتاج حقلًا يعرّف المستخدم، مثل email أو phone.
+= The sign-in details need a field that identifies the user, such as email or phone.
+
+اكتب قيمة لكل من
+= Enter a value for both
+
+و
+= and\s
+
+، فهي حساب التجربة الذي ستدخل به.
+= . This is the test account that you sign in with.
+
+شكل الرد
+= Response
+
+لم أجد مكان التوكن في شكل الرد. أضف حقلًا مثل
+= There is no place for the token in the response. Add a field such as
+
+رد إنشاء الحساب
+= Response for creating an account
+
+رد التحديث
+= Refresh response
+
+لم أجد مكان التوكن الجديد في رد التحديث.
+= There is no place for the new token in the refresh response.
+
+اسم الـ Header غير صحيح. مثال: X-API-Key
+= The header name is not valid. Example: X-API-Key
+
+API خاص بك، يرد بـ
+= Your own API, answers with
+
+(محمي)
+= (protected)
+
+أي مسار آخر محمي ويرد بـ 200 إذا كان الدخول صحيحًا. طريقة الإرسال:
+= Any other path is protected and answers with 200 if the sign-in is valid. How it is sent:
+
+أدخل مسار طلب الرمز.
+= Enter the path that requests the code.
+
+المسار
+= Path
+
+مستخدم لأكثر من عملية.
+= is used for more than one operation.
+
+الرمز المرسل إلى
+= The code sent to
+
+هو:
+= is:
+
+توكن جديد، ينتهي عند
+= New token, expires at
+
+: الحقل فارغ.
+= : this field is empty.
+
+: يجب أن يكون JSON كائنًا يبدأ بـ { .
+= : must be a JSON object that starts with { .
+
+نوع الطلب يجب أن يكون GET أو POST أو PUT أو PATCH أو DELETE.
+= The method must be GET, POST, PUT, PATCH or DELETE.
+
+اكتب مسار الـ API، مثل products أو products/{id}.
+= Enter the API path, such as products or products/{id}.
+
+اكتب المسار فقط دون رابط السيرفر، مثل products.
+= Enter only the path, without the server address, such as products.
+
+: المسار غير صحيح. المتغيّر يكون جزءًا كاملًا بين قوسين، مثل products/{id}.
+= : the path is not valid. A variable is a whole part in braces, such as products/{id}.
+
+: حالة الرد يجب أن تكون بين 200 و599.
+= : the response status must be between 200 and 599.
+
+: التأخير يجب أن يكون بين 0 و60 ثانية.
+= : the delay must be between 0 and 60 seconds.
+
+، الطلب
+= , request
+
+، الطلب: يجب أن يكون JSON كائنًا يبدأ بـ { .
+= , request: must be a JSON object that starts with { .
+
+، رد الحالة
+= , response for status
+
+الـ API مكرر:
+= This API is there twice:
+
+يستخدمه الـ Auth في سيرفر
+= is used by the auth of the server
+
+API خاص بك
+= Your own API
+
+التوكن:
+= Token:
+
+، بصيغة JWT
+= , a JWT
+
+، ليس JWT في المثال
+= , not a JWT in the example
+
+توكن التحديث:
+= Refresh token:
+
+غير موجود
+= not found
+
+بيانات المستخدم:
+= User details:
+
+غير موجودة
+= not found
+
+في جذر الرد
+= in the root of the response
+
+حقول تسجيل الدخول:
+= Sign-in fields:
+
+،
+= ,
+
+حقول إنشاء الحساب:
+= Account fields:
+
+بعد إنشاء الحساب:
+= After creating an account:
+
+يدخل المستخدم مباشرة
+= the user is signed in at once
+
+ينتقل إلى صفحة تسجيل الدخول (لا توكن في الرد)
+= the sign-in page opens (no token in the response)
+
+إدارة الجلسة:
+= Session:
+
+تحديث التوكن تلقائيًا
+= the token is refreshed automatically
+
+توكن بلا تحديث، والرد 401 ينهي الجلسة
+= no refresh, a 401 ends the session
+
+: صيغة JSON غير صحيحة. راجع الأقواس والفواصل وعلامات التنصيص.
+= : the JSON is not valid. Check the brackets, commas and quotes.
+
+: المسار "
+= : the path "
+
+" غير موجود في رد تسجيل الدخول.
+= " is not in the sign-in response.
+
+تسجيل الدخول: أدخل مسار الـ API.
+= Sign in: enter the API path.
+
+رد تسجيل الدخول
+= Sign-in response
+
+مسار التوكن
+= Token path
+
+مسار توكن التحديث
+= Refresh token path
+
+مسار المستخدم
+= User path
+
+لم أجد التوكن في رد تسجيل الدخول. اكتب مساره في صفحة التوكن، مثل data.my_token.
+= There is no token in the sign-in response. Enter its path on the token page, such as data.my_token.
+
+طلب تسجيل الدخول
+= Sign-in request
+
+إنشاء الحساب: أدخل مسار الـ API.
+= Create account: enter the API path.
+
+طلب إنشاء الحساب
+= Create account request
+
+تحديث التوكن: أدخل مسار الـ API الخاص بالتحديث.
+= Refresh: enter the path of the refresh API.
+
+رد تسجيل الدخول فيه توكن تحديث. أدخل مسار API التحديث في صفحة التوكن، أو اختر "توكن لا ينتهي".
+= The sign-in response has a refresh token. Enter the refresh path on the token page, or choose "Permanent token".
+
+طلب التحديث
+= Refresh request
+
+لم أجد التوكن الجديد في رد التحديث.
+= There is no new token in the refresh response.
+
+اسم المشروع: أحرف إنجليزية صغيرة وأرقام و _ فقط، ويبدأ بحرف، وليس اسم مكتبة أو كلمة محجوزة. مثال: my_app
+= Project name: only lowercase English letters, digits and _, starting with a letter, and not a package name or a reserved word. Example: my_app
+
+معرّف الشركة غير صحيح. مثال: com.example
+= The organization is not valid. Example: com.example
+
+رابط الـ API الأساسي يجب أن يبدأ بـ https:// أو http://
+= The base URL must start with https:// or http://
+
+اختر مجلد حفظ موجودًا.
+= Choose a folder that exists.
+
+اختر منصة واحدة على الأقل.
+= Choose at least one platform.
+
+مسار مجلد الحفظ طويل. اختر مجلدًا أقصر، مثل C:\projects
+= The path of the folder is too long. Choose a shorter one, such as C:\projects
+
+المجلد موجود وليس فارغًا، ولن أكتب فوقه:
+= The folder exists and is not empty, and it will not be overwritten:
+
+طلب التحديث لا يحتوي حقلًا للتوكن، مثل refresh_token. اكتب {} إذا كان التوكن يُرسل في Authorization.
+= The refresh request has no field for the token, such as refresh_token. Enter {} if the token is sent in Authorization.
+
+تنبيه: رابط الـ API يستخدم http غير المشفّر، فسمحت به في إعدادات Android وiOS. استخدم https قبل النشر.
+= Note: the base URL uses http without encryption, so it was allowed in the Android and iOS settings. Use https before you publish.
+
+لم أجد Flutter. ثبّته أولًا ثم اختر الملف flutter.bat من مجلد bin.
+= Flutter was not found. Install it, then choose flutter.bat in its bin folder.
+
+كُتب
+= Wrote
+
+ملفًا في
+= files to
+
+✓ flutter analyze بلا مشاكل
+= ✓ flutter analyze has no issues
+
+✗ flutter analyze أظهر ملاحظات، راجعها أعلاه
+= ✗ flutter analyze found issues, see above
+
+✓ نجحت الاختبارات
+= ✓ The tests passed
+
+✗ فشلت بعض الاختبارات، راجعها أعلاه
+= ✗ Some tests failed, see above
+
+فشل الأمر: flutter
+= This command failed: flutter
+
+(الرمز
+= (code
+
+). التفاصيل في السجل.
+= ). The details are in the log.
+
+ملفًا للمعاينة في
+= preview files to
+
+أُلغيت العملية.
+= Canceled.
+
+اختر مجلد المشروع
+= Choose the project folder
+
+الميزة
+= Feature
+
+اسم الميزة بالإنجليزية
+= Feature name in English
+
+مثال الرد
+= Example response
+
+مثال الرد (اختياري)
+= Example response (optional)
+
+الميزات الموجودة:
+= Features in the project:
+
+لا شيء
+= none
+
+اختر مشروعًا أنشأته بهذه الأداة.
+= Choose a project that this tool created.
+
+جارٍ الإضافة والفحص...
+= Adding and checking...
+
+أُضيف الطلب، والفحص ناجح.
+= The request was added, and the checks passed.
+
+أُضيف الطلب، لكن الفحص لم ينجح كله. راجع السجل.
+= The request was added, but not all checks passed. See the log.
+
+الملفات أُضيفت، ويمكنك التراجع.
+= The files were added, and you can undo this.
+
+خطأ غير متوقع:
+= Unexpected error:
+
+لفتح الصفحة:
+= To open the page:
+
+لم أتراجع. راجع السجل.
+= Nothing was undone. See the log.
+
+أُزيلت الإضافة، وعاد المشروع كما كان.
+= The addition was removed, and the project is as it was.
+
+كود الملف غير مكتمل الأقواس.
+= The brackets in the code of the file do not match.
+
+لم أجد في الملف
+= In the file
+
+المكان الذي أضيف فيه الكود. هل تغيّرت بنيته؟
+= the place for the new code was not found. Has its structure changed?
+
+تعذّرت الكتابة، وأعدت كل شيء كما كان:
+= Writing failed, and everything was put back:
+
+لم أجد Flutter، فلم يُفحص الكود. حدّد مساره في صفحة المشروع.
+= Flutter was not found, so the code was not checked. Set its path on the project page.
+
+✓ نجح اختبار الطلب
+= ✓ The request test passed
+
+✗ فشل اختبار الطلب، راجعه أعلاه
+= ✗ The request test failed, see above
+
+لم أتراجع، لأن هذه الملفات تغيّرت بعد الإضافة:
+= Nothing was undone, because these files have changed since:
+
+اختر مجلد المشروع.
+= Choose the project folder.
+
+هذا ليس مجلد مشروع Flutter: لا يوجد pubspec.yaml.
+= This is not a Flutter project: there is no pubspec.yaml.
+
+
+الملف موجود، ولن أكتب فوقه:
+= The file exists and will not be overwritten:
+
+لم أجد اسم المشروع في pubspec.yaml.
+= The project name was not found in pubspec.yaml.
+
+اكتب اسم الميزة بأحرف إنجليزية، مثل products.
+= Enter the feature name in English letters, such as products.
+
+اختر الميزة.
+= Choose the feature.
+
+موجودة. اختر "ميزة موجودة" لتضيف إليها.
+= exists. Choose "Existing feature" to add to it.
+
+غير موجودة في المشروع.
+= does not exist in the project.
+
+مسار الـ API فيه مسافة.
+= The API path has a space.
+
+مثال الطلب
+= Example request
+
+مثال الطلب: يجب أن يكون JSON كائنًا يبدأ بـ { .
+= Example request: must be a JSON object that starts with { .
+
+مثال الرد: يجب أن يبدأ بـ { أو [ .
+= Example response: must start with { or [ .
+
+الصق مثالًا من رد الـ API، ومنه يُبنى المودل.
+= Paste an example response of the API. The model is built from it.
+
+مكان البيانات "
+= The data path "
+
+" غير موجود في مثال الرد.
+= " is not in the example response.
+
+القائمة في مثال الرد فارغة. ضع فيها عنصرًا واحدًا على الأقل لأعرف حقوله.
+= The list in the example response is empty. Add at least one item to show its fields.
+
+عناصر القائمة في مثال الرد مختلفة الأنواع، فلا يمكن بناء مودل منها.
+= The items of the list in the example response have different types, so no model can be built from them.
+
+لم أجد بيانات في مثال الرد. حدّد مكانها يدويًا في "الأسماء ومكان البيانات"، مثل data.items.
+= No data was found in the example response. Set its place yourself in "Names and data path", such as data.items.
+
+اسم الدالة: أحرف إنجليزية وأرقام فقط، مثل getProducts.
+= Function name: only English letters and digits, such as getProducts.
+
+الاسم
+= The name
+
+مستخدم في المشروع. اكتب اسمًا آخر للدالة في "الأسماء ومكان البيانات".
+= is used in the project. Enter another function name in "Names and data path".
+
+اسم المودل: أحرف إنجليزية وأرقام فقط، مثل Product.
+= Model name: only English letters and digits, such as Product.
+
+المودل
+= The model
+
+موجود في الميزة بحقول مختلفة. اكتب اسمًا آخر له.
+= exists in the feature with other fields. Enter another name for it.
+
+موجود بحقول مختلفة، فسمّيت الجديد
+= exists with other fields, so the new one is named
+
+موجود بالحقول نفسها، فسأستخدمه.
+= exists with the same fields and will be used.
+
+القيمة null في المثال، فاعتبرتها نصًا:
+= These values are null in the example, so they are treated as text:
+
+مستخدم في ApiEndpoints أو Routes. اكتب اسمًا آخر للدالة.
+= is used in ApiEndpoints or Routes. Enter another function name.
+
+لا أكتب اختبارًا هنا، لأن طبقات الميزة
+= No test is written here, because the layers of the feature
+
+مبنية بشكل خاص.
+= have their own structure.
+
+الطلب:
+= Request:
+
+الدالة:
+= Function:
+
+، وترجع
+= , returns
+
+نجاح أو فشل بلا بيانات
+= success or failure without data
+
+المدخلات:
+= Inputs:
+
+مكان البيانات في الرد:
+= Data in the response:
+
+الرد كله
+= the whole response
+
+حقول
+= Fields of
+
+الصفحة:
+= Page:
+
+بلا صفحة
+= no page
+
+قائمة
+= List
+
+تفاصيل
+= Details
+
+مع تحميل وخطأ وإعادة محاولة
+= with loading, error and retry
+
+نموذج إدخال مع تحقق ورسالة نجاح
+= Form with validation and a success message
+
+الملفات:
+= Files:
+
+جديدة، و
+= new,\s
+
+تُعدَّل
+= changed
+
+طبقات الميزة
+= The layers of the feature
+
+مختلفة عن بنية هذه الأداة، فلا أستطيع الإضافة إليها. المطلوب: Repository وRepositoryImpl وRemoteDataSource فيه Dio.
+= differ from the structure of this tool, so nothing can be added to it. Needed: a Repository, a RepositoryImpl and a RemoteDataSource with Dio.
+
+هذه الحقول قوائم أو كائنات، فترسلها الصفحة فارغة حتى تضيف لها مدخلًا:
+= These fields are lists or objects. The page sends them empty until you add an input for them:
+
+المشروع
+= Project
+
+التوكن والجلسة
+= Token and session
+
+المراجعة والإنشاء
+= Review and create
+
+إضافة ميزة أو API
+= Add a feature or API
+
+اسم المشروع ومكانه والمنصات التي تحتاجها.
+= The name of the project, its folder and the platforms you need.
+
+الصق مثالًا من الطلب والرد، والأداة تبني الصفحة وطبقات الكود منهما.
+= Paste an example request and response. The page and the code layers are built from them.
+
+صفحة اختيارية لتسجيل مستخدم جديد.
+= An optional page for new users.
+
+كيف تبقى الجلسة، وماذا يحدث عند انتهاء التوكن.
+= How the session is kept, and what happens when the token expires.
+
+راجع ما اكتشفته الأداة ثم أنشئ المشروع.
+= Review what the tool found, then create the project.
+
+أضف إلى مشروع أنشأته الأداة: الصق مثال الرد، وتُكتب كل طبقات الـ Clean Architecture.
+= Add to a project that this tool created: paste an example response, and all layers of Clean Architecture are written.
+
+تتحدد من بياناتك: إذا كتبت مسار التحديث تُحدَّث الجلسة، وإلا فالتوكن ثابت.
+= Decided from your data: with a refresh path the session is refreshed, otherwise the token is permanent.
+
+عند انتهاء التوكن يطلب التطبيق توكنًا جديدًا ثم يعيد الطلب.
+= When the token expires, the app requests a new one and sends the request again.
+
+لا يوجد تحديث. رد 401 يخرج المستخدم.
+= No refresh. A 401 signs the user out.
+
+عُثر على Flutter تلقائيًا.
+= Flutter was found automatically.
+
+لم أجد Flutter على الجهاز. ثبّته مع Git ثم اختر flutter.bat من مجلد bin. المعاينة تعمل بدونه.
+= Flutter was not found. Install it with Git, then choose flutter.bat in its bin folder. The preview works without it.
+
+اختر مجلد الحفظ
+= Choose the folder
+
+أكمل البيانات أولًا.
+= Complete the details first.
+
+جارٍ العمل...
+= Working...
+
+كُتب كود المعاينة (lib وtest فقط).
+= The preview code was written (only lib and test).
+
+المشروع جاهز، والفحص والاختبارات ناجحة.
+= The project is ready. The analysis and the tests passed.
+
+أُنشئ المشروع، لكن الفحص أظهر مشاكل. راجع السجل.
+= The project was created, but the checks found problems. See the log.
+
+تعذّر استخدام المنفذ
+= The port cannot be used:
+
+. قد يكون مشغولًا، جرّب رقمًا آخر.
+= . It may be in use, so try another number.
+
+خطأ داخلي:
+= Internal error:
+
+لم تُقرأ الإعدادات المحفوظة:
+= The saved settings could not be read:
+
+فُتح
+= Opened
+
+لم يُفتح المتصفح. افتح الرابط بنفسك:
+= The browser did not open. Open this link yourself:
+
+نُسخ
+= Copied
+
+برنامج آخر يستخدم الحافظة. أعد المحاولة.
+= Another program is using the clipboard. Try again.
+
+متوقف
+= Stopped
+
+فتح صفحة Swagger في المتصفح
+= Open the Swagger page in the browser
+
+فتح صفحة Scalar في المتصفح
+= Open the Scalar page in the browser
+
+نسخ الرابط
+= Copy link
+
+لتطبيق ويندوز أو الويب
+= For a Windows or web app
+
+رابط المحاكي
+= Emulator link
+
+نسخ الرابط الذي يستخدمه محاكي Android
+= Copy the link that the Android emulator uses
+
+إنهاء صلاحية التوكنات
+= Expire tokens
+
+لتجربة تحديث التوكن دون انتظار
+= To test the refresh without waiting
+
+إلغاء الجلسات
+= End sessions
+
+لتجربة خروج المستخدم إجباريًا
+= To test a forced sign-out
+
+تطبيق
+= Apply
+
+للتوكنات القادمة، والسيرفر يعمل
+= For new tokens, while the server runs
+
+لا يوجد توكن بعد. سجّل الدخول من التطبيق.
+= No token yet. Sign in from the app.
+
+ينتهي آخر توكن بعد
+= The last token expires in
+
+انتهى آخر توكن. الطلب التالي يرجع 401 ثم يبدأ التجديد.
+= The last token has expired. The next request gets a 401, then the refresh starts.
+
+انتهى آخر توكن. الطلب التالي يرجع 401.
+= The last token has expired. The next request gets a 401.
+
+يعمل على المنفذ
+= Running on port
+
+إيقاف
+= Stop
+
+اختر نوع الـ Auth لتشغيل سيرفره. يمكن تشغيل أكثر من سيرفر معًا.
+= Choose a kind of auth to start its server. Several servers can run together.
+
+السيرفرات العاملة:
+= Running servers:
+
+] توقف
+= ] stopped
+
+مدة التوكن
+= Token life
+
+] مدة التوكنات القادمة
+= ] life of new tokens:
+
+ثانية. الحالي يبقى على وقته، واضغط "إنهاء صلاحية التوكنات" لتجديده الآن.
+= seconds. The current one keeps its time. Choose "Expire tokens" to renew it now.
+
+] انتهت صلاحية التوكنات. الطلب التالي يرجع 401
+= ] the tokens have expired. The next request gets a 401
+
+] أُلغيت كل الجلسات
+= ] all sessions have ended
+
+إعداد سيرفر
+= Server settings:
+
+بعدها يرجع السيرفر 401 ويبدأ التطبيق التجديد. التطبيق المُنشأ بالأداة يجدّد قبل الانتهاء بـ 10 ثوانٍ، فاختر 20 ثانية أو أكثر للتجربة.
+= After this time the server returns 401 and the app refreshes the token. An app from the generator refreshes 10 seconds early, so use 20 seconds or more.
+
+بعدها يرجع السيرفر 401 ويسجّل المستخدم الدخول من جديد.
+= After this time the server returns 401 and the user signs in again.
+
+رقم المنفذ غير صحيح.
+= The port is not valid.
+
+] يعمل
+= ] running
+
+(تطبيق ويندوز أو الويب)
+= (Windows or web app)
+
+(محاكي Android)
+= (Android emulator)
+
+(هاتف على نفس الشبكة)
+= (phone on the same network)
+
+لم تُحفظ الإعدادات:
+= The settings could not be saved:
+
+مثبت
+= Installed
+
+يتوفر تحديث
+= Update available
+
+غير مثبت
+= Not installed
+
+البداية
+= Home
+
+كل الحزم
+= All packages
+
+التراخيص
+= Licenses
+
+Flutter والمنصات
+= Flutter and platforms
+
+التنزيلات
+= Downloads
+
+كل ما يحتاجه Flutter لبناء تطبيقات Android، بالترتيب.
+= Everything Flutter needs to build Android apps, in order.
+
+الحزم الأساسية. اضغط اسم أي حزمة لاختيار إصدار آخر.
+= The essential packages. Choose the name of a package to pick another version.
+
+كل حزم Android SDK من المستودع الرسمي.
+= Every Android SDK package of the official repository.
+
+Eclipse Temurin من الموقع الرسمي. يحتاجه Gradle لبناء تطبيقات Android، وهو منفصل عن Flutter.
+= Eclipse Temurin from the official site. Gradle needs it to build Android apps. It is separate from Flutter.
+
+اقرأ نص الترخيص ثم قرر. لا تُقبل التراخيص تلقائيًا أبدًا.
+= Read the license, then decide. Licenses are never accepted for you.
+
+اربط الأدوات، وأوقف المنصات التي لا تحتاجها، واختر متصفح الويب.
+= Connect the tools, turn off platforms you do not need, and choose the web browser.
+
+حالة كل ملف وحزمة.
+= The state of every file and package.
+
+المجلد لم يُنشأ بعد. يُنشأ مع أول تثبيت.
+= The folder does not exist yet. It is created with the first installation.
+
+المجلد الذي تُنزّل فيه إصدارات JDK
+= The folder for JDK downloads
+
+لم توافق على
+= You did not accept
+
+. لن تُثبّت حزمه حتى توافق.
+= . Its packages are not installed until you do.
+
+اختر flutter.bat من مجلد bin
+= Choose flutter.bat in the bin folder
+
+ارتبط Flutter بمجلد SDK.
+= Flutter now uses this SDK folder.
+
+متصفح (*.exe)|*.exe
+= Browser (*.exe)|*.exe
+
+اختر متصفحًا مبنيًا على Chromium
+= Choose a browser based on Chromium
+
+توجد عمليات لم تنتهِ
+= Some operations have not finished
+
+الإغلاق يلغيها. الملفات غير المكتملة تُكمل من حيث توقفت في المرة القادمة.
+= Closing cancels them. Incomplete downloads continue from the same place next time.
+
+إغلاق وإلغاء العمليات
+= Close and cancel them
+
+لم تكتمل العملية
+= The operation did not finish
+
+جارٍ قراءة المستودع الرسمي...
+= Reading the official repository...
+
+جارٍ قراءة القائمة...
+= Reading the list...
+
+لا يوجد اتصال. القائمة محفوظة من
+= No connection. The list was saved on
+
+المعروض الآن من المستودع الرسمي.
+= The official repository is shown instead.
+
+الحزم المثبتة:
+= Installed packages:
+
+لا توجد حزم هنا بعد. يُنشأ المجلد مع أول تثبيت.
+= No packages here yet. The folder is created with the first installation.
+
+•   المساحة المتاحة على القرص:
+= •   Free space on the drive:
+
+تثبيت JDK
+= Install a JDK
+
+يحتاجه Gradle. الموصى به Temurin 21.
+= Gradle needs it. Temurin 21 is recommended.
+
+أدوات Google لإدارة SDK. يطلبها flutter doctor.
+= Google's tools for the SDK. flutter doctor asks for them.
+
+تنزيل
+= Download
+
+تراخيص Android
+= Android licenses
+
+وافقت على تراخيص الحزم الأساسية.
+= You accepted the licenses of the essential packages.
+
+اقرأ الترخيص ووافق عليه لتتمكن من تثبيت الحزم.
+= Read the license and accept it to install packages.
+
+قراءة التراخيص
+= Read licenses
+
+الحزم الأساسية
+= Essential packages
+
+Platform-Tools وSDK Platform
+= Platform-Tools, SDK Platform
+
+وBuild-Tools مثبتة.
+= and Build-Tools are installed.
+
+ينقص:
+= Missing:
+
+اختيار وتنزيل
+= Choose and download
+
+ربط Flutter
+= Connect Flutter
+
+Flutter يستخدم هذا المجلد وJDK
+= Flutter uses this folder and JDK
+
+لم أجد Flutter على جهازك.
+= Flutter was not found on your computer.
+
+اربط مجلد SDK وJDK بـ Flutter ثم شغّل الفحص.
+= Connect the SDK folder and the JDK to Flutter, then run the check.
+
+ربط وفحص
+= Connect and check
+
+كل شيء جاهز
+= Everything is ready
+
+من
+= of
+
+اختر مجلد Android SDK، أو مجلدًا لإنشائه فيه
+= Choose the Android SDK folder, or a folder to create it in
+
+إنشاء SDK جديد؟
+= Create a new SDK?
+
+هذا المجلد لا يحتوي Android SDK. سيُنشأ SDK جديد هنا:
+= This folder has no Android SDK. A new one will be created here:
+
+إنشاء هنا
+= Create here
+
+تعذّر إنشاء المجلد
+= The folder could not be created
+
+توجد عمليات جارية
+= Operations are running
+
+انتظر انتهاءها أو ألغِها قبل تغيير المجلد.
+= Wait until they finish, or cancel them, before you change the folder.
+
+المجلد الحالي:
+= Current folder:
+
+الموصى به لـ Flutter
+= Recommended for Flutter
+
+أحدث إصدار مستقر
+= Latest stable
+
+تجريبي
+= Preview
+
+أدوات sdkmanager وAndroid CLI
+= The sdkmanager and Android CLI tools
+
+adb للاتصال بالهاتف والمحاكي
+= adb, to connect to phones and emulators
+
+مكتبات نظام Android للبناء
+= Android libraries for building
+
+أدوات تجميع وتوقيع التطبيق
+= Tools that package and sign the app
+
+للإضافات التي فيها كود C++
+= For plugins with C++ code
+
+اختياري
+= Optional
+
+مع NDK لبناء كود C++ فقط
+= With the NDK, only to build C++ code
+
+لم أجد Flutter، فالمحدد هو أحدث إصدار مستقر.
+= Flutter was not found, so the latest stable versions are selected.
+
+لم أستطع قراءة الإصدارات المطلوبة من Flutter
+= Could not read the required versions from Flutter
+
+يبني على Android
+= builds for Android
+
+وNDK
+= and NDK
+
+المحدد:
+= Selected:
+
+•   حجم التنزيل
+= •   Download size
+
+كل الحزم الأساسية المختارة مثبتة بأحدث إصدار.
+= The selected essential packages are installed and up to date.
+
+حدد حزمة أو أكثر.
+= Select one package or more.
+
+لا توجد تحديثات. كل ما ثبّته بأحدث إصدار.
+= No updates. Everything you installed is up to date.
+
+لا توجد حزمة تطابق البحث.\nجرّب كلمة أقصر أو غيّر الحالة.
+= No package matches the search.\nTry a shorter word or change the state.
+
+المعروض:
+= Shown:
+
+حزمة
+= packages
+
+كل ما حددته مثبت بأحدث إصدار أو قيد التنزيل.
+= Everything you selected is up to date or already downloading.
+
+تعذّر حفظ الموافقة
+= The acceptance could not be saved
+
+لم توافق على الترخيص، فلم يُنزّل شيء.
+= You did not accept the license, so nothing was downloaded.
+
+المساحة لا تكفي
+= Not enough space
+
+ترخيص
+= License
+
+مطلوب لتثبيت:
+= Needed to install:
+
+غيرها
+= more
+
+حذف الحزمة؟
+= Delete the package?
+
+حزم؟
+= packages?
+
+تُحذف من مجلد SDK نهائيًا:
+= These are permanently deleted from the SDK folder:
+
+يمكنك تنزيلها مجددًا لاحقًا.
+= You can download them again later.
+
+اكتملت كل العمليات.
+= All operations are complete.
+
+المتبقي:
+= Remaining:
+
+انتهت، وفشل منها
+= Finished. Failed:
+
+انتهت كل العمليات.
+= All operations have finished.
+
+جارٍ قراءة الإصدارات من موقع Adoptium...
+= Reading the versions from Adoptium...
+
+اضغط زر التحديث لإعادة المحاولة.
+= Choose Refresh to try again.
+
+الموصى به
+= Recommended
+
+قيد التنزيل
+= Downloading
+
+مثبت بأحدث إصدار
+= Up to date
+
+تحديث
+= Update
+
+تنزيل وتثبيت
+= Download and install
+
+الحد الأدنى للمشاريع الحديثة. مناسب للمشاريع القديمة مع Gradle 7.3 فما فوق.
+= The minimum for modern projects. Fits older projects with Gradle 7.3 or later.
+
+الخيار الأنسب لمشاريع Flutter الحالية. يحتاج Gradle 8.5 أو أحدث في المشروع.
+= The best fit for current Flutter projects. Needs Gradle 8.5 or later in the project.
+
+الأحدث بدعم طويل. يحتاج Gradle 9.1 أو أحدث، فالمشاريع الأقدم لن تُبنى به.
+= The latest with long-term support. Needs Gradle 9.1 or later, so older projects will not build with it.
+
+مرتبط بـ Flutter
+= Used by Flutter
+
+تُنزّل إصدارات JDK في:
+= JDK versions are downloaded to:
+
+لديك JDK
+= You have JDK
+
+بالفعل
+= already
+
+موجود في:
+= is in:
+
+يمكنك استخدامه مباشرة دون تنزيل نسخة أخرى.
+= You can use it directly without downloading another copy.
+
+تنزيل نسخة أخرى
+= Download another copy
+
+اختر مجلد JDK (الذي يحتوي مجلد bin)
+= Choose the JDK folder (the one with a bin folder)
+
+ليس مجلد JDK
+= Not a JDK folder
+
+لم أجد bin\javac.exe في هذا المجلد:
+= There is no bin\javac.exe in this folder:
+
+ضبط JAVA_HOME؟
+= Set JAVA_HOME?
+
+القيمة الجديدة لحسابك فقط:
+= The new value, for your account only:
+
+القيمة الحالية:
+= The current value:
+
+ضبط
+= Set
+
+ضُبط JAVA_HOME. أعد فتح المحرر والطرفيات لتقرأ القيمة الجديدة.
+= JAVA_HOME is set. Open your editor and terminals again to use it.
+
+ارتبط Flutter بـ JDK
+= Flutter now uses JDK
+
+. شغّل الفحص من صفحة Flutter للتأكد.
+= . Run the check on the Flutter page to confirm.
+
+وافقت عليه في هذا المجلد.
+= You accepted it in this folder.
+
+لم توافق عليه. حزمه لن تُثبّت.
+= You did not accept it. Its packages will not be installed.
+
+سحب الموافقة
+= Withdraw acceptance
+
+أرفض
+= Decline
+
+لم أجد Flutter
+= Flutter was not found
+
+ثبّت Flutter أو اختر flutter.bat من صفحة Flutter.
+= Install Flutter, or choose flutter.bat on the Flutter page.
+
+جارٍ ضبط Flutter...
+= Setting up Flutter...
+
+لم يُضبط Flutter
+= Flutter was not set up
+
+Flutter وJDK متطلبان منفصلان. ثبّت Flutter من docs.flutter.dev ثم اختر flutter.bat من مجلد bin.
+= Flutter and the JDK are separate. Install Flutter from docs.flutter.dev, then choose flutter.bat in its bin folder.
+
+مرتبط بالمجلد الحالي
+= Uses the current folder
+
+مرتبط بمجلد آخر:
+= Uses another folder:
+
+يجده تلقائيًا في المسار الافتراضي
+= Finds it by itself in the default folder
+
+غير مرتبط
+= Not connected
+
+مرتبط
+= Connected
+
+ربط SDK
+= Connect SDK
+
+المجلد المرتبط غير موجود
+= The connected folder does not exist
+
+غير محدد. يستخدم Android Studio أو JAVA_HOME
+= Not set. Uses Android Studio or JAVA_HOME
+
+شُغّلت
+= Turned on
+
+أُوقفت
+= Turned off
+
+منصة
+= the platform
+
+. أعد فتح المحرر ليقرأ التغيير.
+= . Open your editor again to see the change.
+
+لم يتغير المتصفح
+= The browser was not changed
+
+عاد Flutter للبحث عن Chrome. أعد فتح المحرر والطرفيات.
+= Flutter looks for Chrome again. Open your editor and terminals again.
+
+سيستخدم Flutter هذا المتصفح للويب. أعد فتح المحرر والطرفيات.
+= Flutter will use this browser for the web. Open your editor and terminals again.
+
+جارٍ الفحص. قد يستغرق دقيقة في أول مرة.
+= Checking. The first time can take a minute.
+
+لم أتعرف على مخرجات Flutter. راجع المخرجات الكاملة.
+= The output of Flutter was not recognized. See the full output.
+
+كل الفحوص ناجحة.
+= All checks passed.
+
+توجد ملاحظات في
+= There are notes in
+
+أقسام.
+= sections.
+
+المساحة لا تكفي على القرص
+= Not enough space. The drive
+
+المطلوب نحو
+= needs about
+
+والمتاح
+= and has
+
+الأرشيف يحتوي مسارًا غير آمن:
+= The archive contains an unsafe path:
+
+تعذّر فك ضغط الملف
+= Could not extract the file
+
+.\nالسبب:
+= .\nReason:
+
+المجلد مستخدم الآن ولا يمكن تغييره:
+= The folder is in use and cannot be changed:
+
+البرامج التي تستخدمه:
+= Programs that use it:
+
+. أغلقها ثم أعد المحاولة.
+= . Close them, then try again.
+
+أغلق المحاكي وAndroid Studio والمحررات والطرفيات المفتوحة في هذا المجلد، ثم أعد المحاولة.
+= Close the emulator, Android Studio, and the editors and terminals that are open in this folder, then try again.
+
+تعذّر تشغيل
+= Could not start
+
+فشل ضبط Flutter:
+= Flutter could not be set up:
+
+يحتاج Android SDK وJDK
+= Needs the Android SDK and a JDK
+
+البناء يحتاج جهاز Mac
+= Building needs a Mac
+
+يحتاج Chrome أو متصفح Chromium
+= Needs Chrome or a Chromium browser
+
+يحتاج Visual Studio مع C++
+= Needs Visual Studio with C++
+
+البناء يحتاج جهاز Linux
+= Building needs a Linux computer
+
+هذا البرنامج لا يبدو متصفحًا مبنيًا على Chromium:
+= This program does not look like a browser based on Chromium:
+
+Android Command-line Tools غير مثبتة في هذا المسار. ثبّتها أولًا من صفحة ANDROID FLUTTER.
+= Android Command-line Tools are not installed in this folder. Install them first on the ANDROID FLUTTER page.
+
+فشلت قراءة القائمة من أداة Google (الرمز
+= Could not read the list from Google's tool (code
+
+لم أتعرف على تنسيق مخرجات أداة Google. القائمة لم تُقرأ. استخدم محرك المستودع الرسمي.
+= The output of Google's tool was not recognized, so the list was not read. Use the official repository engine.
+
+أعادت أداة Google قائمة فارغة. القائمة لم تُقرأ بنجاح.
+= Google's tool returned an empty list. It was not read correctly.
+
+ترخيص هذه الحزمة غير معروف في المستودع الرسمي، فلن تُثبّت:
+= The license of this package is not in the official repository, so it will not be installed:
+
+مسار حزمة غير صالح:
+= The package path is not valid:
+
+فشلت أداة Google (الرمز
+= Google's tool failed (code
+
+انتهت أداة Google دون تنفيذ العملية.
+= Google's tool ended without doing the operation.
+
+لم يُرجع موقع Adoptium أي إصدار لهذا النظام.
+= Adoptium returned no version for this system.
+
+هذا النظام لا يحفظ المتغيرات للمستخدم. أضف المتغير إلى ملف إعدادات الطرفية:
+= This system does not save variables for the user. Add the variable to the settings file of your shell:
+
+تعذّر الاتصال بموقع Adoptium الرسمي. (
+= Could not reach the official Adoptium site. (
+
+الأرشيف لا يحتوي JDK كاملًا.
+= The archive has no complete JDK.
+
+مثبتة
+= Installed
+
+متاحة
+= Available
+
+قديمة
+= Obsolete
+
+تجريبية
+= Preview
+
+د
+= min
+
+س
+= h
+
+في الانتظار
+= Waiting
+
+التقدم الإجمالي
+= Total progress
+
+جارٍ التنزيل
+= Downloading
+
+التحقق من البصمة
+= Verifying the checksum
+
+جارٍ التثبيت
+= Installing
+
+اكتمل
+= Done
+
+فشل
+= Failed
+
+أُلغي
+= Canceled
+
+/ث
+= /s
+
+متبقٍ
+= time left:
+
+لم تُقرأ قائمة System Images والإضافات.
+= The list of system images and add-ons could not be read.
+
+لم تُقرأ القائمة
+= This list could not be read:
+
+ليس ملف XML
+= not an XML file
+
+تعذّر الاتصال بمستودع Android الرسمي. تحقق من الإنترنت ثم أعد المحاولة. (
+= Could not reach the official Android repository. Check the internet, then try again. (
+
+ملف المستودع غير صالح:
+= The repository file is not valid:
+
+قرأت الملف
+= The file
+
+لكنه لا يحتوي أي حزمة. ربما تغيّر تنسيق المستودع.
+= was read but has no packages. The format of the repository may have changed.
+
+انتهت المهلة
+= timed out
+
+امتلأ القرص أثناء التنزيل.
+= The drive became full during the download.
+
+انقطع التنزيل:
+= The download was interrupted:
+
+. أعد المحاولة ليكمل من حيث توقف.
+= . Try again to continue from the same place.
+
+بصمة الملف لا تطابق البصمة الرسمية، فحُذف الملف. أعد المحاولة، وإن تكرر فقد تكون الشبكة تغيّر الملفات.
+= The checksum of the file does not match the official one, so the file was deleted. Try again. If it happens again, the network may be changing files.
+
+ملف جزئي غير صالح
+= invalid partial file
+
+الملف غير متاح على السيرفر الرسمي (
+= The file is not available on the official server (
+
+توقف السيرفر عن الإرسال
+= the server stopped sending
+
+انقطع الاتصال
+= the connection was lost
+
+يجب قراءة الترخيص والموافقة عليه أولًا:
+= Read and accept the license first:
+
+المسار يحتوي حروفًا غير إنجليزية، وبعض أدوات Android وNDK تفشل معها. الأفضل مسار مثل C:\Android\Sdk
+= The path has non-English letters, and some Android and NDK tools fail with them. A path such as C:\Android\Sdk is better
+
+المسار يحتوي مسافات، وNDK لا يدعمها. الأفضل مسار مثل C:\Android\Sdk
+= The path has spaces, which the NDK does not support. A path such as C:\Android\Sdk is better
+
+اسم ترخيص غير صالح.
+= The license name is not valid.
+
+الحزمة خارج مجلد SDK.
+= The package is outside the SDK folder.
+
+مجلد التثبيت
+= Install folder
+
+اختيار
+= Browse
+
+إضافة اختصار على سطح المكتب
+= Add a shortcut to the desktop
+
+تم التثبيت. تجد الاختصار في قائمة ابدأ.
+= Installed. The shortcut is in the Start menu.
+
+قص
+= Cut
+
+نسخ
+= Copy
+
+لصق
+= Paste
+
+تكبير
+= Maximize
+
+تصغير
+= Minimize
+
+حفظ
+= Save
+
+يعمل على كل السيرفرات، ويتغيّر فورًا حتى وهي تعمل.
+= Works on every server, and changes at once even while they run.
+
+نوع الطلب
+= Method
+
+تأخير الرد (ثوانٍ)
+= Response delay (seconds)
+
+لتجربة شاشة التحميل
+= To test a loading screen
+
+تأخير الرد بالثواني
+= Response delay in seconds
+
+محمي، يحتاج تسجيل الدخول
+= Protected, needs a sign-in
+
+لكل حالة ردها المحفوظ، والحالة المختارة هي التي يرجعها السيرفر. إذا كتبت مثالًا للطلب يتحقق السيرفر من الحقول وأنواعها ويرد بـ 422 عند الخطأ. لإرجاع قيمة أرسلها التطبيق اكتب اسمها هكذا: {{id}} أو {{title}}.
+= Each status keeps its own response, and the server returns the selected one. If you give an example request, the server checks the fields and their types and answers with 422 when they are wrong. To return a value that the app sent, write its name like this: {{id}} or {{title}}.
+
+الطلب المطلوب (فارغ = يقبل أي طلب)
+= Required request (empty = accept anything)
+
+الطلب
+= Request
+
+الرد، والحالة
+= Response and status
+
+حالة الرد
+= Response status
+
+الرد
+= Response
+
+اسم المشروع
+= Project name
+
+معرّف الشركة
+= Organization
+
+رابط الـ API الأساسي
+= API base URL
+
+رابط الـ API
+= API URL
+
+مجلد الحفظ
+= Folder
+
+اختيار مجلد الحفظ
+= Choose the folder
+
+اختيار flutter.bat
+= Choose flutter.bat
+
+مسار flutter.bat
+= Path of flutter.bat
+
+المنصات
+= Platforms
+
+لغة نصوص التطبيق
+= Language of the app
+
+العربية
+= Arabic
+
+مسار الـ API
+= API path
+
+مسار تسجيل الدخول
+= Sign-in path
+
+إرسال form-urlencoded بدل JSON
+= Send form-urlencoded instead of JSON
+
+كل حقل في الطلب يصبح حقلًا في الصفحة. لإرسال قيمة ثابتة لا يكتبها المستخدم ابدأها بعلامة = مثل: "device": "=mobile". استخدم قيمًا وهمية، فالمهم أسماء الحقول وأنواعها.
+= Each field of the request becomes a field on the page. For a fixed value that the user does not type, start it with =, like this: "device": "=mobile". Use invented values. Only the names and types of the fields matter.
+
+مثال طلب تسجيل الدخول
+= Example sign-in request
+
+الصق رد السيرفر هنا (JSON)
+= Paste the server response here (JSON)
+
+مثال رد تسجيل الدخول
+= Example sign-in response
+
+أضف صفحة إنشاء حساب
+= Add a page to create an account
+
+مسار إنشاء الحساب
+= Create account path
+
+إذا كان في الرد توكن يدخل المستخدم مباشرة، وإلا ينتقل إلى صفحة تسجيل الدخول.
+= If the response has a token, the user is signed in at once. Otherwise the sign-in page opens.
+
+الصق طلب إنشاء الحساب هنا (JSON)
+= Paste the create account request here (JSON)
+
+مثال طلب إنشاء الحساب
+= Example create account request
+
+مثال رد إنشاء الحساب
+= Example create account response
+
+نوع الجلسة
+= Session type
+
+تلقائي
+= Automatic
+
+JWT مع تحديث التوكن
+= JWT with refresh
+
+مسار تحديث التوكن (POST)
+= Refresh path (POST)
+
+مسار تحديث التوكن
+= Refresh path
+
+مثال الطلب (اختياري)
+= Example request (optional)
+
+مثال طلب التحديث
+= Example refresh request
+
+مثال رد التحديث
+= Example refresh response
+
+إذا تركت الطلب فارغًا يُرسل توكن التحديث باسمه الظاهر في رد تسجيل الدخول. اكتب {} إذا كان التوكن يُرسل في Authorization. الرد الافتراضي مثل رد تسجيل الدخول.
+= If the request is empty, the refresh token is sent under its name in the sign-in response. Enter {} if the token is sent in Authorization. The default response is like the sign-in response.
+
+مسار تسجيل الخروج (اختياري)
+= Sign-out path (optional)
+
+مسار تسجيل الخروج
+= Sign-out path
+
+تحديد أماكن البيانات في الرد يدويًا
+= Set the places of the data in the response yourself
+
+الأداة تكتشفها وحدها. استخدم هذا فقط إذا ظهر مكان خاطئ في المراجعة.
+= The tool finds them by itself. Use this only if the review shows a wrong place.
+
+التوكن
+= Token
+
+توكن التحديث
+= Refresh token
+
+بيانات المستخدم
+= User details
+
+تحليل مجددًا
+= Analyze again
+
+ما سيُبنى
+= What will be built
+
+السجل
+= Log
+
+يظهر هنا تقدم الإنشاء ونتيجة الفحص.
+= The progress and the result of the checks appear here.
+
+مجلد المشروع
+= Project folder
+
+اختيار مجلد المشروع
+= Choose the project folder
+
+أين تضيف؟
+= Where to add?
+
+ميزة جديدة
+= New feature
+
+ميزة موجودة
+= Existing feature
+
+اسم الميزة
+= Feature name
+
+جلب GET
+= Read GET
+
+إرسال POST
+= Send POST
+
+تحديث PUT
+= Replace PUT
+
+تعديل PATCH
+= Change PATCH
+
+حذف DELETE
+= Delete DELETE
+
+اكتب المتغيّر بين قوسين، مثل products/{id}. وما بعد علامة ؟ يصبح مدخلات لها هذه القيم الافتراضية.
+= Write a variable in braces, such as products/{id}. Whatever follows ? becomes inputs with these default values.
+
+صيغة الإرسال
+= Body format
+
+أنشئ صفحة ومسارًا في الـ Router
+= Create a page and a route in the router
+
+عنوان الصفحة (اختياري)
+= Page title (optional)
+
+عنوان الصفحة
+= Page title
+
+تحديد الأسماء ومكان البيانات يدويًا
+= Set the names and data path yourself
+
+الأداة تقترحها من المسار والرد. راجعها في الملخص أدناه.
+= The tool suggests them from the path and the response. Check them in the summary below.
+
+اسم الدالة
+= Function name
+
+اسم المودل
+= Model name
+
+مكان البيانات في الرد
+= Data path in the response
+
+مكان البيانات
+= Data path
+
+ما سيُضاف
+= What will be added
+
+تظهر هنا الملفات المضافة ونتيجة الفحص.
+= The added files and the result of the checks appear here.
+
+سجل الإضافة
+= Log of the addition
+
+السابق
+= Back
+
+التالي
+= Next
+
+تراجع عن الإضافة
+= Undo the addition
+
+إضافة إلى المشروع
+= Add to the project
+
+فتح المجلد
+= Open folder
+
+معاينة الكود فقط
+= Preview the code only
+
+يكتب lib وtest فقط، ولا يحتاج Flutter
+= Writes only lib and test, and does not need Flutter
+
+إنشاء المشروع
+= Create project
+
+القيم الافتراضية
+= Default values
+
+تشغيل السيرفر
+= Start server
+
+الطلب والرد
+= Request and response
+
+المسارات والإعدادات
+= Paths and settings
+
+مدة الـ access token قبل أن ينتهي
+= Access token life
+
+ما يرسله المستخدم عند تسجيل الدخول
+= What the user sends to sign in
+
+شكل الرد بعد تسجيل الدخول
+= Response after signing in
+
+القيم في الطلب هي حساب التجربة الذي ستدخل به، فاستخدم بيانات وهمية. في الرد يضع السيرفر التوكن الحقيقي وبيانات المستخدم مكان القيم التي كتبتها، فالمهم أسماء الحقول وترتيبها. القيمة التي تبدأ بعلامة = ثابتة، والسيرفر يرفض غيرها.
+= The values in the request are the test account that you sign in with, so use invented ones. In the response, the server puts the real token and the user details in place of your values, so only the names and order of the fields matter. A value that starts with = is fixed, and the server rejects any other.
+
+المنفذ (Port)
+= Port
+
+المنفذ
+= Port
+
+اسم الـ Header للمفتاح
+= Header name for the key
+
+السماح لأجهزة الشبكة بالاتصال (للتجربة على هاتف حقيقي)
+= Allow devices on the network to connect (to test on a real phone)
+
+قد يسألك جدار حماية ويندوز عن السماح. فعّله على شبكتك الخاصة فقط. المحاكي لا يحتاجه.
+= Windows Firewall may ask you to allow this. Do so only on your private network. The emulator does not need it.
+
+المسارات
+= Paths
+
+اترك المسار فارغًا لتعطيله.
+= Leave a path empty to turn it off.
+
+رده (فارغ = مثل رد تسجيل الدخول)
+= Its response (empty = like the sign-in response)
+
+القسم
+= Section
+
+السيرفرات
+= Servers
+
+الـ APIs الخاصة بي
+= My APIs
+
+إضافة API
+= Add API
+
+طلبات تحددها أنت: المسار والطلب والرد والحالة. تعمل على كل السيرفرات، وغيّر الحالة من القائمة لتجربة الأخطاء فورًا.
+= Requests that you define: path, request, response and status. They work on every server. Change the status in the list to test errors at once.
+
+لا توجد APIs بعد.
+= No APIs yet.
+
+مسح
+= Clear
+
+الطلبات
+= Requests
+
+شغّل سيرفرًا، ثم تظهر هنا روابطه وكل طلب يصله.
+= Start a server to see its links and requests.
+
+ترخيص Android
+= Android license
+
+قرأته وأوافق
+= I have read it and accept
+
+الرفض يمنع حزم هذا الترخيص فقط.
+= Declining only blocks the packages of this license.
+
+نص الترخيص
+= License text
+
+عرض
+= Show
+
+إظهار كل الإصدارات
+= Show all versions
+
+ضبط JAVA_HOME
+= Set JAVA_HOME
+
+ربط بـ Flutter
+= Use with Flutter
+
+استخدام
+= Use
+
+المستخدم مع Flutter
+= Used by Flutter
+
+إصلاح
+= Fix
+
+اختيار متصفح
+= Choose browser
+
+إيقاف منصة Windows
+= Turn off Windows
+
+فتح خطوات Android
+= Open the Android steps
+
+إعادة المحاولة
+= Try again
+
+مجلد Android SDK
+= Android SDK folder
+
+تغيير أو إنشاء
+= Change or create
+
+تجهيز Android لـ Flutter
+= Get Android ready for Flutter
+
+تنزيل المحدد
+= Download selected
+
+حذف المحدد
+= Delete selected
+
+تثبيت أو تحديث المحدد
+= Install or update selected
+
+ابحث بالاسم أو المسار، مثل android-36
+= Search by name or path, such as android-36
+
+بحث
+= Search
+
+الحالة
+= State
+
+كل الحالات
+= All states
+
+المثبتة
+= Installed
+
+لها تحديث
+= With updates
+
+المتاحة
+= Available
+
+المحرك
+= Engine
+
+المستودع الرسمي مباشرة يعرض تقدم كل ملف ولا يحتاج Java. أداة Google تستخدم Android CLI أو sdkmanager المثبت لديك.
+= The official repository shows the progress of every file and does not need Java. Google's tool uses the Android CLI or sdkmanager that you have installed.
+
+المستودع الرسمي مباشرة
+= Official repository
+
+أداة Google (CLI)
+= Google's tool (CLI)
+
+التجريبية
+= Previews
+
+القديمة
+= Obsolete
+
+الكل
+= All
+
+إضافات
+= Add-ons
+
+الحزم
+= Packages
+
+اختيار مجلد JDK
+= Choose a JDK folder
+
+الموجود على جهازك
+= On your computer
+
+لم أجد أي JDK. نزّل Temurin 21 من الأعلى، أو اختر مجلدًا موجودًا.
+= No JDK was found. Download Temurin 21 above, or choose a folder.
+
+تغيير
+= Change
+
+صفحة JDK
+= JDK page
+
+منصات Flutter
+= Flutter platforms
+
+إيقاف منصة يخفي فحصها من flutter doctor وأجهزتها من القائمة. لا يحذف شيئًا من مشاريعك، ويمكنك إعادتها في أي وقت.
+= Turning a platform off hides its check in flutter doctor and its devices in the list. It deletes nothing from your projects, and you can turn it on again at any time.
+
+إعادة للافتراضي
+= Reset to default
+
+متصفح آخر
+= Another browser
+
+متصفح Flutter Web
+= Browser for Flutter web
+
+Flutter يبحث عن Chrome فقط. اختر Brave أو Edge أو أي متصفح مبني على Chromium ليعمل بدلًا منه. يُحفظ في CHROME_EXECUTABLE لحسابك فقط.
+= Flutter only looks for Chrome. Choose Brave, Edge or any browser based on Chromium to use it instead. This is saved in CHROME_EXECUTABLE for your account only.
+
+لم أجد متصفحًا مبنيًا على Chromium.
+= No browser based on Chromium was found.
+
+تشغيل flutter doctor -v
+= Run flutter doctor -v
+
+فحص البيئة
+= Environment check
+
+يعرض ما ينقص كل منصة، والـ JDK الذي يستخدمه Flutter فعلًا.
+= Shows what each platform is missing, and the JDK that Flutter really uses.
+
+إظهار المخرجات الكاملة
+= Show the full output
+
+مسح المنتهية
+= Clear finished
+
+إلغاء الكل
+= Cancel all
+
+لا توجد تنزيلات
+= No downloads
+
+اختر ما تحتاجه من صفحة ANDROID FLUTTER.
+= Choose what you need on the ANDROID FLUTTER page.
+
+ينزّل Android SDK وJDK من المصادر الرسمية ويربطهما بـ Flutter. لا يُنزّل المثبّت أي حزمة ولا يغيّر إعداداتك.
+= Downloads the Android SDK and a JDK from official sources and connects them to Flutter. The installer downloads no packages and does not change your settings.
+
+يبقى Android SDK وإصدارات JDK التي نزّلتها، وإعدادات Flutter كما هي.
+= The Android SDK, the JDK versions you downloaded and the Flutter settings stay as they are.
+
+أداتان: إنشاء مشروع Flutter مع تسجيل دخول كامل ثم إضافة الميزات وطلبات الـ API إليه، وسيرفرات محلية لتجربة كل أنواع الـ Auth وأي API تحدده بنفسك.
+= Two tools: one creates a Flutter project with complete sign-in and adds features and API calls to it later, the other runs local servers to test every kind of auth and any API you define.
+
+المشاريع التي أنشأتها والإعدادات المحفوظة تبقى كما هي.
+= The projects you created and the saved settings stay as they are.
+
+تغيير اللغة؟
+= Change the language?
+
+تُفتح الأداة من جديد باللغة الأخرى. ما لم تحفظه يضيع، والسيرفرات العاملة تتوقف.
+= The tool opens again in the other language. Anything you have not saved is lost, and running servers stop.
+
+تغيير وإعادة الفتح
+= Change and reopen
+
+لم تُحفظ اللغة
+= The language was not saved
+
+
+# Project Doctor
+
+ملفات المشروع
+= Project files
+تعذّرت قراءة الملف:
+= Could not read the file:
+لم أفهم شرط الإصدار {0} في {1}.
+= The version constraint {0} in {1} could not be understood.
+يحتاج المشروع {0} {1} بحسب {2}، وفي هذا الإصدار {0} {3}.
+= The project needs {0} {1} according to {2}, and this version has {0} {3}.
+(إصدارات Flutter المستقرة من {0} إلى {1})
+= (stable Flutter versions from {0} to {1})
+يثبّت المشروع Flutter {0} عبر FVM، وهذا الإصدار غير موجود على الجهاز.
+= The project pins Flutter {0} with FVM, and this version is not on the computer.
+ثبّت الإصدار المطلوب بأداة FVM داخل مجلد المشروع.
+= Install the needed version with FVM in the project folder.
+مسار Flutter
+= Flutter path
+المسار المكتوب في {0} لا يحتوي Flutter.
+= The path in {0} has no Flutter.
+شغّل flutter pub get في المشروع، فيكتب Flutter المسار الصحيح.
+= Run flutter pub get in the project. Flutter then writes the right path.
+لم أجد Flutter على هذا الجهاز.
+= Flutter was not found on this computer.
+ثبّت إصدارًا ضمن النطاق المطلوب من docs.flutter.dev.
+= Install a version in the needed range from docs.flutter.dev.
+استخدم لهذا المشروع أحد الإصدارات البديلة المثبتة.
+= Use one of the other installed versions for this project.
+ثبّت إصدارًا ضمن النطاق المطلوب، ويمكن لأداة FVM أن تربطه بهذا المشروع وحده.
+= Install a version in the needed range. FVM can use it for this project only.
+لا يحدد pubspec.yaml أي إصدار من Dart أو Flutter.
+= pubspec.yaml does not name a Dart or Flutter version.
+لم أعرف إصدار Flutter أو Dart في هذا المجلد. شغّل flutter --version مرة واحدة ثم أعد الفحص.
+= The Flutter or Dart version in this folder is not known. Run flutter --version once, then check again.
+الإصدار ضمن النطاق الذي يطلبه المشروع.
+= The version is in the range that the project needs.
+أُنشئ المشروع أو رُحّل آخر مرة بإصدار Flutter {0}.
+= The project was created or last migrated with Flutter {0}.
+يوقف Flutter {0} البناء مع إصدار أقدم من {1}.
+= Flutter {0} stops the build with a version older than {1}.
+ارفع الإصدار إلى {0} أو أحدث.
+= Update it to {0} or newer.
+سيتوقف Flutter قريبًا عن دعم الإصدارات الأقدم من {0}.
+= Flutter will soon drop support for versions older than {0}.
+لم أجد هذا الإصدار في {0}.
+= This version was not found in {0}.
+القيمة محسوبة أو غير مفهومة، ولا يمكن معرفتها دون تشغيل Gradle: {0}
+= The value is computed or not understood. It cannot be known without running Gradle: {0}
+الملف gradle-wrapper.properties غير موجود، فلا يُعرف أي إصدار من Gradle يستخدمه المشروع.
+= gradle-wrapper.properties is missing, so the Gradle version of the project is not known.
+أنشئ ملفات Android الناقصة بأمر flutter create داخل المشروع، بعد حفظ نسخة منه.
+= Save a copy of the project, then create the missing Android files with flutter create in the project.
+لم أعرف إصدار Android Gradle Plugin، فلا يمكن مقارنته مع Gradle.
+= The version of Android Gradle Plugin is not known, so it cannot be compared with Gradle.
+الإصدار {0} من Android Gradle Plugin غير موجود في الجدول الرسمي المحفوظ.
+= Android Gradle Plugin {0} is not in the saved official table.
+يحتاج Android Gradle Plugin {0} إلى Gradle {1} على الأقل.
+= Android Gradle Plugin {0} needs Gradle {1} or newer.
+يناسب Android Gradle Plugin {0}.
+= Works with Android Gradle Plugin {0}.
+يستخدم المشروع Android API {0}، وأول إصدار يدعمه رسميًا هو {1}.
+= The project uses Android API {0}, and {1} is the first version that officially supports it.
+الإصدار مدعوم.
+= The version is supported.
+يدعم Android API {0}.
+= Supports Android API {0}.
+الإصدار {0} من Kotlin غير موجود في الجدول الرسمي المحفوظ.
+= Kotlin {0} is not in the saved official table.
+يحتاج Kotlin {0} إلى {1} {2} على الأقل، وفي المشروع {3}.
+= Kotlin {0} needs {1} {2} or newer, and the project has {3}.
+ارفع إصدار {0} إلى {1} أو أحدث.
+= Update {0} to {1} or newer.
+اختُبر Kotlin {0} رسميًا حتى {1} {2}، وفي المشروع {3}. قد يعمل مع تحذيرات.
+= Kotlin {0} is officially tested up to {1} {2}, and the project has {3}. It may work with warnings.
+ارفع إصدار Kotlin إن ظهرت مشاكل في البناء.
+= Update Kotlin if the build has problems.
+يناسب إصداري Gradle وAndroid Gradle Plugin في المشروع.
+= Works with the Gradle and Android Gradle Plugin versions of the project.
+يطلب المشروع JDK {0} لتشغيل Gradle، وهو غير مثبت.
+= The project asks for JDK {0} to run Gradle, and it is not installed.
+ثبّت JDK {0}.
+= Install JDK {0}.
+اختر لهذا المشروع أحد إصدارات JDK البديلة المثبتة.
+= Choose one of the other installed JDKs for this project.
+يشير {0} إلى مجلد لا يحتوي JDK كاملًا: {1}
+= {0} points to a folder without a complete JDK: {1}
+لم أجد JDK يستخدمه Flutter على هذا الجهاز.
+= No JDK that Flutter can use was found on this computer.
+الإصدار JDK {0} غير موجود في جدول Gradle الرسمي المحفوظ.
+= JDK {0} is not in the saved official Gradle table.
+يعمل JDK {0} مع Gradle {1} أو أحدث، وفي المشروع Gradle {2}.
+= JDK {0} works with Gradle {1} or newer, and the project has Gradle {2}.
+لم يعد Gradle {0} يعمل على JDK {1}.
+= Gradle {0} no longer runs on JDK {1}.
+لم أعرف إصدار Gradle، فلا يمكن معرفة أحدث JDK يناسبه.
+= The Gradle version is not known, so the newest JDK that works with it is not known.
+يحتاج Android Gradle Plugin {0} إلى JDK {1} على الأقل.
+= Android Gradle Plugin {0} needs JDK {1} or newer.
+يناسب Gradle {0} وAndroid Gradle Plugin {1}.
+= Works with Gradle {0} and Android Gradle Plugin {1}.
+هذا الإصدار مثبت.
+= This version is installed.
+سينزّل Gradle إصدار JDK {0} عند أول بناء، لأنه غير مثبت.
+= Gradle will download JDK {0} in the first build, because it is not installed.
+يترجم المشروع بإصدار JDK {0}، وهو غير مثبت.
+= The project compiles with JDK {0}, and it is not installed.
+إصدار Java في الكود
+= Java version of the code
+يترجم المشروع لإصدار Java {0}، وJDK المستخدم هو {1}.
+= The project compiles for Java {0}, and the JDK in use is {1}.
+استخدم JDK {0} أو أحدث.
+= Use JDK {0} or newer.
+{0} (من Flutter {1})
+= {0} (from Flutter {1})
+المسار المكتوب في {0} غير موجود: {1}
+= The path in {0} does not exist: {1}
+يستخدم المشروع مجلدًا غير الذي يستخدمه Flutter ({0})، وسيغيّره Flutter في أول تشغيل.
+= The project uses another folder than Flutter ({0}). Flutter will change it in the next run.
+لم أجد Android SDK على هذا الجهاز.
+= The Android SDK was not found on this computer.
+ثبّت الحزم المطلوبة بأداة Android SDK Manager.
+= Install the needed packages with Android SDK Manager.
+فيه {0} حزمة مثبتة.
+= It has {0} installed packages.
+أعلى من compileSdk ({0}).
+= Higher than compileSdk ({0}).
+اجعل compileSdk مساويًا له أو أعلى.
+= Set compileSdk to the same or a higher value.
+لا يتجاوز compileSdk.
+= Not higher than compileSdk.
+أعلى من targetSdk ({0}).
+= Higher than targetSdk ({0}).
+يقبله إصدار Flutter المستخدم.
+= The Flutter version in use accepts it.
+{0} (من Android Gradle Plugin)
+= {0} (from Android Gradle Plugin)
+غير مثبتة. يحتاجها Flutter لقراءة التراخيص وفحص بيئة Android.
+= Not installed. Flutter needs them to read the licenses and check the Android setup.
+ثبّت الحزمة الناقصة.
+= Install the missing package.
+مثبتة.
+= Installed.
+لم تُقبل بعد، فلا يستطيع Gradle تنزيل أي حزمة ناقصة.
+= Not accepted yet, so Gradle cannot download a missing package.
+اقرأ الترخيص واقبله بنفسك.
+= Read the license and accept it yourself.
+قُبل نص أقدم من الترخيص. الحزم الجديدة قد تطلب قبول النص الحالي.
+= An older text of the license was accepted. New packages may ask for the current one.
+مقبول
+= accepted
+النص الحالي من الترخيص مقبول.
+= The current text of the license is accepted.
+يأخذ المشروع هذه القيمة من Flutter، ولم أجد الإصدار المستخدم.
+= The project takes this value from Flutter, and the version in use was not found.
+يأخذ المشروع هذه القيمة من Flutter، ولم أجدها في الإصدار المستخدم.
+= The project takes this value from Flutter, and it was not found in the version in use.
+الحزمة {0} مثبتة.
+= The package {0} is installed.
+الحزمة {0} غير مثبتة. قد ينزّلها Gradle عند البناء إن كان ترخيصها مقبولًا.
+= The package {0} is not installed. Gradle may download it in the build if its license is accepted.
+مسار المشروع
+= Project path
+في مسار المشروع حروف غير إنجليزية، ويوقف Android Gradle Plugin البناء على ويندوز لهذا السبب.
+= The project path has letters that are not English. Android Gradle Plugin stops the build on Windows for this reason.
+انقل المشروع إلى مسار بحروف إنجليزية فقط.
+= Move the project to a path with English letters only.
+لا يقبل YAML علامة Tab في بداية السطر.
+= YAML does not allow a tab at the start of a line.
+سطر غير مفهوم في ملف YAML:
+= A line of the YAML file could not be understood:
+الملف أكبر من المتوقع.
+= The file is larger than expected.
+المجلد غير موجود:
+= The folder does not exist:
+هذا المجلد ليس مشروع Flutter، لأن pubspec.yaml غير موجود فيه:
+= This folder is not a Flutter project, because it has no pubspec.yaml:
+إصدار Flutter هذا لا يقدّم اقتراحات عن إصدارات Android.
+= This Flutter version gives no suggestions about Android versions.
+متوافق
+= Compatible
+يحتاج انتباهًا
+= Warning
+غير متوافق
+= Incompatible
+تعذّر التحقق
+= Unknown
+المطلوب:
+= Needed:
+المكان:
+= Place:
+الحل:
+= Fix:
+البدائل المثبتة:
+= Installed alternatives:
+المصدر:
+= Source:
+هذا فحص نظري للإصدارات، ولا يضمن نجاح البناء.
+= This only compares versions. It does not promise that the build works.
+لا يذكر pubspec.yaml مكتبة flutter، فهذا مشروع Dart وليس تطبيق Flutter.
+= pubspec.yaml does not name the flutter package, so this is a Dart project and not a Flutter app.
+مجلد اختاره Profile لم يعد موجودًا:
+= A folder that the profile chose does not exist any more:
+اختر الأدوات من جديد لهذا المشروع.
+= Choose the tools for this project again.
+يثبّت المشروع Flutter {0} عبر FVM، واختار Profile إصدارًا آخر.
+= The project pins Flutter {0} with FVM, and the profile chose another version.
+ملف الإعدادات تالف:
+= The settings file is damaged:
+هذا المجلد لا يحتوي Flutter:
+= This folder has no Flutter:
+هذا المجلد لا يحتوي JDK كاملًا:
+= This folder has no complete JDK:
+هذا المجلد لا يحتوي Android SDK:
+= This folder has no Android SDK:
+يستخدم Flutter ملف إعدادات قديمًا لا يمكن فصله لمشروع واحد:
+= Flutter uses an older settings file that cannot be separated for one project:
+هذه القيمة تحتوي رمزًا لا يمكن تمريره إلى ملف .bat بأمان:
+= This value has a character that cannot be given to a .bat file safely:
+لم أجد البرنامج:
+= The program was not found:
+الانتقال من Android Gradle Plugin {0} إلى {1} تغيير كبير، وقد يحتاج تعديلات أخرى في ملفات البناء والإضافات.
+= Going from Android Gradle Plugin {0} to {1} is a large step. The build files and plugins may need other changes too.
+يحفظ المشروع بصمة ملف Gradle، فيجب تغيير الإصدار إلى {0} مع بصمته معًا: {1}
+= The project stores the checksum of the Gradle file, so the version has to change to {0} together with its checksum: {1}
+غيّر الإصدار بنفسك إلى {0} في {1}، لأنه غير مكتوب كنص بسيط.
+= Change the version to {0} in {1} yourself, because it is not written as plain text.
+لا يوجد تغيير يمكن تطبيقه على الملفات.
+= There is nothing to change in the files.
+تغيّر الملف بعد عرض الفرق. أعد الفحص أولًا:
+= The file changed after the differences were shown. Check again first:
+تعذّرت الكتابة، وأُعيدت الملفات كما كانت:
+= Writing failed, and the files are as they were:
+لا يوجد تغيير محفوظ لهذا المشروع.
+= There is no saved change for this project.
+عُدّل الملف بعد الإصلاح، ولن أكتب فوق تعديلك:
+= The file was edited after the fix, and your edit is not overwritten:
+ما يبقى عليك:
+= Left for you:
+
+# The window of Project Doctor
+
+تنزيل JDK {0}
+= Download JDK {0}
+تبديل JDK
+= Switch JDK
+تبديل Flutter
+= Switch Flutter
+اختيار Android SDK
+= Select Android SDK
+قراءة الترخيص
+= Read the license
+تثبيت الحزمة
+= Install the package
+الإصدارات تناسب هذا الجهاز
+= The versions fit this computer
+يمكن البناء على الأغلب، مع نقاط تحتاج انتباهًا
+= The build will probably work, but some points need attention
+بعض القيم تعذّر التحقق منها
+= Some values could not be checked
+ينقص هذا الجهاز شيء يحتاجه المشروع
+= This computer is missing something that the project needs
+توجد إصدارات لا تعمل معًا
+= Some versions do not work together
+يُفحص المشروع…
+= Checking the project…
+يعمل flutter doctor…
+= flutter doctor is running…
+تطبيق هذه التغييرات؟
+= Apply these changes?
+تُحفظ نسخة من الملفات قبل الكتابة، ويمكنك التراجع.
+= A copy of the files is saved before writing, and you can undo this.
+تُكتب الملفات…
+= Writing the files…
+التراجع عن آخر إصلاح؟
+= Undo the last fix?
+تراجع
+= Undo
+اقرأ الترخيص. لن تُثبّت الحزمة إلا إذا قبلته.
+= Read the license. The package is installed only if you accept it.
+أقبل الترخيص
+= I accept the license
+لا أقبل
+= I do not accept
+يُقرأ المستودع الرسمي…
+= Reading the official repository…
+هذه الحزمة غير موجودة في المستودع الرسمي:
+= This package is not in the official repository:
+تنزيل هذه الحزم؟
+= Download this?
+يُقرأ موقع Adoptium…
+= Reading the Adoptium site…
+المعتاد على هذا الجهاز
+= The normal one of this computer
+بدء بناء حقيقي؟
+= Start a real build?
+قد يستغرق عدة دقائق، وقد ينزّل Gradle مكتبات وحزمًا ناقصة. يكتب في مجلد build وملفات Flutter المؤقتة داخل المشروع.
+= It can take several minutes, and Gradle may download libraries and missing packages. It writes into the build folder and the temporary Flutter files of the project.
+ابدأ البناء
+= Start the build
+يعمل البناء…
+= The build is running…
+نجح البناء الحقيقي
+= The real build succeeded
+فشل البناء الحقيقي (الرمز {0}). السبب في السجل.
+= The real build failed (code {0}). The log shows the reason.
+فحص مشاريع Flutter
+= Checks Flutter projects
+الفحص
+= Check
+أدوات المشروع
+= Project tools
+تجربة البناء
+= Try the build
+مشروع آخر
+= Another project
+إعادة الفحص
+= Check again
+هل يناسب المشروع هذا الجهاز؟
+= Does the project fit this computer?
+اختر مجلد مشروع Flutter. تُقرأ ملفاته وتُقارن إصداراتها مع الأدوات المثبتة، ولا يتغير فيه شيء.
+= Choose the folder of a Flutter project. Its files are read and compared with the installed tools. Nothing in it changes.
+مشاريع سابقة
+= Recent projects
+تراجع عن الإصلاح
+= Undo the fix
+إصلاح التوافق
+= Fix compatibility
+إظهار ما يحتاج انتباهًا فقط
+= Show only what needs attention
+اسأل Flutter أيضًا
+= Ask Flutter too
+البدائل المثبتة
+= Installed alternatives
+اختر أدوات لهذا المشروع وحده. لا يتغير JAVA_HOME ولا إعدادات Flutter العامة، فتعمل مشاريع أخرى بإصداراتها في الوقت نفسه.
+= Choose tools for this project only. JAVA_HOME and the global Flutter settings do not change, so other projects can use their own versions at the same time.
+مجلد آخر…
+= Other folder…
+العلامة ✓ تعني أن الإصدار يناسب المشروع.
+= The mark ✓ means that the version fits the project.
+حفظ وإعادة الفحص
+= Save and check again
+العودة إلى المعتاد
+= Back to normal
+تستخدم هذه النافذة الأدوات المختارة عند تجربة البناء. من الطرفية، شغّل أوامر المشروع هكذا:
+= This window uses the chosen tools when it tries the build. In a terminal, start commands for the project like this:
+لا يعرف Android Studio والمحررات الأخرى هذا الاختيار عندما تبدأ البناء من داخلها.
+= Android Studio and other editors do not know this choice when you start a build inside them.
+بناء حقيقي للتأكد
+= A real build to be sure
+يبني نسخة debug لنظام Android بأدوات هذا المشروع. نتيجته منفصلة عن نتيجة الفحص، ولا يبدأ إلا بموافقتك.
+= Builds a debug version for Android with the tools of this project. Its result is separate from the check, and it starts only when you agree.
+الحل
+= Fix
+نسخ السجل
+= Copy the log
+
+# The window of the servers for every system
+
+قد يسألك جدار الحماية عن السماح. فعّله على شبكتك الخاصة فقط. المحاكي لا يحتاجه.
+= The firewall may ask for permission. Use this only on your own network. The emulator does not need it.
+
+# Android SDK Manager for every system
+الإصدارات
+= Versions
+Flutter يبحث عن Chrome فقط. لاستخدام متصفح آخر مبني على Chromium، اكتب مساره في المتغير CHROME_EXECUTABLE داخل ملف إعدادات الطرفية.
+= Flutter looks only for Chrome. To use another browser made from Chromium, write its path in the variable CHROME_EXECUTABLE in the settings file of your terminal.
+تحديث القائمة
+= Refresh
+
+# Requests
+(غير معروض، الحجم:
+= (not shown, size:
+حُفظت الطلبات في
+= The requests were saved in
+لم تُحفظ الطلبات:
+= The requests were not saved:
+المراقبة
+= Monitor
+ابحث في المسار أو الحالة أو المحتوى
+= Search in the path, status or content
+الأخطاء فقط
+= Only errors
+حفظ في ملف
+= Save to a file
+لا توجد طلبات. شغّل سيرفرًا وأرسل إليه طلبًا. التوكنات وكلمات المرور تظهر مخفية.
+= No requests. Start a server and send it a request. Tokens and passwords are shown hidden.
+
+# Scenarios, conditional answers and project files
+-> أُغلق الاتصال دون رد
+= -> the connection was closed without an answer
+شرط غير مفهوم:
+= This condition is not understood:
+أمثلة: query.page = 2 أو header.X-Role = admin أو body.title contains pen أو body.price missing
+= \nExamples: query.page = 2 or header.X-Role = admin or body.title contains pen or body.price missing
+: اكتب شرطًا واحدًا على الأقل لكل رد شرطي.
+= : write at least one condition for each conditional answer.
+خطوة غير معروفة في السيناريو:
+= Unknown step in the scenario:
+طلب غير معروف في السيناريو:
+= Unknown request in the scenario:
+. اكتب api أو login أو refresh أو any أو مسارًا مثل GET /products.
+= . Write api, login, refresh or any, or a route such as GET /products.
+عدد الطلبات في خطوة السيناريو يجب أن يكون بين 1 و1000.
+= The number of requests in a scenario step must be between 1 and 1000.
+الطلبات المتزامنة يجب أن تكون بين 2 و20.
+= Requests that wait for each other must be between 2 and 20.
+حالة الرد في السيناريو يجب أن تكون بين 200 و599.
+= The status of an answer in a scenario must be between 200 and 599.
+مدة خطوة السيناريو يجب أن تكون بين 0 و300 ثانية.
+= The time of a scenario step must be between 0 and 300 seconds.
+رد السيناريو
+= The answer of the scenario
+ينتهي التوكن
+= The token expires
+الطلب التالي يرجع 401، والتجديد ينجح. يجب أن يعيد التطبيق الطلب دون أن يشعر المستخدم.
+= The next request gets a 401, and the refresh works. The app must repeat the request without the user noticing.
+يفشل التجديد
+= The refresh fails
+ينتهي التوكن، ثم يرفض السيرفر التجديد. يجب أن يعود التطبيق إلى تسجيل الدخول.
+= The token expires, then the server refuses the refresh. The app must go back to the sign-in page.
+طلبات متزامنة بتوكن منتهٍ
+= Parallel requests with an expired token
+تنتظر ثلاثة طلبات بعضها، ثم ترجع كلها 401 معًا. يجب أن يرسل التطبيق طلب تجديد واحدًا فقط.
+= Three requests wait for each other, then all of them get a 401 together. The app must send only one refresh.
+ينتظر الطلب التالي دقيقة ثم يُغلق دون رد.
+= The next request waits for a minute and is closed without an answer.
+انقطاع الاتصال
+= Lost connection
+يُغلق السيرفر الاتصال في الطلبين التاليين دون رد.
+= The server closes the connection of the next two requests without an answer.
+سيرفر غير مستقر
+= Unstable server
+خطأ 503 مرتين، ثم رد بطيء، ثم يعود كل شيء كما كان.
+= A 503 error twice, then a slow answer, then everything is as before.
+ينقطع الاتصال أثناء التجديد
+= The connection is lost during the refresh
+ينتهي التوكن وينقطع الاتصال عند التجديد. يجب ألا يخرج المستخدم من حسابه.
+= The token expires and the connection is lost during the refresh. The user must stay signed in.
+سيناريو غير معروف:
+= Unknown scenario:
+هذا السيناريو يحتاج توكنًا ينتهي ويتجدد، وهذا غير موجود في سيرفر
+= This scenario needs a token that expires and can be refreshed, which this server does not have:
+سيناريو: وصل طلب تجديد واحد.
+= Scenario: one refresh arrived.
+سيناريو: وصل أكثر من طلب تجديد، وعددها
+= Scenario: more than one refresh arrived. Number:
+. يجب أن يشترك التطبيق في تجديد واحد.
+= . The app must share one refresh.
+سيناريو:
+= Scenario:
+(انتهى السيناريو)
+= (the scenario has ended)
+سيناريو: لم يصل العدد المطلوب من الطلبات المتزامنة خلال 10 ثوانٍ.
+= Scenario: not enough parallel requests arrived within 10 seconds.
+هذا الملف من إصدار أحدث من الأداة:
+= This file is from a newer version of the tool:
+النوع مكرر في ملف المشروع:
+= This kind is in the project file twice:
+شرط في كل سطر، ويجب أن تتحقق كلها. أول رد مناسب يفوز. أمثلة:\nquery.page = 2، header.X-Role = admin، body.user.age > 17، body.title contains pen، path.id exists، query.q missing
+= One condition in each line, and all of them must be true. The first answer that fits wins. Examples:\nquery.page = 2, header.X-Role = admin, body.user.age > 17, body.title contains pen, path.id exists, query.q missing
+تُلغى الجلسة
+= The session ends
+تنتظر الطلبات بعضها ثم ينتهي التوكن
+= Requests wait for each other, then the token expires
+يرد السيرفر بحالة أخرى
+= The server answers with another status
+يتأخر الرد
+= The answer is slow
+ينتظر ثم يُغلق دون رد
+= Waits, then closes without an answer
+ينقطع الاتصال
+= The connection is lost
+] بدأ السيناريو
+= ] the scenario started
+شغّل سيرفرًا أولًا.
+= Start a server first.
+اختر سيناريو جاهزًا، أو عدّل الخطوات ثم ابدأ.
+= Choose a ready scenario, or change the steps and start.
+تنتظر الخطوة
+= Waiting for step
+انتهى السيناريو، وعاد السيرفر إلى ردوده المعتادة.
+= The scenario has ended, and the server gives its normal answers again.
+وصل طلب تجديد واحد، وهذا صحيح.
+= One refresh arrived, which is right.
+طلبات التجديد:
+= Refresh requests:
+، ردود شرطية:
+= , conditional answers:
+لم يُفتح ملف المشروع:
+= The project file was not opened:
+المشروع:
+= Project:
+الإعدادات العامة
+= General settings
+لم يُحفظ ملف المشروع:
+= The project file was not saved:
+إيقاف السيرفرات العاملة؟
+= Stop the running servers?
+تغيير المشروع يغيّر إعدادات كل السيرفرات، فيجب إيقافها أولًا.
+= Another project changes the settings of all servers, so they must stop first.
+إيقاف ومتابعة
+= Stop and continue
+لم يُفتح ملف المشروع
+= The project file was not opened
+تُحفظ التغييرات الآن في
+= Changes are now saved in
+فتح ملف مشروع
+= Open a project file
+حفظ كملف مشروع
+= Save as a project file
+السيناريوهات
+= Scenarios
+السيرفر
+= Server
+ابدأ من أول خطوة
+= Start from the first step
+سيناريوهات جاهزة
+= Ready scenarios
+الخطوات
+= Steps
+تنتظر كل خطوة طلبًا يناسبها، ثم تأتي التي بعدها. اكتب api لكل المسارات عدا مسارات الدخول، أو login أو refresh أو any، أو مسارًا مثل GET /products.
+= Each step waits for a request that fits, then the next one comes. Write api for every path except the ones for signing in, or login, refresh or any, or a route such as GET /products.
+إضافة خطوة
+= Add a step
+ما يحدث
+= What happens
+تقديم الخطوة
+= Move the step up
+عدد الطلبات
+= Number of requests
+المدة بالثواني
+= Time in seconds
+الرد بصيغة JSON، أو اتركه فارغًا
+= The answer as JSON, or leave it empty
+الرد المعتاد
+= Normal answer
+ردود شرطية
+= Conditional answers
+إضافة رد شرطي
+= Add a conditional answer
+لا توجد ردود شرطية. يرجع الرد المعتاد لكل الطلبات.
+= No conditional answers. Every request gets the normal one.
+الشروط
+= Conditions
+
+# API contracts
+غير موجود في العقد الحقيقي
+= Not in the real contract
+يحتاج تسجيل الدخول في العقد الحقيقي فقط
+= Needs a sign-in only in the real contract
+لا يحتاج تسجيل الدخول في العقد الحقيقي
+= Needs no sign-in in the real contract
+مطلوب في العقد الحقيقي فقط
+= Required only in the real contract
+موجود في العقد الحقيقي فقط
+= Only in the real contract
+هذه الحالة غير موجودة في العقد الحقيقي:
+= This status is not in the real contract:
+لا يصف العقد الحقيقي هذا الرد
+= The real contract does not describe this answer
+قد يكون null في العقد الحقيقي
+= May be null in the real contract
+قد يغيب في العقد الحقيقي
+= May be missing in the real contract
+القيمة null، والعقد لا يسمح بها
+= The value is null, and the contract does not allow it
+النوع في العقد
+= The type in the contract is
+، وفي الرد
+= , and in the answer
+قيمة ليست في قائمة العقد
+= A value that is not in the list of the contract
+مطلوب في العقد وغير موجود في الرد
+= Required in the contract, but not in the answer
+موجود في الرد وغير موجود في العقد
+= In the answer, but not in the contract
+رابط السيرفر غير صحيح:
+= The address of the backend is not valid:
+لم يُرسل، لأنه قد يغيّر بيانات
+= Not sent, because it may change data
+لا توجد قيمة لمتغيّر المسار
+= No value for the variable in the path
+رفع الملفات لا يُجرَّب تلقائيًا
+= Uploads are not tried automatically
+لم يصل رد:
+= No answer:
+هذه الحالة غير موجودة في العقد:
+= This status is not in the contract:
+وصل رد خطأ، فلم يُفحص الرد الناجح
+= An error came back, so the successful answer was not checked
+الرد ليس JSON
+= The answer is not JSON
+مسار لا يمكن إنشاؤه:
+= A route that cannot be made:
+الطلب موجود أكثر من مرة، ويُستخدم الأول:
+= The request is there more than once, and the first one is used:
+هذا الملف ليس عقد API:
+= This file is not an API contract:
+لم أتعرف على الصيغة. المدعوم: OpenAPI 3 وSwagger 2 وPostman 2:
+= The format is unknown. Supported: OpenAPI 3, Swagger 2 and Postman 2:
+لا توجد طلبات في هذا العقد:
+= There are no requests in this contract:
+ملف YAML متداخل أكثر من اللازم.
+= The YAML file is nested too deeply.
+مرجع يدور حول نفسه:
+= A reference that points to itself:
+مرجع خارج الملف أو غير موجود:
+= A reference to another file, or to something that does not exist:
+جزء غير مدعوم:
+= Not supported:
+نوع طلب غير مدعوم:
+= Request method not supported:
+نوع مصادقة غير مدعوم:
+= Kind of sign-in not supported:
+حالة رد غير مدعومة:
+= Answer status not supported:
+نوع محتوى غير مدعوم:
+= Kind of content not supported:
+أكثر من نوع لقيمة واحدة، فتُقرأ كأي قيمة:
+= More than one type for one value, so it is read as any value:
+يُستخدم الخيار الأول فقط من
+= Only the first choice is used of
+لا يوجد رد محفوظ في Postman لهذا الطلب:
+= Postman has no saved answer for this request:
+محتوى ليس JSON، فلم يُقرأ:
+= Content that is not JSON was not read:
+المصادقة:
+= Sign-in:
+طلب. العلامة * تعني أنه محمي.
+= requests. The sign * means that a sign-in is needed.
+جديد:
+= New:
+، مستبدل:
+= , replaced:
+، باقٍ كما كان:
+= , kept:
+لا يوجد فرق يكسر التطبيق.
+= No difference that breaks an app.
+فروق قد تكسر التطبيق:
+= Differences that can break an app:
+ملاحظات:
+= Notes:
+المتغير فارغ أو غير موجود:
+= The variable is empty or does not exist:
+الردود التي وصلت تطابق العقد.
+= The answers that came fit the contract.
+لم تُفحص:
+= Not checked:
+أُضيفت المسارات، وهذه أجزاء لم تُستخدم
+= The routes were added. These parts were not used
+لم يُقرأ العقد
+= The contract was not read
+حُفظ العقد في
+= The contract was saved in
+لم يُحفظ العقد
+= The contract was not saved
+استيراد عقد
+= Import a contract
+تصدير
+= Export
+
+# Data and roles
+بيانات تتغير فعلًا:
+= data that really changes:
+يعيد البيانات إلى بدايتها
+= sets the data back to the start
+مسار البيانات غير صحيح. مثال: products:
+= The path of the data is not valid. Example: products:
+اسم حقل المعرّف غير صحيح:
+= The name of the id field is not valid:
+: المعرّف مكرر في البيانات الأولية:
+= : this id is twice in the first items:
+، البيانات الأولية
+= , first items
+، البيانات الأولية: يجب أن تكون قائمة كائنات JSON تبدأ بـ [ .
+= , first items: must be a list of JSON objects that starts with [ .
+حفظ البيانات في ملف متاح في النسخة الجديدة فقط.
+= Keeping data in a file works only in the new version.
+مسار البيانات مكرر:
+= The path of the data is used twice:
+عادت البيانات إلى بدايتها.
+= The data is back at its start.
+هذا الدور غير موجود في الأدوار:
+= This role is not in the roles:
+اكتب اسم الدخول لكل مستخدم.
+= Write a sign-in name for every user.
+اكتب كلمة مرور للمستخدم
+= Write a password for the user
+، في البداية:
+= , at the start:
+المستخدمون والأدوار
+= Users and roles
+بيانات جديدة
+= New data
+تعديل البيانات
+= Edit the data
+الصلاحية مثل products:read أو products:create أو products:* أو *. حساب المثال والحسابات الجديدة تأخذ DefaultRoles. تعمل التغييرات عند التشغيل التالي.
+= A permission is like products:read, products:create, products:* or *. The example account and new accounts get DefaultRoles. Changes work from the next start.
+يعمل GET وPOST وPUT وPATCH وDELETE على هذا المسار، ويتغير ما يرجعه السيرفر فعلًا. جرّب ?q= و?sort=-price و?page=1&limit=10 و?price_gte=5.
+= GET, POST, PUT, PATCH and DELETE work on this path and really change what the server answers. Try ?q=, ?sort=-price, ?page=1&limit=10 and ?price_gte=5.
+البيانات الأولية (قائمة JSON)
+= First items (a JSON list)
+يعمل هذا الاختيار عند التشغيل التالي للسيرفر.
+= This choice works from the next start of the server.
+لا توجد أدوار، فكل من سجّل الدخول يستطيع كل شيء.
+= No roles, so everybody who signed in may do everything.
+الأدوار:
+= Roles:
+•   المستخدمون:
+= •   Users:
+الآن:
+= Now:
+حذف البيانات؟
+= Delete the data?
+لن يعمل المسار بعد الحذف:
+= This path will no longer work:
+إعادة البيانات إلى بدايتها؟
+= Set the data back to the start?
+يُحذف كل ما أضافته الطلبات أو عدّلته في السيرفرات العاملة.
+= Everything that requests added or changed in the running servers is removed.
+إعادة
+= Reset
+البيانات
+= Data
+قوائم تتغير فعلًا: ما يضيفه POST يظهر في GET. تعمل على كل السيرفرات.
+= Lists that really change: what POST adds is in the next GET. They work on all servers.
+إعادة إلى البداية
+= Back to the start
+إضافة بيانات
+= Add data
+احفظ البيانات في ملف بعد إيقاف السيرفر
+= Keep the data in a file after the server stops
+لا توجد بيانات بعد.
+= No data yet.
+حقل القائمة في الرد
+= Field of the list in the answer
+مثال عنصر جديد، وحقوله مطلوبة (فارغ = يقبل أي شيء)
+= Example of a new item. Its fields are required (empty = accepts everything)
+
+# OpenID Connect
+لا يمكن تسجيل الدخول
+= Sign-in is not possible
+الاسم أو كلمة المرور غير صحيحة.
+= The name or password is not right.
+اسم المستخدم
+= User name
+كلمة المرور
+= Password
+دخول
+= Sign in
+
+يرسل رسالة إلى المتصلين:
+= sends a message to the clients:
+: الرسائل يجب أن تكون قائمة كائنات JSON.
+= : the messages must be a list of JSON objects.
+مسار البث غير صحيح:
+= The live path is not correct:
+: الرسائل المتكررة تحتاج انتظارًا بينها (After).
+= : repeated messages need time between them (After).
+مسار البث مكرر:
+= This live path is there twice:
+اتصال مفتوح:
+= Connection open:
+أُغلق الاتصال:
+= Connection closed:
+تعذّر فتح ملف البيانات:
+= Could not open the data file:
+محادثة
+= chat
+تغييرات:
+= changes of:
+إرسال رسالة إلى المتصلين الآن:
+= Send a message to the clients of
+بث جديد
+= New live connection
+تعديل البث
+= Edit the live connection
+تصل إلى كل تطبيق متصل بهذا المسار في السيرفرات العاملة.
+= Every app that is connected to this path of the running servers gets it.
+اتصال مفتوح يرسل رسائل إلى التطبيق: ws:// لـ WebSocket و http:// لـ Server-Sent Events. ضع التوكن في Authorization أو ?access_token=.
+= A connection that stays open and sends messages to the app: ws:// for WebSocket and http:// for Server-Sent Events. Put the token in Authorization or in ?access_token=.
+رسائل تصل بعد الاتصال (قائمة JSON، وAfter بالثواني)
+= Messages after connecting (a JSON list, After is in seconds)
+إرسال
+= Send
+المتصلون:
+= Connected:
+وصلت الرسالة إلى عدد من المتصلين:
+= Clients that got the message:
+حذف البث؟
+= Delete the live connection?
+إضافة بث
+= Add live
+إرسال رسالة
+= Send a message
+اسم الحدث (فارغ = البيانات وحدها)
+= Event name (empty = only the data)
+أرسل تغييرات هذه البيانات
+= Send the changes of this data
+محادثة: ما يكتبه تطبيق يصل إلى الجميع
+= Chat: what one app writes reaches all
+كرّر الرسائل
+= Repeat the messages
+لا توجد إضافة محفوظة لهذا المشروع.
+= There is no saved addition for this project.
+لم أجد dependencies في pubspec.yaml.
+= There is no "dependencies" in pubspec.yaml.
+حزمة جديدة من pub.dev:
+= New package from pub.dev:
+تغيّر هذا الملف بعد المعاينة، فلم أكتب شيئًا. أعد المحاولة:
+= This file changed after the preview, so nothing was written. Try again:
+تعذّر حفظ نسخة للتراجع، فلم يتغير المشروع:
+= Could not save a copy for undo, so the project did not change:
+✗ لم تُنزَّل الحزم الجديدة. تحقق من الاتصال ثم شغّل flutter pub get.
+= ✗ The new packages were not downloaded. Check the connection, then run flutter pub get.
+اختر طلبًا واحدًا على الأقل.
+= Choose at least one request.
+الطلبات:
+= Requests:
+إرسال ملف يحتاج النوع multipart.
+= Sending a file needs the type multipart.
+تنزيل ملف يحتاج طلب GET.
+= Downloading a file needs a GET request.
+التنزيل يحفظ في مجلد التطبيق، ولا يعمل في المتصفح.
+= A download is saved in the folder of the app. It does not work in a browser.
+مكان الملف المحفوظ
+= the path of the saved file
+تنزيل ملف مع نسبة التقدم
+= Download of a file with its progress
+قائمة بصفحات وبحث وتصفية
+= List with pages, search and filters
+نوع الطلب غير مدعوم.
+= This kind of request is not supported.
+مسار بلا اسم.
+= A path without a name.
+العقد لا يصف رد هذا الطلب كـ JSON، فلا يُعرف المودل.
+= The contract does not describe a JSON answer for this request, so the model is unknown.
+محتوى الطلب ليس كائن JSON.
+= The body of the request is not a JSON object.
+موجود في التطبيق، أو من طلبات الدخول.
+= The app has it already, or it belongs to signing in.
+لا يوجد طلب جديد لإضافته.
+= There is no new request to add.
+جديد
+= new
+لم يُكتب شيء بعد. ينسّق dart format الأسطر بعد الكتابة.
+= Nothing is written yet. dart format arranges the lines after writing.
+أجزاء من العقد لم تُفهم:
+= Parts of the contract were not understood:
+اختر ملف العقد أولًا.
+= Choose the file of the contract first.
+ماذا تضيف؟
+= What do you add?
+طلب واحد
+= One request
+من عقد API
+= From an API contract
+العقد: OpenAPI أو Swagger أو Postman
+= Contract: OpenAPI, Swagger or Postman
+فتح ملف العقد
+= Open a contract
+اختيار الكل
+= Choose all
+إلغاء الاختيار
+= Choose none
+عرض التغييرات
+= Show the changes
+التغييرات قبل كتابتها
+= The changes, before they are written
+رجوع
+= Back
+الملفات
+= Files
+التغييرات
+= Changes
+طريقة الدخول:
+= Kind of sign-in:
+يُرسل رمز أولًا إلى:
+= A code is sent first to:
+طريقة الدخول يجب أن تكون bearer أو api_key أو cookie أو basic.
+= The kind of sign-in must be bearer, api_key, cookie or basic.
+تحديث التوكن يعمل مع Bearer فقط.
+= Refreshing the token works only with Bearer.
+المتصفح يحفظ الـ Cookie بنفسه ولا يعطيها للتطبيق، فلا يعمل هذا النوع مع الويب. أزل منصة web.
+= A browser keeps cookies to itself and does not give them to the app, so this kind does not work on the web. Remove the platform web.
+Basic Auth يحتاج في طلب الدخول حقلًا للمستخدم وحقلًا لكلمة المرور.
+= Basic Auth needs a field for the user and one for the password in the sign-in request.
+طلب إرسال الرمز
+= Request for the code
+حقول طلب إرسال الرمز يجب أن تكون من حقول تسجيل الدخول، مثل phone.
+= The fields of the request for the code must be fields of the sign-in, such as phone.
+طلب تسجيل الدخول يحتاج حقلًا للرمز، مثل code.
+= The sign-in request needs a field for the code, such as code.
+التوكن من رد تسجيل الدخول يُرسل في Authorization: Bearer. يناسب JWT وOAuth2.
+= The token of the sign-in response goes in Authorization: Bearer. For JWT and OAuth2.
+السيرفر يرسل Cookie بعد الدخول، والتطبيق يحفظها ويرسلها. لا يعمل مع الويب.
+= The server sends a cookie after signing in. The app keeps it and sends it. Does not work on the web.
+المفتاح من رد تسجيل الدخول يُرسل في Header خاص.
+= The key of the sign-in response goes in a header of its own.
+اسم المستخدم وكلمة المرور يُرسلان مع كل طلب، ويُحفظان مشفّرين على الجهاز.
+= The user name and the password go with every request. The device keeps them encrypted.
+كيف يعرف السيرفر المستخدم؟
+= How does the server know the user?
+اسم الـ Header
+= Name of the header
+يُرسل رمز (OTP) قبل الدخول
+= A code (OTP) is sent before signing in
+مسار طلب الرمز (POST)
+= Path that sends the code (POST)
+مثال الطلب، وحقوله من حقول تسجيل الدخول
+= Example request, with fields of the sign-in
+إرسال بصيغة form-urlencoded، مثل OAuth2
+= Send as form-urlencoded, as in OAuth2
+كُتبت القوالب:
+= Templates written:
+يمكن إضافة الميزات إلى هذا المشروع.
+= Features can be added to this project.
+لا يمكن إضافة الميزات حتى يكتمل الناقص.
+= Features cannot be added until nothing is missing.
+إدارة الحالة يجب أن تكون cubit أو bloc أو riverpod.
+= The state management must be cubit, bloc or riverpod.
+المودلز يجب أن تكون plain أو json_serializable أو freezed.
+= The models must be plain, json_serializable or freezed.
+رابط هذه البيئة يجب أن يبدأ بـ https:// أو http://:
+= The address of this environment must begin with https:// or http://:
+لكل بيئة رابط مختلف.
+= Every environment needs its own address.
+مجلد القوالب غير موجود:
+= The folder of the templates does not exist:
+خطأ في القالب
+= Error in the template
+تنبيه: لم أضف الـ Flavors إلى Android لأن ملفاته مختلفة. استخدم --dart-define=FLAVOR=dev.
+= Note: the flavors were not added to Android, because its files are different. Use --dart-define=FLAVOR=dev.
+الـ Flavors: على Android استخدم flutter run --flavor
+= Flavors: on Android use flutter run --flavor
+، وعلى الأنظمة الأخرى flutter run --dart-define=FLAVOR=
+= , and on other systems flutter run --dart-define=FLAVOR=
+أنشأ إصدار أقدم من الأداة هذا المشروع، فلا يمكن إضافة اتصال مفتوح إليه.
+= An older version of the tool made this project, so a connection that stays open cannot be added.
+الاتصال المفتوح لا يعمل في المتصفح.
+= A connection that stays open does not work in a browser.
+✗ لم يكتب build_runner الملفات المولّدة، راجع السجل أعلاه.
+= ✗ build_runner did not write the generated files, see the log above.
+هذا القسم يعمل مع المشاريع التي أنشأتها هذه الأداة، أو التي لها البنية نفسها. الناقص:
+= This works with projects that this tool made, or that have the same structure. Missing:
+بنية المشروع مختلفة، ولن أكتب فيه كودًا لا يعمل. الناقص:
+= The structure of the project is different, and code that does not work will not be written. Missing:
+الاتصال المفتوح يكون sse أو websocket مع GET.
+= A connection that stays open is sse or websocket, with GET.
+رسائل، كل واحدة
+= messages, each one
+أي قيمة
+= any value
+رسائل حيّة مع إعادة الاتصال تلقائيًا
+= Live messages that connect again by themselves
+حُفظت الإعدادات باسم
+= Settings saved as
+استُخدمت الإعدادات
+= Settings used:
+. اسم المشروع ومجلده بقيا كما هما.
+= . The name and folder of the project are unchanged.
+مثال رسالة واحدة (اختياري)
+= Example of one message (optional)
+إدارة الحالة
+= State management
+المودلز
+= Models
+عادية
+= Plain
+العمل بلا اتصال: عرض البيانات المحفوظة، وإرسال التغييرات لاحقًا
+= Works offline: shows saved data, and sends changes later
+بيئات منفصلة: dev وstaging وprod
+= Separate environments: dev, staging and prod
+الرابط الأساسي أعلاه يصبح رابط prod. اترك الحقل فارغًا إذا لم تحتج البيئة.
+= The base address above is the one of prod. Leave a field empty when you do not need that environment.
+إعدادات محفوظة
+= Saved settings
+احفظ كل الصفحات باسم واحد، واستخدمها في مشروع آخر. تبقى على جهازك.
+= Save all pages under one name and use them for another project. They stay on your computer.
+اختر إعدادات
+= Choose settings
+اسم الإعدادات
+= Name of the settings
+قوالبك الخاصة (اختياري)
+= Your own templates (optional)
+نسخ قوالب الأداة إلى مجلد
+= Copy the templates of the tool to a folder
+نوع الاتصال
+= Kind of connection
+طلب عادي
+= Normal request
+اتصال مفتوح، ولا يُجرَّب تلقائيًا
+= A connection that stays open is not tried automatically
+وافق على رسالة USB debugging على شاشة الجهاز.
+= Accept the USB debugging message on the screen of the device.
+الجهاز لا يرد. افصله ثم صِله من جديد.
+= The device does not answer. Unplug it and connect it again.
+لا يملك حسابك إذن USB لهذا الجهاز. أضف قواعد udev.
+= Your account may not use this device over USB. Add udev rules.
+platform-tools غير مثبتة. ثبّتها من صفحة ANDROID FLUTTER.
+= platform-tools is not installed. Install it from the page ANDROID FLUTTER.
+رقم الجهاز غير صحيح:
+= The serial number is not correct:
+اكتب العنوان والمنفذ كما يظهران على الهاتف، مثل 192.168.1.20:37123
+= Write the address and port as the phone shows them, such as 192.168.1.20:37123
+رمز الاقتران ستة أرقام تظهر على الهاتف.
+= The pairing code has six digits. The phone shows it.
+الهاتف غير متصل بشبكة Wi-Fi.
+= The phone is not connected to Wi-Fi.
+الملف غير موجود:
+= The file does not exist:
+اسم الحزمة غير صحيح. مثال: com.example.my_app
+= The package name is not correct. Example: com.example.my_app
+التطبيق لا يعمل على الجهاز الآن:
+= The app is not running on the device now:
+لا يوجد محاكٍ بهذا الاسم:
+= There is no emulator with this name:
+برنامج Android Emulator غير مثبت. ثبّت الحزمة emulator.
+= Android Emulator is not installed. Install the package emulator.
+صورة النظام لهذا المحاكي غير مثبتة:
+= The system image of this emulator is not installed:
+لم يكتمل تشغيل المحاكي:
+= The emulator did not finish starting:
+اسم المحاكي: أحرف إنجليزية وأرقام و _ فقط.
+= Name of the emulator: only English letters, digits and _.
+يوجد محاكٍ بهذا الاسم، ولن أكتب فوقه:
+= There is an emulator with this name, and it will not be overwritten:
+صورة النظام غير مثبتة:
+= The system image is not installed:
+نوع الجهاز غير صحيح:
+= The kind of device is not correct:
+لم يُنشأ المحاكي.
+= The emulator was not created.
+أوقف المحاكي أولًا.
+= Stop the emulator first.
+هذا المجلد ليس محاكيًا، ولن أحذفه:
+= This folder is not an emulator and will not be deleted:
+ملف البيئة ليس صحيحًا:
+= The environment file is not correct:
+لم يرد البرنامج في الوقت المحدد:
+= The program did not answer in time:
+يُنزَّل من جديد عند الحاجة.
+= Downloaded again when needed.
+يستخدمه المشروع
+= Used by the project
+ذاكرة Gradle للإصدار
+= Gradle cache of version
+يكون البناء التالي أبطأ مرة واحدة.
+= The next build is slower once.
+مكتبات Gradle المنزّلة
+= Downloaded libraries of Gradle
+نتائج بناء Gradle
+= Build results of Gradle
+سجلات Gradle
+= Logs of Gradle
+حزم Dart وFlutter المنزّلة
+= Downloaded Dart and Flutter packages
+يحتاج كل مشروع flutter pub get من جديد.
+= Every project needs flutter pub get again.
+حزم Dart من Git
+= Dart packages from Git
+ذاكرة Android
+= Android cache
+يستخدمها المحاكي
+= Used by the emulator
+يحتاجه Flutter المثبت
+= Needed by the installed Flutter
+هو Flutter الأساسي
+= It is the usual Flutter
+يُنشأ من جديد عند البناء.
+= Made again by the next build.
+لم يعد موجودًا
+= Not there any more
+حُذف جزء منه فقط. أغلق البرامج التي تستخدمه.
+= Only a part was deleted. Close the programs that use it.
+ثبّت Git من git-scm.com.
+= Install Git from git-scm.com.
+Command Line Tools وحدها لا تكفي. ثبّت Xcode من App Store ثم شغّل:
+= The Command Line Tools alone are not enough. Install Xcode from the App Store, then run:
+ثبّت Xcode من App Store ثم شغّل:
+= Install Xcode from the App Store, then run:
+نزّل محاكي iOS:
+= Download an iOS simulator:
+هذا الإصدار قديم. حدّثه:
+= This version is old. Update it:
+تحتاجه الإضافات التي لا تدعم Swift Package Manager:
+= Needed by plugins without Swift Package Manager:
+على Ubuntu وDebian:
+= On Ubuntu and Debian:
+بدونه يعمل محاكي Android ببطء شديد. فعّل المحاكاة الافتراضية في BIOS.
+= Without it, the Android emulator is very slow. Turn on virtualization in the BIOS.
+ينقص الجزء Desktop development with C++. أضفه من Visual Studio Installer.
+= The part Desktop development with C++ is missing. Add it in the Visual Studio Installer.
+ثبّت Visual Studio Build Tools مع Desktop development with C++.
+= Install Visual Studio Build Tools with Desktop development with C++.
+أضف Windows SDK من Visual Studio Installer.
+= Add the Windows SDK in the Visual Studio Installer.
+تحتاجه الإضافات لإنشاء الروابط الرمزية. فعّله من:
+= Plugins need it to create symbolic links. Turn it on with:
+اكتب رقم إصدار مثل 3.35.0، أو stable أو beta.
+= Write a version such as 3.35.0, or stable or beta.
+هذا الإصدار مثبت:
+= This version is installed:
+لم أجد Git، ويحتاجه Flutter. ثبّته من git-scm.com.
+= Git was not found, and Flutter needs it. Install it from git-scm.com.
+لم يُنزَّل الإصدار. هل هو موجود؟
+= The version was not downloaded. Does it exist?
+نُزّل Flutter لكنه لم يعمل. جرّب تشغيله من الطرفية:
+= Flutter was downloaded but does not run. Try it in a terminal:
+هذا الإصدار ليس في مجلد FVM، ولن أحذفه:
+= This version is not in the folder of FVM and will not be deleted:
+يستخدم هذا الإصدار مشروع:
+= A project uses this version:
+الملف .fvmrc ليس JSON صحيحًا.
+= The file .fvmrc is not correct JSON.
+لا يذكر الملف .fvmrc إصدار flutter.
+= The file .fvmrc does not name a version of flutter.
+تعذّر جلب قائمة إصدارات Flutter.
+= Could not get the list of Flutter versions.
+المشروع يستخدم هذا الإصدار.
+= The project uses this version.
+هذا الإصدار غير مثبت هنا:
+= This version is not installed here:
+لم يتغير شيء. أضف --yes للكتابة.
+= Nothing has changed. Add --yes to write it.
+كُتب. للتراجع:
+= Written. To take it back:
+لم يُحذف شيء. أضف --yes للحذف.
+= Nothing was deleted. Add --yes to delete.
+حُذف.
+= Deleted.
+رمز الاقتران:
+= Pairing code:
+تم الاقتران. استخدم الآن connect مع العنوان الذي يظهر في صفحة Wireless debugging.
+= Paired. Now use connect with the address on the page Wireless debugging.
+متصل.
+= Connected.
+لا يوجد جهاز متصل.
+= No device is connected.
+صورة النظام غير مثبتة
+= The system image is not installed
+بدأ المحاكي. قد يحتاج دقيقة.
+= The emulator is starting. It can take a minute.
+هذا المحاكي لا يعمل:
+= This emulator is not running:
+المجموع. للحذف:
+= in all. To delete:
+غير موجود في القائمة:
+= Not in the list:
+ملف
+= files
+حُذف:
+= Deleted:
+هذا الجهاز فيه كل ما في الملف.
+= This computer has everything in the file.
+المشاريع:
+= Projects:
+جاهز
+= Ready
+اقتران
+= Pair
+اتصال
+= Connect
+لم تنجح العملية
+= It did not work
+ثُبّت
+= Installed
+حذف هذا الإصدار؟
+= Delete this version?
+كتابة .fvmrc في المشروع؟
+= Write .fvmrc in the project?
+تُحفظ نسخة، ويمكن التراجع من Project Doctor.
+= A copy is kept, and Project Doctor can take it back.
+كتابة
+= Write
+يستخدم المشروع الآن
+= The project now uses
+لا يوجد جهاز متصل. صِل هاتفًا وفعّل USB debugging، أو شغّل محاكيًا.
+= No device is connected. Connect a phone with USB debugging, or start an emulator.
+لم يظهر هاتف. افتح Wireless debugging على الهاتف، ويجب أن يكون على الشبكة نفسها.
+= No phone appeared. Open Wireless debugging on the phone. It must be in the same network.
+تم الاقتران. اكتب الآن العنوان الذي يظهر في صفحة Wireless debugging واضغط اتصال.
+= Paired. Now write the address on the page Wireless debugging and choose Connect.
+متصل بلا سلك:
+= Connected without a cable:
+. يمكنك فصل السلك.
+= . You can unplug the cable.
+حذف المحاكي؟
+= Delete the emulator?
+تُحذف تطبيقاته وبياناته نهائيًا.
+= Its apps and data are deleted for good.
+توقف السجل
+= The log has stopped
+المجموع:
+= In all:
+جارٍ الحساب...
+= Measuring...
+لا يمكن التراجع.
+= This cannot be undone.
+ما يحتاجه البناء على هذا النظام:
+= What building needs on this system:
+حُفظت البيئة في
+= The environment was saved in
+اختر ملف البيئة
+= Choose the environment file
+حزم Android
+= Android packages
+المحاكيات
+= Emulators
+ينقص هذا الجهاز:
+= Missing on this computer:
+لم تُقرأ قائمة الحزم بعد. تحقق من الاتصال.
+= The list of packages was not read yet. Check the connection.
+حزم لم تعد في المستودع
+= Packages that are not in the repository any more
+إصدارات Flutter
+= Flutter versions
+الأجهزة والمحاكيات
+= Devices and emulators
+مساحة القرص
+= Disk space
+بيئة هذا الجهاز
+= This computer
+عدة إصدارات بجانب بعضها، ولكل مشروع إصداره.
+= Several versions beside each other, and one for each project.
+الهواتف والمحاكيات وسجل Logcat.
+= Phones, emulators and Logcat.
+ما تحفظه أدوات البناء على القرص، وما يمكن حذفه.
+= What build tools keep on the disk, and what can be deleted.
+ما يحتاجه البناء هنا، ونقل البيئة إلى جهاز آخر.
+= What building needs here, and how to move to another computer.
+إضافة إصدار بجانب الموجود
+= Add a version beside the others
+رقم الإصدار
+= Version
+الإصدارات الرسمية
+= Official versions
+من مستودع Flutter الرسمي على GitHub، ويحتاج Git. المجلد نفسه الذي يستخدمه FVM، ولا يتغير Flutter الأساسي.
+= From the official Flutter repository on GitHub. Needs Git. FVM uses the same folder, and the usual Flutter does not change.
+الأساسي
+= Usual
+استخدام في مشروع
+= Use in a project
+الأجهزة المتصلة
+= Connected devices
+إعادة تشغيل adb
+= Restart adb
+العمل بلا سلك
+= Go on without cable
+فصل
+= Disconnect
+هاتف بلا سلك
+= A phone without a cable
+البحث في الشبكة
+= Search the network
+على الهاتف: خيارات المطور، ثم Wireless debugging، ثم Pair device with pairing code. اكتب العنوان والرمز كما يظهران. يعمل من Android 11.
+= On the phone: Developer options, Wireless debugging, Pair device with pairing code. Write the address and code as they are shown. For Android 11 and later.
+العنوان والمنفذ
+= Address and port
+رمز الاقتران
+= Pairing code
+يعمل
+= Running
+تشغيل من البداية
+= Cold start
+محاكٍ جديد
+= New emulator
+اسم المحاكي
+= Name of the emulator
+ثبّت صورة نظام من كل الحزم
+= Install a system image from All packages
+صورة النظام
+= System image
+نوع الجهاز
+= Kind of device
+إنشاء
+= Create
+الجهاز
+= Device
+أقل مستوى
+= Lowest level
+حزمة التطبيق (اختياري)
+= Package of the app (optional)
+نص للبحث
+= Text to find
+بدء السجل
+= Start the log
+قد يحتوي السجل على بيانات خاصة. يبقى في هذه النافذة فقط.
+= The log can contain private data. It stays in this window.
+إضافة مجلد مشروع
+= Add a project folder
+حساب المساحة
+= Measure
+اعرف أين ذهبت المساحة
+= See where the space went
+الحساب لا يغيّر شيئًا. لا يُحذف مجلد قبل أن ترى اسمه وحجمه وتوافق.
+= Measuring changes nothing. No folder is deleted before you see its name and size and agree.
+فحص من جديد
+= Check again
+نقل البيئة إلى جهاز آخر
+= Move the environment to another computer
+يحفظ الملف أرقام الإصدارات وأسماء الحزم والمحاكيات فقط. ليس فيه مجلدات ولا أسماء مشاريع ولا موافقات على التراخيص.
+= The file has only version numbers and the names of packages and emulators. It has no folders, no names of projects and no accepted licenses.
+حفظ بيئة هذا الجهاز
+= Save the environment of this computer
+المقارنة مع ملف
+= Compare with a file
+تثبيت حزم Android الناقصة
+= Install the missing Android packages
+توجد مساحة عمل في هذا المجلد:
+= There is a workspace in this folder:
+لا توجد مساحة عمل هنا:
+= There is no workspace here:
+ملف مساحة العمل ليس صحيحًا:
+= The workspace file is not correct:
+مساحة العمل
+= Workspace
+عقد الـ API
+= API contract
+ملف OpenAPI أو Swagger أو Postman.
+= An OpenAPI, Swagger or Postman file.
+طلب
+= requests
+سيرفر تجريبي
+= Test server
+سيرفر محلي ببيانات من العقد.
+= A local server with data from the contract.
+تطبيق Flutter
+= Flutter app
+مشروع كامل مع ميزة لكل جزء من العقد.
+= A whole project with a feature for each part of the contract.
+طلبات في العقد وليست في التطبيق:
+= Requests in the contract that the app does not have:
+هل يناسب المشروع أدوات هذا الجهاز؟
+= Does the project fit the tools of this computer?
+الاختبار
+= Tests
+الفحص والاختبارات، ثم التطبيق ضد السيرفر التجريبي.
+= Analyze and tests, then the app against its test server.
+الـ Backend الحقيقي
+= Real backend
+مقارنته مع العقد، ثم التبديل إليه.
+= Compare it with the contract, then switch to it.
+ملف العقد غير موجود:
+= The contract file does not exist:
+لا يوجد طلب في هذا العقد.
+= There is no request in this contract.
+يوجد ملف آخر بهذا الاسم في مساحة العمل:
+= There is another file with this name in the workspace:
+لا يصف العقد مكان التوكن في رد الدخول، فيستخدم السيرفر شكله المعتاد.
+= The contract does not say where the token is in the sign-in response, so the server uses its usual shape.
+لم يستطع السيرفر استخدام طلب الدخول من العقد:
+= The server could not use the sign-in request of the contract:
+أنشئ السيرفر التجريبي أولًا.
+= Make the test server first.
+أنشئ التطبيق أولًا.
+= Make the app first.
+لا يوجد ما يمنع البناء.
+= Nothing stops the build.
+يحتاج إصلاحًا:
+= Needs a fix:
+التطبيق ضد السيرفر التجريبي
+= the app against the test server
+نجح الفحص والاختبارات، والتطبيق يفهم السيرفر التجريبي.
+= Analyze and tests passed, and the app understands its test server.
+لم ينجح:
+= Did not pass:
+طابقت الردود العقد:
+= Answers that fit the contract:
+، ولم تُجرَّب:
+= , not tried:
+لم يُجرَّب أي طلب.
+= No request was tried.
+افحص الـ Backend الحقيقي أولًا.
+= Check the real backend first.
+لا يطابق الـ Backend العقد، فلم أبدّل.
+= The backend does not fit the contract, so nothing was switched.
+لم أجد عنوان الـ API في التطبيق.
+= The address of the API was not found in the app.
+التطبيق يستخدم هذا العنوان.
+= The app uses this address.
+السيرفر يعمل:
+= The server is running:
+سيرفرات تجريبية لكل أنواع الدخول
+= Test servers for every kind of sign-in
+مشاريع Flutter وميزاتها
+= Flutter projects and their features
+Android SDK والأجهزة والمساحة
+= Android SDK, devices and disk space
+اختيار العقد
+= Choose the contract
+تبديل العقد
+= Change the contract
+تحديث من العقد
+= Update from the contract
+إيقاف السيرفر
+= Stop the server
+إنشاء تطبيق
+= Make an app
+إضافة الجديد من العقد
+= Add what is new in the contract
+استخدام تطبيق موجود
+= Use an app that you have
+فحص
+= Check
+تشغيل الاختبارات
+= Run the tests
+مقارنة
+= Compare
+التبديل إليه
+= Switch to it
+اختر مجلدًا لمساحة العمل
+= Choose a folder for the workspace
+اختر مجلد مساحة العمل
+= Choose the folder of the workspace
+جارٍ إنشاء السيرفر...
+= Making the server...
+جارٍ الفحص...
+= Checking...
+جارٍ الاختبار...
+= Testing...
+اختر ملف العقد
+= Choose the contract file
+جارٍ قراءة العقد...
+= Reading the contract...
+السيرفر يعمل على هذا الجهاز فقط.
+= The server runs on this computer only.
+جارٍ المقارنة مع العقد...
+= Comparing with the contract...
+إضافة إلى التطبيق؟
+= Add to the app?
+إضافة
+= Add
+أُضيفت الميزات، والفحص ناجح.
+= The features were added, and the checks passed.
+أُضيفت الميزات، لكن الفحص لم ينجح كله. راجع السجل.
+= The features were added, but not every check passed. See the log.
+جارٍ إنشاء التطبيق. قد يحتاج دقيقتين...
+= Making the app. It can take two minutes...
+التطبيق جاهز، والفحص والاختبارات ناجحة.
+= The app is ready. Its checks and tests passed.
+جارٍ المقارنة. تُرسل طلبات GET فقط...
+= Comparing. Only GET requests are sent...
+كتابة عنوان الـ Backend الحقيقي في التطبيق؟
+= Write the address of the real backend into the app?
+يستخدم التطبيق الآن
+= The app now uses
+مساحة أخرى
+= Another workspace
+من عقد الـ API إلى تطبيق مُختبَر
+= From an API contract to a tested app
+مساحة العمل ملف واحد يربط العقد، وسيرفرًا تجريبيًا، وتطبيق Flutter، والـ Backend الحقيقي. كل خطوة ترى نتيجتها قبل التالية.
+= A workspace is one file that connects the contract, a test server, a Flutter app and the real backend. You see the result of each step before the next one.
+اسم مساحة العمل (اختياري)
+= Name of the workspace (optional)
+مساحة جديدة
+= New workspace
+فتح مساحة
+= Open a workspace
+أو استخدم أداة وحدها
+= Or use one tool alone
+فتح
+= Open
+يظهر هنا ما تفعله كل خطوة.
+= What each step does is shown here.
+تطبيق جديد
+= New app
+يدخل إلى السيرفر التجريبي، وفيه كل ميزات العقد. له بيئتان: dev للسيرفر التجريبي، وprod للحقيقي.
+= It signs in to the test server and has every feature of the contract. It has two environments: dev for the test server and prod for the real one.
+العمل بلا اتصال
+= Works offline
+iOS بجانب Android
+= iOS beside Android
+إنشاء التطبيق
+= Make the app
+مقارنة الـ Backend الحقيقي
+= Compare the real backend
+تُرسل طلبات GET فقط إلى هذا العنوان، ويُقارن كل رد مع العقد.
+= Only GET requests are sent to this address, and every answer is compared with the contract.
+العنوان
+= Address
+توكن للتجربة (اختياري)
+= Token for the trial (optional)
+يُرسل إلى هذا العنوان فقط، ولا يُحفظ.
+= Sent to this address only, and not saved.
+عقد الـ Backend، ملف أو رابط (اختياري)
+= Contract of the backend, a file or an address (optional)
+الدخول في المتصفح مع PKCE، والعودة إلى:
+= Signs in with a browser and PKCE, and comes back to:
+الدخول في المتصفح يعمل مع Bearer فقط.
+= Signing in with a browser works with Bearer only.
+الدخول في المتصفح يحتاج Client ID.
+= Signing in with a browser needs a client ID.
+الدخول في المتصفح يعمل مع Android وiOS فقط. أزل المنصات الأخرى.
+= Signing in with a browser works on Android and iOS only. Remove the other platforms.
+مع الدخول في المتصفح، إنشاء الحساب والرموز في صفحة السيرفر. أوقفهما هنا.
+= With a browser, sign-up and codes belong to the page of the server. Turn them off here.
+عنوان العودة يجب أن يكون خاصًا بالتطبيق، مثل com.example.my-app://signin
+= The address to come back to must belong to the app, such as com.example.my-app://signin
+سجّل عنوان العودة هذا في السيرفر:
+= Register this address at the server:
+لا يحتوي مثال الرد على الـ cursor التالي، فتبقى القائمة بلا تحميل المزيد:
+= The example response has no next cursor, so the list does not load more:
+: اسم الـ cursor أو مكانه غير صحيح.
+= : the name or the place of the cursor is not correct.
+الدخول في المتصفح (OAuth2 أو OpenID Connect مع PKCE)
+= Sign in with a browser (OAuth2 or OpenID Connect with PKCE)
+يكتب المستخدم كلمة المرور في صفحة السيرفر، ولا يراها التطبيق. مسار تسجيل الدخول في صفحته هو مسار التوكن، ولا يُستخدم مثال الطلب.
+= The user types the password on the page of the server, and the app never sees it. The sign-in path on its page is then the address of the tokens, and the example request is not used.
+مسار صفحة الدخول أو رابطها
+= Path or address of the sign-in page
+عنوان العودة إلى التطبيق (اختياري)
+= Address to come back to the app (optional)

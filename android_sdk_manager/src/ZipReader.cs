@@ -17,6 +17,9 @@ namespace SdkManager
             public string Name;
             public long Length, Packed;
             public uint Crc;
+            /// <summary>The rights and the kind of the file on Linux and macOS, or 0.</summary>
+            public int Mode;
+            public bool IsLink { get { return (Mode & 0xF000) == 0xA000; } }
             internal long Offset;
             internal int Method;
             internal bool Encrypted;
@@ -83,7 +86,7 @@ namespace SdkManager
                 if (at + 46 > d.Length || U32(d, at) != 0x02014b50) throw new InvalidDataException("bad directory entry");
                 int name = U16(d, at + 28), extra = U16(d, at + 30), comment = U16(d, at + 32);
                 if (at + 46 + name + extra + comment > d.Length) throw new InvalidDataException("bad directory entry");
-                var e = new Entry { Encrypted = (U16(d, at + 8) & 1) != 0, Method = U16(d, at + 10), Crc = U32(d, at + 16), Packed = U32(d, at + 20), Length = U32(d, at + 24), Offset = U32(d, at + 42), Name = Encoding.UTF8.GetString(d, at + 46, name) };
+                var e = new Entry { Encrypted = (U16(d, at + 8) & 1) != 0, Method = U16(d, at + 10), Mode = d[at + 5] == 3 || d[at + 5] == 19 ? U16(d, at + 40) : 0, Crc = U32(d, at + 16), Packed = U32(d, at + 20), Length = U32(d, at + 24), Offset = U32(d, at + 42), Name = Encoding.UTF8.GetString(d, at + 46, name) };
                 ReadZip64(d, at + 46 + name, extra, e);
                 Entries.Add(e);
                 at += 46 + name + extra + comment;

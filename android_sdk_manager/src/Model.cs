@@ -5,7 +5,9 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 
+#if !NET
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8", FrameworkDisplayName = ".NET Framework 4.8")]
+#endif
 
 namespace SdkManager
 {
@@ -95,7 +97,7 @@ namespace SdkManager
             }
         }
 
-        public string StateText { get { return State == PackageState.Installed ? "مثبتة" : State == PackageState.Update ? "يتوفر تحديث" : "متاحة"; } }
+        public string StateText { get { return State == PackageState.Installed ? Lang.T("مثبتة") : State == PackageState.Update ? Lang.T("يتوفر تحديث") : Lang.T("متاحة"); } }
         public string VersionText
         {
             get
@@ -105,7 +107,7 @@ namespace SdkManager
             }
         }
         public string SizeText { get { return Remote == null || Remote.Size == 0 ? "" : Format.Size(Remote.Size); } }
-        public string Tag { get { return Obsolete ? "قديمة" : Preview ? "تجريبية" : ""; } }
+        public string Tag { get { return Obsolete ? Lang.T("قديمة") : Preview ? Lang.T("تجريبية") : ""; } }
 
         public Category Category { get { return CategoryOf(Path); } }
 
@@ -135,9 +137,9 @@ namespace SdkManager
 
         public static string Time(double seconds)
         {
-            if (seconds < 60) return Math.Max(1, (int)Math.Ceiling(seconds)) + " ث";
-            if (seconds < 3600) return (int)(seconds / 60) + " د " + (int)(seconds % 60) + " ث";
-            return (int)(seconds / 3600) + " س " + (int)(seconds % 3600 / 60) + " د";
+            if (seconds < 60) return Math.Max(1, (int)Math.Ceiling(seconds)) + Lang.T(" ث");
+            if (seconds < 3600) return (int)(seconds / 60) + Lang.T(" د ") + (int)(seconds % 60) + Lang.T(" ث");
+            return (int)(seconds / 3600) + Lang.T(" س ") + (int)(seconds % 3600 / 60) + Lang.T(" د");
         }
     }
 
@@ -182,13 +184,13 @@ namespace SdkManager
             {
                 switch (state)
                 {
-                    case JobState.Waiting: return "في الانتظار";
-                    case JobState.Downloading: return Overall ? "التقدم الإجمالي" : "جارٍ التنزيل";
-                    case JobState.Verifying: return "التحقق من البصمة";
-                    case JobState.Installing: return "جارٍ التثبيت";
-                    case JobState.Done: return "اكتمل";
-                    case JobState.Failed: return "فشل";
-                    default: return "أُلغي";
+                    case JobState.Waiting: return Lang.T("في الانتظار");
+                    case JobState.Downloading: return Overall ? Lang.T("التقدم الإجمالي") : Lang.T("جارٍ التنزيل");
+                    case JobState.Verifying: return Lang.T("التحقق من البصمة");
+                    case JobState.Installing: return Lang.T("جارٍ التثبيت");
+                    case JobState.Done: return Lang.T("اكتمل");
+                    case JobState.Failed: return Lang.T("فشل");
+                    default: return Lang.T("أُلغي");
                 }
             }
         }
@@ -201,9 +203,9 @@ namespace SdkManager
                 if (Finished || state == JobState.Waiting) return Total > 0 ? Format.Size(Total) : "";
                 var percent = Percent > 0 ? Percent.ToString("0") + "%" : "";
                 if (Overall || state != JobState.Downloading) return percent;
-                var s = percent + "   " + Format.Size(Bytes) + (Total > 0 ? " من " + Format.Size(Total) : "");
-                if (Speed > 0) s += "   " + Format.Size(Speed) + "/ث";
-                if (Speed > 0 && Total > Bytes) s += "   متبقٍ " + Format.Time((Total - Bytes) / Speed);
+                var s = percent + "   " + Format.Size(Bytes) + (Total > 0 ? Lang.T(" من ") + Format.Size(Total) : "");
+                if (Speed > 0) s += "   " + Format.Size(Speed) + Lang.T("/ث");
+                if (Speed > 0 && Total > Bytes) s += Lang.T("   متبقٍ ") + Format.Time((Total - Bytes) / Speed);
                 return s.Trim();
             }
         }

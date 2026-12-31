@@ -7,6 +7,9 @@ String failureText(Failure failure) =>
     failure.message ??
     switch (failure) {
       NetworkFailure() => AppStrings.networkError,
+//#if offlineApp
+      KeptOffline() => AppStrings.keptOffline,
+//#endif
       UnauthorizedFailure() || ServerFailure() => AppStrings.unknownError,
     };
 

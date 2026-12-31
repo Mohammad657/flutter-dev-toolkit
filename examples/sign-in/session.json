@@ -1,0 +1,12 @@
+{
+  "ProjectName": "app_session",
+  "OutputDir": ".",
+  "Platforms": "android,ios",
+  "Language": "en",
+  "BaseUrl": "http://10.0.2.2:8006/",
+  "AuthType": "cookie",
+  "SignInPath": "auth/login",
+  "SignInRequest": "{\"email\":\"user@example.com\",\"password\":\"secret123\"}",
+  "SignInResponse": "{\"message\":\"Signed in\",\"user\":{\"id\":1,\"name\":\"Test User\",\"email\":\"user@example.com\"}}",
+  "LogoutPath": "auth/logout"
+}

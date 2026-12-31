@@ -1,5 +1,8 @@
 import 'package:{{pkg}}/core/error/result.dart';
 {{imports}}
+//#if progress
+import 'package:{{pkg}}/core/files/progress.dart';
+//#endif
 import '{{repositoryImport}}';
 
 class {{Action}} {

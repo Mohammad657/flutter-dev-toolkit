@@ -1,0 +1,73 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:{{pkg}}/core/error/result.dart';
+import 'package:{{pkg}}/features/auth/domain/entities/sign_in_params.dart';
+//#if sendCode
+import 'package:{{pkg}}/features/auth/domain/usecases/send_code.dart';
+//#endif
+import 'package:{{pkg}}/features/auth/domain/usecases/sign_in.dart';
+import 'package:{{pkg}}/features/auth/presentation/bloc/submit_state.dart';
+
+sealed class SignInEvent {
+  const SignInEvent();
+}
+
+final class SignInSubmitted extends SignInEvent {
+  const SignInSubmitted(this.params);
+
+  final SignInParams params;
+}
+
+//#if sendCode
+final class SignInCodeRequested extends SignInEvent {
+  const SignInCodeRequested({{{sendCodeCtor}}});
+
+{{sendCodeFields}}
+}
+
+//#endif
+
+class SignInBloc extends Bloc<SignInEvent, SubmitState> {
+//#if sendCode
+  SignInBloc(this._signIn, this._sendCode) : super(const SubmitIdle()) {
+    on<SignInCodeRequested>(
+      (event, emit) => _run(
+        emit,
+        () => _sendCode({{sendCodeEvent}}),
+        const SubmitCodeSent(),
+      ),
+    );
+//#else
+  SignInBloc(this._signIn) : super(const SubmitIdle()) {
+//#endif
+    on<SignInSubmitted>(
+      (event, emit) =>
+          _run(emit, () => _signIn(event.params), const SubmitSuccess()),
+    );
+  }
+
+  final SignIn _signIn;
+//#if sendCode
+  final SendCode _sendCode;
+
+  void sendCode({{{sendCodeParams}}}) =>
+      add(SignInCodeRequested({{sendCodePass}}));
+//#endif
+
+  void submit(SignInParams params) => add(SignInSubmitted(params));
+
+  Future<void> _run(
+    Emitter<SubmitState> emit,
+    Future<Result<void>> Function() action,
+    SubmitState success,
+  ) async {
+    if (state is SubmitInProgress) return;
+    emit(const SubmitInProgress());
+    final result = await action();
+    // On success the router may already have closed the page.
+    if (emit.isDone) return;
+    emit(switch (result) {
+      Ok() => success,
+      Err(:final failure) => SubmitFailure(failure),
+    });
+  }
+}
