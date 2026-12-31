@@ -99,10 +99,11 @@ namespace AndroidSdkApp
             if (logging != null) return; if (logDevice == null) { owner.Toasted(Lang.T("لا يوجد جهاز متصل.")); return; }
             var mine = logging = new(); Raise(nameof(Logging), nameof(NotLogging)); Lines.Clear(); var waiting = new List<LogLine>(); var planned = false;
             // A phone writes hundreds of lines in a second, so the window gets them in groups.
-            void Add(LogLine l) { lock (waiting) { waiting.Add(l); if (planned) return; planned = true; } Task.Delay(150).ContinueWith(_ => owner.OnWindow(() => { List<LogLine> now; lock (waiting) { now = waiting.TakeLast(1000).ToList(); waiting.Clear(); planned = false; } if (logging != mine) return; foreach (var x in now) Lines.Add(x); while (Lines.Count > 3000) Lines.RemoveAt(0); })); }
+            void Show() { List<LogLine> now; lock (waiting) { now = waiting.TakeLast(1000).ToList(); waiting.Clear(); planned = false; } if (logging != mine) return; foreach (var x in now) Lines.Add(x); while (Lines.Count > 3000) Lines.RemoveAt(0); }
+            void Add(LogLine l) { lock (waiting) { waiting.Add(l); if (planned) return; planned = true; } Task.Delay(150).ContinueWith(_ => owner.OnWindow(Show)); }
             try { await Adb.Logcat(logDevice.Serial, new LogFilter { Level = LogFilter.Levels.Substring(level, 1), Package = LogApp.Trim(), Text = LogFind.Trim() }, Add, mine.Token); }
             catch (OperationCanceledException) { } catch (UserException e) { await owner.Explain(Lang.T("توقف السجل"), e.Message); }
-            await Task.Delay(200); if (logging == mine) { logging = null; Raise(nameof(Logging), nameof(NotLogging)); }
+            Show(); if (logging == mine) { logging = null; Raise(nameof(Logging), nameof(NotLogging)); }
         }
         public void StopLog() { var l = logging; logging = null; l?.Cancel(); Raise(nameof(Logging), nameof(NotLogging)); }
         public void ClearLog() { Lines.Clear(); }
