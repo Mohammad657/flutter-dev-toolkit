@@ -1,0 +1,6 @@
+import 'package:{{pkg}}/core/live/live_feed.dart';
+{{imports}}
+
+abstract interface class {{Action}}Source {
+  LiveFeed<{{Item}}> open({{signature}});
+}

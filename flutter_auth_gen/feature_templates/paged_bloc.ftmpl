@@ -1,0 +1,113 @@
+import 'dart:async';
+
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:{{pkg}}/core/error/result.dart';
+import 'package:{{pkg}}/core/presentation/paged_state.dart';
+{{imports}}
+import 'package:{{pkg}}/features/{{feature}}/domain/usecases/{{action_}}.dart';
+
+sealed class {{Action}}Event {
+  const {{Action}}Event();
+}
+
+/// Starts again at the first page.
+final class {{Action}}Requested extends {{Action}}Event {
+  const {{Action}}Requested(this.params, [this.done]);
+
+  final {{Action}}Params params;
+
+  /// Completes when the answer is there, for pull to refresh.
+  final Completer<void>? done;
+}
+
+final class {{Action}}MoreRequested extends {{Action}}Event {
+  const {{Action}}MoreRequested();
+}
+
+final class {{Action}}Retried extends {{Action}}Event {
+  const {{Action}}Retried();
+}
+
+class {{Action}}Bloc extends Bloc<{{Action}}Event, PagedState<{{Item}}>> {
+  {{Action}}Bloc(this._{{action}}) : super(const PagedState()) {
+    on<{{Action}}Requested>(_onRequested);
+    on<{{Action}}MoreRequested>(_onMore);
+    on<{{Action}}Retried>(
+      (_, emit) => _fetch(emit, first: state.items.isEmpty),
+    );
+  }
+
+  final {{Action}} _{{action}};
+  {{Action}}Params? _params;
+//#if counted
+  int _pages = 0;
+//#endif
+  int _latest = 0;
+
+  Future<void> load({{Action}}Params params) {
+    final done = Completer<void>();
+    add({{Action}}Requested(params, done));
+    return done.future;
+  }
+
+  void more() => add(const {{Action}}MoreRequested());
+
+  void retry() => add(const {{Action}}Retried());
+
+  Future<void> _onRequested(
+    {{Action}}Requested event,
+    Emitter<PagedState<{{Item}}>> emit,
+  ) async {
+    _params = event.params;
+    await _fetch(emit, first: true);
+    event.done?.complete();
+  }
+
+  Future<void> _onMore(
+    {{Action}}MoreRequested event,
+    Emitter<PagedState<{{Item}}>> emit,
+  ) async {
+    if (state.loading || state.done || state.failure != null) return;
+    await _fetch(emit, first: false);
+  }
+
+  Future<void> _fetch(
+    Emitter<PagedState<{{Item}}>> emit, {
+    required bool first,
+  }) async {
+    final params = _params;
+    if (params == null) return;
+    final request = ++_latest;
+//#if counted
+    if (first) _pages = 0;
+//#endif
+    emit(PagedState(items: state.items, loading: true, refreshing: first));
+    final result = await _{{action}}(
+      {{Action}}Params(
+{{next}}
+      ),
+    );
+    // The page was closed, or a newer request is running.
+    if (emit.isDone || request != _latest) return;
+    final old = first ? const <{{Item}}>[] : state.items;
+    switch (result) {
+      case Ok(:final value):
+//#if counted
+        _pages++;
+//#endif
+//#if known
+        // New items on the server move the others to the next page.
+        final known = {for (final item in old) item.{{id}}};
+        final fresh = [
+          for (final item in value)
+            if (!known.contains(item.{{id}})) item,
+        ];
+        emit(PagedState(items: [...old, ...fresh], done: {{done}}));
+//#else
+        emit(PagedState(items: [...old, ...value], done: {{done}}));
+//#endif
+      case Err(:final failure):
+        emit(PagedState(items: old, failure: failure));
+    }
+  }
+}

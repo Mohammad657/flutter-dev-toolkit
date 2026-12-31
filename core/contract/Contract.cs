@@ -32,12 +32,14 @@ namespace ApiContract
     public class Parameter { public string Name = "", In = "query", Description = ""; public bool Required; public Field Field = new(); }
 
     public class Answer { public string Description = ""; /// <summary>Not JSON but a file, such as a PDF.</summary>
-        public bool File; public Field Body; /// <summary>A whole example that the file gives.</summary>
+        public bool File; /// <summary>Server-Sent Events. Body is one message.</summary>
+        public bool Stream; public Field Body; /// <summary>A whole example that the file gives.</summary>
         public object Example; }
 
     public class Operation
     {
-        public string Method = "GET", Path = "/", Id = "", Summary = "", Tag = ""; public bool Secured;
+        public string Method = "GET", Path = "/", Id = "", Summary = "", Tag = ""; public bool Secured; /// <summary>Marked with x-websocket, because OpenAPI has no word for it.</summary>
+        public bool Socket;
         public readonly List<Parameter> Parameters = new();
         public Field Body; public object BodyExample; public bool BodyRequired;
         /// <summary>json, multipart or urlencoded.</summary>

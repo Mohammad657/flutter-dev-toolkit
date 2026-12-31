@@ -1,0 +1,44 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:{{pkg}}/core/error/result.dart';
+import 'package:{{pkg}}/features/auth/domain/entities/sign_up_params.dart';
+import 'package:{{pkg}}/features/auth/domain/usecases/sign_up.dart';
+import 'package:{{pkg}}/features/auth/presentation/bloc/submit_state.dart';
+
+sealed class SignUpEvent {
+  const SignUpEvent();
+}
+
+final class SignUpSubmitted extends SignUpEvent {
+  const SignUpSubmitted(this.params);
+
+  final SignUpParams params;
+}
+
+class SignUpBloc extends Bloc<SignUpEvent, SubmitState> {
+  SignUpBloc(this._signUp) : super(const SubmitIdle()) {
+    on<SignUpSubmitted>(
+      (event, emit) =>
+          _run(emit, () => _signUp(event.params), const SubmitSuccess()),
+    );
+  }
+
+  final SignUp _signUp;
+
+  void submit(SignUpParams params) => add(SignUpSubmitted(params));
+
+  Future<void> _run(
+    Emitter<SubmitState> emit,
+    Future<Result<void>> Function() action,
+    SubmitState success,
+  ) async {
+    if (state is SubmitInProgress) return;
+    emit(const SubmitInProgress());
+    final result = await action();
+    // On success the router may already have closed the page.
+    if (emit.isDone) return;
+    emit(switch (result) {
+      Ok() => success,
+      Err(:final failure) => SubmitFailure(failure),
+    });
+  }
+}

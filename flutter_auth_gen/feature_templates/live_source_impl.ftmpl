@@ -1,0 +1,21 @@
+import 'package:{{pkg}}/core/live/live_client.dart';
+import 'package:{{pkg}}/core/live/live_feed.dart';
+import 'package:{{pkg}}/core/network/api_endpoints.dart';
+//#if model
+import 'package:{{pkg}}/core/utils/json_reader.dart';
+//#endif
+{{modelImport}}
+{{imports}}
+import 'package:{{pkg}}/features/{{feature}}/domain/repositories/{{action_}}_source.dart';
+
+class {{Action}}LiveSource implements {{Action}}Source {
+  const {{Action}}LiveSource(this._client);
+
+  final LiveClient _client;
+
+  @override
+  LiveFeed<{{Item}}> open({{signature}}) => _client.open(
+    {{endpoint}},
+{{liveArgs}}
+  );
+}

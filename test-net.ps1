@@ -1,7 +1,8 @@
 ﻿# Builds and tests the terminal programs on .NET 10, on Windows, Linux and macOS. Needs the .NET 10 SDK, and PowerShell 7 outside Windows.
 # -Dotnet is the dotnet program when it is not in the PATH. On Windows, run build.ps1 first: the results are compared with those programs.
 # -Repeat runs the server test several times, to find problems that only happen sometimes.
-param([string]$Dotnet = 'dotnet', [int]$Repeat = 1)
+# -Only runs the groups whose name fits, such as "Generator|contract".
+param([string]$Dotnet = 'dotnet', [int]$Repeat = 1, [string]$Only)
 $ErrorActionPreference = 'Stop'
 $windows = $env:OS -eq 'Windows_NT'
 $root = $PSScriptRoot; $exe = if ($windows) { '.exe' } else { '' }
@@ -16,6 +17,7 @@ New-Item -ItemType Directory $work | Out-Null
 $failed = @()
 function Program([string]$name) { "$root/artifacts/bin/$name/release/$name$exe" }
 function Step([string]$name, [scriptblock]$run) {
+    if ($Only -and $name -ne 'Build' -and $name -notmatch $Only) { return }
     "`n== $name"; $global:LASTEXITCODE = 0
     # Each line is shown at once, so the log of a test that hangs tells where.
     $lines = New-Object 'Collections.Generic.List[string]'; & $run | ForEach-Object { $lines.Add("$_"); $_ }
@@ -56,7 +58,7 @@ function Test-Generator {
         if ($sums.old -and (Compare-Object $sums.old $sums.new)) { $bad++; "FAIL  $($f.BaseName) is different from the Windows program" } else { "ok    $($f.BaseName)" }
     }
     # Several requests of a contract as one addition
-    $app = "$work/new-en/$($config.ProjectName)"; [IO.File]::WriteAllText("$app/pubspec.yaml", "name: $($config.ProjectName)`ndependencies:`n  dio: ^5.0.0`n")
+    $app = "$work/new-en/$($config.ProjectName)"; [IO.File]::WriteAllText("$app/pubspec.yaml", "name: $($config.ProjectName)`ndependencies:`n  dio: ^5.0.0`n  get_it: ^9.0.0`n  go_router: ^18.0.0`n  flutter_bloc: ^9.0.0`n")
     & (Program apicontract) features "$root/examples/shop-api.yaml" --app $app --out "$work/features.json" | Out-Null
     $texts = @{}; foreach ($b in $builds.Keys) { $texts[$b] = (& $builds[$b] feature-diff "$work/features.json") -join "`n"; if ($LASTEXITCODE) { $bad++; "FAIL  $b feature-diff, exit code $LASTEXITCODE" } }
     if ([regex]::Matches($texts.new, '(?m)^\+\+\+ b/').Count -lt 40) { $bad++; 'FAIL  the features are missing' } else { 'ok    features from a contract' }
@@ -124,6 +126,7 @@ try {
     # The long tests run beside each other.
     $beside = [ordered]@{}
     foreach ($name in 'CoreTests', 'DoctorWindowTests', 'ServersWindowTests', 'GeneratorWindowTests', 'SdkWindowTests') {
+        if ($Only -and $name -notmatch $Only) { continue }
         $beside[$name] = Start-Process (Program $name) -ArgumentList "`"$work/$name`"" -PassThru -NoNewWindow -RedirectStandardOutput "$work/$name.log" -RedirectStandardError "$work/$name.err"
         [void]$beside[$name].Handle # keeps the exit code
     }

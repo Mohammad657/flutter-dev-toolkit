@@ -1,0 +1,58 @@
+import 'dart:async';
+
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:{{pkg}}/core/error/result.dart';
+import 'package:{{pkg}}/core/presentation/request_state.dart';
+{{imports}}
+import 'package:{{pkg}}/features/{{feature}}/domain/usecases/{{action_}}.dart';
+
+sealed class {{Action}}Event {
+  const {{Action}}Event();
+}
+
+final class {{Action}}Requested extends {{Action}}Event {
+//#if params
+  const {{Action}}Requested(this.params, [this.done]);
+
+  final {{Action}}Params params;
+//#else
+  const {{Action}}Requested([this.done]);
+
+//#endif
+  /// Completes when the answer is there, for pull to refresh.
+  final Completer<void>? done;
+}
+
+class {{Action}}Bloc extends Bloc<{{Action}}Event, RequestState<{{Type}}>> {
+  {{Action}}Bloc(this._{{action}}) : super(const RequestInitial()) {
+    on<{{Action}}Requested>(_onRequested);
+  }
+
+  final {{Action}} _{{action}};
+  int _latest = 0;
+
+  Future<void> load({{signature}}) {
+    final done = Completer<void>();
+    add({{Action}}Requested({{passDone}}));
+    return done.future;
+  }
+
+  Future<void> _onRequested(
+    {{Action}}Requested event,
+    Emitter<RequestState<{{Type}}>> emit,
+  ) async {
+    final request = ++_latest;
+    // Pull to refresh keeps the old data visible.
+    if (state is! RequestSuccess<{{Type}}>) {
+      emit(const RequestLoading());
+    }
+    final result = await _{{action}}({{eventPass}});
+    event.done?.complete();
+    // The page was closed, or a newer request is running.
+    if (emit.isDone || request != _latest) return;
+    emit(switch (result) {
+      Ok(:final value) => RequestSuccess(value),
+      Err(:final failure) => RequestFailure(failure),
+    });
+  }
+}

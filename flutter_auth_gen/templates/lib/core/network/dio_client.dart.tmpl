@@ -2,7 +2,11 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:{{pkg}}/core/network/api_endpoints.dart';
 
+//#if offlineApp
+Dio createDio({Interceptor? authInterceptor, Interceptor? offline}) {
+//#else
 Dio createDio({Interceptor? authInterceptor}) {
+//#endif
   final dio = Dio(
     BaseOptions(
       baseUrl: ApiEndpoints.baseUrl,
@@ -12,6 +16,9 @@ Dio createDio({Interceptor? authInterceptor}) {
     ),
   );
   if (authInterceptor != null) dio.interceptors.add(authInterceptor);
+//#if offlineApp
+  if (offline != null) dio.interceptors.add(offline);
+//#endif
   if (kDebugMode) dio.interceptors.add(_DebugLogInterceptor());
   return dio;
 }

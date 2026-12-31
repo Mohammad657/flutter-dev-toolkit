@@ -65,6 +65,10 @@ namespace AuthGeneratorApp
         void OnCloseDiff(object s, RoutedEventArgs e) { model.Feature.CloseDiff(); }
         async void OnAddDiff(object s, RoutedEventArgs e) { model.Feature.CloseDiff(); await model.Feature.Add(); }
         protected override void OnKeyDown(Avalonia.Input.KeyEventArgs e) { if (e.Key == Avalonia.Input.Key.Escape && model.Feature.HasDiff) { model.Feature.CloseDiff(); e.Handled = true; } base.OnKeyDown(e); }
+        void OnSavePreset(object s, RoutedEventArgs e) { model.SavePreset(); }
+        async void OnOpenPresets(object s, RoutedEventArgs e) { await model.OpenPresets(); }
+        async void OnBrowseTemplates(object s, RoutedEventArgs e) { await model.BrowseTemplates(); }
+        async void OnSaveTemplates(object s, RoutedEventArgs e) { await model.SaveTemplates(); }
         async void OnAdd(object s, RoutedEventArgs e) { await model.Feature.Add(); }
         async void OnBrowseOutput(object s, RoutedEventArgs e) { await model.BrowseOutput(); }
         async void OnBrowseFlutter(object s, RoutedEventArgs e) { await model.BrowseFlutter(); }

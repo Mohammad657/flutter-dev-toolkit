@@ -42,7 +42,7 @@ namespace FlutterAuthGen
 
         class PageWork
         {
-            public FeaturePlan Plan; public FeatureConfig Config; public Link Self; public string Url, Language, Feature, Action, Action_, Pass, Dir, Own; public bool IsGet, List, Download; public Dictionary<string, string> Vars; public HashSet<string> Flags; public Func<string, string> Render; public ListQuery Query;
+            public FeaturePlan Plan; public FeatureConfig Config; public Link Self; public string Live, Url, Language, Feature, Action, Action_, Pass, Dir, Own; public bool IsGet, List, Download; public Dictionary<string, string> Vars; public HashSet<string> Flags; public Func<string, string> Render; public ListQuery Query;
         }
 
         /// <summary>The page and its route. All requests of the addition are known here.</summary>
@@ -58,7 +58,14 @@ namespace FlutterAuthGen
             var shape = PathShape(w.Url); var links = plan.Links; Link open = null, create = null, edit = null, delete = null, item = null;
             var args = new List<string>(); var fields = new List<string>(); var callbacks = new List<string>(); var imports = new List<string>(); var routeImports = new List<string>(); var cubits = new List<string>();
             var mine = path.Select(p => "params." + p.Field.Name).ToList(); string page;
-            if (w.Download)
+            if (w.Live != null)
+            {
+                page = "live_page"; text("noData", ar ? "لا توجد بيانات" : "Nothing here yet"); vars["subtitle"] = ""; vars["tile"] = "Text('${message.data}')"; vars["pageParams"] = all.Count > 0 ? "widget.params" : "";
+                if (data != null) { ListPage(data, vars, flags, text, ar); if (vars["tile"].Contains("index")) vars["tile"] = "Text(message.event)"; }
+                if (w.Live == "websocket") { flags.Add("socket"); text("message", ar ? "رسالة" : "Message"); text("send", ar ? "إرسال" : "Send"); }
+                if (all.Count > 0) { args.Add("required this.params, "); fields.Add("final " + Action + "Params params;"); callbacks.Add("params: params,"); }
+            }
+            else if (w.Download)
             {
                 text("download", ar ? "تنزيل" : "Download"); text("savedIn", ar ? "حُفظ الملف في:" : "The file was saved in:"); page = "download_page";
                 if (all.Count > 0) { args.Add("required this.params, "); fields.Add("final " + Action + "Params params;"); callbacks.Add("params: params,"); }
@@ -107,7 +114,9 @@ namespace FlutterAuthGen
             }
             vars["pageArgs"] = string.Concat(args); vars["pageFields"] = Lines(2, fields);
             vars["imports"] = string.Join("\n", vars["imports"].Split('\n').Concat(imports.Where(i => !string.IsNullOrEmpty(i)).Select(i => "import '" + i + "';")).Where(x => x.Length > 0).Distinct());
-            plan.Create(w.Dir + "presentation/pages/" + w.Action_ + "_page.dart", w.Render(page));
+            // With Riverpod, pages with a value in their path have one state for each value.
+            var families = new Dictionary<string, string>(); if (w.IsGet && !w.Download && all.Count > 0 && (page != "paged_page" || path.Count > 0)) families[Action] = page == "list_page" || page == "details_page" ? "params" : "widget.params";
+            plan.Create(w.Dir + "presentation/pages/" + w.Action_ + "_page.dart", StateStyle.Convert(w.Render(page), plan.Style, families));
 
             // ---- Route ----
             var routePath = "/" + w.Feature.Replace('_', '-') + "/" + w.Action_.Replace('_', '-');
@@ -119,16 +128,53 @@ namespace FlutterAuthGen
             var main = "BlocProvider<" + Action + "Cubit>(\n      create: (_) => getIt" + (w.IsGet && !w.Download ? "<" + Action + "Cubit>()..load(" + w.Pass + ")" : "()") + ",";
             if (cubits.Count == 0) route.Add("    return " + main + "\n      child: " + child + ",\n    );");
             else route.Add("    return MultiBlocProvider(\n      providers: [\n" + main + "\n),\n" + string.Join("\n", cubits.Select(x => "BlocProvider<" + x + ">(create: (_) => getIt()),")) + "\n],\n      child: " + child + ",\n    );");
-            route.AddRange(new[] { "  },", ")," });
+            route.AddRange(new[] { "  },", ")," }); var riverpod = plan.Style == "riverpod";
+            var routeText = StateStyle.Convert(Lines(6, route), plan.Style);
+            // Nothing but the page is left with Riverpod, and it loads itself.
+            if (riverpod && !Regex.IsMatch(routeText, @"\bparams: params\b")) routeText = Regex.Replace(routeText, @"\n\s*(?:const|final) params = [^;]*;", "");
             plan.Edit("lib/app/router.dart", t =>
             {
                 t = DartCode.InClass(t, "Routes", "  static const " + w.Self.Constant + " = " + Dart.Str(routePath + string.Concat(path.Select(p => "/:" + p.Field.Name))) + ";" + (path.Count == 0 ? "" :
                     "\n  static String " + w.Self.Constant + "Path(" + string.Join(", ", path.Select(p => "String " + p.Field.Name)) + ") =>\n      '" + routePath + string.Concat(path.Select(p => "/${Uri.encodeComponent(" + p.Field.Name + ")}")) + "';"), "router.dart");
-                t = DartCode.Append(t, @"\bGoRouter\s*\([\s\S]*?\broutes:\s*(?:<\w+>)?\s*\[", Lines(6, route), "router.dart", true);
-                return new[] { "package:flutter_bloc/flutter_bloc.dart", w.IsGet && all.Count > 0 ? w.Self.ParamsImport : null, w.Self.CubitImport, w.Own + "presentation/pages/" + w.Action_ + "_page.dart" }.Concat(routeImports).Where(u => !string.IsNullOrEmpty(u)).Aggregate(t, DartCode.Import);
+                t = DartCode.Append(t, @"\bGoRouter\s*\([\s\S]*?\broutes:\s*(?:<\w+>)?\s*\[", routeText, "router.dart", true);
+                return new[] { riverpod ? null : "package:flutter_bloc/flutter_bloc.dart", w.IsGet && routeText.Contains(Action + "Params(") ? w.Self.ParamsImport : null, riverpod ? null : StateStyle.Path(w.Self.CubitImport, plan.Style), w.Own + "presentation/pages/" + w.Action_ + "_page.dart" }.Concat(routeImports.Where(u => !riverpod || u == null || !u.Contains("/presentation/cubit/")).Select(u => u == null ? null : StateStyle.Path(u, plan.Style))).Where(u => !string.IsNullOrEmpty(u)).Aggregate(t, DartCode.Import);
             });
             plan.Routes.Add("context.push(Routes." + (path.Count == 0 ? w.Self.Constant : w.Self.Constant + "Path(" + string.Join(", ", path.Select(p => p.Field.Name)) + ")") + ");");
             if (newStrings.Count > 0) plan.Edit("lib/core/constants/app_strings.dart", t => DartCode.InClass(t, "AppStrings", Lines(2, newStrings), "app_strings.dart"));
+        }
+
+        /// <summary>A connection that stays open: its source, the class that keeps the messages, and a page.</summary>
+        static void AddLive(FeaturePlan plan, FeatureConfig c, PageWork w, string signature, Func<string, string> render)
+        {
+            var vars = w.Vars; var flags = w.Flags; var self = w.Self; var all = self.All; var data = self.Data; var Action = Pascal(w.Action); var style = plan.Style; var core = w.Own.Split('/')[0] + "/core/";
+            if (!plan.Read("lib/core/network/dio_interceptor.dart").Contains("const authHeader")) throw new InputException(Lang.T("أنشأ إصدار أقدم من الأداة هذا المشروع، فلا يمكن إضافة اتصال مفتوح إليه."));
+            if (plan.Exists("lib/core/network/token_refresher.dart")) flags.Add("refresher");
+            if (!plan.Exists("lib/core/live/live_client.dart"))
+            {
+                plan.Create("lib/core/live/live_feed.dart", render("live_feed")); plan.Create("lib/core/live/live_client.dart", render("live_client")); plan.Create("test/core/live/live_client_test.dart", render("live_client_test"));
+                plan.Edit("lib/app/injection.dart", t => DartCode.Import(DartCode.Append(t, @"\bvoid\s+configureDependencies\s*\([^)]*\)\s*\{", "  getIt.registerLazySingleton<LiveClient>(() => LiveClient(getIt(), getIt()" + (flags.Contains("refresher") ? ", getIt()" : "") + "));", "injection.dart"), core + "live/live_client.dart"));
+            }
+            plan.Notes.Add(Lang.T("الاتصال المفتوح لا يعمل في المتصفح."));
+            var hasParams = all.Count > 0; var path = self.Path; vars["Feature"] = Pascal(Camel(w.Feature)); vars["feature"] = w.Feature; vars["action"] = w.Action; vars["Action"] = Action; vars["action_"] = w.Action_; vars["Item"] = self.Type; vars["signature"] = signature; vars["pass"] = w.Pass; vars["eventPass"] = hasParams ? "event.params" : ""; vars["constEvent"] = hasParams ? "" : "const ";
+            self.CubitImport = w.Own + "presentation/cubit/" + w.Action_ + "_cubit.dart"; self.ParamsImport = hasParams ? w.Own + "domain/entities/" + w.Action_ + "_params.dart" : null; self.EntityImport = data == null ? null : w.Own + "domain/entities/" + Snake(data.ClassName) + ".dart";
+            vars["imports"] = string.Join("\n", new[] { self.EntityImport, self.ParamsImport }.Where(x => x != null).Select(x => "import '" + x + "';"));
+            if (hasParams) flags.Add("params");
+            plan.Create(w.Dir + "domain/repositories/" + w.Action_ + "_source.dart", render("live_source"));
+            var queries = all.Where(p => p.InQuery).ToList(); var lines = new List<string>();
+            lines.Add("read: " + (data == null ? "(data) => data" : "(data) {\n      final json = readMap(data);\n      return json == null ? null : " + data.ClassName + "Model.fromJson(json)" + (plan.Models == "plain" ? "" : ".toEntity()") + ";\n    }") + ",");
+            if (queries.Count > 0) lines.Add("query: {" + string.Join(", ", queries.Select(p => Dart.Str(p.Key) + ": params." + p.Field.Name)) + "},");
+            if (w.Live == "websocket") lines.Add("socket: true,");
+            if (data != null) flags.Add("model"); vars["modelImport"] = data == null ? "" : "import '" + w.Own + "data/models/" + Snake(data.ClassName) + "_model.dart';"; vars["liveArgs"] = Lines(4, lines);
+            vars["endpoint"] = "ApiEndpoints." + self.Constant + (path.Count == 0 ? "" : "(" + string.Join(", ", path.Select(p => "params." + p.Field.Name)) + ")");
+            plan.Create(w.Dir + "data/datasources/" + w.Action_ + "_live_source.dart", render("live_source_impl"));
+            plan.Create(StateStyle.Path(w.Dir + "presentation/cubit/" + w.Action_ + "_cubit.dart", style), render("live_" + StateStyle.File(style)));
+            flags.Remove("params"); flags.Remove("model");
+            var registrations = new List<string> { "..registerLazySingleton<" + Action + "Source>(() => " + Action + "LiveSource(getIt()))" };
+            if (style != "riverpod") registrations.Add("..registerFactory<" + Action + StateStyle.Holder(style) + ">(() => " + Action + StateStyle.Holder(style) + "(getIt()))");
+            Inject(plan, w.Dir, w.Feature, w.Own, render, registrations, new[] { w.Own + "domain/repositories/" + w.Action_ + "_source.dart", w.Own + "data/datasources/" + w.Action_ + "_live_source.dart", style == "riverpod" ? null : StateStyle.Path(self.CubitImport, style) });
+            if (!self.Page) return;
+            if (!plan.Exists("lib/core/presentation/failure_view.dart")) plan.Create("lib/core/presentation/failure_view.dart", render("failure_view"));
+            w.Vars = new Dictionary<string, string>(vars); w.Flags = new HashSet<string>(flags); w.Render = name => Generator.Template(Resource(name), name, w.Vars, w.Flags); w.Query = new ListQuery(new List<Param>()); plan.Later.Add(() => WritePage(w));
         }
 
         // ---- Kinds of pages ----

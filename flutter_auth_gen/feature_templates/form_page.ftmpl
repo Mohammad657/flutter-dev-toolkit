@@ -1,6 +1,9 @@
 import '{{material}}';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:{{pkg}}/core/constants/app_strings.dart';
+//#if offlineApp
+import 'package:{{pkg}}/core/error/failure.dart';
+//#endif
 import 'package:{{pkg}}/core/presentation/failure_view.dart';
 import 'package:{{pkg}}/core/presentation/request_state.dart';
 //#if validators
@@ -50,6 +53,9 @@ class _{{Action}}PageState extends State<{{Action}}Page> {
         listener: (context, state) {
           if (state is RequestFailure<{{Type}}>) {
             _show(failureText(state.failure));
+//#if offlineApp
+            if (state.failure is KeptOffline) widget.onDone();
+//#endif
           }
           if (state is RequestSuccess<{{Type}}>) {
             _show(AppStrings.saved);

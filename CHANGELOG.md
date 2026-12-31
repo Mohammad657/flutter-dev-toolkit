@@ -18,6 +18,10 @@ With Flutter Auth Generator 1.6.0, Auth Test Servers 1.6.0 and Android SDK Manag
 - `authgen` adds several requests as one addition, connects their pages, and shows every changed line first with `feature-diff`
 - Lists that load more while scrolling, with search and filters. Pages to edit and delete an item. Upload and download of files with progress
 - Apps that sign in with a code, a session cookie, an API key, Basic Auth or OAuth2 with a password
+- Apps with Bloc or Riverpod in place of Cubit, and with models from Freezed or JSON Serializable
+- Apps that work offline, flavors for dev, staging and prod, and pages with Server-Sent Events and WebSockets
+- `examples/shop_app`, a whole app that the generator made, with its test server
+- `authgen check` tells whether features can be added to a project that was made another way, and `authgen templates` writes the templates so that you can change them
 - `authgen feature-undo` takes an addition back, also after the tool was closed
 
 For contributors, not in the installers yet:

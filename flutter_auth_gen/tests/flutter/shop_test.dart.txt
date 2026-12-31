@@ -74,6 +74,13 @@ void main() {
     await t.tap(find.byIcon(Icons.add)); await settle(6); await t.enterText(find.byType(TextFormField).at(0), 'Huda'); await t.tap(find.byType(FilledButton)); await settle(12);
     expect(find.text('Huda'), findsOneWidget, reason: 'an order without the optional note');
 
+    await t.tap(find.byType(BackButton)); await settle(6);
+    t.element(find.byType(Scaffold).last).push(Routes.watchOrderEvents); await settle(25);
+    expect(find.text("Sara"), findsOneWidget, reason: "an event became an order"); expect(find.byType(LinearProgressIndicator), findsNothing);
+    await t.tap(find.byType(BackButton)); await settle(6); t.element(find.byType(Scaffold).last).push(Routes.watchChat); await settle(12);
+    await t.enterText(find.byType(TextField), "Hello all"); await t.tap(find.byIcon(Icons.send)); await settle(10);
+    expect(find.widgetWithText(ListTile, "Hello all"), findsOneWidget, reason: "the server sends it to everybody"); await t.tap(find.byType(BackButton)); await settle(8);
+
     final steps = <double>[];
     final sent = await t.runAsync(() => getIt<CreatePhoto>()(CreatePhotoParams(id: "1", photo: AppFile.bytes("me.png", List.filled(3000000, 7)), caption: "x"), onProgress: (done, total) => steps.add(done / total)));
     expect(sent, isA<Ok<Object?>>()); expect(steps.last, 1.0); expect(steps.length, greaterThan(2), reason: "progress comes in steps");

@@ -11,13 +11,21 @@ namespace FlutterAuthGen
         public static int Main(string[] args)
         {
             Console.OutputEncoding = new UTF8Encoding(false);
-            if (args.Length < 2 || Array.IndexOf(new[] { "create", "preview", "analyze", "feature-plan", "feature-diff", "feature", "feature-undo" }, args[0]) < 0)
+            if (args.Length < 2 || Array.IndexOf(new[] { "create", "preview", "analyze", "feature-plan", "feature-diff", "feature", "feature-undo", "check", "templates" }, args[0]) < 0)
             {
-                Console.WriteLine("Usage: authgen <analyze|preview|create|feature-plan|feature-diff|feature> config.json\n       authgen feature-undo <project folder> [--force]\nThe config of the feature commands is one request, or a list of requests that are added together.");
+                Console.WriteLine("Usage: authgen <analyze|preview|create|feature-plan|feature-diff|feature> config.json\n       authgen feature-undo <project folder> [--force]\n       authgen check <project folder>      what an app of another kind needs, so that features can be added\n       authgen templates <new folder>      writes the templates, to change them and use them with --templates <folder>\nThe config of the feature commands is one request, or a list of requests that are added together.");
                 return 2;
             }
             try
             {
+                var own = Array.IndexOf(args, "--templates"); if (own >= 0) { if (own + 1 == args.Length) throw new InputException("--templates <folder>"); Generator.TemplatesFolder = Path.GetFullPath(args[own + 1]); }
+                if (args[0] == "templates") { Console.WriteLine(Lang.T("كُتبت القوالب: ") + Generator.SaveTemplates(args[1])); return 0; }
+                if (args[0] == "check")
+                {
+                    if (!Directory.Exists(args[1])) throw new InputException(Lang.T("اختر مجلد المشروع."));
+                    var needs = Features.Check(args[1]); foreach (var n in needs) Console.WriteLine((n.Found ? "\u2713 " : "\u2717 ") + n.File + ": " + n.What);
+                    var ok = needs.All(n => n.Found); Console.WriteLine(ok ? Lang.T("يمكن إضافة الميزات إلى هذا المشروع.") : Lang.T("لا يمكن إضافة الميزات حتى يكتمل الناقص.")); return ok ? 0 : 1;
+                }
                 if (args[0] == "feature-undo")
                 {
                     var last = FeatureChange.For(args[1]).FirstOrDefault();

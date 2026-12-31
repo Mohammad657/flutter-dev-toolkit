@@ -51,6 +51,7 @@ Only `GET` requests are sent. `--changes` also sends `POST`, `PUT`, `PATCH` and 
 
 ## Limits
 
+- OpenAPI has no word for a WebSocket. Mark such a `GET` with `x-websocket: true`. `text/event-stream` is read as Server-Sent Events. `check` does not try either of them.
 - What is not understood is listed with `!`: references to other files, webhooks, callbacks, scripts of Postman, and content that is neither JSON nor a form.
 - Of `oneOf` and `anyOf`, only the first choice is used.
 - Limits such as `minLength` or `pattern` are not read or written.

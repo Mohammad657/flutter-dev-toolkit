@@ -71,6 +71,17 @@ paths:
       summary: Invoice
       parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
       responses: { "200": { description: A PDF, content: { application/pdf: { schema: { type: string, format: binary } } } } }
+  /order-events:
+    get:
+      tags: [orders]
+      summary: New orders
+      responses: { "200": { description: Each new order, content: { text/event-stream: { schema: { $ref: "#/components/schemas/Order" } } } } }
+  /chat:
+    get:
+      tags: [support]
+      summary: Support chat
+      x-websocket: true
+      responses: { "200": { description: Texts that everybody writes } }
 components:
   securitySchemes: { token: { type: http, scheme: bearer } }
   schemas:
@@ -80,7 +91,9 @@ components:
       properties: { title: { type: string, example: Pen }, price: { type: number, example: 2.5 }, in_stock: { type: boolean, example: true } }
     Product:
       allOf:
-        - { type: object, required: [id], properties: { id: { type: integer } } }
+        - { type: object, required: [id], properties: { id: { type: integer }, category: { $ref: "#/components/schemas/Category" }, tags: { type: array, items: { type: string, example: blue } }, made_at: { type: string, format: date } } }
         - { $ref: "#/components/schemas/NewProduct" }
     OneProduct: { type: object, properties: { data: { $ref: "#/components/schemas/Product" } } }
-    Order: { type: object, required: [id], properties: { id: { type: integer }, customer: { type: string, example: Sara }, total: { type: number, example: 12.5 }, created_at: { type: string, format: date-time } } }
+    Order: { type: object, required: [id], properties: { id: { type: integer }, customer: { type: string, example: Sara }, total: { type: number, example: 12.5 }, created_at: { type: string, format: date-time }, lines: { type: array, items: { $ref: "#/components/schemas/OrderLine" } }, extra: {} } }
+    OrderLine: { type: object, properties: { product_id: { type: integer }, title: { type: string, example: Pen }, count: { type: integer, example: 2 } } }
+    Category: { type: object, properties: { id: { type: integer }, name: { type: string, example: Office } } }

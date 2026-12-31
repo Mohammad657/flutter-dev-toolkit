@@ -112,6 +112,7 @@ namespace ApiContract
         {
             var r = new Checked { Operation = o }; void Add(string where, string text, bool breaking) => r.Differences.Add(new Difference(o.ToString(), where, text, breaking));
             if (o.Method != "GET" && !changes) { r.Skipped = Lang.T("لم يُرسل، لأنه قد يغيّر بيانات"); return r; }
+            if (o.Socket || o.Answers.Values.Any(a => a.Stream)) { r.Skipped = Lang.T("اتصال مفتوح، ولا يُجرَّب تلقائيًا"); return r; }
             var missing = false;
             var path = Regex.Replace(o.Path.Trim('/'), @"\{([^}]+)\}", m =>
             {

@@ -592,8 +592,6 @@ API خاص بك
 هذا ليس مجلد مشروع Flutter: لا يوجد pubspec.yaml.
 = This is not a Flutter project: there is no pubspec.yaml.
 
-هذا القسم يعمل مع المشاريع التي أنشأتها هذه الأداة. الناقص:
-= This page works with projects that this tool created. Missing:
 
 الملف موجود، ولن أكتب فوقه:
 = The file exists and will not be overwritten:
@@ -3081,3 +3079,83 @@ Basic Auth يحتاج في طلب الدخول حقلًا للمستخدم وح�
 = Example request, with fields of the sign-in
 إرسال بصيغة form-urlencoded، مثل OAuth2
 = Send as form-urlencoded, as in OAuth2
+كُتبت القوالب:
+= Templates written:
+يمكن إضافة الميزات إلى هذا المشروع.
+= Features can be added to this project.
+لا يمكن إضافة الميزات حتى يكتمل الناقص.
+= Features cannot be added until nothing is missing.
+إدارة الحالة يجب أن تكون cubit أو bloc أو riverpod.
+= The state management must be cubit, bloc or riverpod.
+المودلز يجب أن تكون plain أو json_serializable أو freezed.
+= The models must be plain, json_serializable or freezed.
+رابط هذه البيئة يجب أن يبدأ بـ https:// أو http://:
+= The address of this environment must begin with https:// or http://:
+لكل بيئة رابط مختلف.
+= Every environment needs its own address.
+مجلد القوالب غير موجود:
+= The folder of the templates does not exist:
+خطأ في القالب
+= Error in the template
+تنبيه: لم أضف الـ Flavors إلى Android لأن ملفاته مختلفة. استخدم --dart-define=FLAVOR=dev.
+= Note: the flavors were not added to Android, because its files are different. Use --dart-define=FLAVOR=dev.
+الـ Flavors: على Android استخدم flutter run --flavor
+= Flavors: on Android use flutter run --flavor
+، وعلى الأنظمة الأخرى flutter run --dart-define=FLAVOR=
+= , and on other systems flutter run --dart-define=FLAVOR=
+أنشأ إصدار أقدم من الأداة هذا المشروع، فلا يمكن إضافة اتصال مفتوح إليه.
+= An older version of the tool made this project, so a connection that stays open cannot be added.
+الاتصال المفتوح لا يعمل في المتصفح.
+= A connection that stays open does not work in a browser.
+✗ لم يكتب build_runner الملفات المولّدة، راجع السجل أعلاه.
+= ✗ build_runner did not write the generated files, see the log above.
+هذا القسم يعمل مع المشاريع التي أنشأتها هذه الأداة، أو التي لها البنية نفسها. الناقص:
+= This works with projects that this tool made, or that have the same structure. Missing:
+بنية المشروع مختلفة، ولن أكتب فيه كودًا لا يعمل. الناقص:
+= The structure of the project is different, and code that does not work will not be written. Missing:
+الاتصال المفتوح يكون sse أو websocket مع GET.
+= A connection that stays open is sse or websocket, with GET.
+رسائل، كل واحدة
+= messages, each one
+أي قيمة
+= any value
+رسائل حيّة مع إعادة الاتصال تلقائيًا
+= Live messages that connect again by themselves
+حُفظت الإعدادات باسم
+= Settings saved as
+استُخدمت الإعدادات
+= Settings used:
+. اسم المشروع ومجلده بقيا كما هما.
+= . The name and folder of the project are unchanged.
+مثال رسالة واحدة (اختياري)
+= Example of one message (optional)
+إدارة الحالة
+= State management
+المودلز
+= Models
+عادية
+= Plain
+العمل بلا اتصال: عرض البيانات المحفوظة، وإرسال التغييرات لاحقًا
+= Works offline: shows saved data, and sends changes later
+بيئات منفصلة: dev وstaging وprod
+= Separate environments: dev, staging and prod
+الرابط الأساسي أعلاه يصبح رابط prod. اترك الحقل فارغًا إذا لم تحتج البيئة.
+= The base address above is the one of prod. Leave a field empty when you do not need that environment.
+إعدادات محفوظة
+= Saved settings
+احفظ كل الصفحات باسم واحد، واستخدمها في مشروع آخر. تبقى على جهازك.
+= Save all pages under one name and use them for another project. They stay on your computer.
+اختر إعدادات
+= Choose settings
+اسم الإعدادات
+= Name of the settings
+قوالبك الخاصة (اختياري)
+= Your own templates (optional)
+نسخ قوالب الأداة إلى مجلد
+= Copy the templates of the tool to a folder
+نوع الاتصال
+= Kind of connection
+طلب عادي
+= Normal request
+اتصال مفتوح، ولا يُجرَّب تلقائيًا
+= A connection that stays open is not tried automatically

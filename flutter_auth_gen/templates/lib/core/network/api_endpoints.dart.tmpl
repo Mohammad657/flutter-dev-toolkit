@@ -1,3 +1,15 @@
+//#if flavors
+import 'package:{{pkg}}/core/config/environment.dart';
+
+abstract final class ApiEndpoints {
+  static const _override = String.fromEnvironment('API_BASE_URL');
+
+  /// From the environment. For one run only, another address can be given:
+  /// `flutter run --dart-define=API_BASE_URL=http://192.168.1.5:8001/`
+  static final baseUrl = _override.isEmpty
+      ? Environment.current.baseUrl
+      : _override;
+//#else
 abstract final class ApiEndpoints {
   /// Override per environment:
   /// `flutter run --dart-define=API_BASE_URL=https://staging.example.com/`
@@ -6,6 +18,7 @@ abstract final class ApiEndpoints {
     'API_BASE_URL',
     defaultValue: {{baseUrl}},
   );
+//#endif
 
   static const signIn = {{signInPath}};
 //#if signup

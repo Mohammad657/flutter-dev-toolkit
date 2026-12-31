@@ -77,10 +77,11 @@ namespace ApiContract
                 {
                     var schema = Schema(a.Value.Body ?? Examples.Type(a.Value.Example));
                     if (two) { x["schema"] = schema; if (a.Value.Example != null) x["examples"] = new Map { ["application/json"] = a.Value.Example }; }
-                    else { var media = new Map { ["schema"] = schema }; if (a.Value.Example != null) media["example"] = a.Value.Example; x["content"] = new Map { ["application/json"] = media }; }
+                    else { var media = new Map { ["schema"] = schema }; if (a.Value.Example != null) media["example"] = a.Value.Example; x["content"] = new Map { [a.Value.Stream ? "text/event-stream" : "application/json"] = media }; }
                 }
                 answers[a.Key + ""] = x;
             }
+            if (o.Socket) d["x-websocket"] = true;
             d["responses"] = answers;
             if (o.Secured && c.Security.Count > 0) d["security"] = c.Security.Select(s => new Map { [Key(s)] = Array.Empty<object>() }).ToArray();
             return d;

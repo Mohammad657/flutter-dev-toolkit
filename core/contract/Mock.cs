@@ -17,6 +17,7 @@ namespace ApiContract
             foreach (var o in c.Operations)
             {
                 var path = Regex.Replace(o.Path, @"\{([^}]+)\}", m => "{" + (Regex.Replace(m.Groups[1].Value, @"\W", "_") is var n && char.IsDigit(n[0]) ? "_" + n : n) + "}");
+                if (o.Socket || o.Answers.Values.Any(a => a.Stream)) continue; // see Live
                 if (skip.Contains(o.Method + " " + path) || path == "/") { if (path == "/") c.Note(Lang.T("مسار لا يمكن إنشاؤه: ") + o); continue; }
                 var query = o.Parameters.Where(p => p.In == "query").Select(p => p.Name + "=" + Uri.EscapeDataString(System.Convert.ToString(Examples.Of(p.Field, p.Name), System.Globalization.CultureInfo.InvariantCulture) ?? ""));
                 var a = new CustomApi { Method = o.Method, Path = path.Trim('/') + (query.Any() ? "?" + string.Join("&", query) : ""), Protected = o.Secured, Status = o.Answers.Keys.First() };
@@ -30,6 +31,19 @@ namespace ApiContract
                 try { a.Validate(); } catch (InputException e) { c.Note(e.Message.Split('\n')[0]); continue; }
                 if (result.Any(x => x.Shape == a.Shape)) { c.Note(Lang.T("الطلب موجود أكثر من مرة، ويُستخدم الأول: ") + o); continue; }
                 result.Add(a);
+            }
+            return result;
+        }
+
+        /// <summary>The connections that stay open. A new client gets the example after a second.</summary>
+        static List<LiveRoute> Live(Contract c)
+        {
+            var result = new List<LiveRoute>();
+            foreach (var o in c.Operations.Where(o => o.Method == "GET" && (o.Socket || o.Answers.Values.Any(a => a.Stream))))
+            {
+                var answer = o.Answers.FirstOrDefault(a => a.Key < 300).Value; var example = answer?.Example ?? (answer?.Body == null ? null : Examples.Of(answer.Body));
+                var l = new LiveRoute { Path = o.Path.Trim('/'), Protected = o.Secured, Chat = o.Socket, Messages = example == null ? "" : Text(new[] { new Dictionary<string, object> { ["After"] = 1, ["Data"] = example } }) };
+                try { l.Validate(); result.Add(l); } catch (InputException e) { c.Note(e.Message); }
             }
             return result;
         }
@@ -84,6 +98,7 @@ namespace ApiContract
             var taken = file.Servers.SelectMany(s => { var copy = ServersFile.Copy(s); copy.DataFile = ""; return new AuthServer(copy, _ => { }).OwnRoutes(); }); int added = 0, changed = 0, kept = 0;
             var routes = Routes(c, taken);
             if (data) foreach (var x in Collections(c, routes)) if (!file.Collections.Any(y => y.Route == x.Route)) { file.Collections.Add(x); added++; } else kept++;
+            foreach (var l in Live(c)) if (!file.Live.Any(x => x.Route == l.Route)) { file.Live.Add(l); added++; } else kept++;
             foreach (var a in routes)
             {
                 var at = file.Apis.FindIndex(x => x.Shape == a.Shape);

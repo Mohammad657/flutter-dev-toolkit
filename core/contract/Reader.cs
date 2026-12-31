@@ -124,7 +124,7 @@ namespace ApiContract
 
         void Operation(string method, string path, Json item, Json o, bool two, bool safe)
         {
-            var op = new Operation { Method = method.ToUpperInvariant(), Path = "/" + path.Trim('/'), Id = S(o, "operationId"), Summary = S(o, "summary"), Tag = (o.GetValueOrDefault("tags") as object[])?.OfType<string>().FirstOrDefault() ?? "", Secured = Secured(o, safe) };
+            var op = new Operation { Method = method.ToUpperInvariant(), Path = "/" + path.Trim('/'), Id = S(o, "operationId"), Summary = S(o, "summary"), Tag = (o.GetValueOrDefault("tags") as object[])?.OfType<string>().FirstOrDefault() ?? "", Secured = Secured(o, safe), Socket = o.GetValueOrDefault("x-websocket") is true };
             if (o.ContainsKey("callbacks")) c.Note(Lang.T("جزء غير مدعوم: ") + "callbacks, " + op);
             var form = new Field { Type = "object" }; var consumes = ((o.GetValueOrDefault("consumes") ?? root.GetValueOrDefault("consumes")) as object[])?.OfType<string>().ToList() ?? new List<string>();
             foreach (var raw in L(o, "parameters").Concat(L(item, "parameters")))
@@ -156,6 +156,7 @@ namespace ApiContract
                 var answer = new Answer { Description = S(r, "description") };
                 if (two && S(D(r, "schema"), "type") == "file") answer.File = true;
                 else if (!two && D(r, "content") is { Count: > 0 } kinds && kinds.All(k => Regex.IsMatch(k.Key, @"\A(image|audio|video|font)/|\Aapplication/(pdf|zip|octet-stream|gzip|vnd\.|msword|x-)|\Atext/(csv|calendar)"))) answer.File = true;
+                else if (!two && D(r, "content")?.FirstOrDefault(k => k.Key.Contains("event-stream")).Value is Json events) { answer.Stream = true; answer.Body = events.ContainsKey("schema") ? Type(D(events, "schema"), op.ToString()) : null; answer.Example = Example(events); }
                 else if (two) { answer.Body = r.ContainsKey("schema") ? Type(D(r, "schema"), op.ToString()) : null; answer.Example = D(r, "examples")?.FirstOrDefault(e => e.Key.Contains("json")).Value; }
                 else { var (_, media) = Media(D(r, "content"), op); if (media != null) { answer.Body = Type(D(media, "schema"), op.ToString()); answer.Example = Example(media); } }
                 op.Answers[status] = answer;

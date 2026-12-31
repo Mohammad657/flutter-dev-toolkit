@@ -28,6 +28,9 @@ namespace FlutterAuthGen
         public string Platforms = "android,ios";
         public string Language = "ar";
         public string BaseUrl = "";
+        /// <summary>Other backends for the flavors dev and staging. BaseUrl is then the one of prod.</summary>
+        public string DevUrl = "";
+        public string StagingUrl = "";
         public string SignInPath = "";
         public string SignInRequest = "";
         public string SignInResponse = "";
@@ -50,6 +53,12 @@ namespace FlutterAuthGen
         public string SendCodePath = "";
         public string SendCodeRequest = "";
         public bool RefreshForm = false;
+        /// <summary>cubit, bloc or riverpod.</summary>
+        public string State = "cubit";
+        /// <summary>The models of features: plain, json_serializable or freezed.</summary>
+        public string Models = "plain";
+        /// <summary>Without a connection the app shows the last answers, and changes wait until they can be sent.</summary>
+        public bool Offline = false;
         /// <summary>Optional dotted paths that replace the detected ones.</summary>
         public string AccessTokenPath = "";
         public string RefreshTokenPath = "";
@@ -229,6 +238,8 @@ namespace FlutterAuthGen
         public static Analysis Run(GenConfig c)
         {
             if (string.IsNullOrWhiteSpace(c.SignInPath)) throw new InputException(Lang.T("تسجيل الدخول: أدخل مسار الـ API."));
+            if (!StateStyle.All.Contains(c.State)) throw new InputException(Lang.T("إدارة الحالة يجب أن تكون cubit أو bloc أو riverpod."));
+            if (!Generator.ModelKinds.Contains(c.Models)) throw new InputException(Lang.T("المودلز يجب أن تكون plain أو json_serializable أو freezed."));
             var a = new Analysis { AuthType = string.IsNullOrWhiteSpace(c.AuthType) ? "bearer" : c.AuthType.Trim() };
             if (!new[] { "bearer", "api_key", "cookie", "basic" }.Contains(a.AuthType)) throw new InputException(Lang.T("طريقة الدخول يجب أن تكون bearer أو api_key أو cookie أو basic."));
             a.Header = a.AuthType == "cookie" ? "Cookie" : a.AuthType == "api_key" ? (c.ApiKeyHeader ?? "").Trim() : "Authorization";
@@ -439,6 +450,15 @@ namespace FlutterAuthGen
 
     public static class Generator
     {
+        /// <summary>The name and address of each flavor, or nothing.</summary>
+        static List<KeyValuePair<string, string>> Flavors(GenConfig c)
+        {
+            var all = new[] { new KeyValuePair<string, string>("dev", c.DevUrl), new KeyValuePair<string, string>("staging", c.StagingUrl) }.Where(f => !string.IsNullOrWhiteSpace(f.Value)).ToList();
+            if (all.Count > 0) all.Add(new KeyValuePair<string, string>("prod", c.BaseUrl));
+            return all.Select(f => new KeyValuePair<string, string>(f.Key, f.Value.Trim().TrimEnd('/') + "/")).ToList();
+        }
+
+        internal static readonly string[] ModelKinds = { "plain", "json_serializable", "freezed" };
         static readonly string[] BadNames = "flutter dart dio flutter_bloc bloc get_it go_router flutter_secure_storage flutter_test test abstract as assert async await break case catch class const continue default do dynamic else enum export extends extension external factory false final finally for get if implements import in interface is late library mixin new null operator part required return set static super switch sync this throw true try typedef var void while with yield".Split(' ');
 
         public static void Validate(GenConfig c)
@@ -450,6 +470,9 @@ namespace FlutterAuthGen
             Uri uri;
             if (!Uri.TryCreate((c.BaseUrl ?? "").Trim(), UriKind.Absolute, out uri) || uri.Scheme != "http" && uri.Scheme != "https")
                 throw new InputException(Lang.T("رابط الـ API الأساسي يجب أن يبدأ بـ https:// أو http://"));
+            var flavors = Flavors(c);
+            foreach (var f in flavors) if (!Uri.TryCreate(f.Value, UriKind.Absolute, out uri) || uri.Scheme != "http" && uri.Scheme != "https") throw new InputException(Lang.T("رابط هذه البيئة يجب أن يبدأ بـ https:// أو http://: ") + f.Key);
+            if (flavors.Select(f => f.Value).Distinct().Count() < flavors.Count) throw new InputException(Lang.T("لكل بيئة رابط مختلف."));
             if (string.IsNullOrWhiteSpace(c.OutputDir) || !Directory.Exists(c.OutputDir))
                 throw new InputException(Lang.T("اختر مجلد حفظ موجودًا."));
             if (!Regex.IsMatch(c.Platforms ?? "", @"\A(android|ios|web|windows)(,(android|ios|web|windows))*\z"))
@@ -636,6 +659,15 @@ namespace FlutterAuthGen
                 Tuple.Create("wrongCredentials", ar ? "بيانات الدخول غير صحيحة" : "Wrong sign-in details"),
                 Tuple.Create("unknownError", ar ? "حدث خطأ. حاول مجددًا" : "Something went wrong. Try again")
             };
+            if (c.Offline)
+            {
+                s.Add(Tuple.Create("keptOffline", ar ? "حُفظ على الجهاز، وسيُرسل عند عودة الاتصال" : "Saved on the device. It is sent when you are online again"));
+                s.Add(Tuple.Create("offlineNow", ar ? "لا يوجد اتصال. قد تكون البيانات قديمة" : "No connection. The data can be old"));
+                s.Add(Tuple.Create("changesWaiting", ar ? "تغييرات تنتظر الإرسال:" : "Changes that wait:"));
+                s.Add(Tuple.Create("changeRefused", ar ? "رفض السيرفر تغييرًا:" : "The server refused a change:"));
+                s.Add(Tuple.Create("discard", ar ? "حذف التغيير" : "Discard"));
+                s.Add(Tuple.Create("sendNow", ar ? "إرسال الآن" : "Send now"));
+            }
             if (a.CodeFields != null) { s.Add(Tuple.Create("sendCode", ar ? "إرسال الرمز" : "Send code")); s.Add(Tuple.Create("sendCodeAgain", ar ? "إرسال الرمز مجددًا" : "Send the code again")); s.Add(Tuple.Create("codeSent", ar ? "أُرسل الرمز" : "The code was sent")); }
             if (a.SignUp != null)
             {
@@ -677,6 +709,10 @@ namespace FlutterAuthGen
                 flags.Add("sendCode"); flags.Add("ensures"); vars["sendCodePath"] = Endpoint(c.SendCodePath); vars["sendCodeBody"] = Dart.Literal(a.CodeBody, v => v is FieldRef ? ((FieldRef)v).Field.Name : null);
                 vars["sendCodeParams"] = string.Join(", ", a.CodeFields.Select(f => "required " + f.DartType + " " + f.Name)); vars["sendCodePass"] = string.Join(", ", a.CodeFields.Select(f => f.Name + ": " + f.Name)); vars["sendCodeArgs"] = string.Join(", ", a.CodeFields.Select(f => f.Name + ": " + Read(f)));
             }
+            if (a.CodeFields != null) { vars["sendCodeCtor"] = string.Join(", ", a.CodeFields.Select(f => "required this." + f.Name)); vars["sendCodeFields"] = Lines(2, a.CodeFields.Select(f => "final " + f.DartType + " " + f.Name + ";")); vars["sendCodeEvent"] = string.Join(", ", a.CodeFields.Select(f => f.Name + ": event." + f.Name)); }
+            var flavors = Flavors(c);
+            if (flavors.Count > 0) { flags.Add("flavors"); vars["environments"] = Lines(2, flavors.Select((f, i) => f.Key + "(" + Dart.Str(f.Value) + ")" + (i < flavors.Count - 1 ? "," : ";"))); vars["debugEnvironment"] = flavors[0].Key; }
+            flags.Add(c.State); vars["style"] = c.State; vars["models"] = c.Models; vars["offline"] = c.Offline ? "true" : "false"; if (c.Offline) flags.Add("offlineApp"); if (c.State != "riverpod") flags.Add("holders");
             if (c.RefreshForm) flags.Add("refreshForm");
             Page("signIn", a.SignInFields, vars, flags, a.CodeFields);
             if (a.SignIn.Refresh != null) { flags.Add("signInRefresh"); flags.Add("anyRefresh"); vars["signInRefreshPath"] = Dart.Path(a.SignIn.Refresh); }
@@ -707,13 +743,40 @@ namespace FlutterAuthGen
             {
                 var path = res.Substring(0, res.Length - 5);
                 if (path.Contains("sign_up") && !flags.Contains("signup")) continue;
+                var holder = Regex.Match(path, @"/presentation/(cubit|bloc|providers)/sign_"); if (holder.Success && holder.Groups[1].Value != StateStyle.Folder(c.State)) continue;
+                if (path.Contains("/core/offline/") && !c.Offline) continue;
+                if (path.Contains("/core/config/") && !flags.Contains("flavors")) continue;
                 if (path.EndsWith("/send_code.dart") && !flags.Contains("sendCode")) continue;
                 if (path.EndsWith("token_refresher.dart") && !flags.Contains("refresh")) continue;
                 if ((path.EndsWith("/user.dart") || path.EndsWith("/user_model.dart")) && !flags.Contains("user")) continue;
-                using (var r = new StreamReader(asm.GetManifestResourceStream(res), Encoding.UTF8))
-                    files[path] = Template(r.ReadToEnd(), path, vars, flags);
+                {
+                    var text = Template(TemplateText(res), path, vars, flags);
+                    if (path.StartsWith("lib/") && !path.Contains("/presentation/bloc/") && !path.Contains("/presentation/providers/")) { text = StateStyle.Convert(text, c.State); path = StateStyle.Path(path, c.State); }
+                    files[path] = text;
+                }
             }
             return files;
+        }
+
+        /// <summary>A folder with own templates. A file there is used in place of the one of this program with the same name.</summary>
+        public static string TemplatesFolder = "";
+
+        internal static string TemplateText(string name)
+        {
+            var own = string.IsNullOrWhiteSpace(TemplatesFolder) ? null : Path.Combine(TemplatesFolder, name.Replace('/', Path.DirectorySeparatorChar));
+            if (own != null && !Directory.Exists(TemplatesFolder)) throw new InputException(Lang.T("مجلد القوالب غير موجود: ") + TemplatesFolder);
+            if (own != null && File.Exists(own)) return File.ReadAllText(own).Replace("\r", "");
+            using (var r = new StreamReader(Assembly.GetExecutingAssembly().GetManifestResourceStream(name), Encoding.UTF8)) return r.ReadToEnd().Replace("\r", "");
+        }
+
+        /// <summary>Writes the templates of this program to a folder, to change some of them.</summary>
+        public static int SaveTemplates(string folder)
+        {
+            if (Directory.Exists(folder) && Directory.EnumerateFileSystemEntries(folder).Any()) throw new InputException(Lang.T("المجلد موجود وليس فارغًا، ولن أكتب فوقه: ") + folder);
+            var names = Assembly.GetExecutingAssembly().GetManifestResourceNames().Where(n => n.EndsWith(".tmpl") || n.EndsWith(".ftmpl")).ToList(); var before = TemplatesFolder; TemplatesFolder = "";
+            try { foreach (var n in names) { var p = Path.Combine(folder, n.Replace('/', Path.DirectorySeparatorChar)); Directory.CreateDirectory(Path.GetDirectoryName(p)); File.WriteAllText(p, TemplateText(n), new UTF8Encoding(false)); } }
+            finally { TemplatesFolder = before; }
+            return names.Count;
         }
 
         internal static string Template(string text, string path, Dictionary<string, string> vars, HashSet<string> flags)
@@ -723,19 +786,22 @@ namespace FlutterAuthGen
             foreach (var line in text.Split('\n'))
             {
                 if (line.StartsWith("//#if ")) stack.Push(flags.Contains(line.Substring(6).Trim()));
+                else if (stack.Count == 0 && (line.StartsWith("//#else") || line.StartsWith("//#endif"))) throw Broken(line, path);
                 else if (line.StartsWith("//#else")) stack.Push(!stack.Pop());
                 else if (line.StartsWith("//#endif")) stack.Pop();
                 else if (stack.All(x => x)) output.Add(line);
             }
-            if (stack.Count != 0) throw new InvalidOperationException("Unbalanced #if in " + path);
+            if (stack.Count != 0) throw Broken("//#if", path);
             var result = Regex.Replace(string.Join("\n", output), @"\{\{(\w+)\}\}", m =>
             {
                 string v;
-                if (!vars.TryGetValue(m.Groups[1].Value, out v)) throw new InvalidOperationException("Missing {{" + m.Groups[1].Value + "}} in " + path);
+                if (!vars.TryGetValue(m.Groups[1].Value, out v)) throw Broken("{{" + m.Groups[1].Value + "}}", path);
                 return v;
             });
             return Regex.Replace(result, "\n{3,}", "\n\n");
         }
+
+        static Exception Broken(string what, string path) { return string.IsNullOrWhiteSpace(TemplatesFolder) ? (Exception)new InvalidOperationException(what + " in " + path) : new InputException(Lang.T("خطأ في القالب ") + path + ": " + what); }
 
         public static void Write(string root, SortedDictionary<string, string> files)
         {
@@ -749,7 +815,7 @@ namespace FlutterAuthGen
 
         static void PatchPlatforms(string root, GenConfig c, Action<string> log)
         {
-            var http = c.BaseUrl.Trim().StartsWith("http://", StringComparison.OrdinalIgnoreCase);
+            var flavors = Flavors(c); var http = new[] { c.BaseUrl }.Concat(flavors.Select(f => f.Value)).Any(u => u.Trim().StartsWith("http://", StringComparison.OrdinalIgnoreCase));
             var utf8 = new UTF8Encoding(false);
             var manifest = Path.Combine(root, "android", "app", "src", "main", "AndroidManifest.xml");
             if (File.Exists(manifest))
@@ -762,6 +828,22 @@ namespace FlutterAuthGen
                     x = new Regex("<application").Replace(x, "<application\n        android:usesCleartextTraffic=\"true\"", 1);
                 File.WriteAllText(manifest, x, utf8);
             }
+            var gradle = Path.Combine(root, "android", "app", "build.gradle.kts");
+            if (flavors.Count > 0 && File.Exists(gradle) && File.Exists(manifest))
+            {
+                var x = File.ReadAllText(gradle); var m = Regex.Match(x, @"\n( *)defaultConfig\s*\{"); var label = new Regex("android:label=\"[^\"]*\"");
+                if (m.Success && label.IsMatch(File.ReadAllText(manifest)))
+                {
+                    var at = DartCode.Close(x, m.Index + m.Length - 1) + 1; var title = string.Join(" ", c.ProjectName.Split('_').Where(p => p.Length > 0).Select(p => char.ToUpperInvariant(p[0]) + p.Substring(1)));
+                    var lines = new List<string> { "", "", "// flutter run --flavor " + flavors[0].Key, "flavorDimensions += \"environment\"", "productFlavors {" };
+                    foreach (var f in flavors) lines.AddRange(new[] { "    create(\"" + f.Key + "\") {", "        dimension = \"environment\"" }.Concat(f.Key == "prod" ? new string[0] : new[] { "        // Can be on the phone beside the real app.", "        applicationIdSuffix = \"." + f.Key + "\"" }).Concat(new[] { "        manifestPlaceholders[\"appName\"] = \"" + title + (f.Key == "prod" ? "" : " " + f.Key) + "\"", "    }" }));
+                    lines.Add("}");
+                    File.WriteAllText(gradle, x.Insert(at, string.Join("\n", lines.Select(l => l.Length == 0 ? l : m.Groups[1].Value + l))), utf8);
+                    File.WriteAllText(manifest, label.Replace(File.ReadAllText(manifest), "android:label=\"${appName}\"", 1), utf8);
+                }
+                else log(Lang.T("تنبيه: لم أضف الـ Flavors إلى Android لأن ملفاته مختلفة. استخدم --dart-define=FLAVOR=dev."));
+            }
+            if (flavors.Count > 0) log(Lang.T("الـ Flavors: على Android استخدم flutter run --flavor ") + flavors[0].Key + Lang.T("، وعلى الأنظمة الأخرى flutter run --dart-define=FLAVOR=") + flavors[0].Key);
             var plist = Path.Combine(root, "ios", "Runner", "Info.plist");
             if (http && File.Exists(plist))
             {
@@ -786,7 +868,7 @@ namespace FlutterAuthGen
             var root = Path.Combine(c.OutputDir, c.ProjectName);
 
             Must(runner, c, c.OutputDir, "create --empty --org " + c.Org + " --platforms " + c.Platforms + " " + c.ProjectName);
-            Must(runner, c, root, "pub add dio flutter_secure_storage flutter_bloc get_it go_router");
+            Must(runner, c, root, "pub add dio flutter_secure_storage " + (c.State == "riverpod" ? "flutter_riverpod" : "flutter_bloc") + " get_it go_router" + (c.Offline ? " hive_ce hive_ce_flutter" : "") + (c.Models == "plain" ? "" : " json_annotation dev:build_runner dev:json_serializable" + (c.Models == "freezed" ? " freezed_annotation dev:freezed" : "")));
 
             // New Flutter versions may create apps on the separate material_ui package.
             var main = Path.Combine(root, "lib", "main.dart");

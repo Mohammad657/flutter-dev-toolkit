@@ -30,6 +30,29 @@ namespace FlutterAuthGen
         /// <summary>True after the files were written, also when a check failed or was cancelled.</summary>
         public bool Written { get; private set; }
 
+        string style, models; bool offline;
+        /// <summary>Changes may wait on the device until there is a connection.</summary>
+        internal bool Offline { get { return Style.Length > 0 && offline; } }
+        /// <summary>plain, json_serializable or freezed.</summary>
+        internal string Models { get { if (Style.Length > 0) return models; return "plain"; } }
+        /// <summary>How this app keeps its state: cubit, bloc or riverpod. Older apps of the generator say nothing and use Cubit.</summary>
+        internal string Style
+        {
+            get
+            {
+                if (style != null) return style;
+                object v; var file = Full("flutter_dev_toolkit.json"); var d = File.Exists(file) ? Analyzer.Parse(File.ReadAllText(file), "flutter_dev_toolkit.json") as Dictionary<string, object> : null;
+                style = d != null && d.TryGetValue("State", out v) ? v as string ?? "" : UsesOnlyRiverpod() ? "riverpod" : "cubit";
+                offline = d != null && d.TryGetValue("Offline", out v) && true.Equals(v);
+                models = d != null && d.TryGetValue("Models", out v) ? v as string ?? "" : "plain"; if (!Generator.ModelKinds.Contains(models)) throw new InputException("flutter_dev_toolkit.json: Models: " + models);
+                if (!StateStyle.All.Contains(style)) throw new InputException("flutter_dev_toolkit.json: State: " + style);
+                return style;
+            }
+        }
+
+        /// <summary>For a project that was not made here.</summary>
+        bool UsesOnlyRiverpod() { var t = Read("pubspec.yaml"); return Regex.IsMatch(t, "^  flutter_riverpod:", RegexOptions.Multiline) && !Regex.IsMatch(t, "^  flutter_bloc:", RegexOptions.Multiline); }
+
         // ---- The project as it will be. Each request sees what the ones before it add. ----
 
         internal string Full(string path) { return Path.Combine(Root, path.Replace('/', Path.DirectorySeparatorChar)); }
@@ -125,7 +148,9 @@ namespace FlutterAuthGen
             {
                 if (string.IsNullOrWhiteSpace(flutter) || !File.Exists(flutter)) { log(Lang.T("لم أجد Flutter، فلم يُفحص الكود. حدّد مساره في صفحة المشروع.")); return false; }
                 if (Changed.ContainsKey("pubspec.yaml") && runner.Run(flutter, "pub get", Root) != 0) { log(Lang.T("✗ لم تُنزَّل الحزم الجديدة. تحقق من الاتصال ثم شغّل flutter pub get.")); return false; }
+                var made = Made().Count > 0;
                 var dart = Path.Combine(Path.GetDirectoryName(flutter), Os.Script("dart"));
+                if (made && runner.Run(dart, "run build_runner build", Root) != 0) { log(Lang.T("✗ لم يكتب build_runner الملفات المولّدة، راجع السجل أعلاه.")); return false; }
                 if (File.Exists(dart)) foreach (var part in Parts(Created.Keys.Concat(Changed.Keys).Where(p => p.EndsWith(".dart")))) runner.Run(dart, "format " + part, Root);
                 change.Remember();
                 var analyzed = runner.Run(flutter, "analyze", Root) == 0;
@@ -137,6 +162,9 @@ namespace FlutterAuthGen
             }
             finally { change.Remember(); }
         }
+
+        /// <summary>The files that build_runner makes from the new ones.</summary>
+        internal List<string> Made() { return Created.SelectMany(f => Regex.Matches(f.Value, @"^part '([\w.]+)';", RegexOptions.Multiline).Cast<Match>().Select(m => f.Key.Substring(0, f.Key.LastIndexOf('/') + 1) + m.Groups[1].Value)).ToList(); }
 
         /// <summary>A command on Windows can only have about 8000 characters.</summary>
         static IEnumerable<string> Parts(IEnumerable<string> files)
@@ -153,7 +181,8 @@ namespace FlutterAuthGen
     /// <summary>One addition to a project with a copy of what was there, so that it can be undone after the tool was closed.</summary>
     public class FeatureChange
     {
-        public class Item { public string Path = "", Copy = "", Hash = ""; }
+        public class Item { public string Path = "", Copy = "", Hash = ""; /// <summary>Written by build_runner, so there is nothing of the user in it.</summary>
+            public bool Made; }
         public string Project = "", Time = "", Title = "";
         public List<Item> Files = new List<Item>();
         string home;
@@ -178,6 +207,7 @@ namespace FlutterAuthGen
             Directory.CreateDirectory(c.home); var utf = new UTF8Encoding(false);
             foreach (var f in plan.Created) c.Files.Add(new Item { Path = f.Key, Hash = HashOf(utf.GetBytes(f.Value)) });
             foreach (var f in plan.Changed) { var copy = c.Files.Count + ".bak"; File.Copy(plan.Full(f.Key), Path.Combine(c.home, copy)); c.Files.Add(new Item { Path = f.Key, Copy = copy, Hash = HashOf(utf.GetBytes(f.Value)) }); }
+            foreach (var f in plan.Made()) c.Files.Add(new Item { Path = f, Made = true });
             // "pub get" changes these too.
             if (plan.Changed.ContainsKey("pubspec.yaml")) foreach (var f in new[] { "pubspec.lock", "macos/Flutter/GeneratedPluginRegistrant.swift", "windows/flutter/generated_plugin_registrant.cc", "windows/flutter/generated_plugins.cmake", "linux/flutter/generated_plugin_registrant.cc", "linux/flutter/generated_plugins.cmake" })
                 if (File.Exists(plan.Full(f))) { var copy = c.Files.Count + ".bak"; File.Copy(plan.Full(f), Path.Combine(c.home, copy)); c.Files.Add(new Item { Path = f, Copy = copy, Hash = HashOf(File.ReadAllBytes(plan.Full(f))) }); }
@@ -213,7 +243,7 @@ namespace FlutterAuthGen
         /// <summary>Puts everything back. A file that was edited since then stops it, unless force is set.</summary>
         public void Undo(bool force)
         {
-            var edited = Files.Where(f => !File.Exists(Full(f.Path)) || HashOf(File.ReadAllBytes(Full(f.Path))) != f.Hash).Select(f => f.Path).ToList();
+            var edited = Files.Where(f => !f.Made).Where(f => !File.Exists(Full(f.Path)) || HashOf(File.ReadAllBytes(Full(f.Path))) != f.Hash).Select(f => f.Path).ToList();
             if (edited.Count > 0 && !force) throw new InputException(Lang.T("لم أتراجع، لأن هذه الملفات تغيّرت بعد الإضافة:\n") + string.Join("\n", edited));
             Restore(Files.Select(f => f.Path).ToList());
         }

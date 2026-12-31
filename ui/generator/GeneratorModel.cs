@@ -42,6 +42,7 @@ namespace AuthGeneratorApp
             language = Lang.Arabic ? 0 : 1;
             CodeRequest.Text = "{\n  \"phone\": \"+9647700000000\"\n}";
             SignInRequest.Text = "{\n  \"email\": \"user@example.com\",\n  \"password\": \"secret\"\n}";
+            presets = Path.Combine(settings ?? Path.Combine(Os.Config, "FlutterAuthGen"), "presets"); ReadPresets();
             Feature = new FeatureModel(this, Path.Combine(settings ?? Path.Combine(Os.Config, "FlutterAuthGen"), "project.txt"));
         }
 
@@ -106,6 +107,59 @@ namespace AuthGeneratorApp
         public bool FixPaths { get => fixPaths; set => Set(ref fixPaths, value); } public string AccessTokenPath { get => accessPath; set => Set(ref accessPath, value); } public string RefreshTokenPath { get => refreshTokenPath; set => Set(ref refreshTokenPath, value); } public string UserPath { get => userPath; set => Set(ref userPath, value); }
         public string Summary { get => summary; private set => Set(ref summary, value); }
 
+        // ---- Structure of the app ----
+
+        static readonly string[] States = { "cubit", "bloc", "riverpod" }, ModelKinds = { "plain", "json_serializable", "freezed" };
+        int state, models; bool offlineApp, flavors; string devUrl = "http://10.0.2.2:8001/", stagingUrl = "", templates = "";
+        public int State { get => state; set { if (value >= 0) Set(ref state, value); } } public int Models { get => models; set { if (value >= 0) Set(ref models, value); } }
+        public bool OfflineApp { get => offlineApp; set => Set(ref offlineApp, value); } public bool Flavors { get => flavors; set => Set(ref flavors, value); } public string DevUrl { get => devUrl; set => Set(ref devUrl, value); } public string StagingUrl { get => stagingUrl; set => Set(ref stagingUrl, value); }
+        /// <summary>Own templates, for new projects and for features.</summary>
+        public string Templates { get => templates; set => Set(ref templates, value); }
+        internal void UseTemplates() { Generator.TemplatesFolder = Trim(Templates); }
+        public async Task BrowseTemplates() { var p = await PickFolder(Trim(Templates)); if (p != null) Templates = p; }
+        /// <summary>Copies of the templates of this program, to begin with.</summary>
+        public async Task SaveTemplates()
+        {
+            var p = await PickFolder(Trim(Templates)); if (p == null) return;
+            try { var n = Generator.SaveTemplates(p); Templates = p; ShowStatus(Lang.T("كُتبت القوالب: ") + n, true); }
+            catch (Exception e) when (e is InputException or IOException or UnauthorizedAccessException) { ShowStatus(e.Message, false); }
+        }
+
+        // ---- Saved settings ----
+
+        readonly string presets; List<string> presetNames = new(); string presetName = "", preset;
+        public List<string> PresetNames { get => presetNames; private set { if (Set(ref presetNames, value)) Raise(nameof(HasPresets)); } } public bool HasPresets => presetNames.Count > 0; public string PresetName { get => presetName; set => Set(ref presetName, value); }
+        public string Preset { get => preset; set { if (Set(ref preset, value) && value != null) UsePreset(value); } }
+        void ReadPresets() { try { PresetNames = Directory.Exists(presets) ? Directory.GetFiles(presets, "*.json").Select(Path.GetFileNameWithoutExtension).OrderBy(x => x, StringComparer.OrdinalIgnoreCase).ToList() : new(); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { PresetNames = new(); } }
+
+        /// <summary>Everything but the name and the folders of one project.</summary>
+        public void SavePreset()
+        {
+            var name = Trim(PresetName);
+            if (name.Length is 0 or > 60 || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || name.IndexOfAny(new[] { '/', '\\', ':', '*', '?', '"', '<', '>', '|' }) >= 0 || name.StartsWith('.')) { ShowStatus(Lang.T("اكتب اسمًا قصيرًا للإعدادات، بلا رموز."), false); return; }
+            var c = Read(); c.ProjectName = c.OutputDir = c.FlutterPath = "";
+            try { Directory.CreateDirectory(presets); File.WriteAllText(Path.Combine(presets, name + ".json"), new System.Web.Script.Serialization.JavaScriptSerializer().Serialize(c)); ReadPresets(); preset = name; Raise(nameof(Preset)); ShowStatus(Lang.T("حُفظت الإعدادات باسم ") + name, true); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { ShowStatus(e.Message, false); }
+        }
+
+        void UsePreset(string name)
+        {
+            try { Fill(new System.Web.Script.Serialization.JavaScriptSerializer().Deserialize<GenConfig>(File.ReadAllText(Path.Combine(presets, name + ".json")))); PresetName = name; ShowStatus(Lang.T("استُخدمت الإعدادات ") + name + Lang.T(". اسم المشروع ومجلده بقيا كما هما."), true); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException) { ShowStatus(e.Message, false); }
+        }
+        public Task OpenPresets() { Directory.CreateDirectory(presets); return OpenFolder(presets); }
+
+        void Fill(GenConfig c)
+        {
+            static int At(string[] all, string x) { return Math.Max(0, Array.IndexOf(all, x)); }
+            Org = c.Org; BaseUrl = c.BaseUrl; var p = c.Platforms.Split(','); Android = p.Contains("android"); Ios = p.Contains("ios"); Web = p.Contains("web"); Windows = p.Contains("windows"); AppLanguage = c.Language == "ar" ? 0 : 1;
+            SignInPath = c.SignInPath; SignInRequest.Text = c.SignInRequest; SignInResponse.Text = c.SignInResponse; SignInForm = c.SignInForm; SignUpEnabled = c.SignUpEnabled; SignUpPath = c.SignUpPath; SignUpRequest.Text = c.SignUpRequest; SignUpResponse.Text = c.SignUpResponse; SignUpForm = c.SignUpForm;
+            AuthType = At(AuthTypes, c.AuthType); KeyHeader = c.ApiKeyHeader; SendsCode = c.SendCodePath.Length > 0; if (SendsCode) CodePath = c.SendCodePath; if (c.SendCodeRequest.Length > 0) CodeRequest.Text = c.SendCodeRequest;
+            TokenMode = At(new[] { "auto", "refresh", "permanent" }, c.TokenMode); RefreshPath = c.RefreshPath; RefreshRequest.Text = c.RefreshRequest; RefreshResponse.Text = c.RefreshResponse; RefreshForm = c.RefreshForm; LogoutPath = c.LogoutPath;
+            AccessTokenPath = c.AccessTokenPath; RefreshTokenPath = c.RefreshTokenPath; UserPath = c.UserPath; FixPaths = (c.AccessTokenPath + c.RefreshTokenPath + c.UserPath).Length > 0;
+            State = At(States, c.State); Models = At(ModelKinds, c.Models); OfflineApp = c.Offline; Flavors = (c.DevUrl + c.StagingUrl).Length > 0; if (Flavors) { DevUrl = c.DevUrl; StagingUrl = c.StagingUrl; }
+        }
+
         internal static string Trim(string s) { return (s ?? "").Trim(); }
 
         GenConfig Read()
@@ -116,6 +170,7 @@ namespace AuthGeneratorApp
                 ProjectName = Trim(ProjectName), Org = Trim(Org), OutputDir = Trim(OutputDir), FlutterPath = Trim(FlutterPath), BaseUrl = Trim(BaseUrl), Platforms = string.Join(",", platforms), Language = AppLanguage == 0 ? "ar" : "en",
                 SignInPath = Trim(SignInPath), SignInRequest = SignInRequest.Text.Trim(), SignInResponse = SignInResponse.Text.Trim(), SignInForm = SignInForm,
                 SignUpEnabled = SignUpEnabled, SignUpPath = Trim(SignUpPath), SignUpRequest = SignUpRequest.Text.Trim(), SignUpResponse = SignUpResponse.Text.Trim(), SignUpForm = SignUpForm,
+                State = States[State], Models = ModelKinds[Models], Offline = OfflineApp, DevUrl = Flavors ? Trim(DevUrl) : "", StagingUrl = Flavors ? Trim(StagingUrl) : "",
                 AuthType = AuthTypes[AuthType], ApiKeyHeader = Trim(KeyHeader), SendCodePath = SendsCode ? Trim(CodePath) : "", SendCodeRequest = CodeRequest.Text.Trim(), RefreshForm = RefreshForm,
                 TokenMode = IsBearer ? new[] { "auto", "refresh", "permanent" }[TokenMode] : "permanent", RefreshPath = IsBearer ? Trim(RefreshPath) : "", RefreshRequest = RefreshRequest.Text.Trim(), RefreshResponse = RefreshResponse.Text.Trim(), LogoutPath = Trim(LogoutPath),
                 AccessTokenPath = FixPaths ? Trim(AccessTokenPath) : "", RefreshTokenPath = FixPaths ? Trim(RefreshTokenPath) : "", UserPath = FixPaths ? Trim(UserPath) : ""
@@ -133,7 +188,7 @@ namespace AuthGeneratorApp
         public async Task Start(bool preview)
         {
             if (busy) return;
-            var config = Read(); var r = runner = new Runner(Log.Add); Log.Clear(); Busy = true; ShowStatus(Lang.T("جارٍ العمل..."), true);
+            UseTemplates(); var config = Read(); var r = runner = new Runner(Log.Add); Log.Clear(); Busy = true; ShowStatus(Lang.T("جارٍ العمل..."), true);
             var (message, ok) = await Task.Run(() =>
             {
                 try
@@ -208,10 +263,13 @@ namespace AuthGeneratorApp
         public bool IsNew => target == 0; public bool IsOld => target == 1; public string NameLabel => IsOld ? Lang.T("الميزة") : Lang.T("اسم الميزة بالإنجليزية");
         public string Name { get => name; set => Change(ref name, value); }
         public List<string> List { get => list; private set => Set(ref list, value); } public string Chosen { get => chosen; set { if (Set(ref chosen, value)) Later(); } }
-        public int Method { get => method; set { if (value >= 0 && Set(ref method, value)) { Raise(nameof(HasBody), nameof(Columns), nameof(ResponseLabel), nameof(CanPage)); Later(); } } }
-        public bool HasBody => method is > 0 and < 4; public int Columns => HasBody ? 2 : 1; public bool CanPage => method != 4 && ByHand; public string ResponseLabel => method == 0 ? Lang.T("مثال الرد") : Lang.T("مثال الرد (اختياري)");
+        public int Method { get => method; set { if (value >= 0 && Set(ref method, value)) { Raise(nameof(IsGet), nameof(HasBody), nameof(Columns), nameof(ResponseLabel), nameof(CanPage)); Later(); } } }
+        public bool HasBody => method is > 0 and < 4; public int Columns => HasBody ? 2 : 1; public bool CanPage => method != 4 && ByHand; public string ResponseLabel => method == 0 && live > 0 ? Lang.T("مثال رسالة واحدة (اختياري)") : method == 0 ? Lang.T("مثال الرد") : Lang.T("مثال الرد (اختياري)");
         public string Path { get => path; set => Change(ref path, value); } public JsonText Request { get; } = new(); public JsonText Response { get; } = new();
         public int Body { get => body; set { if (value >= 0 && Set(ref body, value)) Later(); } }
+        int live; static readonly string[] Lives = { "", "sse", "websocket" };
+        /// <summary>A normal request, Server-Sent Events or a WebSocket.</summary>
+        public int Live { get => live; set { if (value >= 0 && Set(ref live, value)) { Raise(nameof(ResponseLabel)); Later(); } } } public bool IsGet => method == 0;
         public bool Page { get => page; set { if (Set(ref page, value)) Later(); } } public string Title { get => title; set => Change(ref title, value); }
         public bool Names { get => names; set { if (Set(ref names, value)) Later(); } } public string Action { get => action; set => Change(ref action, value); } public string ModelName { get => modelName; set => Change(ref modelName, value); } public string Data { get => data; set => Change(ref data, value); }
         public string Summary { get => summary; private set => Set(ref summary, value); }
@@ -279,14 +337,15 @@ namespace AuthGeneratorApp
             return new FeatureConfig
             {
                 ProjectDir = T(Project), FlutterPath = T(model.FlutterPath), NewFeature = IsNew, Feature = IsOld ? Chosen ?? "" : T(Name), Method = Methods[Method], Path = T(Path), Request = Request.Text.Trim(), Response = Response.Text.Trim(),
-                BodyType = BodyTypes[Body], Page = Page, PageTitle = T(Title), ActionName = Names ? T(Action) : "", ModelName = Names ? T(ModelName) : "", DataPath = Names ? T(Data) : ""
+                BodyType = BodyTypes[Body], Live = IsGet ? Lives[Live] : "", Page = Page, PageTitle = T(Title), ActionName = Names ? T(Action) : "", ModelName = Names ? T(ModelName) : "", DataPath = Names ? T(Data) : ""
             };
         }
 
         FeaturePlan Plan(bool report)
         {
+            model.UseTemplates();
             try { if (FromContract && contract == null) throw new InputException(Lang.T("اختر ملف العقد أولًا.")); var p = FromContract ? Features.Plan(Rows.Where(r => r.Chosen).Select(r => { r.Item.Config.FlutterPath = GeneratorModel.Trim(model.FlutterPath); return r.Item.Config; })) : Features.Plan(Read()); Summary = p.Summary; if (failed) { failed = false; model.ShowStatus("", true); } return p; }
-            catch (Exception e) when (e is InputException || e is IOException || e is UnauthorizedAccessException) { Summary = e.Message; if (report) { model.ShowStatus(e.Message, false); failed = true; } return null; }
+            catch (Exception e) when (e is InputException || e is IOException || e is UnauthorizedAccessException || e is ArgumentException) { Summary = e.Message; if (report) { model.ShowStatus(e.Message, false); failed = true; } return null; }
         }
 
         public async Task Add()

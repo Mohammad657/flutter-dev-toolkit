@@ -53,6 +53,7 @@ apicontract check shop.yaml --url https://api.example.com --token-env SHOP_TOKEN
 
 ## الحدود
 
+- لا يصف OpenAPI الـ WebSocket. ضع `x-websocket: true` في طلب `GET` كهذا. يُقرأ `text/event-stream` كـ Server-Sent Events. لا يجرّب `check` أيًا منهما.
 - يُذكر ما لم يُفهم بالعلامة `!`: المراجع إلى ملفات أخرى، وwebhooks وcallbacks، وسكربتات Postman، والمحتوى الذي ليس JSON ولا نموذجًا.
 - يُستخدم الخيار الأول فقط من `oneOf` و`anyOf`.
 - لا تُقرأ القيود مثل `minLength` و`pattern` ولا تُكتب.

@@ -37,6 +37,7 @@ namespace ApiContract
                 r.Config.Path = o.Path.TrimStart('/') + (query.Count == 0 ? "" : "?" + string.Join("&", query.Select(p => Uri.EscapeDataString(p.Name) + "=" + Uri.EscapeDataString(Default(p)))));
                 foreach (var p in query) if (p.Field?.Enum.Count > 0) r.Config.Choices[p.Name] = p.Field.Enum.Where(x => x != null).Select(x => Convert.ToString(x, CultureInfo.InvariantCulture)).ToList();
                 var answer = o.Answers.FirstOrDefault(a => a.Key is >= 200 and < 300).Value; var reply = answer?.Example ?? (answer?.Body == null ? null : Examples.Of(answer.Body));
+                if (o.Method == "GET" && (o.Socket || answer?.Stream == true)) { r.Config.Live = o.Socket ? "websocket" : "sse"; if (reply is Dictionary<string, object>) r.Config.Response = Text(reply); if (r.Config.PageTitle.Length == 0 && o.Summary.Length is > 0 and < 40) r.Config.PageTitle = o.Summary; continue; }
                 if (answer?.File == true && o.Method == "GET") r.Config.Download = true;
                 else if (reply is Dictionary<string, object> or object[]) r.Config.Response = Text(reply);
                 else if (o.Method == "GET") { r.Problem = Lang.T("العقد لا يصف رد هذا الطلب كـ JSON، فلا يُعرف المودل."); continue; }
@@ -77,7 +78,7 @@ namespace ApiContract
             var paths = new Dictionary<string, string>(); var result = new HashSet<string>();
             foreach (Match m in Regex.Matches(File.ReadAllText(Path.Combine(root, "lib", "core", "network", "api_endpoints.dart")), @"\b(\w+)(?:\([^)]*\))?\s*=>?\s*'([^']*)'")) paths[m.Groups[1].Value] = Shape(Regex.Replace(m.Groups[2].Value, @"\$\{[^}]*\}+", "{}"));
             foreach (var f in Directory.GetFiles(Path.Combine(root, "lib"), "*.dart", SearchOption.AllDirectories))
-                foreach (Match m in Regex.Matches(File.ReadAllText(f), @"\.(get|post|put|patch|delete|download)(?:<[^(]*>)?\(\s*ApiEndpoints\.(\w+)")) if (paths.TryGetValue(m.Groups[2].Value, out var path)) result.Add((m.Groups[1].Value == "download" ? "GET" : m.Groups[1].Value.ToUpperInvariant()) + " " + path);
+                foreach (Match m in Regex.Matches(File.ReadAllText(f), @"\.(get|post|put|patch|delete|download|open)(?:<[^(]*>)?\(\s*ApiEndpoints\.(\w+)")) if (paths.TryGetValue(m.Groups[2].Value, out var path)) result.Add((m.Groups[1].Value is "download" or "open" ? "GET" : m.Groups[1].Value.ToUpperInvariant()) + " " + path);
             return result;
         }
 

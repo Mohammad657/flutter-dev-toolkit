@@ -1,5 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:{{pkg}}/core/error/failure.dart';
+//#if offlineApp
+import 'package:{{pkg}}/core/offline/offline_interceptor.dart';
+//#endif
 
 /// The server answered 2xx, but the body reports an error or has no token.
 class ApiException implements Exception {
@@ -19,6 +22,9 @@ void ensureSuccess(Object? data) {
 }
 
 Failure mapDioException(DioException e) {
+//#if offlineApp
+  if (e.error is KeptForLater) return const KeptOffline();
+//#endif
   final response = e.response;
   if (response == null) {
     return switch (e.type) {

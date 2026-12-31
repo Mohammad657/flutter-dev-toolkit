@@ -9,6 +9,13 @@ final class NetworkFailure extends Failure {
   const NetworkFailure();
 }
 
+//#if offlineApp
+/// Not an error: the change is on the device and will be sent later.
+final class KeptOffline extends Failure {
+  const KeptOffline();
+}
+
+//#endif
 final class UnauthorizedFailure extends Failure {
   const UnauthorizedFailure({super.message});
 }

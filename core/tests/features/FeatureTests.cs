@@ -17,10 +17,10 @@ static class FeatureTests
     static bool Same(Dictionary<string, string> a, Dictionary<string, string> b) => a.Count == b.Count && a.All(x => b.GetValueOrDefault(x.Key) == x.Value);
     static string At(string root, string path) => File.ReadAllText(Os.Join(root, path));
 
-    static string Project(string name)
+    static string Project(string name, string state = "cubit", string models = "plain")
     {
-        var c = new GenConfig { ProjectName = name, OutputDir = work, Language = "en", BaseUrl = "http://10.0.2.2:8001/", SignInPath = "auth/login", SignInRequest = "{\"email\":\"a@b.c\",\"password\":\"x\"}", SignInResponse = "{\"access_token\":\"a\",\"user\":{\"id\":1}}" };
-        Generator.Preview(c, _ => { }); var root = Path.Combine(work, name); File.WriteAllText(Path.Combine(root, "pubspec.yaml"), "name: " + name + "\nenvironment:\n  sdk: ^3.14.0\n\ndependencies:\n  dio: ^5.0.0\n  flutter:\n    sdk: flutter\n"); File.WriteAllText(Path.Combine(root, "pubspec.lock"), "old"); return root;
+        var c = new GenConfig { ProjectName = name, OutputDir = work, State = state, Models = models, Language = "en", BaseUrl = "http://10.0.2.2:8001/", SignInPath = "auth/login", SignInRequest = "{\"email\":\"a@b.c\",\"password\":\"x\"}", SignInResponse = "{\"access_token\":\"a\",\"user\":{\"id\":1}}" };
+        Generator.Preview(c, _ => { }); var root = Path.Combine(work, name); File.WriteAllText(Path.Combine(root, "pubspec.yaml"), "name: " + name + "\nenvironment:\n  sdk: ^3.14.0\n\ndependencies:\n  dio: ^5.0.0\n  get_it: ^9.0.0\n  go_router: ^18.0.0\n  " + (state == "riverpod" ? "flutter_riverpod: ^3.0.0" : "flutter_bloc: ^9.0.0") + "\n  flutter:\n    sdk: flutter\n"); File.WriteAllText(Path.Combine(root, "pubspec.lock"), "old"); return root;
     }
 
     /// <summary>Applies a unified diff in the simplest way, to see that it says the truth.</summary>
@@ -45,7 +45,7 @@ static class FeatureTests
         Check("400 diffs of random texts give the new text", bad == 0, bad); Check("no diff of equal texts", LineDiff.Text("a\nb\n", "a\nb\n") == "");
 
         var root = Project("shop"); var contract = Mock.Load(Path.Combine(examples, "examples", "shop-api.yaml")); var requests = Generate.Requests(contract, root);
-        Check("every request is there, without the one for signing in", requests.Count == 10 && requests.Count(r => r.Ready) == 9 && requests.Single(r => r.Known).Operation.Path == "/auth/login" && requests.Where(r => r.Ready).Select(r => r.Config.Feature).Distinct().SequenceEqual(new[] { "products", "orders" }));
+        Check("every request is there, without the one for signing in", requests.Count == 12 && requests.Count(r => r.Ready) == 11 && requests.Single(r => r.Known).Operation.Path == "/auth/login" && requests.Where(r => r.Ready).Select(r => r.Config.Feature).Distinct().SequenceEqual(new[] { "products", "orders", "support" }), string.Join(", ", requests.Select(r => r.Operation + " " + r.Problem)));
         var list = requests.First(r => r.Operation.ToString() == "GET /products").Config; Check("parameters", list.Path == "products?page=1&limit=20&q=&sort=&price_gte=" && list.Choices["sort"].SequenceEqual(new[] { "title", "price", "-price" }), list.Path);
         Check("files and optional fields", requests.Single(r => r.Config.Download).Operation.Path == "/orders/{id}/invoice" && requests.Any(r => r.Config.Request.Contains("@file")) && requests.First(r => r.Operation.ToString() == "POST /orders").Config.Optional.Single() == "note");
 
@@ -72,6 +72,27 @@ static class FeatureTests
         var cubit = Os.Join(root, "lib/features/orders/presentation/cubit/get_orders_cubit.dart"); File.AppendAllText(cubit, "// my work\n"); Check("undo keeps work of the user", Error(() => FeatureChange.For(root)[0].Undo(false)).Contains("get_orders_cubit") && File.ReadAllText(cubit).EndsWith("// my work\n"));
         var home = Directory.GetDirectories(FeatureChange.Folder).Single();
         FeatureChange.For(root)[0].Undo(true); Check("undo of everything, also the packages", Same(touched, Sums(root)) && FeatureChange.For(root).Count == 0 && !Directory.Exists(Os.Join(root, "lib/features/products")));
+
+        // Connections that stay open
+        Check("events and sockets of the contract", requests.Where(r => r.Config.Live.Length > 0).Select(r => r.Operation.Path + " " + r.Config.Live).SequenceEqual(new[] { "/order-events sse", "/chat websocket" }));
+        var again = Reader.Read(Writer.Write(contract, "openapi"), "x.json"); Check("they stay in the contract", again.Operations.Count(o => o.Socket || o.Answers.Values.Any(a => a.Stream)) == 2 && again.Operations.Any(o => o.Answers.Values.Any(a => a.File)));
+        var servers = new ServersFile(); Mock.AddTo(servers, contract, false, null, true); Check("the server has them", servers.Live.Count == 2 && servers.Live.Single(l => l.Chat).Route == "/chat" && servers.Live.Any(l => l.Messages.Contains("customer")));
+
+        // The same requests in the other styles
+        var wanted = requests.Where(r => r.Ready || r.Config.Response.Length > 0).Select(r => r.Config).ToList();
+        foreach (var (state, models) in new[] { ("bloc", "json_serializable"), ("riverpod", "freezed") })
+        {
+            var other = Project("shop_" + state, state, models); var p = Features.Plan(Generate.Requests(contract, other).Where(r => r.Ready).Select(r => r.Config)); var all = string.Join("\n", p.Created.Values.Concat(p.Changed.Values)); var pages = string.Join("\n", p.Created.Where(f => f.Key.Contains("/pages/")).Select(f => f.Value));
+            Check(state + ": nothing of Cubit is left", !Regex.IsMatch(all, @"Cubit|_cubit|presentation/cubit") && (state != "riverpod" || !pages.Contains("Bloc") && pages.Contains("ref.watch(getProductProvider(widget.params))")), Regex.Match(all, @".*(Cubit|_cubit).*").Value);
+            Check(models + ": generated parts", p.Created.Any(f => f.Value.Contains("part 'product_model.g.dart';")) && p.Created["lib/features/products/data/repositories/products_repository_impl.dart"].Contains("item.toEntity()"));
+            p.Apply("", _ => { }, new Runner(_ => { })); Check(models + ": the model is found again", Features.Plan(new FeatureConfig { ProjectDir = other, Feature = "products", NewFeature = false, Path = "products/best", ActionName = "bestProduct", ModelName = "Product", Response = wanted.First(c => c.Path == "products/{id}").Response }).Summary.Contains("will be used"));
+            FeatureChange.For(other).Single().Undo(false); Check(state + ": undo", !Directory.Exists(Os.Join(other, "lib/features/products")));
+        }
+
+        // Projects of others, and own templates
+        var strange = Project("strange"); File.WriteAllText(Os.Join(strange, "lib/core/utils/validators.dart"), "class Validators {}"); Check("a different structure is refused with the reason", Error(() => Features.Plan(new FeatureConfig { ProjectDir = strange, Feature = "a", Path = "a", Response = "[{\"id\":1}]" })).Contains("Validators.required") && Features.Check(strange).Count(n => !n.Found) == 4);
+        var own = Path.Combine(work, "templates"); Check("templates can be copied", Generator.SaveTemplates(own) > 80 && Error(() => Generator.SaveTemplates(own)).Length > 5); Generator.TemplatesFolder = own; File.AppendAllText(Os.Join(own, "feature/request_state.ftmpl"), "// ours\n");
+        var changed = Features.Plan(new FeatureConfig { ProjectDir = root, Feature = "a", Path = "a", Response = "[{\"id\":1}]" }); Check("own templates are used", changed.Created["lib/core/presentation/request_state.dart"].EndsWith("// ours\n")); File.AppendAllText(Os.Join(own, "feature/request_state.ftmpl"), "{{nothing}}"); Check("an error in a template is explained", Error(() => Features.Plan(new FeatureConfig { ProjectDir = root, Feature = "a", Path = "a", Response = "[{\"id\":1}]" })).Contains("request_state")); Generator.TemplatesFolder = "";
 
         // Names and wrong input
         FeatureConfig C(string method, string path, string request = "", string response = "{\"id\":1,\"name\":\"x\"}") => new() { ProjectDir = root, Feature = "things", Method = method, Path = path, Request = request, Response = response };
