@@ -70,12 +70,15 @@ sequenceDiagram
 |---|---|---|
 | JWT مع تحديث أو بدونه، والتوكن الدائم | `AuthType`: `bearer` | [`project.json`](../../examples/project.json) |
 | OAuth2 بكلمة مرور | `SignInForm` و`RefreshForm` | [`oauth2.json`](../../examples/sign-in/oauth2.json) |
+| متصفح: OAuth2 أو OpenID Connect مع PKCE | `AuthorizePath` و`ClientId` | [`pkce.json`](../../examples/sign-in/pkce.json) |
 | رمز برسالة SMS أو بريد | `SendCodePath` و`SendCodeRequest` | [`otp.json`](../../examples/sign-in/otp.json) |
 | Session Cookie | `AuthType`: `cookie` | [`session.json`](../../examples/sign-in/session.json) |
 | API Key | `AuthType`: `api_key`، و`ApiKeyHeader` | [`api_key.json`](../../examples/sign-in/api_key.json) |
 | Basic Auth | `AuthType`: `basic` | [`basic.json`](../../examples/sign-in/basic.json) |
 
-جُرّبت كل طريقة كتطبيق حقيقي يدخل إلى [Auth Test Servers](auth-test-servers.md). لا تعمل الـ Cookies مع الويب، لأن المتصفح لا يعطيها للتطبيق. لا يكتب المولّد Authorization Code مع PKCE بعد. في النافذة الجديدة تجد الطريقة في صفحة التوكن.
+جُرّبت كل طريقة كتطبيق حقيقي يدخل إلى [Auth Test Servers](auth-test-servers.md). لا تعمل الـ Cookies مع الويب، لأن المتصفح لا يعطيها للتطبيق. في النافذة الجديدة تجد الطريقة في صفحة التوكن.
+
+**مع المتصفح** يكتب المستخدم كلمة المرور في صفحة السيرفر، ولا يراها التطبيق. يكون `SignInPath` عندها عنوان التوكن. سجّل عنوان العودة في السيرفر: يُصنع من اسم التطبيق، مثل `com.example.my-app://signin`، أو تكتبه في `RedirectUri`. يعمل مع Android وiOS فقط، ولم يُجرَّب iOS. لا يقرأ التطبيق الـ ID token، فاعرض بيانات المستخدم بطلب خاص بك، مثل `userinfo`. بعد الخروج قد يبقى المتصفح يعرف المستخدم.
 
 ## بنية التطبيق
 
@@ -114,6 +117,7 @@ sequenceDiagram
 
 - المسار `products/{id}` يعطي الطلب مدخلًا اسمه `id`.
 - المسار `products?page=1` يعطيه مدخلًا اختياريًا اسمه `page` وقيمته الافتراضية `1`.
+- المسار `products?cursor=` يحمّل المزيد بالـ cursor التالي من الرد، مثل `meta.next_cursor`. أما `starting_after` وما يشبهه فيستخدم معرّف آخر عنصر.
 - يمكن إرسال الطلب بصيغة JSON أو form-urlencoded أو multipart.
 
 تكتب الأداة كل الطبقات مع الصفحة والاختبار وتربطها، ثم تشغّل الفحوصات. زر **تراجع عن الإضافة** يعيد كل ملف كما كان، حتى بعد إغلاق الأداة. إذا عدّلت ملفًا منها بعد الإضافة يتوقف التراجع ويذكره.
@@ -151,7 +155,7 @@ authgen feature features.json
 authgen feature-undo my_shop
 ```
 
-تعمل العقود في النافذة الجديدة وفي `apicontract`. كلاهما يحتاج ‎.NET 10 وليس في المثبّتات بعد. لا تُدعم القوائم التي تستخدم cursor بدل رقم الصفحة، ولا يعمل التنزيل في المتصفح.
+تعمل العقود في النافذة الجديدة وفي `apicontract`. كلاهما يحتاج ‎.NET 10 وليس في المثبّتات بعد. لا يعمل التنزيل في المتصفح.
 
 ## سطر الأوامر
 
@@ -187,6 +191,7 @@ authgen feature-undo my_shop
 | `RefreshPath`, `RefreshRequest`, `RefreshResponse` | | تجديد التوكن |
 | `LogoutPath` | | طلب الخروج، اختياري |
 | `AuthType`, `ApiKeyHeader` | `bearer`, `X-API-Key` | كيف تبيّن الطلبات من يرسلها |
+| `AuthorizePath`, `ClientId`, `Scope`, `RedirectUri` | | الدخول في المتصفح مع PKCE |
 | `SendCodePath`, `SendCodeRequest` | | الطلب الذي يرسل رمزًا قبل الدخول |
 | `RefreshForm` | `false` | إرسال التحديث بصيغة form-urlencoded |
 | `AccessTokenPath`, `RefreshTokenPath`, `UserPath` | تلقائي | مسار مثل `data.token` إذا أخطأ الاكتشاف |

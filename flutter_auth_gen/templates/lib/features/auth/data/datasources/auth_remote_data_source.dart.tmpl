@@ -2,11 +2,23 @@
 import 'dart:convert';
 
 //#endif
+//#if browser
+import 'dart:convert';
+import 'dart:math';
+
+import 'package:crypto/crypto.dart';
+//#endif
 import 'package:dio/dio.dart';
+//#if browser
+import 'package:{{pkg}}/core/constants/app_strings.dart';
+//#endif
 //#if ensures
 import 'package:{{pkg}}/core/error/error_mapper.dart';
 //#endif
 import 'package:{{pkg}}/core/network/api_endpoints.dart';
+//#if browser
+import 'package:{{pkg}}/features/auth/data/datasources/sign_in_browser.dart';
+//#endif
 import 'package:{{pkg}}/features/auth/data/models/auth_response_model.dart';
 import 'package:{{pkg}}/features/auth/domain/entities/sign_in_params.dart';
 //#if signup
@@ -15,9 +27,20 @@ import 'package:{{pkg}}/features/auth/domain/entities/sign_up_params.dart';
 
 class AuthRemoteDataSource {
 //#if logout
-  AuthRemoteDataSource({required this.publicDio, required this.dio});
+  AuthRemoteDataSource({
+    required this.publicDio,
+    required this.dio,
+//#if browser
+    required this.browser,
+//#endif
+  });
 //#else
-  AuthRemoteDataSource({required this.publicDio});
+  AuthRemoteDataSource({
+    required this.publicDio,
+//#if browser
+    required this.browser,
+//#endif
+  });
 //#endif
 
   /// Sends no token.
@@ -25,8 +48,43 @@ class AuthRemoteDataSource {
 //#if logout
   final Dio dio;
 //#endif
+//#if browser
+  final SignInBrowser browser;
+//#endif
 
   Future<AuthResponseModel> signIn(SignInParams params) async {
+//#if browser
+    // Another app that catches the code cannot use it without the verifier.
+    final verifier = _random();
+    final state = _random();
+    final challenge = sha256.convert(ascii.encode(verifier)).bytes;
+    final page = Uri.parse(
+      ApiEndpoints.baseUrl,
+    ).resolve(ApiEndpoints.authorize);
+    final back = await browser.open(
+      page.replace(
+        queryParameters: {
+          ...page.queryParameters,
+          'response_type': 'code',
+          'client_id': ApiEndpoints.clientId,
+          'redirect_uri': ApiEndpoints.signInBack,
+//#if scope
+          'scope': {{scope}},
+//#endif
+          'state': state,
+          'code_challenge': _base64(challenge),
+          'code_challenge_method': 'S256',
+        },
+      ),
+      backScheme: Uri.parse(ApiEndpoints.signInBack).scheme,
+    );
+    if (back == null) throw const ApiException(AppStrings.signInClosed);
+    final answer = back.queryParameters;
+    // An answer to another request can be an attack.
+    if (answer['state'] != state) throw const ApiException();
+    final code = answer['code'];
+    if (code == null) throw ApiException(serverMessage(answer));
+//#endif
     final response = await publicDio.post<dynamic>(
       ApiEndpoints.signIn,
       data: {{signInBody}},
@@ -60,6 +118,16 @@ class AuthRemoteDataSource {
     return AuthResponseModel.fromSignIn(response.data);
   }
 //#endif
+//#endif
+//#if browser
+
+  String _random() {
+    final random = Random.secure();
+    return _base64([for (var i = 0; i < 32; i++) random.nextInt(256)]);
+  }
+
+  String _base64(List<int> bytes) =>
+      base64Url.encode(bytes).replaceAll('=', '');
 //#endif
 //#if sendCode
 

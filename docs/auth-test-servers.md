@@ -178,6 +178,8 @@ The file has `Servers`, with a `Kind` and the keys above for each one, and `Apis
 
 A list answer is `{ "data": [...], "total": 3 }`. `Wrap` sets the name of the list and `WrapItem` the one for a single item. With an empty text there is nothing around it, and the number is in the header `X-Total-Count`.
 
+`"Cursor": "cursor", "Next": "meta.next_cursor"` gives a cursor in place of page numbers. The cursor is the ID of the last item, and `null` after the last part.
+
 With `DataFile`, the items stay in an SQLite file after a restart. This needs the .NET 10 program. `POST /_test/reset` or `authserver --reset` brings back the first items. Your own endpoints win over data on the same path, so you can still try an error.
 
 `apicontract mock shop.yaml --project servers.json --data` makes this from a contract.

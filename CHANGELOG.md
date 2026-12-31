@@ -17,7 +17,8 @@ With Flutter Auth Generator 1.6.0, Auth Test Servers 1.6.0 and Android SDK Manag
 - Authorization Code with PKCE and OpenID Connect on the `oauth2` server, with a sign-in page and a signed ID token
 - `authgen` adds several requests as one addition, connects their pages, and shows every changed line first with `feature-diff`
 - Lists that load more while scrolling, with search and filters. Pages to edit and delete an item. Upload and download of files with progress
-- Apps that sign in with a code, a session cookie, an API key, Basic Auth or OAuth2 with a password
+- Lists that use a cursor in place of page numbers, in the apps and in the test servers
+- Apps that sign in with a code, a session cookie, an API key, Basic Auth, OAuth2 with a password, or a browser with PKCE
 - Apps with Bloc or Riverpod in place of Cubit, and with models from Freezed or JSON Serializable
 - Apps that work offline, flavors for dev, staging and prod, and pages with Server-Sent Events and WebSockets
 - `examples/shop_app`, a whole app that the generator made, with its test server

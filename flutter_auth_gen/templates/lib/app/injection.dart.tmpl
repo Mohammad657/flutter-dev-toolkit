@@ -14,6 +14,9 @@ import 'package:{{pkg}}/core/offline/outbox.dart';
 import 'package:{{pkg}}/core/session/session_manager.dart';
 import 'package:{{pkg}}/core/storage/secure_store.dart';
 import 'package:{{pkg}}/features/auth/data/datasources/auth_remote_data_source.dart';
+//#if browser
+import 'package:{{pkg}}/features/auth/data/datasources/sign_in_browser.dart';
+//#endif
 import 'package:{{pkg}}/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:{{pkg}}/features/auth/domain/repositories/auth_repository.dart';
 //#if sendCode
@@ -89,11 +92,17 @@ void configureDependencies() {
     )
 //#endif
     // Auth
+//#if browser
+    ..registerLazySingleton<SignInBrowser>(() => const SystemBrowser())
+//#endif
     ..registerLazySingleton<AuthRemoteDataSource>(
       () => AuthRemoteDataSource(
         publicDio: getIt(instanceName: publicDio),
 //#if logout
         dio: getIt(),
+//#endif
+//#if browser
+        browser: getIt(),
 //#endif
       ),
     )

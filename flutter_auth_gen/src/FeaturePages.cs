@@ -22,11 +22,12 @@ namespace FlutterAuthGen
         /// <summary>The parameters of a list that the user of the app changes.</summary>
         class ListQuery
         {
-            public Param Page, Offset, Search; public List<Param> Filters = new List<Param>();
-            public bool Any { get { return Page != null || Offset != null || Search != null || Filters.Count > 0; } }
-            public ListQuery(List<Param> all)
+            public Param Page, Offset, Cursor, Search; public List<Param> Filters = new List<Param>();
+            public bool Any { get { return Page != null || Offset != null || Cursor != null || Search != null || Filters.Count > 0; } }
+            public ListQuery(List<Param> all, Param cursor = null)
             {
-                foreach (var p in all.Where(p => p.InQuery))
+                Cursor = cursor;
+                foreach (var p in all.Where(p => p.InQuery && p != cursor))
                 {
                     var n = Analyzer.Norm(p.Key); var number = p.Field.Kind == "int" && p.Default != null; var free = p.Field.Kind == "string" && p.Field.Nullable;
                     if (number && Page == null && IsPageKey(n)) Page = p;
@@ -222,11 +223,11 @@ namespace FlutterAuthGen
         static void PagedVars(Shape data, List<Param> all, ListQuery q, Dictionary<string, string> vars, HashSet<string> flags)
         {
             var id = IdOf(data); if (id != null) { flags.Add("known"); vars["id"] = id.Name; }
-            if (q.Page != null) flags.Add("counted");
+            if (q.Page != null) flags.Add("counted"); if (q.Cursor != null) flags.Add("cursor"); vars["part"] = q.Cursor != null ? "value.items" : "value";
             var limit = all.FirstOrDefault(p => p.InQuery && p.Field.Kind == "int" && p.Default != null && IsLimitKey(Analyzer.Norm(p.Key)));
-            vars["done"] = q.Page == null && q.Offset == null ? "true" : id != null ? "fresh.isEmpty" : limit != null ? "value.length < params." + limit.Field.Name : "value.isEmpty";
+            vars["done"] = q.Cursor != null ? "done" : q.Page == null && q.Offset == null ? "true" : id != null ? "fresh.isEmpty" : limit != null ? "value.length < params." + limit.Field.Name : "value.isEmpty";
             vars["Item"] = data.Kind == "objects" ? data.ClassName : data.Type("").Substring(5).TrimEnd('>');
-            vars["next"] = Lines(8, all.Select(p => p.Field.Name + ": params." + p.Field.Name + (p == q.Page ? " + _pages" : p == q.Offset ? " + (first ? 0 : state.items.length)" : "") + ","));
+            vars["next"] = Lines(8, all.Select(p => p.Field.Name + ": " + (p == q.Cursor ? "_next ?? " : "") + "params." + p.Field.Name + (p == q.Page ? " + _pages" : p == q.Offset ? " + (first ? 0 : state.items.length)" : "") + ","));
         }
 
         static string DetailsPage(Shape data, Dictionary<string, string> vars, HashSet<string> flags, Action<string, string> text)

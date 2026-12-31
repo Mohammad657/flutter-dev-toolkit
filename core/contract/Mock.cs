@@ -69,6 +69,8 @@ namespace ApiContract
                     foreach (var p in item.Properties.Where(p => p.Name != id && p.Field is { Type: "string", Format: "", Enum.Count: 0 } && Analyzer.Norm(p.Name) is "title" or "name" or "label" or "description" or "text")) x[p.Name] = x[p.Name] + " " + i;
                     seed.Add(x);
                 }
+                var cursor = list.Parameters.FirstOrDefault(p => p.In == "query" && Features.IsCursorKey(Analyzer.Norm(p.Name)));
+                if (cursor != null) { var next = Features.NextCursor(answer.Example ?? Examples.Of(answer.Body)); if (next != null || Features.AfterItem(Analyzer.Norm(cursor.Name))) { data.Cursor = cursor.Name; data.Next = next == null ? "" : string.Join(".", next); } }
                 data.Seed = Text(seed);
                 var route = routes.FirstOrDefault(a => a.Method == "POST" && a.Route == list.Path); if (route != null) data.Request = route.Request;
                 try { data.Validate(); } catch (InputException) { continue; }

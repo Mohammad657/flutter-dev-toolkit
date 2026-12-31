@@ -25,7 +25,7 @@ The windows in `ui` use [Avalonia](https://avaloniaui.net), and the first build 
 
 On Linux and macOS, use `pwsh test-net.ps1`. GitHub runs the same tests on all three systems. They do not create a project with a real Flutter or install real Android packages there, and there is no release for these systems yet. The programs are written to `artifacts/bin`. Run `androidsdk help` to see its commands.
 
-After `test-net.ps1`, `test-flutter.ps1 -Flutter <path>` makes sixteen real apps, one for each kind of sign-in and each way to build them. It signs in to the local servers with each one, and uses the features of `examples/shop-api.yaml`. It needs the internet and takes about five minutes. GitHub does not run it yet.
+After `test-net.ps1`, `test-flutter.ps1 -Flutter <path>` makes twenty real apps, one for each kind of sign-in and each way to build them. It signs in to the local servers with each one, and uses the features of `examples/shop-api.yaml` and `examples/feed-api.yaml`. It needs the internet and takes about five minutes. GitHub does not run it yet.
 
 `package.ps1 -Test` makes one archive for the system it runs on, in `dist`, then unpacks it and starts every program and window for a moment. Give programs different names also when upper and lower case do not count, because Windows and macOS see them as the same file.
 

@@ -3653,3 +3653,29 @@ iOS بجانب Android
 = Sent to this address only, and not saved.
 عقد الـ Backend، ملف أو رابط (اختياري)
 = Contract of the backend, a file or an address (optional)
+الدخول في المتصفح مع PKCE، والعودة إلى:
+= Signs in with a browser and PKCE, and comes back to:
+الدخول في المتصفح يعمل مع Bearer فقط.
+= Signing in with a browser works with Bearer only.
+الدخول في المتصفح يحتاج Client ID.
+= Signing in with a browser needs a client ID.
+الدخول في المتصفح يعمل مع Android وiOS فقط. أزل المنصات الأخرى.
+= Signing in with a browser works on Android and iOS only. Remove the other platforms.
+مع الدخول في المتصفح، إنشاء الحساب والرموز في صفحة السيرفر. أوقفهما هنا.
+= With a browser, sign-up and codes belong to the page of the server. Turn them off here.
+عنوان العودة يجب أن يكون خاصًا بالتطبيق، مثل com.example.my-app://signin
+= The address to come back to must belong to the app, such as com.example.my-app://signin
+سجّل عنوان العودة هذا في السيرفر:
+= Register this address at the server:
+لا يحتوي مثال الرد على الـ cursor التالي، فتبقى القائمة بلا تحميل المزيد:
+= The example response has no next cursor, so the list does not load more:
+: اسم الـ cursor أو مكانه غير صحيح.
+= : the name or the place of the cursor is not correct.
+الدخول في المتصفح (OAuth2 أو OpenID Connect مع PKCE)
+= Sign in with a browser (OAuth2 or OpenID Connect with PKCE)
+يكتب المستخدم كلمة المرور في صفحة السيرفر، ولا يراها التطبيق. مسار تسجيل الدخول في صفحته هو مسار التوكن، ولا يُستخدم مثال الطلب.
+= The user types the password on the page of the server, and the app never sees it. The sign-in path on its page is then the address of the tokens, and the example request is not used.
+مسار صفحة الدخول أو رابطها
+= Path or address of the sign-in page
+عنوان العودة إلى التطبيق (اختياري)
+= Address to come back to the app (optional)

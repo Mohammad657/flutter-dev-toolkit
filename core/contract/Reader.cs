@@ -158,7 +158,7 @@ namespace ApiContract
                 else if (!two && D(r, "content") is { Count: > 0 } kinds && kinds.All(k => Regex.IsMatch(k.Key, @"\A(image|audio|video|font)/|\Aapplication/(pdf|zip|octet-stream|gzip|vnd\.|msword|x-)|\Atext/(csv|calendar)"))) answer.File = true;
                 else if (!two && D(r, "content")?.FirstOrDefault(k => k.Key.Contains("event-stream")).Value is Json events) { answer.Stream = true; answer.Body = events.ContainsKey("schema") ? Type(D(events, "schema"), op.ToString()) : null; answer.Example = Example(events); }
                 else if (two) { answer.Body = r.ContainsKey("schema") ? Type(D(r, "schema"), op.ToString()) : null; answer.Example = D(r, "examples")?.FirstOrDefault(e => e.Key.Contains("json")).Value; }
-                else { var (_, media) = Media(D(r, "content"), op); if (media != null) { answer.Body = Type(D(media, "schema"), op.ToString()); answer.Example = Example(media); } }
+                else { var (_, media) = Media(D(r, "content"), op); if (media != null) { answer.Example = Example(media); answer.Body = answer.Example != null && D(media, "schema") is not { Count: > 0 } ? Examples.Type(answer.Example) : Type(D(media, "schema"), op.ToString()); } }
                 op.Answers[status] = answer;
             }
             if (op.Answers.Count == 0) op.Answers[200] = new Answer();

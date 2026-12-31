@@ -18,6 +18,10 @@ namespace FlutterAuthGen
         public string Wrap = "data";
         /// <summary>The same for the answer with one item.</summary>
         public string WrapItem = "data";
+        /// <summary>The parameter that starts after an item, such as cursor or starting_after. Empty: the list has page numbers.</summary>
+        public string Cursor = "";
+        /// <summary>Where the answer has the next cursor, such as next_cursor or meta.next_cursor.</summary>
+        public string Next = "";
         /// <summary>The items at the start and after a reset, as a JSON list.</summary>
         public string Seed = "";
         /// <summary>An example of a new item. Its fields are required, with the same types. Empty: everything is accepted.</summary>
@@ -32,6 +36,7 @@ namespace FlutterAuthGen
         {
             if (!Regex.IsMatch(Route, @"\A(/[\w.-]+)+\z")) throw new InputException(Lang.T("مسار البيانات غير صحيح. مثال: products: ") + Path);
             if (!Regex.IsMatch(IdField ?? "", @"\A\w+\z")) throw new InputException(Lang.T("اسم حقل المعرّف غير صحيح: ") + IdField);
+            if (!Regex.IsMatch(Cursor ?? "", @"\A\w*\z") || !Regex.IsMatch(Next ?? "", @"\A(\w+(\.\w+)*)?\z")) throw new InputException(Name + Lang.T(": اسم الـ cursor أو مكانه غير صحيح."));
             if (!string.IsNullOrWhiteSpace(Request) && !(Analyzer.Parse(Request, Name) is Dictionary<string, object>)) throw new InputException(Name + Lang.T("، الطلب: يجب أن يكون JSON كائنًا يبدأ بـ { ."));
             var ids = new HashSet<string>();
             foreach (var i in Items()) if (i.ContainsKey(IdField) && !ids.Add(Text(i[IdField]))) throw new InputException(Name + Lang.T(": المعرّف مكرر في البيانات الأولية: ") + Text(i[IdField]));
@@ -193,7 +198,7 @@ namespace FlutterAuthGen
         {
             var items = records.All(c.Name);
             Func<string, string> option = names => { foreach (var n in names.Split('|')) foreach (var q in query) if (q.Key.Equals(n, StringComparison.OrdinalIgnoreCase)) return (string)q.Value; return ""; };
-            foreach (var q in query) if (!Reserved.Contains(q.Key.ToLowerInvariant())) { var f = q; items = items.Where(i => Fits(i, f.Key, (string)f.Value)).ToList(); }
+            foreach (var q in query) if (!Reserved.Contains(q.Key.ToLowerInvariant()) && !q.Key.Equals(c.Cursor, StringComparison.OrdinalIgnoreCase)) { var f = q; items = items.Where(i => Fits(i, f.Key, (string)f.Value)).ToList(); }
             var words = option("q|search").Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
             if (words.Length > 0) items = items.Where(i => { var text = string.Join("\n", Leaves(i).Select(l => Collection.Text(l.Value is object[] ? Serialize(l.Value) : l.Value))); return words.All(w => text.IndexOf(w, StringComparison.OrdinalIgnoreCase) >= 0); }).ToList();
             var sort = option("sort");
@@ -212,12 +217,26 @@ namespace FlutterAuthGen
             if (!int.TryParse(option("page"), out page)) page = 1;
             if (!int.TryParse(option("limit|per_page|perpage|pagesize|page_size"), out limit)) limit = 20;
             if (page < 1 || limit < 1 || limit > 1000) throw new ApiError(422, "page and limit must be 1 or more, and limit at most 1000");
-            if (paged) items = items.Skip((int)Math.Min(int.MaxValue, (page - 1L) * limit)).Take(limit).ToList();
+            string next = null; var cursors = !string.IsNullOrEmpty(c.Cursor);
+            if (cursors)
+            {
+                var from = option(c.Cursor); var at = from.Length == 0 ? 0 : items.FindIndex(i => Collection.Text(i[c.IdField]) == from) + 1;
+                if (from.Length > 0 && at == 0) throw new ApiError(400, c.Cursor + " is not valid");
+                items = items.Skip(at).Take(limit).ToList(); if (at + limit < total) next = Collection.Text(items.Last()[c.IdField]);
+            }
+            else if (paged) items = items.Skip((int)Math.Min(int.MaxValue, (page - 1L) * limit)).Take(limit).ToList();
             Add(response, "X-Total-Count", total + "");
             if (string.IsNullOrEmpty(c.Wrap)) { response.Json = Serialize(items); return; }
             var result = new Dictionary<string, object> { { c.Wrap, items }, { "total", total } };
-            if (paged) { result["page"] = page; result["limit"] = limit; result["pages"] = (total + limit - 1) / limit; }
+            if (cursors) SetNext(result, c.Next, next); else if (paged) { result["page"] = page; result["limit"] = limit; result["pages"] = (total + limit - 1) / limit; }
             response.Json = Serialize(result);
+        }
+
+        static void SetNext(Dictionary<string, object> result, string path, object next)
+        {
+            if (string.IsNullOrEmpty(path)) return;
+            var keys = path.Split('.'); foreach (var k in keys.Take(keys.Length - 1)) { object inner; if (!result.TryGetValue(k, out inner) || !(inner is Dictionary<string, object>)) result[k] = inner = new Dictionary<string, object>(); result = (Dictionary<string, object>)inner; }
+            result[keys.Last()] = next;
         }
 
         /// <summary>price=5, price_gte=5, price_lte=5 or title_like=pen. Several values with commas mean one of them.</summary>
@@ -292,13 +311,13 @@ namespace FlutterAuthGen
             {
                 var example = c.Items().FirstOrDefault() ?? (string.IsNullOrWhiteSpace(c.Request) ? new Dictionary<string, object>() : ParseObject(c.Request, c.Name)); if (!example.ContainsKey(c.IdField)) example = new Dictionary<string, object> { { c.IdField, 1 } }.Concat(example).ToDictionary(x => x.Key, x => x.Value);
                 var fresh = string.IsNullOrWhiteSpace(c.Request) ? example.Where(x => x.Key != c.IdField).ToDictionary(x => x.Key, x => x.Value) : ParseObject(c.Request, c.Name);
-                var list = string.IsNullOrEmpty(c.Wrap) ? (object)new object[] { example } : Map(c.Wrap, new object[] { example }, "total", 1); var one = One(c, example); var id = new object[] { Map("name", "id", "in", "path", "required", true, "schema", Map("type", example[c.IdField] is string ? "string" : "integer")) };
+                var list = string.IsNullOrEmpty(c.Wrap) ? (object)new object[] { example } : Map(c.Wrap, new object[] { example }, "total", 1); if (!string.IsNullOrEmpty(c.Cursor) && !string.IsNullOrEmpty(c.Wrap)) SetNext((Dictionary<string, object>)list, c.Next, Collection.Text(example[c.IdField])); var one = One(c, example); var id = new object[] { Map("name", "id", "in", "path", "required", true, "schema", Map("type", example[c.IdField] is string ? "string" : "integer")) };
                 Func<string, string, object, object, Dictionary<string, object>> op = (title, status, answer, body) =>
                 {
                     var o = Map("summary", title, "tags", new object[] { c.Name }, "operationId", title + "_" + Regex.Replace(c.Name, @"\W+", "_"), "responses", Map(status, answer == null ? Map("description", "No Content") : Content(HttpServer.Reason(int.Parse(status)), answer)));
                     if (body != null) o["requestBody"] = Json(body); if (c.Protected) o["security"] = secured; return o;
                 };
-                var get = op("list", "200", list, null); get["parameters"] = new[] { "page", "limit" }.Select(n => (object)Map("name", n, "in", "query", "schema", Map("type", "integer"))).Concat(new[] { "q", "sort" }.Select(n => (object)Map("name", n, "in", "query", "schema", Map("type", "string")))).ToArray();
+                var get = op("list", "200", list, null); get["parameters"] = (string.IsNullOrEmpty(c.Cursor) ? new[] { "page", "limit" } : new[] { "limit" }).Select(n => (object)Map("name", n, "in", "query", "schema", Map("type", "integer"))).Concat((string.IsNullOrEmpty(c.Cursor) ? new[] { "q", "sort" } : new[] { c.Cursor, "q", "sort" }).Select(n => (object)Map("name", n, "in", "query", "schema", Map("type", "string")))).ToArray();
                 if (!paths.ContainsKey(c.Route)) paths[c.Route] = Map(); var all = (Dictionary<string, object>)paths[c.Route];
                 if (!all.ContainsKey("get")) all["get"] = get; if (!all.ContainsKey("post")) all["post"] = op("create", "201", one, fresh);
                 var single = Map("parameters", id, "get", op("read", "200", one, null), "put", op("replace", "200", one, fresh), "patch", op("change", "200", one, fresh), "delete", op("delete", "204", null, null));

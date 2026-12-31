@@ -68,12 +68,15 @@ sequenceDiagram
 |---|---|---|
 | JWT, with or without refresh, and permanent tokens | `AuthType`: `bearer` | [`project.json`](../examples/project.json) |
 | OAuth2 with a password | `SignInForm` and `RefreshForm` | [`oauth2.json`](../examples/sign-in/oauth2.json) |
+| A browser: OAuth2 or OpenID Connect with PKCE | `AuthorizePath` and `ClientId` | [`pkce.json`](../examples/sign-in/pkce.json) |
 | A code by SMS or email | `SendCodePath` and `SendCodeRequest` | [`otp.json`](../examples/sign-in/otp.json) |
 | Session cookie | `AuthType`: `cookie` | [`session.json`](../examples/sign-in/session.json) |
 | API key | `AuthType`: `api_key`, and `ApiKeyHeader` | [`api_key.json`](../examples/sign-in/api_key.json) |
 | Basic Auth | `AuthType`: `basic` | [`basic.json`](../examples/sign-in/basic.json) |
 
-Each one was tried as a real app that signs in to [Auth Test Servers](auth-test-servers.md). Cookies do not work on the web, because a browser does not give them to the app. The generator does not write Authorization Code with PKCE yet. In the new window, the kind is on the page for the token.
+Each one was tried as a real app that signs in to [Auth Test Servers](auth-test-servers.md). Cookies do not work on the web, because a browser does not give them to the app. In the new window, the kind is on the page for the token.
+
+**With a browser**, the user types the password on the page of the server, and the app never sees it. `SignInPath` is then the address of the tokens. Register the address to come back to at the server: it is made from the name of the app, such as `com.example.my-app://signin`, or is your `RedirectUri`. It works on Android and iOS only, and iOS was not tried. The app does not read the ID token, so show the user with a request of your own, such as `userinfo`. After signing out, the browser can still know the user.
 
 ## Structure of the app
 
@@ -112,6 +115,7 @@ This works on projects that the generator created. Choose a new or an existing f
 
 - `products/{id}` gives the call an `id` parameter.
 - `products?page=1` gives it an optional `page` with the default `1`.
+- `products?cursor=` loads more with the next cursor of the answer, such as `meta.next_cursor`. `starting_after` and similar names use the ID of the last item.
 - Request bodies can be JSON, form-urlencoded or multipart.
 
 The tool writes the entity, model, data source, repository, use case, cubit, page and a test, and connects them. It then runs the checks. **Undo the addition** restores every file, also after the tool was closed. A file that you edited since then stops it.
@@ -149,7 +153,7 @@ authgen feature features.json
 authgen feature-undo my_shop
 ```
 
-Contracts work in the new window and in `apicontract`. Both need .NET 10 and are not in the installers yet. A list with a cursor instead of page numbers is not supported, and a download does not work in a browser.
+Contracts work in the new window and in `apicontract`. Both need .NET 10 and are not in the installers yet. A download does not work in a browser.
 
 ## Command line
 
@@ -185,6 +189,7 @@ See [`examples/project.json`](../examples/project.json). Examples of requests an
 | `RefreshPath`, `RefreshRequest`, `RefreshResponse` | | Token refresh |
 | `LogoutPath` | | Optional sign-out request |
 | `AuthType`, `ApiKeyHeader` | `bearer`, `X-API-Key` | How requests show who sends them |
+| `AuthorizePath`, `ClientId`, `Scope`, `RedirectUri` | | Sign-in with a browser and PKCE |
 | `SendCodePath`, `SendCodeRequest` | | The request that sends a code before signing in |
 | `RefreshForm` | `false` | Send the refresh form-urlencoded |
 | `AccessTokenPath`, `RefreshTokenPath`, `UserPath` | detected | Paths such as `data.token`, if detection is wrong |

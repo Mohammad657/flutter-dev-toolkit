@@ -83,6 +83,7 @@ try {
         Collections = @(
             @{ Path = 'products'; Request = @{ title = 'x'; price = 1.5 }; Seed = @(@{ id = 1; title = 'Pen'; price = 2.5; tags = @('blue', 'small') }, @{ id = 2; title = 'Book'; price = 12; tags = @('paper') }, @{ id = 5; title = 'apple'; price = 1; tags = @() }) }
             @{ Path = 'products/groups'; Protected = $false; Wrap = ''; WrapItem = ''; IdField = 'key'; Seed = @(@{ key = 'a'; name = 'A' }) }
+            @{ Path = 'logs'; Protected = $false; Cursor = 'after'; Next = 'meta.next'; Seed = @(1..5 | ForEach-Object { @{ id = $_; text = "Line $_" } }) }
             @{ Path = 'notes' })
         Live = @(@{ Path = 'events'; Changes = 'products'; Chat = $true; Messages = @(@{ Event = 'hello'; Data = @{ n = 1 } }) })
         Apis = @(@{ Method = 'GET'; Path = 'report'; Permission = 'reports:read'; Responses = @{ '200' = @{ ok = $true } } }, @{ Method = 'DELETE'; Path = 'products/5'; Status = 500; Responses = @{ '500' = @{ message = 'own route' } } }) }
@@ -233,6 +234,8 @@ try {
     Check 'data: search and sort' ((Titles 'q=blue') -eq 'Pen' -and (Titles 'sort=title') -eq 'apple,Book,Lamp 2,Pen' -and (Titles 'sort=-price') -eq 'Book,Lamp 2,Pen,apple' -and (Titles 'sort=price&order=desc') -eq 'Book,Lamp 2,Pen,apple')
     $r = (Send 18019 GET 'products?page=2&limit=3&sort=title' $null $v).Json; Check 'data: pages' ($r.data.Count -eq 1 -and $r.data[0].title -eq 'Pen' -and $r.total -eq 4 -and $r.pages -eq 2 -and (Send 18019 GET 'products?page=0' $null $v).Status -eq 422)
     $r = Send 18019 GET products/groups; Check 'data: a bare list, without sign-in, with text ids' ($r.Text -eq '[{"key":"a","name":"A"}]' -and $r.Headers['X-Total-Count'] -eq '1' -and (Send 18019 POST products/groups '{"name":"B"}').Json.key.Length -gt 30)
+    $r = (Send 18019 GET 'logs?limit=2').Json; Check 'data: a cursor' ($r.data.Count -eq 2 -and $r.meta.next -eq '2' -and (Send 18019 GET 'logs?limit=2&after=2').Json.data[0].id -eq 3 -and $last.Json.meta.next -eq '4')
+    $r = (Send 18019 GET 'logs?limit=2&after=4').Json; Check 'data: the last part and a wrong cursor' ($r.data.Count -eq 1 -and $null -eq $r.meta.next -and (Send 18019 GET 'logs?after=x').Status -eq 400)
     Check 'data: an own route wins' ((Send 18019 DELETE products/5 $null $a).Status -eq 500)
     Check 'data: DELETE' ((Send 18019 DELETE products/6 $null $e).Status -eq 204 -and (Send 18019 GET products/6 $null $v).Status -eq 404 -and (Send 18019 POST products '{"title":"New","price":1.5}' $e).Json.data.id -eq 7)
 

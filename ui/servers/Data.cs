@@ -58,7 +58,7 @@ namespace AuthServersApp
         public string Path { get => path; set => Set(ref path, value); } public bool Protected { get => locked; set => Set(ref locked, value); }
         public string Wrap { get => wrap; set { if (single == wrap) single = value; Set(ref wrap, value); } }
         public string Error { get => error; set => Set(ref error, value); }
-        internal Collection Read() { var c = new Collection { Path = (path ?? "").Trim(), Protected = locked, Wrap = (wrap ?? "").Trim(), WrapItem = (single ?? "").Trim(), IdField = id, Seed = Seed.Text.Trim(), Request = Request.Text.Trim() }; c.Validate(); return c; }
+        internal Collection Read() { var c = new Collection { Path = (path ?? "").Trim(), Protected = locked, Wrap = (wrap ?? "").Trim(), WrapItem = (single ?? "").Trim(), IdField = id, Cursor = Old?.Cursor ?? "", Next = Old?.Next ?? "", Seed = Seed.Text.Trim(), Request = Request.Text.Trim() }; c.Validate(); return c; }
     }
 
     /// <summary>The lists that requests really change, and who may change them.</summary>

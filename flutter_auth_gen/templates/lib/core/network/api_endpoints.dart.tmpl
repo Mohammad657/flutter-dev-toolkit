@@ -21,6 +21,14 @@ abstract final class ApiEndpoints {
 //#endif
 
   static const signIn = {{signInPath}};
+//#if browser
+  static const authorize = {{authorizePath}};
+  static const clientId = {{clientId}};
+
+  /// Where the browser comes back to the app. Register it at the server. The
+  /// part before the colon is also in AndroidManifest.xml.
+  static const signInBack = {{signInBack}};
+//#endif
 //#if signup
   static const signUp = {{signUpPath}};
 //#endif

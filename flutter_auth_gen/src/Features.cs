@@ -125,13 +125,38 @@ namespace FlutterAuthGen
     {
         static readonly string[] Needed = { "pubspec.yaml", "lib/app/app.dart", "lib/app/injection.dart", "lib/app/router.dart", "lib/core/constants/app_strings.dart", "lib/core/error/error_mapper.dart", "lib/core/error/failure.dart", "lib/core/error/result.dart", "lib/core/network/api_endpoints.dart", "lib/core/utils/json_reader.dart", "lib/core/utils/validators.dart" };
         // Names of Flutter, Dart, Dio and this project that a model must not take.
-        static readonly string[] TakenNames = ("Action Align Badge Banner Bloc Border Builder Card Center Checkbox Chip Color Column Consumer Container Cubit DataTable DateTime Dialog Dio Divider Drawer Duration Err Error Exception Failure Feedback Flow Form FormData Function Future Headers Hero Icon Image Iterable Key List Locale Map Material MenuItem Navigator Notification Notifier Object Ok Options Padding Page Placeholder Provider Radio Record Ref Response Result Route Row Router Set Size Slider Stack State Step Stepper Stream String Switch Tab Table Text Theme Title Tooltip Type Uri Widget").Split(' ');
+        static readonly string[] TakenNames = ("Action Align Badge Banner Bloc Border Builder Card Center Checkbox Chip Color Column Consumer Container Cubit CursorPage DataTable DateTime Dialog Dio Divider Drawer Duration Err Error Exception Failure Feedback Flow Form FormData Function Future Headers Hero Icon Image Iterable Key List Locale Map Material MenuItem Navigator Notification Notifier Object Ok Options Padding Page Placeholder Provider Radio Record Ref Response Result Route Row Router Set Size Slider Stack State Step Stepper Stream String Switch Tab Table Text Theme Title Tooltip Type Uri Widget").Split(' ');
         static readonly string[] DataKeys = { "data", "result", "results", "items", "payload", "response", "content", "records", "rows", "list", "docs" };
-        static readonly string[] MetaKeys = ("success status message msg code statuscode error errors meta links pagination paging total count size page pages limit offset perpage pagesize currentpage lastpage totalpages totalcount totalitems next previous prev hasmore hasnext timestamp path ok").Split(' ');
+        static readonly string[] MetaKeys = ("success status message msg code statuscode error errors meta links pagination paging total count size page pages limit offset perpage pagesize currentpage lastpage totalpages totalcount totalitems nextcursor nextpagecursor nextpagetoken nexttoken continuationtoken endcursor cursor cursors pageinfo hasnextpage next previous prev hasmore hasnext timestamp path ok").Split(' ');
 
         /// <summary>The names are normalized: small letters and digits only.</summary>
         public static bool IsPageKey(string name) { return Regex.IsMatch(name, @"\A(page|pageno|pagenumber|pageindex|currentpage)\z"); }
         public static bool IsLimitKey(string name) { return Regex.IsMatch(name, @"\A(limit|perpage|pagesize|size|take|count)\z"); }
+
+        /// <summary>A parameter that says where the next part of a list starts.</summary>
+        public static bool IsCursorKey(string name) { return Regex.IsMatch(name, @"\A(cursor|nextcursor|pagecursor|aftercursor|pagetoken|nextpagetoken|nexttoken|continuationtoken|after)\z") || AfterItem(name); }
+        /// <summary>The cursor is the key of the last item.</summary>
+        public static bool AfterItem(string name) { return Regex.IsMatch(name, @"\A(startingafter|startafter|afterid|lastid)\z"); }
+        static readonly string[] NextKeys = { "nextcursor", "nextpagecursor", "nextpagetoken", "nexttoken", "continuationtoken", "endcursor", "next", "after", "cursor" };
+
+        /// <summary>Where a list answer has the next cursor, such as meta.next_cursor. Null when it has none.</summary>
+        public static List<string> NextCursor(object answer) { return FindKey(answer, NextKeys, v => !(v is bool)); }
+
+        static List<string> FindKey(object answer, string[] keys, Func<object, bool> fits)
+        {
+            var found = new List<KeyValuePair<int, List<string>>>(); var open = new Queue<KeyValuePair<List<string>, object>>(); open.Enqueue(new KeyValuePair<List<string>, object>(new List<string>(), answer));
+            while (open.Count > 0)
+            {
+                var at = open.Dequeue(); var map = at.Value as Dictionary<string, object>; if (map == null) continue;
+                foreach (var kv in map)
+                {
+                    var path = at.Key.Concat(new[] { kv.Key }).ToList(); var i = Array.IndexOf(keys, Analyzer.Norm(kv.Key));
+                    if (i >= 0 && !(kv.Value is IDictionary) && !(kv.Value is object[]) && fits(kv.Value)) found.Add(new KeyValuePair<int, List<string>>(i, path));
+                    open.Enqueue(new KeyValuePair<List<string>, object>(path, kv.Value));
+                }
+            }
+            return found.OrderBy(x => x.Key).Select(x => x.Value).FirstOrDefault();
+        }
 
         static string Pascal(string name) { return char.ToUpperInvariant(name[0]) + name.Substring(1); }
         static string Snake(string name) { return Regex.Replace(Regex.Replace(name, "([a-z0-9])([A-Z])", "$1_$2"), "[^A-Za-z0-9]+", "_").Trim('_').ToLowerInvariant(); }
@@ -348,6 +373,8 @@ namespace FlutterAuthGen
                 var kv = part.Split(new[] { '=' }, 2);
                 var key = Uri.UnescapeDataString(kv[0]); var text = kv.Length > 1 ? Uri.UnescapeDataString(kv[1].Replace('+', ' ')) : "";
                 if (Regex.IsMatch(text, @"^\{.*\}$")) text = "";
+                // The cursor of an example is not where the list starts.
+                if (isGet && Analyzer.Norm(key) != "after" && IsCursorKey(Analyzer.Norm(key))) text = "";
                 int n; object value = text.Length == 0 ? null : text == "true" || text == "false" ? text == "true" : int.TryParse(text, out n) && n.ToString() == text ? (object)n : text;
                 all.Add(new Param { Field = NewField(key, value, all, language), Key = key, InQuery = true, Default = value == null ? null : Dart.Literal(value, null) });
             }
@@ -435,7 +462,10 @@ namespace FlutterAuthGen
             vars["material"] = Regex.IsMatch(read("lib/app/app.dart"), "package:material_ui/material_ui.dart") ? "package:material_ui/material_ui.dart" : "package:flutter/material.dart";
             Func<string, string> render = name => Generator.Template(Resource(name), name, vars, flags);
             if (plan.Offline) flags.Add("offlineApp");
-            var withPage = c.Page && method != "DELETE"; var query = new ListQuery(all); var paged = withPage && isGet && list && query.Any;
+            // A cursor needs its next value from the answer, or the key of the last item.
+            var cursor = isGet && list ? all.FirstOrDefault(p => p.InQuery && p.Default == null && IsCursorKey(Analyzer.Norm(p.Key))) : null; var nextPath = cursor == null ? null : NextCursor(response); var lastId = cursor != null && nextPath == null && AfterItem(Analyzer.Norm(cursor.Key)) ? IdOf(data) : null;
+            if (cursor != null && nextPath == null && lastId == null) { plan.Notes.Add(Lang.T("لا يحتوي مثال الرد على الـ cursor التالي، فتبقى القائمة بلا تحميل المزيد: ") + cursor.Key); cursor = null; }
+            var withPage = c.Page && method != "DELETE"; var query = new ListQuery(all, cursor); var paged = withPage && isGet && list && query.Any;
             if (progress)
             {
                 flags.Add("progress"); if (!plan.Exists("lib/core/files/progress.dart")) create("lib/core/files/progress.dart", render("progress"));
@@ -443,6 +473,7 @@ namespace FlutterAuthGen
                 plan.Package(upload ? "file_selector" : "path_provider", upload ? "^1.1.0" : "^2.1.7");
                 if (download) { flags.Add("download"); plan.Notes.Add(Lang.T("التنزيل يحفظ في مجلد التطبيق، ولا يعمل في المتصفح.")); }
             }
+            if (cursor != null && !plan.Exists("lib/core/utils/cursor_page.dart")) create("lib/core/utils/cursor_page.dart", render("cursor_page"));
             foreach (var f in new[] { "lib/core/error/guard.dart", "lib/core/presentation/request_state.dart", "lib/core/presentation/failure_view.dart" }.Concat(paged ? new[] { "lib/core/presentation/paged_state.dart", "lib/core/presentation/paged_tail.dart" } : new string[0]))
                 if (!plan.Exists(f) && (withPage || !f.EndsWith("failure_view.dart"))) create(f, render(Path.GetFileNameWithoutExtension(f)));
             edit("lib/core/utils/json_reader.dart", t =>
@@ -458,7 +489,7 @@ namespace FlutterAuthGen
             if (hasParams)
                 create(paramFile, (upload ? "import 'package:" + pkg + "/core/files/app_file.dart';\n\n" : "") + (plan.Style == "riverpod" && all.All(p => p.InPath || p.InQuery) ? "import 'package:flutter/foundation.dart';\n\n@immutable\n" : "") + "class " + Action + "Params {\n  const " + Action + "Params({\n" + Lines(4, all.Select(p => (p.Default != null ? "" : p.Field.Nullable ? "" : "required ") + "this." + p.Field.Name + (p.Default != null ? " = " + p.Default : "") + ",")) + "\n  });\n\n" + Lines(2, all.Select(p => "final " + p.Field.DartType + " " + p.Field.Name + ";")) + (plan.Style == "riverpod" && all.All(p => p.InPath || p.InQuery) ? Equality(Action + "Params", all) : "") + "\n}");
             var type = download ? "String" : data == null ? "void" : data.Type("");
-            var remoteType = download ? "String" : data == null ? "void" : data.Type("Model");
+            var remoteType = download ? "String" : data == null ? "void" : data.Type("Model"); if (cursor != null) { type = "CursorPage" + type.Substring(4); remoteType = "CursorPage" + remoteType.Substring(4); }
             var signature = hasParams ? Action + "Params params" : "";
             var pass = hasParams ? "params" : ""; var simpleSignature = signature; var simplePass = pass;
             if (progress)
@@ -498,7 +529,12 @@ namespace FlutterAuthGen
             if (data != null)
             {
                 remote.Append("    final data = " + (data.IsList ? "readList(" + at + ")" : data.Kind == "object" ? "readMap(" + at + ")" : data.Read(at)) + ";\n");
-                remote.Append("    if (data == null) throw ApiException(serverMessage(response.data));\n    return " + (data.IsList ? data.Read("data") : data.Kind == "object" ? data.ClassName + "Model.fromJson(data)" : "data") + ";\n");
+                if (cursor != null)
+                {
+                    var more = FindKey(response, new[] { "hasmore", "hasnextpage", "hasnext" }, v => v is bool); var from = lastId != null ? "items.isEmpty ? null : items.last." + lastId.Name : "readPath(response.data, const " + Dart.Path(nextPath) + ")";
+                    remote.Append("    if (data == null) throw ApiException(serverMessage(response.data));\n    final items = " + data.Read("data") + ";\n    return CursorPage(\n      items: items,\n      next: nextCursor(\n        " + from + ",\n        " + Dart.Str(cursor.Key) + ",\n" + (more == null ? "" : "        more: readPath(response.data, const " + Dart.Path(more) + "),\n") + "      ),\n    );\n");
+                }
+                else remote.Append("    if (data == null) throw ApiException(serverMessage(response.data));\n    return " + (data.IsList ? data.Read("data") : data.Kind == "object" ? data.ClassName + "Model.fromJson(data)" : "data") + ";\n");
             }
             if (download)
             {
@@ -508,14 +544,14 @@ namespace FlutterAuthGen
             remote.Append("  }");
             var contract = "  Future<Result<" + type + ">> " + action + "(" + signature + ");";
             var fetch = "{{remote}}." + action + "(" + pass + ")"; var mapped = plan.Models != "plain" && data != null && data.IsClass;
-            var implementation = "  @override\n  Future<Result<" + type + ">> " + action + "(" + signature + ") =>\n      guard(" + (!mapped ? "() => " + fetch : data.IsList ? "() async => [\n        for (final item in await " + fetch + ") item.toEntity(),\n      ]" : "() async => (await " + fetch + ").toEntity()") + ");";
+            var implementation = "  @override\n  Future<Result<" + type + ">> " + action + "(" + signature + ") =>\n      guard(" + (!mapped ? "() => " + fetch : cursor != null ? "() async => (await " + fetch + ").map((item) => item.toEntity())" : data.IsList ? "() async => [\n        for (final item in await " + fetch + ") item.toEntity(),\n      ]" : "() async => (await " + fetch + ").toEntity()") + ");";
 
             // ---- Layers ----
             var own = "package:" + pkg + "/features/" + feature + "/";
             var imports = new List<string>(); // of the contract: the entity and the params
             if (data != null && data.IsClass) imports.Add(own + "domain/entities/" + Snake(data.ClassName) + ".dart");
             if (hasParams) imports.Add(own + "domain/entities/" + action_ + "_params.dart");
-            if (progress) imports.Add("package:" + pkg + "/core/files/progress.dart");
+            if (progress) imports.Add("package:" + pkg + "/core/files/progress.dart"); var cursorImport = "package:" + pkg + "/core/utils/cursor_page.dart"; if (cursor != null) imports.Add(cursorImport);
             var modelImport = data != null && data.IsClass ? own + "data/models/" + Snake(data.ClassName) + "_model.dart" : null;
             var layers = FindLayers(plan, dirOf, read);
             vars["Feature"] = Pascal(Camel(feature)); vars["feature"] = feature;
@@ -533,7 +569,7 @@ namespace FlutterAuthGen
             edit(layers.Contract, t => import(DartCode.InClass(t, layers.ContractClass, contract, layers.Contract), new[] { core + "error/result.dart" }.Concat(imports)));
             edit(layers.Impl, t => import(DartCode.InClass(t, layers.ImplClass, "\n" + implementation.Replace("{{remote}}", layers.RemoteField), layers.Impl), new[] { core + "error/guard.dart", core + "error/result.dart" }.Concat(imports)));
             edit(layers.Remote, t => import(DartCode.InClass(t, layers.RemoteClass, "\n" + remote.ToString().Replace("{{dio}}", layers.DioField), layers.Remote),
-                new[] { "package:dio/dio.dart", download ? null : core + "error/error_mapper.dart", progress ? core + "files/progress.dart" : null, waits ? core + "offline/outbox.dart" : null, upload ? core + "files/multipart_file.dart" : null, download ? core + "files/downloads.dart" : null, core + "network/api_endpoints.dart", dataPath.Count > 0 || data != null ? core + "utils/json_reader.dart" : null, modelImport, hasParams ? own + "domain/entities/" + action_ + "_params.dart" : null }));
+                new[] { "package:dio/dio.dart", download ? null : core + "error/error_mapper.dart", progress ? core + "files/progress.dart" : null, waits ? core + "offline/outbox.dart" : null, upload ? core + "files/multipart_file.dart" : null, download ? core + "files/downloads.dart" : null, core + "network/api_endpoints.dart", cursor != null ? cursorImport : null, dataPath.Count > 0 || data != null ? core + "utils/json_reader.dart" : null, modelImport, hasParams ? own + "domain/entities/" + action_ + "_params.dart" : null }));
 
             vars["action"] = action; vars["Action"] = Action; vars["action_"] = action_; vars["Type"] = type; vars["Repository"] = layers.ContractClass;
             vars["signature"] = signature; vars["pass"] = pass;
@@ -545,6 +581,8 @@ namespace FlutterAuthGen
             Func<string, string> renderCubit = name => { vars["signature"] = simpleSignature; vars["pass"] = simplePass; return render(name); };
             if (paged) PagedVars(data, all, query, vars, flags);
             create(dirOf + "domain/usecases/" + action_ + ".dart", render("usecase"));
+            // The list keeps the items, not the parts.
+            if (paged && cursor != null) vars["imports"] = string.Join("\n", imports.Where(i => i != cursorImport).Select(i => "import '" + i + "';"));
             var style = plan.Style; var kind = "_" + StateStyle.File(style); Func<string, string> styled = path => StateStyle.Path(path, style);
             if (hasParams) flags.Add("params"); if (pathParams.Count > 0) flags.Add("path");
             vars["passDone"] = hasParams ? "params, done" : "done"; vars["eventPass"] = Regex.Replace(vars["cubitPass"], @"\bparams\b", "event.params");
@@ -588,17 +626,18 @@ namespace FlutterAuthGen
                 vars["RemoteClass"] = layers.RemoteClass; vars["ImplClass"] = layers.ImplClass;
                 vars["remoteImport"] = own + layers.Remote.Substring(dirOf.Length); vars["implImport"] = own + layers.Impl.Substring(dirOf.Length);
                 vars["paramsImport"] = hasParams ? "import '" + own + "domain/entities/" + action_ + "_params.dart';" : "";
-                vars["entityImport"] = data != null && data.IsClass ? "import '" + imports[0] + "';" : "";
+                vars["entityImport"] = (data != null && data.IsClass ? "import '" + imports[0] + "';\n" : "") + (cursor != null ? "import '" + cursorImport + "';" : ""); var values = cursor != null ? "value.items" : "value";
                 var checks = new List<string>();
                 if (queries.Any(p => p.Default != null)) checks.Add("expect(sent.queryParameters, {" + string.Join(", ", queries.Where(p => p.Default != null).Select(p => Dart.Str(p.Key) + ": " + p.Default)) + "});");
                 if (body != null && c.BodyType != "multipart") checks.Add("expect(sent.data, " + Dart.Literal(body, v => v is FieldRef ? argument(all.First(p => p.Field == ((FieldRef)v).Field)) : null) + ");");
                 if (data != null)
                 {
                     var value = Analyzer.Get(sample, dataPath);
-                    if (list) checks.Add("expect(value, hasLength(" + (data.Kind == "objects" ? ((object[])value).Count(x => x != null) : ((object[])value).Count(x => x != null)) + "));");
+                    if (list) checks.Add("expect(" + values + ", hasLength(" + (data.Kind == "objects" ? ((object[])value).Count(x => x != null) : ((object[])value).Count(x => x != null)) + "));");
                     var first = data.Kind == "objects" ? ((object[])value).FirstOrDefault(x => x != null) : value;
                     var known = data.IsClass ? data.Fields.FirstOrDefault(f => (f.Kind == "string" || f.Kind == "int") && Analyzer.Get(first, new[] { f.Key }) is string == (f.Kind == "string") && Analyzer.Get(first, new[] { f.Key }) != null) : null;
-                    if (known != null) checks.Add("expect(value" + (list ? ".first" : "") + "." + known.Name + ", " + Dart.Literal(Analyzer.Get(first, new[] { known.Key }), null) + ");");
+                    if (known != null) checks.Add("expect(" + values + (list ? ".first" : "") + "." + known.Name + ", " + Dart.Literal(Analyzer.Get(first, new[] { known.Key }), null) + ");");
+                    var following = nextPath == null ? null : Analyzer.Get(sample, nextPath); if (following is string && ((string)following).Length > 0 && !((string)following).Contains("?") && FindKey(response, new[] { "hasmore", "hasnextpage", "hasnext" }, v => false.Equals(v)) == null) checks.Add("expect(value.next, " + Dart.Literal(following, null) + ");");
                     if (checks.Any(x => x.Contains("(value"))) flags.Add("value");
                 }
                 vars["checks"] = Lines(4, checks);

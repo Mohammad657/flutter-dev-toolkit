@@ -35,6 +35,12 @@ namespace FlutterAuthGen
         public string SignInRequest = "";
         public string SignInResponse = "";
         public bool SignInForm = false;
+        /// <summary>The sign-in page of the server, for Authorization Code with PKCE. SignInPath is then the address of the tokens, and SignInRequest is not needed.</summary>
+        public string AuthorizePath = "";
+        public string ClientId = "";
+        public string Scope = "openid profile email offline_access";
+        /// <summary>Empty: made from the name of the app.</summary>
+        public string RedirectUri = "";
         public bool SignUpEnabled = false;
         public string SignUpPath = "";
         public string SignUpRequest = "";
@@ -91,21 +97,25 @@ namespace FlutterAuthGen
         public ResponseInfo SignIn, SignUp, Refresh;
         public bool UseRefresh;
         public bool SignInIsJwt;
+        /// <summary>The settings, with what follows from them.</summary>
+        public GenConfig Used;
         public List<Field> SignInFields, SignUpFields;
         public object SignInBody, SignUpBody, RefreshBody, CodeBody;
         /// <summary>The fields of sign-in that ask for a code.</summary>
         public List<Field> CodeFields;
+        public bool Browser; public string RedirectUri;
         public string AuthType, Header; public bool Given { get { return AuthType == "cookie" || AuthType == "basic"; } }
 
         public string Summary()
         {
             var s = new StringBuilder();
             if (AuthType != "bearer") s.AppendLine(Lang.T("طريقة الدخول: ") + (AuthType == "cookie" ? "Session Cookie" : AuthType == "basic" ? "Basic Auth" : "API Key") + "  \u200E" + Header + "\u200E");
+            if (Browser) s.AppendLine(Lang.T("الدخول في المتصفح مع PKCE، والعودة إلى: ") + "\u200E" + RedirectUri + "\u200E");
             if (CodeFields != null) s.AppendLine(Lang.T("يُرسل رمز أولًا إلى: ") + string.Join(Lang.T("، "), CodeFields.Select(f => f.Name)));
             if (!Given) s.AppendLine(Lang.T("التوكن: ") + string.Join(".", SignIn.Access) + (SignInIsJwt ? Lang.T("، بصيغة JWT") : Lang.T("، ليس JWT في المثال")));
             if (AuthType == "bearer") s.AppendLine(Lang.T("توكن التحديث: ") + (SignIn.Refresh == null ? Lang.T("غير موجود") : string.Join(".", SignIn.Refresh)));
             s.AppendLine(Lang.T("بيانات المستخدم: ") + (SignIn.User == null ? Lang.T("غير موجودة") : SignIn.User.Count == 0 ? Lang.T("في جذر الرد") : string.Join(".", SignIn.User)));
-            s.AppendLine(Lang.T("حقول تسجيل الدخول: ") + string.Join(Lang.T("، "), SignInFields.Select(f => f.Name)));
+            if (!Browser) s.AppendLine(Lang.T("حقول تسجيل الدخول: ") + string.Join(Lang.T("، "), SignInFields.Select(f => f.Name)));
             if (SignUpFields != null)
             {
                 s.AppendLine(Lang.T("حقول إنشاء الحساب: ") + string.Join(Lang.T("، "), SignUpFields.Select(f => f.Name)));
@@ -229,6 +239,8 @@ namespace FlutterAuthGen
             return named || !TokenMeta.Contains(n) && n != "tokens";
         }
 
+        static GenConfig Copy(GenConfig c) { var r = new GenConfig(); foreach (var f in typeof(GenConfig).GetFields()) if (!f.IsStatic) f.SetValue(r, f.GetValue(c)); return r; }
+
         static bool IsJwt(object value)
         {
             var s = value as string;
@@ -260,8 +272,20 @@ namespace FlutterAuthGen
                 throw new InputException(Lang.T("لم أجد التوكن في رد تسجيل الدخول. اكتب مساره في صفحة التوكن، مثل data.my_token."));
             a.SignInIsJwt = !a.Given && IsJwt(Get(response, a.SignIn.Access));
 
-            a.SignInFields = new List<Field>();
-            a.SignInBody = Fields.Read(ParseObject(c.SignInRequest, Lang.T("طلب تسجيل الدخول")), a.SignInFields, c.Language);
+            a.SignInFields = new List<Field>(); a.Browser = !string.IsNullOrWhiteSpace(c.AuthorizePath);
+            if (a.Browser)
+            {
+                if (a.AuthType != "bearer") throw new InputException(Lang.T("الدخول في المتصفح يعمل مع Bearer فقط."));
+                if (string.IsNullOrWhiteSpace(c.ClientId)) throw new InputException(Lang.T("الدخول في المتصفح يحتاج Client ID."));
+                if ((c.Platforms ?? "").Split(',').Any(p => p == "web" || p == "windows")) throw new InputException(Lang.T("الدخول في المتصفح يعمل مع Android وiOS فقط. أزل المنصات الأخرى."));
+                if (c.SignUpEnabled || !string.IsNullOrWhiteSpace(c.SendCodePath)) throw new InputException(Lang.T("مع الدخول في المتصفح، إنشاء الحساب والرموز في صفحة السيرفر. أوقفهما هنا."));
+                a.RedirectUri = string.IsNullOrWhiteSpace(c.RedirectUri) ? Regex.Replace((c.Org ?? "") + "." + (c.ProjectName ?? ""), "_", "-").ToLowerInvariant() + "://signin" : c.RedirectUri.Trim();
+                // Https addresses need files on the website of the app.
+                if (!Regex.IsMatch(a.RedirectUri, @"\A[a-z][a-z0-9+.-]*:/\S*\z") || Regex.IsMatch(a.RedirectUri, @"\A(https?|file|content|data|javascript):|[?#$\x27""<>&\\]")) throw new InputException(Lang.T("عنوان العودة يجب أن يكون خاصًا بالتطبيق، مثل com.example.my-app://signin"));
+                a.SignInBody = new Dictionary<string, object> { { "grant_type", "authorization_code" }, { "code", new Code("code") }, { "redirect_uri", new Code("ApiEndpoints.signInBack") }, { "client_id", new Code("ApiEndpoints.clientId") }, { "code_verifier", new Code("verifier") } };
+                c = Copy(c); c.SignInForm = true;
+            }
+            else a.SignInBody = Fields.Read(ParseObject(c.SignInRequest, Lang.T("طلب تسجيل الدخول")), a.SignInFields, c.Language);
 
             if (a.AuthType == "basic" && (a.SignInFields.All(f => !f.Password) || a.SignInFields.All(f => f.Password || f.Kind != "string"))) throw new InputException(Lang.T("Basic Auth يحتاج في طلب الدخول حقلًا للمستخدم وحقلًا لكلمة المرور."));
             if (!string.IsNullOrWhiteSpace(c.SendCodePath))
@@ -285,6 +309,10 @@ namespace FlutterAuthGen
                 a.SignUpBody = Fields.Read(ParseObject(c.SignUpRequest, Lang.T("طلب إنشاء الحساب")), a.SignUpFields, c.Language);
             }
 
+            // The same address gives new tokens, as the standard says.
+            if (a.Browser && a.SignIn.Refresh != null && c.TokenMode != "permanent" && string.IsNullOrWhiteSpace(c.RefreshPath)) { c.RefreshPath = c.SignInPath; c.RefreshForm = true; }
+            if (a.Browser && c.RefreshPath.Trim() == c.SignInPath.Trim()) { c.RefreshForm = true; if (string.IsNullOrWhiteSpace(c.RefreshRequest)) c.RefreshRequest = "{\"grant_type\":\"=refresh_token\",\"refresh_token\":\"\",\"client_id\":" + new JavaScriptSerializer().Serialize("=" + c.ClientId.Trim()) + "}"; }
+            a.Used = c;
             var hasPath = !string.IsNullOrWhiteSpace(c.RefreshPath);
             if (c.TokenMode == "refresh" && !hasPath) throw new InputException(Lang.T("تحديث التوكن: أدخل مسار الـ API الخاص بالتحديث."));
             a.UseRefresh = c.TokenMode == "refresh" || c.TokenMode == "auto" && hasPath;
@@ -311,6 +339,9 @@ namespace FlutterAuthGen
 
     /// <summary>A form value inside a request body.</summary>
     public class FieldRef { public Field Field; }
+
+    /// <summary>A piece of Dart inside a request body.</summary>
+    public class Code { public readonly string Text; public Code(string text) { Text = text; } }
 
     public static class Fields
     {
@@ -416,6 +447,7 @@ namespace FlutterAuthGen
         {
             var code = custom == null ? null : custom(v);
             if (code != null) return code;
+            if (v is Code) return ((Code)v).Text;
             if (v == null) return "null";
             if (v is bool) return (bool)v ? "true" : "false";
             var s = v as string;
@@ -668,6 +700,7 @@ namespace FlutterAuthGen
                 s.Add(Tuple.Create("discard", ar ? "حذف التغيير" : "Discard"));
                 s.Add(Tuple.Create("sendNow", ar ? "إرسال الآن" : "Send now"));
             }
+            if (a.Browser) s.Add(Tuple.Create("signInClosed", ar ? "لم يكتمل تسجيل الدخول" : "The sign-in was not finished"));
             if (a.CodeFields != null) { s.Add(Tuple.Create("sendCode", ar ? "إرسال الرمز" : "Send code")); s.Add(Tuple.Create("sendCodeAgain", ar ? "إرسال الرمز مجددًا" : "Send the code again")); s.Add(Tuple.Create("codeSent", ar ? "أُرسل الرمز" : "The code was sent")); }
             if (a.SignUp != null)
             {
@@ -684,6 +717,7 @@ namespace FlutterAuthGen
         /// <summary>Returns relative path -> content.</summary>
         public static SortedDictionary<string, string> Render(GenConfig c, Analysis a, string materialImport)
         {
+            c = a.Used;
             var flags = new HashSet<string>();
             var vars = new Dictionary<string, string>();
             vars["pkg"] = c.ProjectName;
@@ -696,6 +730,11 @@ namespace FlutterAuthGen
             if (c.SignInForm) flags.Add("signInForm");
             vars["signInParams"] = ParamsClass("SignInParams", a.SignInFields);
             vars["signInBody"] = Body(a.SignInBody);
+            if (a.Browser)
+            {
+                flags.Add("browser"); flags.Add("ensures"); vars["authorizePath"] = Endpoint(c.AuthorizePath); vars["clientId"] = Dart.Str(c.ClientId.Trim()); vars["signInBack"] = Dart.Str(a.RedirectUri);
+                if (!string.IsNullOrWhiteSpace(c.Scope)) { flags.Add("scope"); vars["scope"] = Dart.Str(c.Scope.Trim()); }
+            }
             vars["authHeader"] = Dart.Str(a.Header); vars["authPrefix"] = Dart.Str(a.AuthType == "bearer" ? "Bearer " : a.AuthType == "basic" ? "Basic " : "");
             if (a.Given) flags.Add("given"); else { flags.Add("reads"); vars["signInAccessPath"] = Dart.Path(a.SignIn.Access); }
             if (a.AuthType == "cookie") flags.Add("cookie");
@@ -746,6 +785,7 @@ namespace FlutterAuthGen
                 var holder = Regex.Match(path, @"/presentation/(cubit|bloc|providers)/sign_"); if (holder.Success && holder.Groups[1].Value != StateStyle.Folder(c.State)) continue;
                 if (path.Contains("/core/offline/") && !c.Offline) continue;
                 if (path.Contains("/core/config/") && !flags.Contains("flavors")) continue;
+                if ((path.EndsWith("/sign_in_browser.dart") || path.EndsWith("/browser_sign_in_test.dart")) && !a.Browser) continue;
                 if (path.EndsWith("/send_code.dart") && !flags.Contains("sendCode")) continue;
                 if (path.EndsWith("token_refresher.dart") && !flags.Contains("refresh")) continue;
                 if ((path.EndsWith("/user.dart") || path.EndsWith("/user_model.dart")) && !flags.Contains("user")) continue;
@@ -813,7 +853,7 @@ namespace FlutterAuthGen
             }
         }
 
-        static void PatchPlatforms(string root, GenConfig c, Action<string> log)
+        static void PatchPlatforms(string root, GenConfig c, Analysis a, Action<string> log)
         {
             var flavors = Flavors(c); var http = new[] { c.BaseUrl }.Concat(flavors.Select(f => f.Value)).Any(u => u.Trim().StartsWith("http://", StringComparison.OrdinalIgnoreCase));
             var utf8 = new UTF8Encoding(false);
@@ -826,8 +866,11 @@ namespace FlutterAuthGen
                     x = new Regex("(<manifest[^>]*>)").Replace(x, "$1\n    <uses-permission android:name=\"android.permission.INTERNET\"/>", 1);
                 if (http && !x.Contains("usesCleartextTraffic"))
                     x = new Regex("<application").Replace(x, "<application\n        android:usesCleartextTraffic=\"true\"", 1);
+                if (a.Browser && !x.Contains("flutter_web_auth_2.CallbackActivity"))
+                    x = new Regex("(\n *)</application>").Replace(x, m => "\n" + string.Join("\n", new[] { "<!-- The browser comes back here after signing in. -->", "<activity", "    android:name=\"com.linusu.flutter_web_auth_2.CallbackActivity\"", "    android:exported=\"true\"", "    android:taskAffinity=\"\">", "    <intent-filter android:label=\"flutter_web_auth_2\">", "        <action android:name=\"android.intent.action.VIEW\"/>", "        <category android:name=\"android.intent.category.DEFAULT\"/>", "        <category android:name=\"android.intent.category.BROWSABLE\"/>", "        <data android:scheme=\"" + a.RedirectUri.Split(':')[0] + "\"/>", "    </intent-filter>", "</activity>" }.Select(l => "        " + l)) + m.Value, 1);
                 File.WriteAllText(manifest, x, utf8);
             }
+            if (a.Browser) log(Lang.T("سجّل عنوان العودة هذا في السيرفر: ") + a.RedirectUri);
             var gradle = Path.Combine(root, "android", "app", "build.gradle.kts");
             if (flavors.Count > 0 && File.Exists(gradle) && File.Exists(manifest))
             {
@@ -868,7 +911,7 @@ namespace FlutterAuthGen
             var root = Path.Combine(c.OutputDir, c.ProjectName);
 
             Must(runner, c, c.OutputDir, "create --empty --org " + c.Org + " --platforms " + c.Platforms + " " + c.ProjectName);
-            Must(runner, c, root, "pub add dio flutter_secure_storage " + (c.State == "riverpod" ? "flutter_riverpod" : "flutter_bloc") + " get_it go_router" + (c.Offline ? " hive_ce hive_ce_flutter" : "") + (c.Models == "plain" ? "" : " json_annotation dev:build_runner dev:json_serializable" + (c.Models == "freezed" ? " freezed_annotation dev:freezed" : "")));
+            Must(runner, c, root, "pub add dio flutter_secure_storage " + (c.State == "riverpod" ? "flutter_riverpod" : "flutter_bloc") + " get_it go_router" + (a.Browser ? " crypto flutter_web_auth_2" : "") + (c.Offline ? " hive_ce hive_ce_flutter" : "") + (c.Models == "plain" ? "" : " json_annotation dev:build_runner dev:json_serializable" + (c.Models == "freezed" ? " freezed_annotation dev:freezed" : "")));
 
             // New Flutter versions may create apps on the separate material_ui package.
             var main = Path.Combine(root, "lib", "main.dart");
@@ -877,7 +920,7 @@ namespace FlutterAuthGen
             Write(root, files);
             var counterTest = Path.Combine(root, "test", "widget_test.dart");
             if (File.Exists(counterTest)) File.Delete(counterTest); // tests the template app that was just replaced
-            PatchPlatforms(root, c, log);
+            PatchPlatforms(root, c, a, log);
             log(Lang.T("كُتب ") + files.Count + Lang.T(" ملفًا في ") + root);
 
             var dart = Path.Combine(Path.GetDirectoryName(c.FlutterPath), Os.Script("dart"));

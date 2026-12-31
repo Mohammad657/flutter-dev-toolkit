@@ -59,6 +59,15 @@ static class FeatureTests
         Check("a list without parameters stays simple", plan.Created["lib/features/orders/presentation/pages/get_orders_page.dart"].Contains("RequestState<List<Order>>"));
         Check("packages", plan.Changed["pubspec.yaml"].Contains("  file_selector: ^1.") && plan.Changed["pubspec.yaml"].Contains("  path_provider: ^2.") && Regex.Matches(plan.Changed["pubspec.yaml"], "^dependencies:", RegexOptions.Multiline).Count == 1);
 
+        // Lists with a cursor
+        foreach (var state in new[] { "cubit", "bloc", "riverpod" })
+        {
+            var feed = Project("feed_" + state, state, state == "bloc" ? "freezed" : "plain"); var feedPlan = Features.Plan(Generate.Requests(Mock.Load(Path.Combine(examples, "examples", "feed-api.yaml")), feed).Where(r => r.Ready).Select(r => r.Config)); string Made(string end) => feedPlan.Created.Single(f => f.Key.EndsWith(end)).Value;
+            Check(state + ": the cursor comes from the answer", Made("posts_remote_data_source.dart").Contains("readPath(response.data, const <String>['meta', 'next_cursor'])") && Made("files_remote_data_source.dart").Contains("'next_page_token'") && Made("posts_repository.dart").Contains("Result<CursorPage<Post>>")); Check(state + ": or from the last item", Made("events_remote_data_source.dart").Contains("items.isEmpty ? null : items.last.id") && Made("events_remote_data_source.dart").Contains("more: readPath(response.data, const <String>['has_more'])"));
+            Check(state + ": the list goes on until there is none", Made(state == "cubit" ? "get_posts_cubit.dart" : state == "bloc" ? "get_posts_bloc.dart" : "get_posts_provider.dart").Contains("cursor: _next ?? params.cursor") && !Made("get_posts_page.dart").Contains("_cursor") && Made("get_posts_page.dart").Contains("_search"));
+        }
+        var plainFeed = Features.Plan(new FeatureConfig { ProjectDir = root, Feature = "logs", NewFeature = true, Path = "logs?cursor=abc", Response = "{\"data\":[{\"text\":\"a\"}]}" }); Check("a cursor that the answer does not have stays a filter", !plainFeed.Created.Values.Any(t => t.Contains("CursorPage")));
+
         // A file that changes between the preview and writing
         File.AppendAllText(router, "// mine\r\n"); var touched = Sums(root); Check("a file that changed after the preview stops it", Error(() => plan.Apply("", _ => { }, new Runner(_ => { }))).Contains("router.dart") && Same(touched, Sums(root)) && FeatureChange.For(root).Count == 0);
         plan = Features.Plan(requests.Where(r => r.Ready).Select(r => r.Config)); plan.Apply("", _ => { }, new Runner(_ => { })); Check("the files are written", plan.Created.All(f => At(root, f.Key) == f.Value) && At(root, "lib/app/router.dart").Contains("// mine"));

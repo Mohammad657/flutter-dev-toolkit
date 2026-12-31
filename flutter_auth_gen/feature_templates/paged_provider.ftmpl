@@ -32,6 +32,9 @@ class {{Action}}Notifier extends Notifier<PagedState<{{Item}}>> {
 //#if counted
   int _pages = 0;
 //#endif
+//#if cursor
+  String? _next;
+//#endif
   int _latest = 0;
 
   @override
@@ -63,6 +66,9 @@ class {{Action}}Notifier extends Notifier<PagedState<{{Item}}>> {
 //#if counted
     if (first) _pages = 0;
 //#endif
+//#if cursor
+    if (first) _next = null;
+//#endif
     state = PagedState(items: state.items, loading: true, refreshing: first);
     final result = await _{{action}}(
       {{Action}}Params(
@@ -77,16 +83,27 @@ class {{Action}}Notifier extends Notifier<PagedState<{{Item}}>> {
 //#if counted
         _pages++;
 //#endif
+//#if cursor
+        // The same cursor again would never end.
+        final done = value.next == null || value.next == _next;
+        _next = value.next;
+//#endif
 //#if known
         // New items on the server move the others to the next page.
         final known = {for (final item in old) item.{{id}}};
         final fresh = [
-          for (final item in value)
+          for (final item in {{part}})
             if (!known.contains(item.{{id}})) item,
         ];
         state = PagedState(items: [...old, ...fresh], done: {{done}});
 //#else
-        state = PagedState(items: [...old, ...value], done: {{done}});
+        state = PagedState(items: [...old, ...{{part}}], done: {{done}});
+//#endif
+//#if cursor
+        // A part can be empty although more follow, for example with a filter.
+        if (state.items.isEmpty && !state.done) {
+          await _fetch(first: false);
+        }
 //#endif
       case Err(:final failure):
         state = PagedState(items: old, failure: failure);
