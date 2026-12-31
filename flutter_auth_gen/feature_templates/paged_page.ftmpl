@@ -1,0 +1,204 @@
+//#if search
+import 'dart:async';
+
+//#endif
+import '{{material}}';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:{{pkg}}/core/constants/app_strings.dart';
+import 'package:{{pkg}}/core/presentation/failure_view.dart';
+import 'package:{{pkg}}/core/presentation/paged_state.dart';
+import 'package:{{pkg}}/core/presentation/paged_tail.dart';
+{{imports}}
+import 'package:{{pkg}}/features/{{feature}}/presentation/cubit/{{action_}}_cubit.dart';
+
+class {{Action}}Page extends StatefulWidget {
+  const {{Action}}Page({{{pageArgs}}super.key});
+
+{{pageFields}}
+
+  @override
+  State<{{Action}}Page> createState() => _{{Action}}PageState();
+}
+
+class _{{Action}}PageState extends State<{{Action}}Page> {
+  final _scroll = ScrollController();
+//#if search
+  final _search = TextEditingController();
+  Timer? _typing;
+//#endif
+{{state}}
+
+  @override
+  void dispose() {
+//#if search
+    _typing?.cancel();
+    _search.dispose();
+//#endif
+    _scroll.dispose();
+    super.dispose();
+  }
+
+//#if search
+  void _searchLater(String _) {
+    _typing?.cancel();
+    _typing = Timer(const Duration(milliseconds: 400), _load);
+  }
+
+//#endif
+  /// Loads the first page and shows its beginning.
+  Future<void> _load() {
+    if (_scroll.hasClients) _scroll.jumpTo(0);
+    return context.read<{{Action}}Cubit>().load(
+      {{const}}{{Action}}Params({{args}}),
+    );
+  }
+
+//#if change
+  /// Loads again when the page that was opened changed something.
+  Future<void> _reloadAfter(Future<bool?> page) async {
+    if ((await page ?? false) && mounted) await _load();
+  }
+
+//#endif
+//#if filters
+  Future<void> _filter() async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (sheet) => SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(
+          16,
+          24,
+          16,
+          16 + MediaQuery.viewInsetsOf(sheet).bottom,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+{{filters}}
+            FilledButton(
+              onPressed: () => Navigator.pop(sheet),
+              child: const Text(AppStrings.apply),
+            ),
+            TextButton(
+              onPressed: () {
+{{clear}}
+                Navigator.pop(sheet);
+              },
+              child: const Text(AppStrings.clearFilters),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (!mounted) return;
+    setState(() {});
+    await _load();
+  }
+
+//#endif
+  @override
+  Widget build(BuildContext context) {
+    final cubit = context.read<{{Action}}Cubit>();
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(AppStrings.{{action}}Title),
+//#if filters
+        actions: [
+          IconButton(
+            onPressed: _filter,
+            tooltip: AppStrings.filter,
+            icon: Badge(
+              isLabelVisible: {{filtered}},
+              child: const Icon(Icons.filter_list),
+            ),
+          ),
+        ],
+//#endif
+//#if search
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(72),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+            child: TextField(
+              controller: _search,
+              onChanged: _searchLater,
+              textInputAction: TextInputAction.search,
+              decoration: const InputDecoration(
+                hintText: AppStrings.search,
+                prefixIcon: Icon(Icons.search),
+                border: OutlineInputBorder(),
+              ),
+            ),
+          ),
+        ),
+//#endif
+      ),
+//#if create
+      floatingActionButton: FloatingActionButton(
+        onPressed: () => _reloadAfter(widget.onCreate()),
+        tooltip: AppStrings.add,
+        child: const Icon(Icons.add),
+      ),
+//#endif
+      body: BlocBuilder<{{Action}}Cubit, PagedState<{{Item}}>>(
+        builder: (context, state) {
+          final items = state.items;
+          final failure = state.failure;
+          if (items.isEmpty && failure != null) {
+            return FailureView(failure: failure, onRetry: cubit.retry);
+          }
+          if (items.isEmpty && !state.done) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          return Column(
+            children: [
+              if (state.refreshing) const LinearProgressIndicator(),
+              Expanded(
+                child: RefreshIndicator(
+                  onRefresh: _load,
+                  child: items.isEmpty
+                      // Scrollable, so that pull to refresh works here too.
+                      ? ListView(
+                          padding: const EdgeInsets.all(48),
+                          children: const [
+                            Center(child: Text(AppStrings.noData)),
+                          ],
+                        )
+                      : ListView.separated(
+                          controller: _scroll,
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          itemCount: items.length + 1,
+                          separatorBuilder: (_, _) => const Divider(height: 1),
+                          itemBuilder: (context, index) {
+                            if (index == items.length) {
+                              return PagedTail(
+                                state: state,
+                                onMore: cubit.more,
+                                onRetry: cubit.retry,
+                              );
+                            }
+//#if item
+                            final item = items[index];
+//#endif
+                            return ListTile(
+                              title: {{tile}},
+{{subtitle}}
+//#if open
+                              onTap: item.{{id}} == null
+                                  ? null
+                                  : () => _reloadAfter(widget.onOpen(item)),
+//#endif
+                            );
+                          },
+                        ),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}

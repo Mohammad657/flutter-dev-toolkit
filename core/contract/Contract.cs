@@ -31,7 +31,8 @@ namespace ApiContract
 
     public class Parameter { public string Name = "", In = "query", Description = ""; public bool Required; public Field Field = new(); }
 
-    public class Answer { public string Description = ""; public Field Body; /// <summary>A whole example that the file gives.</summary>
+    public class Answer { public string Description = ""; /// <summary>Not JSON but a file, such as a PDF.</summary>
+        public bool File; public Field Body; /// <summary>A whole example that the file gives.</summary>
         public object Example; }
 
     public class Operation

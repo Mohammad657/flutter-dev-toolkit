@@ -7,19 +7,28 @@ import 'package:{{pkg}}/core/presentation/request_state.dart';
 import 'package:{{pkg}}/features/{{feature}}/presentation/cubit/{{action_}}_cubit.dart';
 
 class {{Action}}Page extends StatelessWidget {
-//#if params
-  const {{Action}}Page({required this.params, super.key});
+  const {{Action}}Page({{{pageArgs}}super.key});
 
-  final {{Action}}Params params;
-//#else
-  const {{Action}}Page({super.key});
-//#endif
+{{pageFields}}
 
   @override
   Widget build(BuildContext context) {
     Future<void> load() => context.read<{{Action}}Cubit>().load({{pass}});
+//#if change
+    Future<void> reloadAfter(Future<bool?> page) async {
+      if ((await page ?? false) && context.mounted) await load();
+    }
+
+//#endif
     return Scaffold(
       appBar: AppBar(title: const Text(AppStrings.{{action}}Title)),
+//#if create
+      floatingActionButton: FloatingActionButton(
+        onPressed: () => reloadAfter(onCreate()),
+        tooltip: AppStrings.add,
+        child: const Icon(Icons.add),
+      ),
+//#endif
       body: BlocBuilder<{{Action}}Cubit, RequestState<{{Type}}>>(
         builder: (context, state) => switch (state) {
           RequestInitial() || RequestLoading() => const Center(
@@ -44,10 +53,17 @@ class {{Action}}Page extends StatelessWidget {
                     itemCount: data.length,
                     separatorBuilder: (_, _) => const Divider(height: 1),
                     itemBuilder: (context, index) {
+//#if item
                       final item = data[index];
+//#endif
                       return ListTile(
                         title: {{tile}},
 {{subtitle}}
+//#if open
+                        onTap: item.{{id}} == null
+                            ? null
+                            : () => reloadAfter(onOpen(item)),
+//#endif
                       );
                     },
                   ),

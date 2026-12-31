@@ -45,6 +45,12 @@ function Test-Generator {
         if (Get-ChildItem "$work/new-$language" -Recurse -File | Where-Object { [IO.File]::ReadAllText($_.FullName) -match "`r|\{\{\w+\}\}|^//#" }) { $bad++; 'FAIL  unfinished text or a wrong line end' }
         if ($sums.old) { if (Compare-Object $sums.old $sums.new) { $bad++; 'FAIL  different from the Windows program' } else { 'ok    the same as the Windows program' } }
     }
+    # Several requests of a contract as one addition
+    $app = "$work/new-en/$($config.ProjectName)"; [IO.File]::WriteAllText("$app/pubspec.yaml", "name: $($config.ProjectName)`ndependencies:`n  dio: ^5.0.0`n")
+    & (Program apicontract) features "$root/examples/shop-api.yaml" --app $app --out "$work/features.json" | Out-Null
+    $texts = @{}; foreach ($b in $builds.Keys) { $texts[$b] = (& $builds[$b] feature-diff "$work/features.json") -join "`n"; if ($LASTEXITCODE) { $bad++; "FAIL  $b feature-diff, exit code $LASTEXITCODE" } }
+    if ([regex]::Matches($texts.new, '(?m)^\+\+\+ b/').Count -lt 40) { $bad++; 'FAIL  the features are missing' } else { 'ok    features from a contract' }
+    if ($texts.old) { if ($texts.old -cne $texts.new) { $bad++; 'FAIL  features different from the Windows program' } else { 'ok    the same features as the Windows program' } }
     $env:FDT_LANG = 'ar'; $global:LASTEXITCODE = $bad
 }
 
@@ -117,6 +123,7 @@ try {
     Step 'API contracts' { & (Program ContractTests) "$work/contract" }
     Step 'PKCE and OpenID Connect' { & (Program OidcTests) }
     Step 'WebSocket and Server-Sent Events' { & (Program LiveTests) }
+    Step 'Features from a contract' { & (Program FeatureTests) "$work/features" }
     Step 'API contract program' { Test-ContractProgram }
     Step 'Generator' { Test-Generator }
     Step 'Android SDK program' { Test-SdkProgram }

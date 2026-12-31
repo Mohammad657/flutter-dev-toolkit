@@ -15,6 +15,9 @@ With Flutter Auth Generator 1.6.0, Auth Test Servers 1.6.0 and Android SDK Manag
 - Data that really changes, with search, filters, order and pages, and users with roles and permissions. The .NET 10 program can keep it in an SQLite file
 - WebSocket and Server-Sent Events: messages at set times, changes of the data, chat, and a message to everybody from outside
 - Authorization Code with PKCE and OpenID Connect on the `oauth2` server, with a sign-in page and a signed ID token
+- `authgen` adds several requests as one addition, connects their pages, and shows every changed line first with `feature-diff`
+- Lists that load more while scrolling, with search and filters. Pages to edit and delete an item. Upload and download of files with progress
+- `authgen feature-undo` takes an addition back, also after the tool was closed
 
 For contributors, not in the installers yet:
 
@@ -26,6 +29,7 @@ For contributors, not in the installers yet:
 - The windows of Auth Test Servers, Flutter Auth Generator and Android SDK Manager, made again with Avalonia so that they can run on every system. They use the same settings. The windows in the installers are still the old ones
 - `test-net.ps1` builds and tests them. GitHub runs it on Windows, Linux and macOS
 - `package.ps1` makes one archive with every program and window, and with its own .NET. GitHub builds and tries it on Windows, Linux and macOS with Apple silicon. It has not been tried on a real Mac
+- `apicontract features` makes the features of an app from a contract. The new window of the generator chooses the requests and shows the changes
 - A page with all requests in the new window of Auth Test Servers, with search, details and saving
 - `apicontract mock --data` makes data from a contract. The new window has a page for data, live connections and roles
 - Pages for scenarios, conditional answers and project files in the same window

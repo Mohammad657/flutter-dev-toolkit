@@ -72,7 +72,8 @@ namespace ApiContract
             foreach (var a in o.Answers)
             {
                 var x = new Map { ["description"] = a.Value.Description.Length > 0 ? a.Value.Description : FlutterAuthGen.HttpServer.Reason(a.Key) };
-                if (a.Value.Body != null || a.Value.Example != null)
+                if (a.Value.File) { var file = new Map { ["type"] = two ? "file" : "string" }; if (two) x["schema"] = file; else { file["format"] = "binary"; x["content"] = new Map { ["application/octet-stream"] = new Map { ["schema"] = file } }; } }
+                else if (a.Value.Body != null || a.Value.Example != null)
                 {
                     var schema = Schema(a.Value.Body ?? Examples.Type(a.Value.Example));
                     if (two) { x["schema"] = schema; if (a.Value.Example != null) x["examples"] = new Map { ["application/json"] = a.Value.Example }; }

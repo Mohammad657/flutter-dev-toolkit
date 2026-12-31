@@ -20,6 +20,8 @@ static class Program
           apicontract mock <contract> --project <servers.json> [--kind <kind>] [--data] [--replace]
                                                                    makes the routes for "authserver --project". Routes that exist stay, unless --replace is given.
                                                                    --data: lists that POST, PUT, PATCH and DELETE really change
+          apicontract features <contract> --app <flutter project> --out <file> [--only <feature,...>]
+                                                                   makes the list for "authgen feature": models, requests and pages for an app of the generator
           apicontract compare <contract> <real contract>           what an app made for the first one would miss in the second one
           apicontract check <contract> --url <address> [--token-env <name>] [--api-key-env <header>=<name>] [--changes]
                                                                    sends requests to a backend and compares the answers. Only GET, unless --changes is given
@@ -50,6 +52,7 @@ static class Program
                 case "show": Expect(1); Show(Mock.Load(rest[0])); return 0;
                 case "convert": Expect(1, "--to", "--out"); return Convert(Mock.Load(rest[0]), Need("--to"), Need("--out"));
                 case "mock": Expect(1, "--project", "--kind", "--replace", "--data"); return Make(Mock.Load(rest[0]), Need("--project"), options);
+                case "features": Expect(1, "--app", "--out", "--only"); return MakeFeatures(Mock.Load(rest[0]), Need("--app"), Need("--out"), options.GetValueOrDefault("--only"));
                 case "compare": Expect(2); return Differences(Compare.Contracts(Mock.Load(rest[0]), await Real(rest[1], stop.Token)));
                 case "check": Expect(1, "--url", "--token-env", "--api-key-env", "--changes"); return await Check(Mock.Load(rest[0]), Need("--url"), options, stop.Token);
                 default: throw new Usage("Unknown command: " + args[0]);
@@ -80,6 +83,15 @@ static class Program
         if (!Writer.Formats.Contains(format)) throw new Usage("Unknown format: " + format);
         if (File.Exists(file)) throw new InputException(Lang.T("الملف موجود، ولن أكتب فوقه: ") + file);
         File.WriteAllText(file, Writer.Write(c, format), new UTF8Encoding(false)); Console.WriteLine(file + "   " + c.Operations.Count); Notes(c); return 0;
+    }
+
+    static int MakeFeatures(Contract c, string app, string file, string only)
+    {
+        if (File.Exists(file)) throw new InputException("The file exists: " + file);
+        var wanted = only?.Split(',').Select(x => x.Trim()).Where(x => x.Length > 0).ToList(); var all = Generate.Requests(c, Path.GetFullPath(app)); if (wanted != null) all = all.Where(r => wanted.Contains(r.Config.Feature)).ToList();
+        foreach (var f in all.GroupBy(r => r.Config.Feature)) { Console.WriteLine(f.Key); foreach (var r in f) Console.WriteLine((r.Ready ? "  + " : "  - ") + r.Operation + (r.Known ? "  " + Lang.T("موجود في التطبيق، أو من طلبات الدخول.") : r.Problem.Length > 0 ? "  " + r.Problem : "")); }
+        var ready = all.Where(r => r.Ready).Select(r => r.Config).ToList(); if (ready.Count == 0) throw new InputException(Lang.T("لا يوجد طلب جديد لإضافته."));
+        File.WriteAllText(file, new System.Web.Script.Serialization.JavaScriptSerializer().Serialize(ready)); Console.WriteLine("\n" + ready.Count + " -> " + file); return 0;
     }
 
     static int Make(Contract c, string file, Dictionary<string, string> options)

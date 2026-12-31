@@ -37,6 +37,11 @@ namespace AuthGeneratorApp
                 var f = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions { FileTypeFilter = new[] { new FilePickerFileType(name) { Patterns = new[] { name } } } });
                 return f.Count == 0 ? null : f[0].TryGetLocalPath();
             };
+            model.PickContract = async () =>
+            {
+                var f = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions { FileTypeFilter = new[] { new FilePickerFileType("OpenAPI, Swagger, Postman") { Patterns = new[] { "*.yaml", "*.yml", "*.json" } } } });
+                return f.Count == 0 ? null : f[0].TryGetLocalPath();
+            };
             model.OpenFolder = path => Launcher.LaunchDirectoryInfoAsync(new DirectoryInfo(path));
             Buttons(ThemeButton, LanguageButton, SharedTheme.Save, () => { model.Translate(); return new MainWindow(model); });
             model.Log.PropertyChanged += OnLog; model.Feature.Log.PropertyChanged += OnLog;
@@ -53,6 +58,13 @@ namespace AuthGeneratorApp
         async void OnPreview(object s, RoutedEventArgs e) { await model.Start(true); }
         async void OnCreateProject(object s, RoutedEventArgs e) { await model.Start(false); }
         async void OnOpen(object s, RoutedEventArgs e) { await model.Open(); }
+        async void OnContract(object s, RoutedEventArgs e) { await model.Feature.OpenContract(); }
+        void OnAll(object s, RoutedEventArgs e) { model.Feature.ChooseAll(true); }
+        void OnNone(object s, RoutedEventArgs e) { model.Feature.ChooseAll(false); }
+        void OnDiff(object s, RoutedEventArgs e) { model.Feature.ShowDiff(); }
+        void OnCloseDiff(object s, RoutedEventArgs e) { model.Feature.CloseDiff(); }
+        async void OnAddDiff(object s, RoutedEventArgs e) { model.Feature.CloseDiff(); await model.Feature.Add(); }
+        protected override void OnKeyDown(Avalonia.Input.KeyEventArgs e) { if (e.Key == Avalonia.Input.Key.Escape && model.Feature.HasDiff) { model.Feature.CloseDiff(); e.Handled = true; } base.OnKeyDown(e); }
         async void OnAdd(object s, RoutedEventArgs e) { await model.Feature.Add(); }
         async void OnBrowseOutput(object s, RoutedEventArgs e) { await model.BrowseOutput(); }
         async void OnBrowseFlutter(object s, RoutedEventArgs e) { await model.BrowseFlutter(); }

@@ -18,7 +18,7 @@ foreach ($f in $files | Where-Object Extension -eq '.cs') {
         $n++
         if ($line -match '^\s*//' -or $line -notmatch $arabic) { continue }
         # Texts of the generated app have their own language option.
-        if ($f.Name -in 'Engine.cs', 'Features.cs' -and $line -match '\bar \? "|language == "ar" \?|^\s*\{ "\w+", "[\u0600-\u06FF]|if \(f\.Confirm\)') { continue }
+        if ($f.Name -in 'Engine.cs', 'Features.cs', 'FeaturePages.cs' -and $line -match '\bar \? "|language == "ar" \?|^\s*\{ "\w+", "[\u0600-\u06FF]|if \(f\.Confirm\)') { continue }
         foreach ($m in [regex]::Matches($line, '(Lang\.T\()?"((?:[^"\\]|\\.)*)"')) {
             if ($m.Groups[2].Value -notmatch $arabic) { continue }
             $s = [regex]::Unescape($m.Groups[2].Value)

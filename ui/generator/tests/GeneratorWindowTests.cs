@@ -24,15 +24,15 @@ static class GeneratorWindowTests
     {
         var bin = Path.Combine(folder, "flutter sdk", "bin"); Directory.CreateDirectory(bin); var file = Path.Combine(bin, Os.Script("flutter"));
         File.WriteAllText(file, Os.Windows
-            ? "@echo off\r\nif exist \"%~dp0slow.txt\" ping -n 30 127.0.0.1 >nul\r\nif \"%1\"==\"analyze\" if exist \"%~dp0fail.txt\" exit /b 1\r\nif not \"%1\"==\"create\" exit /b 0\r\n:next\r\nset last=%~1\r\nshift\r\nif not \"%~1\"==\"\" goto next\r\nmd \"%last%\\lib\" \"%last%\\test\" \"%last%\\android\\app\\src\\main\"\r\necho name: %last%> \"%last%\\pubspec.yaml\"\r\necho void main() {}> \"%last%\\lib\\main.dart\"\r\n"
-            : "#!/bin/sh\nhere=$(dirname \"$0\")\n[ -f \"$here/slow.txt\" ] && sleep 30\n[ \"$1\" = analyze ] && [ -f \"$here/fail.txt\" ] && exit 1\n[ \"$1\" = create ] || exit 0\nfor last; do :; done\nmkdir -p \"$last/lib\" \"$last/test\" \"$last/android/app/src/main\"\necho \"name: $last\" > \"$last/pubspec.yaml\"\necho 'void main() {}' > \"$last/lib/main.dart\"\n");
+            ? "@echo off\r\nif exist \"%~dp0slow.txt\" ping -n 30 127.0.0.1 >nul\r\nif \"%1\"==\"analyze\" if exist \"%~dp0fail.txt\" exit /b 1\r\nif not \"%1\"==\"create\" exit /b 0\r\n:next\r\nset last=%~1\r\nshift\r\nif not \"%~1\"==\"\" goto next\r\nmd \"%last%\\lib\" \"%last%\\test\" \"%last%\\android\\app\\src\\main\"\r\necho name: %last%> \"%last%\\pubspec.yaml\"\r\necho dependencies:>> \"%last%\\pubspec.yaml\"\r\necho void main() {}> \"%last%\\lib\\main.dart\"\r\n"
+            : "#!/bin/sh\nhere=$(dirname \"$0\")\n[ -f \"$here/slow.txt\" ] && sleep 30\n[ \"$1\" = analyze ] && [ -f \"$here/fail.txt\" ] && exit 1\n[ \"$1\" = create ] || exit 0\nfor last; do :; done\nmkdir -p \"$last/lib\" \"$last/test\" \"$last/android/app/src/main\"\necho \"name: $last\" > \"$last/pubspec.yaml\"\necho \"dependencies:\" >> \"$last/pubspec.yaml\"\necho 'void main() {}' > \"$last/lib/main.dart\"\n");
         Os.SetMode(file, 0x1ED); return file;
     }
     static string Tree(string root) { return string.Join("\n", Directory.GetFiles(root, "*", SearchOption.AllDirectories).OrderBy(f => f, StringComparer.Ordinal).Select(f => f + Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(f))))); }
 
     static async Task Window(string language, bool dark)
     {
-        var folder = Path.Combine(Work, language + (dark ? "-dark" : "-light")); Directory.CreateDirectory(Path.Combine(folder, "out")); Environment.SetEnvironmentVariable(Os.Windows ? "APPDATA" : "XDG_CONFIG_HOME", Path.Combine(folder, "account"));
+        var folder = Path.Combine(Work, language + (dark ? "-dark" : "-light")); Directory.CreateDirectory(Path.Combine(folder, "out")); Environment.SetEnvironmentVariable("LOCALAPPDATA", Path.Combine(folder, "local")); Environment.SetEnvironmentVariable(Os.Windows ? "APPDATA" : "XDG_CONFIG_HOME", Path.Combine(folder, "account"));
         var flutter = Flutter(folder); var model = new GeneratorModel(Path.Combine(folder, "settings"), flutter); var w = new MainWindow(model); w.Show(); await Settle(w);
         string opened = null; model.OpenFolder = p => { opened = p; return Task.CompletedTask; }; model.PickFolder = _ => Task.FromResult(Path.Combine(folder, "out"));
         Check("the direction and the language of the app follow the window", w.FlowDirection == (language == "ar" ? FlowDirection.RightToLeft : FlowDirection.LeftToRight) && model.AppLanguage == (language == "ar" ? 0 : 1));
@@ -72,7 +72,22 @@ static class GeneratorWindowTests
         Check("the feature is chosen for the next request", f.IsOld && f.Chosen == "products" && f.Path == "" && f.CanUndo);
         await Click(w, "FPost"); await Type(w, "FPath", "products"); await Type(w, "FRequest", "{\"title\": \"Phone\", \"price\": 10.5}"); await Until(() => f.Summary.Contains("price: double"), "summary of the request"); Page(w, "7-request", language, dark);
         File.WriteAllText(Path.Combine(Path.GetDirectoryName(flutter), "fail.txt"), ""); await Click(w, "FAdd"); await Until(() => model.Idle, "add request"); await Settle(w); Check("a failed check is not hidden", model.StatusBad && f.CanUndo && Tree(root) != first, model.Status);
-        await Click(w, "FUndo"); Check("undo gives back every file", Tree(root) == first && !f.CanUndo, model.Status);
+        await Click(w, "FUndo"); Check("undo gives back every file", Tree(root) == first && f.CanUndo, model.Status);
+        // Several requests of a contract, first as a diff
+        File.Delete(Path.Combine(Path.GetDirectoryName(flutter), "fail.txt"));
+        var examples = AppContext.BaseDirectory; while (!Directory.Exists(Path.Combine(examples, "examples"))) examples = Path.GetDirectoryName(examples);
+        await Click(w, "FByContract"); await Click(w, "FAdd"); await Settle(w); Check("a missing contract is explained", model.StatusBad && Tree(root) == first, model.Status);
+        model.PickContract = () => Task.FromResult(Path.Combine(examples, "examples", "project.json")); await Click(w, "FContract"); await Settle(w); Check("a file that is no contract is explained", model.StatusBad && !f.HasContract, model.Status);
+        model.PickContract = () => Task.FromResult(Path.Combine(examples, "examples", "shop-api.yaml")); await Click(w, "FContract"); await Until(() => f.Rows.Count == 10, "contract"); await Settle(w);
+        Check("what the app has is not offered", f.Rows.Count(r => r.Can) == 8 && f.Rows.Where(r => !r.Can).All(r => !r.Chosen && r.Note.Length > 5), string.Join(", ", f.Rows.Where(r => r.Can).Select(r => r.Text)));
+        await Click(w, "FNone"); await Until(() => f.Rows.All(r => !r.Chosen), "none"); await Click(w, "FAdd"); await Settle(w); Check("nothing chosen is explained", model.StatusBad && Tree(root) == first); await Click(w, "FAll"); await Click(w, "request_delete_products_id"); await Settle(w); Check("one request can be left out", f.Rows.Count(r => r.Chosen) == 7);
+        await Until(() => f.Summary.Contains("getOrders"), "summary of the contract"); Page(w, "7b-contract", language, dark);
+        await Click(w, "FDiff"); await Settle(w); Check("the diff is shown and nothing is written", f.HasDiff && Tree(root) == first && f.Diff.Files.Any(x => x.Path == "lib/app/router.dart" && !x.IsNew && x.Lines.Any(l => l.Added)) && f.Diff.Files.Any(x => x.IsNew)); f.Diff.File = f.Diff.Files.First(x => x.Path == "lib/app/router.dart"); await Settle(w); Page(w, "7c-diff", language, dark);
+        await Click(w, "DiffClose"); Check("back from the diff", !f.HasDiff); await Click(w, "FDiff"); await Click(w, "DiffAdd"); await Until(() => model.Idle, "add contract"); await Settle(w); Check("the whole contract is added", model.StatusOk && File.Exists(Os.Join(root, "lib/features/orders/presentation/pages/get_orders_page.dart")) && File.Exists(Os.Join(root, "lib/features/products/presentation/pages/update_product_page.dart")), model.Status + f.Log.Text);
+        Check("only the one that was left out is offered now", f.Rows.Count(r => r.Can) == 1, string.Join(", ", f.Rows.Where(r => r.Can).Select(r => r.Text)));
+        var later = new GeneratorModel(Path.Combine(folder, "settings"), flutter) { }; Check("undo is there after a restart", later.Feature.Project == root && later.Feature.CanUndo); later.Feature.Undo(); Check("and gives back every file", Tree(root) == first, later.Status); f.SetShown(true); await Settle(w);
+        await Click(w, "FByHand");
+
         var next = await OtherLanguage<MainWindow>(w); Check("the language changes and the fields stay", next.FlowDirection != w.FlowDirection && Get<TextBlock>(next, "PageTitle").Text == model.PageTitle && f.Project == root && model.ProjectName == "real_demo"); w = (MainWindow)next;
         w.Width = 920; w.Height = 620; Lang.Use(language == "ar" ? "en" : "ar"); await Settle(w); foreach (var p in new[] { 0, 3, 5 }) { model.Page = p; await Settle(w); Page(w, "8-small-" + p, language == "ar" ? "en" : "ar", dark); }
         Check("the project is remembered", new GeneratorModel(Path.Combine(folder, "settings"), flutter).Feature.Project == root);

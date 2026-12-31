@@ -55,10 +55,12 @@ namespace FlutterAuthGen
         public string Kind;      // string, int, double, bool, or list with its ListType
         public string ListType;
         public bool Nullable;
+        /// <summary>Not sent when it is null.</summary>
+        public bool Omit;
         public bool Password, Confirm, Email, Phone, UserName;
         public string Label;
         public object Sample;
-        public string DartType { get { return (Kind == "string" ? "String" : Kind == "list" ? ListType : Kind) + (Nullable ? "?" : ""); } }
+        public string DartType { get { return (Kind == "string" ? "String" : Kind == "list" ? ListType : Kind == "file" ? "AppFile" : Kind) + (Nullable ? "?" : ""); } }
         public string LabelConst { get { return "field" + char.ToUpperInvariant(Name[0]) + Name.Substring(1); } }
     }
 
@@ -448,7 +450,7 @@ namespace FlutterAuthGen
 
         internal static string Body(object body)
         {
-            return Dart.Literal(body, v => v is FieldRef ? "params." + ((FieldRef)v).Field.Name : null);
+            return Dart.Literal(body, v => v is FieldRef ? (((FieldRef)v).Field.Omit ? "?" : "") + "params." + ((FieldRef)v).Field.Name : null);
         }
 
         static void Page(string prefix, List<Field> fields, Dictionary<string, string> vars, HashSet<string> flags)
@@ -501,8 +503,8 @@ namespace FlutterAuthGen
         {
             if (f.Kind == "bool") return "_" + f.Name;
             var text = "_" + f.Name + ".text" + (f.Password ? "" : ".trim()");
-            if (f.Kind == "int") return "int.parse(" + text + ")";
-            if (f.Kind == "double") return "double.parse(" + text + ")";
+            if (f.Kind == "int") return "int." + (f.Nullable ? "tryParse(" : "parse(") + text + ")";
+            if (f.Kind == "double") return "double." + (f.Nullable ? "tryParse(" : "parse(") + text + ")";
             return f.Nullable ? text + ".isEmpty ? null : " + text : text;
         }
 

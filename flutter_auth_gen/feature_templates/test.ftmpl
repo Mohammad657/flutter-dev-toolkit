@@ -6,6 +6,7 @@ import '{{remoteImport}}';
 import '{{implImport}}';
 {{entityImport}}
 {{paramsImport}}
+{{fileImport}}
 
 import '../../helpers/fake_adapter.dart';
 

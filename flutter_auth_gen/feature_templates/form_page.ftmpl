@@ -33,6 +33,7 @@ class _{{Action}}PageState extends State<{{Action}}Page> {
 //#endif
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
+{{files}}
     FocusScope.of(context).unfocus();
     context.read<{{Action}}Cubit>().submit({{submit}});
   }
@@ -68,10 +69,26 @@ class _{{Action}}PageState extends State<{{Action}}Page> {
                   FilledButton(
                     onPressed: loading ? null : _submit,
                     child: loading
+//#if progress
+                        ? SizedBox.square(
+                            dimension: 20,
+                            child: ValueListenableBuilder(
+                              valueListenable: context
+                                  .read<{{Action}}Cubit>()
+                                  .progress,
+                              builder: (_, value, _) =>
+                                  CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    value: value,
+                                  ),
+                            ),
+                          )
+//#else
                         ? const SizedBox.square(
                             dimension: 20,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
+//#endif
                         : const Text(AppStrings.save),
                   ),
                 ],

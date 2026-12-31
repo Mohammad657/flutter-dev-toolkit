@@ -30,7 +30,7 @@ namespace AuthGeneratorApp
     public class GeneratorModel : Notify
     {
         public Action<Action> OnWindow = a => a();
-        public Func<string, Task<string>> PickFolder = _ => Task.FromResult<string>(null); public Func<Task<string>> PickFlutter = () => Task.FromResult<string>(null);
+        public Func<string, Task<string>> PickFolder = _ => Task.FromResult<string>(null); public Func<Task<string>> PickContract = () => Task.FromResult<string>(null); public Func<Task<string>> PickFlutter = () => Task.FromResult<string>(null);
         public Func<string, Task> OpenFolder = _ => Task.CompletedTask;
         public FeatureModel Feature { get; } public LogText Log { get; }
         Runner runner; string lastRoot = "";
@@ -147,12 +147,40 @@ namespace AuthGeneratorApp
         public async Task BrowseFlutter() { var p = await PickFlutter(); if (p != null) FlutterPath = p; }
     }
 
+    /// <summary>One request of a contract, with its own choice.</summary>
+    public class RequestRow : Notify
+    {
+        public readonly ApiContract.AppRequest Item; readonly Action changed; bool chosen; public RequestRow(ApiContract.AppRequest r, Action changed) { Item = r; this.changed = changed; chosen = r.Ready; }
+        public bool Can => Item.Ready; public bool Chosen { get => chosen; set { if (Can && Set(ref chosen, value)) changed(); } }
+        public string Text => Item.Operation.Method + " " + Item.Operation.Path; public string Id => "request_" + System.Text.RegularExpressions.Regex.Replace(Text.ToLowerInvariant(), "[^a-z0-9]+", "_").Trim('_');
+        public string Note => Item.Known ? Lang.T("موجود في التطبيق، أو من طلبات الدخول.") : Item.Problem.Length > 0 ? Item.Problem : Item.Config.Feature + (Item.Operation.Summary.Length > 0 ? "  •  " + Item.Operation.Summary : "");
+    }
+
+    public class DiffLine { public string Text { get; init; } public bool Added => Text.StartsWith('+'); public bool Removed => Text.StartsWith('-'); public bool Head => Text.StartsWith('@'); }
+
+    public class DiffFile
+    {
+        public string Path { get; init; } public bool IsNew { get; init; } public List<DiffLine> Lines { get; init; }
+        public string Count => (IsNew ? Lang.T("جديد") + "  " : "") + "\u200E+" + Lines.Count(l => l.Added) + (IsNew ? "" : " -" + Lines.Count(l => l.Removed)) + "\u200E";
+    }
+
+    /// <summary>What an addition would write, file by file.</summary>
+    public class DiffPage : Notify
+    {
+        DiffFile file; public List<DiffFile> Files { get; } public DiffFile File { get => file; set { if (value != null) Set(ref file, value); } } public string Total { get; }
+        public DiffPage(FeaturePlan plan)
+        {
+            Files = plan.Changed.Keys.Concat(plan.Created.Keys).Select(p => new DiffFile { Path = p, IsNew = plan.Created.ContainsKey(p), Lines = plan.Diff(p).TrimEnd('\n').Split('\n').Skip(2).Select(x => new DiffLine { Text = x }).ToList() }).ToList(); file = Files.FirstOrDefault();
+            Total = Lang.T("الملفات: ") + plan.Created.Count + Lang.T(" جديدة، و") + plan.Changed.Count + Lang.T(" تُعدَّل") + ". " + Lang.T("لم يُكتب شيء بعد. ينسّق dart format الأسطر بعد الكتابة.");
+        }
+    }
+
     /// <summary>The page that adds a feature or a request to an existing project.</summary>
     public class FeatureModel : Notify
     {
         static readonly string[] Methods = { "GET", "POST", "PUT", "PATCH", "DELETE" }, BodyTypes = { "json", "multipart", "urlencoded" };
         readonly GeneratorModel model; readonly string savedPath; public LogText Log { get; }
-        FeaturePlan last; Runner runner; bool shown, failed; int waits;
+        Runner runner; ApiContract.Contract contract; string contractFile = ""; bool shown, failed; int waits;
 
         public FeatureModel(GeneratorModel model, string savedPath)
         {
@@ -172,17 +200,47 @@ namespace AuthGeneratorApp
         public string Name { get => name; set => Change(ref name, value); }
         public List<string> List { get => list; private set => Set(ref list, value); } public string Chosen { get => chosen; set { if (Set(ref chosen, value)) Later(); } }
         public int Method { get => method; set { if (value >= 0 && Set(ref method, value)) { Raise(nameof(HasBody), nameof(Columns), nameof(ResponseLabel), nameof(CanPage)); Later(); } } }
-        public bool HasBody => method is > 0 and < 4; public int Columns => HasBody ? 2 : 1; public bool CanPage => method != 4; public string ResponseLabel => method == 0 ? Lang.T("مثال الرد") : Lang.T("مثال الرد (اختياري)");
+        public bool HasBody => method is > 0 and < 4; public int Columns => HasBody ? 2 : 1; public bool CanPage => method != 4 && ByHand; public string ResponseLabel => method == 0 ? Lang.T("مثال الرد") : Lang.T("مثال الرد (اختياري)");
         public string Path { get => path; set => Change(ref path, value); } public JsonText Request { get; } = new(); public JsonText Response { get; } = new();
         public int Body { get => body; set { if (value >= 0 && Set(ref body, value)) Later(); } }
         public bool Page { get => page; set { if (Set(ref page, value)) Later(); } } public string Title { get => title; set => Change(ref title, value); }
         public bool Names { get => names; set { if (Set(ref names, value)) Later(); } } public string Action { get => action; set => Change(ref action, value); } public string ModelName { get => modelName; set => Change(ref modelName, value); } public string Data { get => data; set => Change(ref data, value); }
         public string Summary { get => summary; private set => Set(ref summary, value); }
-        public bool Working => runner != null; public bool CanUndo => runner == null && last != null;
+        public bool Working => runner != null; bool saved; public bool CanUndo => runner == null && saved;
+
+        // ---- From a contract ----
+
+        int source; List<RequestRow> rows = new(); DiffPage diff; string contractNote = "";
+        /// <summary>0: one request that is written here. 1: the requests of a contract.</summary>
+        public int Source { get => source; set { if (value >= 0 && Set(ref source, value)) { Raise(nameof(FromContract), nameof(ByHand), nameof(CanPage)); Later(); } } }
+        public bool FromContract => source == 1; public bool ByHand => source == 0; public List<RequestRow> Rows { get => rows; private set => Set(ref rows, value); } public string ContractFile => contractFile; public bool HasContract => contract != null;
+        public string ContractNote { get => contractNote; private set => Set(ref contractNote, value); }
+        public DiffPage Diff { get => diff; private set { if (Set(ref diff, value)) Raise(nameof(HasDiff)); } } public bool HasDiff => diff != null;
+
+        public async Task OpenContract()
+        {
+            var file = await model.PickContract(); if (file == null) return;
+            try { contract = await Task.Run(() => ApiContract.Mock.Load(file)); contractFile = file; Raise(nameof(ContractFile), nameof(HasContract)); model.ShowStatus("", true); ReadContract(); }
+            catch (Exception e) when (e is InputException or IOException or UnauthorizedAccessException or InvalidOperationException or ArgumentException) { model.ShowStatus(e.Message, false); failed = true; }
+        }
+
+        /// <summary>The project decides what is new, so this runs again when it changes.</summary>
+        void ReadContract()
+        {
+            if (contract == null) return; var off = Rows.Where(r => r.Can && !r.Chosen).Select(r => r.Text).ToHashSet();
+            try { Rows = ApiContract.Generate.Requests(contract, GeneratorModel.Trim(project)).Select(r => new RequestRow(r, Later)).ToList(); foreach (var r in Rows.Where(r => off.Contains(r.Text))) r.Chosen = false; ContractNote = contract.Notes.Count == 0 ? "" : Lang.T("أجزاء من العقد لم تُفهم: ") + string.Join(Lang.T("، "), contract.Notes.Take(4)); }
+            catch (Exception e) when (e is InputException or IOException or UnauthorizedAccessException) { Rows = new(); ContractNote = e.Message; }
+            Later();
+        }
+
+        public void ChooseAll(bool on) { foreach (var r in Rows) r.Chosen = on; }
+        public void ShowDiff() { var p = Plan(true); if (p != null) Diff = new DiffPage(p); }
+        public void CloseDiff() { Diff = null; }
+        void Remembered() { try { saved = FeatureChange.For(GeneratorModel.Trim(project)).Count > 0; } catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) { saved = false; } Raise(nameof(CanUndo)); }
         void Change(ref string field, string value, [System.Runtime.CompilerServices.CallerMemberName] string property = null) { if (Set(ref field, value, property)) Later(); }
 
         public void SetShown(bool on) { shown = on; if (on) { Load(); Update(); } }
-        public void Translate() { Raise(nameof(NameLabel), nameof(ResponseLabel)); Load(); if (shown) Update(); }
+        public void Translate() { Raise(nameof(NameLabel), nameof(ResponseLabel)); Load(); if (Diff != null) CloseDiff(); if (shown) Update(); }
 
         /// <summary>The summary follows the fields, but not after every single key.</summary>
         async void Later() { var mine = ++waits; await Task.Delay(350); if (mine == waits && shown) Update(); }
@@ -195,13 +253,14 @@ namespace AuthGeneratorApp
             {
                 var features = Features.List(GeneratorModel.Trim(project));
                 Hint = Lang.T("الميزات الموجودة: ") + (features.Count == 0 ? Lang.T("لا شيء") : "\u200E" + string.Join(", ", features) + "\u200E"); HintBad = false;
-                List = features; Chosen = features.Contains(before) ? before : null;
+                List = features; Chosen = features.Contains(before) ? before : null; ReadContract();
             }
             catch (Exception e) when (e is InputException || e is IOException || e is UnauthorizedAccessException || e is ArgumentException)
             {
                 var empty = GeneratorModel.Trim(project).Length == 0;
-                Hint = empty ? Lang.T("اختر مشروعًا أنشأته بهذه الأداة.") : e.Message; HintBad = !empty; List = new(); Chosen = null;
+                Hint = empty ? Lang.T("اختر مشروعًا أنشأته بهذه الأداة.") : e.Message; HintBad = !empty; List = new(); Chosen = null; Rows = new();
             }
+            Remembered();
             Later();
         }
 
@@ -217,7 +276,7 @@ namespace AuthGeneratorApp
 
         FeaturePlan Plan(bool report)
         {
-            try { var p = Features.Plan(Read()); Summary = p.Summary; if (failed) { failed = false; model.ShowStatus("", true); } return p; }
+            try { if (FromContract && contract == null) throw new InputException(Lang.T("اختر ملف العقد أولًا.")); var p = FromContract ? Features.Plan(Rows.Where(r => r.Chosen).Select(r => { r.Item.Config.FlutterPath = GeneratorModel.Trim(model.FlutterPath); return r.Item.Config; })) : Features.Plan(Read()); Summary = p.Summary; if (failed) { failed = false; model.ShowStatus("", true); } return p; }
             catch (Exception e) when (e is InputException || e is IOException || e is UnauthorizedAccessException) { Summary = e.Message; if (report) { model.ShowStatus(e.Message, false); failed = true; } return null; }
         }
 
@@ -236,22 +295,22 @@ namespace AuthGeneratorApp
             runner = null;
             if (written)
             {
-                last = plan; if (plan.Route != null) Log.Add(Lang.T("لفتح الصفحة: ") + plan.Route);
+                if (plan.Route != null) Log.Add(Lang.T("لفتح الصفحة: ") + plan.Route);
                 // The next request usually goes into the same feature.
-                Load(); Target = 1; Chosen = List.FirstOrDefault(f => plan.Created.Keys.Any(k => k.StartsWith("lib/features/" + f + "/")));
-                Path = Title = Action = ModelName = Data = ""; Request.Text = Response.Text = "";
+                Load(); if (ByHand) { Target = 1; Chosen = List.FirstOrDefault(f => plan.Created.Keys.Any(k => k.StartsWith("lib/features/" + f + "/")));
+                Path = Title = Action = ModelName = Data = ""; Request.Text = Response.Text = ""; }
             }
             Log.Show(); model.Busy = false; Raise(nameof(Working), nameof(CanUndo));
-            model.ShowStatus(message + (written && plan.Route != null ? Lang.T("\nلفتح الصفحة: \u200E") + plan.Route + "\u200E" : ""), ok);
+            model.ShowStatus(message + (written && plan.Routes.Count == 1 ? Lang.T("\nلفتح الصفحة: \u200E") + plan.Route + "\u200E" : ""), ok);
         }
 
         public void Undo()
         {
-            if (last == null || model.Busy) return;
-            try { last.Undo(); }
+            if (model.Busy) return;
+            try { var last = FeatureChange.For(GeneratorModel.Trim(project)).FirstOrDefault(); if (last == null) { Remembered(); return; } last.Undo(false); }
             catch (InputException e) { model.ShowStatus(Lang.T("لم أتراجع. راجع السجل."), false); Log.Add(e.Message); return; }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { model.ShowStatus(e.Message, false); return; }
-            last = null; Raise(nameof(CanUndo)); Load(); model.ShowStatus(Lang.T("أُزيلت الإضافة، وعاد المشروع كما كان."), true);
+            Load(); model.ShowStatus(Lang.T("أُزيلت الإضافة، وعاد المشروع كما كان."), true);
         }
 
         public void Cancel() { runner?.Cancel(); }

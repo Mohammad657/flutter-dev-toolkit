@@ -7,13 +7,9 @@ import 'package:{{pkg}}/core/presentation/request_state.dart';
 import 'package:{{pkg}}/features/{{feature}}/presentation/cubit/{{action_}}_cubit.dart';
 
 class {{Action}}Page extends StatelessWidget {
-//#if params
-  const {{Action}}Page({required this.params, super.key});
+  const {{Action}}Page({{{pageArgs}}super.key});
 
-  final {{Action}}Params params;
-//#else
-  const {{Action}}Page({super.key});
-//#endif
+{{pageFields}}
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +25,7 @@ class {{Action}}Page extends StatelessWidget {
             failure: failure,
             onRetry: load,
           ),
-          RequestSuccess(:final data) => RefreshIndicator(
+          RequestSuccess({{data}}) => RefreshIndicator(
             onRefresh: load,
             child: ListView(
               children: [

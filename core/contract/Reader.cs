@@ -154,7 +154,9 @@ namespace ApiContract
                 if (status < 200 || status > 599) { c.Note(Lang.T("حالة رد غير مدعومة: ") + a.Key + " " + op); continue; }
                 if (op.Answers.ContainsKey(status)) continue;
                 var answer = new Answer { Description = S(r, "description") };
-                if (two) { answer.Body = r.ContainsKey("schema") ? Type(D(r, "schema"), op.ToString()) : null; answer.Example = D(r, "examples")?.FirstOrDefault(e => e.Key.Contains("json")).Value; }
+                if (two && S(D(r, "schema"), "type") == "file") answer.File = true;
+                else if (!two && D(r, "content") is { Count: > 0 } kinds && kinds.All(k => Regex.IsMatch(k.Key, @"\A(image|audio|video|font)/|\Aapplication/(pdf|zip|octet-stream|gzip|vnd\.|msword|x-)|\Atext/(csv|calendar)"))) answer.File = true;
+                else if (two) { answer.Body = r.ContainsKey("schema") ? Type(D(r, "schema"), op.ToString()) : null; answer.Example = D(r, "examples")?.FirstOrDefault(e => e.Key.Contains("json")).Value; }
                 else { var (_, media) = Media(D(r, "content"), op); if (media != null) { answer.Body = Type(D(media, "schema"), op.ToString()); answer.Example = Example(media); } }
                 op.Answers[status] = answer;
             }

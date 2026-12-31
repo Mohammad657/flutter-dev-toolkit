@@ -7,8 +7,8 @@ foreach ($f in Get-ChildItem $t -Recurse -File -Filter *.tmpl) { $templates[$f.F
 foreach ($f in Get-ChildItem "$PSScriptRoot\feature_templates" -File -Filter *.ftmpl) { $templates["feature/" + $f.Name] = $f.FullName }
 $auth = "$Shared\assets\auth.ico"; $server = "$Shared\assets\server.ico"; $json = 'System.Web.Extensions.dll'
 $servers = "$src\Engine.cs", "$src\HttpServer.cs", "$src\AuthServer.cs", "$src\CustomApi.cs", "$src\ApiDocs.cs", "$src\Inspector.cs", "$src\Rules.cs", "$src\Scenario.cs", "$src\ServersFile.cs", "$src\Records.cs", "$src\OpenIdConnect.cs", "$src\Live.cs"
-Invoke-Csc "$out\authgen.exe" @("$src\Engine.cs", "$src\Features.cs", "$src\Cli.cs") $templates @('/target:exe', "/win32icon:$auth", "/r:$json")
-Build-Wpf "$out\FlutterAuthGen.exe" $auth @("$src\Engine.cs", "$src\Features.cs", "$src\FeatureGui.cs", "$src\Gui.cs") (@{ 'MainWindow.xaml' = "$src\MainWindow.xaml" } + $templates) @($json)
+Invoke-Csc "$out\authgen.exe" @("$src\Engine.cs", "$src\Features.cs", "$src\FeaturePlan.cs", "$src\FeaturePages.cs", "$src\Cli.cs") $templates @('/target:exe', "/win32icon:$auth", "/r:$json")
+Build-Wpf "$out\FlutterAuthGen.exe" $auth @("$src\Engine.cs", "$src\Features.cs", "$src\FeaturePlan.cs", "$src\FeaturePages.cs", "$src\FeatureGui.cs", "$src\Gui.cs") (@{ 'MainWindow.xaml' = "$src\MainWindow.xaml" } + $templates) @($json)
 Invoke-Csc "$out\authserver.exe" ($servers + "$src\ServersCli.cs") @{} @('/target:exe', "/win32icon:$server", "/r:$json")
 Build-Wpf "$out\AuthServers.exe" $server ($servers + "$src\ApisGui.cs", "$src\ServersGui.cs") @{ 'ServersWindow.xaml' = "$src\ServersWindow.xaml"; 'ServersDialog.xaml' = "$src\ServersDialog.xaml"; 'ApiDialog.xaml' = "$src\ApiDialog.xaml" } @($json)
 if (Test-Path "$Shared\src\Setup.cs") {

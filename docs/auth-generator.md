@@ -75,7 +75,37 @@ This works on projects that the generator created. Choose a new or an existing f
 - `products?page=1` gives it an optional `page` with the default `1`.
 - Request bodies can be JSON, form-urlencoded or multipart.
 
-The tool writes the entity, model, data source, repository, use case, cubit, page and a test, and connects them. It then runs the checks. **Undo the addition** restores every file.
+The tool writes the entity, model, data source, repository, use case, cubit, page and a test, and connects them. It then runs the checks. **Undo the addition** restores every file, also after the tool was closed. A file that you edited since then stops it.
+
+**Show the changes** lists every file with its new and removed lines before anything is written.
+
+A list with parameters such as `page`, `limit`, `q` or `sort` becomes a page that loads more while scrolling, with a search field and a filter sheet. A list without them stays simple.
+
+## Add many requests from a contract
+
+Choose **From an API contract** and open an OpenAPI, Swagger or Postman file. Choose the requests, look at the changes, and add them together. Requests that the app has already, and those for signing in, are not offered again.
+
+Requests that belong together are connected:
+
+| In the contract | In the app |
+|---|---|
+| `GET /products` and `GET /products/{id}` | The list opens an item |
+| `POST /products` | A button for a new item. The list loads again after it |
+| `PUT` or `PATCH /products/{id}` | An edit button. The form starts with the values of the item |
+| `DELETE /products/{id}` | A delete button that asks first |
+| A `multipart` body with a `binary` field | A button that chooses a file, and the progress of the upload |
+| An answer that is a PDF, an image or another file | A page that saves the file, with its progress |
+
+The same from the terminal, with [`examples/shop-api.yaml`](../examples/shop-api.yaml):
+
+```powershell
+apicontract features examples/shop-api.yaml --app my_shop --out features.json
+authgen feature-diff features.json
+authgen feature features.json
+authgen feature-undo my_shop
+```
+
+Contracts work in the new window and in `apicontract`. Both need .NET 10 and are not in the installers yet. A list with a cursor instead of page numbers is not supported, and a download does not work in a browser.
 
 ## Command line
 
@@ -87,7 +117,9 @@ The tool writes the entity, model, data source, repository, use case, cubit, pag
 | `authgen preview config.json` | Shows the project without creating it |
 | `authgen create config.json` | Creates the project |
 | `authgen feature-plan config.json` | Shows what a feature would add |
-| `authgen feature config.json` | Adds the feature |
+| `authgen feature-diff config.json` | Shows every changed line, in the form of `git diff` |
+| `authgen feature config.json` | Adds the feature, or a JSON list of them |
+| `authgen feature-undo <project> [--force]` | Takes the last addition back. `--force` also throws away your edits in those files |
 
 The exit code is `0` on success.
 
@@ -125,6 +157,11 @@ See [`examples/feature.json`](../examples/feature.json).
 | `Page`, `PageTitle` | `true` | Create a page |
 | `DataPath` | detected | Where the data is, such as `data.items` |
 | `ActionName`, `ModelName` | proposed | Your own names |
+| `Optional` | | Fields of the request that may stay empty |
+| `Choices` | | Values of a filter, such as `{ "sort": ["price", "-price"] }` |
+| `Download` | `false` | The answer is a file |
+
+In a `multipart` request, the value `"@file"` is a file that the user chooses.
 
 ## Limits
 

@@ -2971,3 +2971,75 @@ Flutter يبحث عن Chrome فقط. لاستخدام متصفح آخر مبني
 = Chat: what one app writes reaches all
 كرّر الرسائل
 = Repeat the messages
+لا توجد إضافة محفوظة لهذا المشروع.
+= There is no saved addition for this project.
+لم أجد dependencies في pubspec.yaml.
+= There is no "dependencies" in pubspec.yaml.
+حزمة جديدة من pub.dev:
+= New package from pub.dev:
+تغيّر هذا الملف بعد المعاينة، فلم أكتب شيئًا. أعد المحاولة:
+= This file changed after the preview, so nothing was written. Try again:
+تعذّر حفظ نسخة للتراجع، فلم يتغير المشروع:
+= Could not save a copy for undo, so the project did not change:
+✗ لم تُنزَّل الحزم الجديدة. تحقق من الاتصال ثم شغّل flutter pub get.
+= ✗ The new packages were not downloaded. Check the connection, then run flutter pub get.
+اختر طلبًا واحدًا على الأقل.
+= Choose at least one request.
+الطلبات:
+= Requests:
+إرسال ملف يحتاج النوع multipart.
+= Sending a file needs the type multipart.
+تنزيل ملف يحتاج طلب GET.
+= Downloading a file needs a GET request.
+التنزيل يحفظ في مجلد التطبيق، ولا يعمل في المتصفح.
+= A download is saved in the folder of the app. It does not work in a browser.
+مكان الملف المحفوظ
+= the path of the saved file
+تنزيل ملف مع نسبة التقدم
+= Download of a file with its progress
+قائمة بصفحات وبحث وتصفية
+= List with pages, search and filters
+نوع الطلب غير مدعوم.
+= This kind of request is not supported.
+مسار بلا اسم.
+= A path without a name.
+العقد لا يصف رد هذا الطلب كـ JSON، فلا يُعرف المودل.
+= The contract does not describe a JSON answer for this request, so the model is unknown.
+محتوى الطلب ليس كائن JSON.
+= The body of the request is not a JSON object.
+موجود في التطبيق، أو من طلبات الدخول.
+= The app has it already, or it belongs to signing in.
+لا يوجد طلب جديد لإضافته.
+= There is no new request to add.
+جديد
+= new
+لم يُكتب شيء بعد. ينسّق dart format الأسطر بعد الكتابة.
+= Nothing is written yet. dart format arranges the lines after writing.
+أجزاء من العقد لم تُفهم:
+= Parts of the contract were not understood:
+اختر ملف العقد أولًا.
+= Choose the file of the contract first.
+ماذا تضيف؟
+= What do you add?
+طلب واحد
+= One request
+من عقد API
+= From an API contract
+العقد: OpenAPI أو Swagger أو Postman
+= Contract: OpenAPI, Swagger or Postman
+فتح ملف العقد
+= Open a contract
+اختيار الكل
+= Choose all
+إلغاء الاختيار
+= Choose none
+عرض التغييرات
+= Show the changes
+التغييرات قبل كتابتها
+= The changes, before they are written
+رجوع
+= Back
+الملفات
+= Files
+التغييرات
+= Changes

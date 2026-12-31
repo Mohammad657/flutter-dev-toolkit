@@ -16,6 +16,7 @@
   <Project Path="ui/sdk/tests/SdkWindowTests.csproj" />
   <Project Path="core/tests/CoreTests.csproj" />
   <Project Path="core/tests/contract/ContractTests.csproj" />
+  <Project Path="core/tests/features/FeatureTests.csproj" />
   <Project Path="core/tests/live/LiveTests.csproj" />
   <Project Path="core/tests/oidc/OidcTests.csproj" />
   <Project Path="core/tests/doctor/DoctorTests.csproj" />

@@ -77,7 +77,37 @@ sequenceDiagram
 - المسار `products?page=1` يعطيه مدخلًا اختياريًا اسمه `page` وقيمته الافتراضية `1`.
 - يمكن إرسال الطلب بصيغة JSON أو form-urlencoded أو multipart.
 
-تكتب الأداة كل الطبقات مع الصفحة والاختبار وتربطها، ثم تشغّل الفحوصات. زر **تراجع عن الإضافة** يعيد كل ملف كما كان.
+تكتب الأداة كل الطبقات مع الصفحة والاختبار وتربطها، ثم تشغّل الفحوصات. زر **تراجع عن الإضافة** يعيد كل ملف كما كان، حتى بعد إغلاق الأداة. إذا عدّلت ملفًا منها بعد الإضافة يتوقف التراجع ويذكره.
+
+يعرض زر **عرض التغييرات** كل ملف مع الأسطر الجديدة والمحذوفة قبل كتابة أي شيء.
+
+القائمة التي لها مدخلات مثل `page` أو `limit` أو `q` أو `sort` تصبح صفحة تحمّل المزيد أثناء التمرير، مع حقل بحث ونافذة تصفية. والقائمة بدونها تبقى بسيطة.
+
+## إضافة عدة طلبات من عقد
+
+اختر **من عقد API** وافتح ملف OpenAPI أو Swagger أو Postman. اختر الطلبات، وراجع التغييرات، ثم أضفها معًا. لا تُعرض للاختيار الطلبات الموجودة في التطبيق ولا طلبات الدخول.
+
+تُربط الطلبات التي تخص الشيء نفسه:
+
+| في العقد | في التطبيق |
+|---|---|
+| `GET /products` و`GET /products/{id}` | القائمة تفتح العنصر |
+| `POST /products` | زر لعنصر جديد، وتتحدث القائمة بعده |
+| `PUT` أو `PATCH /products/{id}` | زر تعديل، ويبدأ النموذج بقيم العنصر |
+| `DELETE /products/{id}` | زر حذف يسأل أولًا |
+| طلب `multipart` فيه حقل `binary` | زر لاختيار ملف، مع نسبة تقدم الرفع |
+| رد من نوع PDF أو صورة أو ملف آخر | صفحة تحفظ الملف، مع نسبة التقدم |
+
+الشيء نفسه من الطرفية، مع [`examples/shop-api.yaml`](../../examples/shop-api.yaml):
+
+```powershell
+apicontract features examples/shop-api.yaml --app my_shop --out features.json
+authgen feature-diff features.json
+authgen feature features.json
+authgen feature-undo my_shop
+```
+
+تعمل العقود في النافذة الجديدة وفي `apicontract`. كلاهما يحتاج ‎.NET 10 وليس في المثبّتات بعد. لا تُدعم القوائم التي تستخدم cursor بدل رقم الصفحة، ولا يعمل التنزيل في المتصفح.
 
 ## سطر الأوامر
 
@@ -89,7 +119,9 @@ sequenceDiagram
 | `authgen preview config.json` | يعرض المشروع دون إنشائه |
 | `authgen create config.json` | ينشئ المشروع |
 | `authgen feature-plan config.json` | يعرض ما ستضيفه الميزة |
-| `authgen feature config.json` | يضيف الميزة |
+| `authgen feature-diff config.json` | يعرض كل سطر متغير بصيغة `git diff` |
+| `authgen feature config.json` | يضيف الميزة، أو قائمة JSON من الميزات |
+| `authgen feature-undo <project> [--force]` | يتراجع عن آخر إضافة. الخيار `--force` يحذف تعديلاتك في تلك الملفات أيضًا |
 
 رمز الخروج `0` يعني النجاح.
 
@@ -127,6 +159,11 @@ sequenceDiagram
 | `Page`, `PageTitle` | `true` | إنشاء صفحة |
 | `DataPath` | تلقائي | مكان البيانات، مثل `data.items` |
 | `ActionName`, `ModelName` | مقترح | أسماء من اختيارك |
+| `Optional` | | حقول الطلب التي يمكن أن تبقى فارغة |
+| `Choices` | | قيم التصفية، مثل `{ "sort": ["price", "-price"] }` |
+| `Download` | `false` | الرد ملف |
+
+في طلب `multipart` تعني القيمة `"@file"` ملفًا يختاره المستخدم.
 
 ## الحدود
 

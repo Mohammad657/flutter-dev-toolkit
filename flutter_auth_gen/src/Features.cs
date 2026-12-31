@@ -32,6 +32,12 @@ namespace FlutterAuthGen
         public string ModelName = "";
         /// <summary>Where the data is in the response, like data.items. A dot means the whole response.</summary>
         public string DataPath = "";
+        /// <summary>The answer of a GET is a file, not JSON.</summary>
+        public bool Download;
+        /// <summary>Fields of the request that may be missing. The form does not require them.</summary>
+        public List<string> Optional = new List<string>();
+        /// <summary>The values that a parameter of the address can have, such as { "sort": ["price", "-price"] }.</summary>
+        public Dictionary<string, List<string>> Choices = new Dictionary<string, List<string>>();
     }
 
     /// <summary>The type of a JSON value, found from one or more examples of it.</summary>
@@ -178,91 +184,17 @@ namespace FlutterAuthGen
         }
     }
 
-    /// <summary>The files a request creates and changes. Nothing is on the disk before <see cref="Apply"/>.</summary>
-    public class FeaturePlan
-    {
-        public string Root, Route, Summary;
-        public readonly SortedDictionary<string, string> Created = new SortedDictionary<string, string>(StringComparer.Ordinal);
-        public readonly SortedDictionary<string, string> Changed = new SortedDictionary<string, string>(StringComparer.Ordinal);
-        public readonly List<string> Notes = new List<string>();
-        readonly Dictionary<string, byte[]> before = new Dictionary<string, byte[]>(), after = new Dictionary<string, byte[]>();
-
-        /// <summary>True after the files were written, also when a check failed or was cancelled.</summary>
-        public bool Written { get; private set; }
-
-        internal string Full(string path) { return Path.Combine(Root, path.Replace('/', Path.DirectorySeparatorChar)); }
-
-        /// <summary>Writes the files, then formats and checks. Returns true when every check passed.</summary>
-        public bool Apply(string flutter, Action<string> log, Runner runner)
-        {
-            foreach (var f in Changed) before[f.Key] = File.ReadAllBytes(Full(f.Key));
-            try
-            {
-                foreach (var f in Created)
-                {
-                    Directory.CreateDirectory(Path.GetDirectoryName(Full(f.Key)));
-                    using (var s = new FileStream(Full(f.Key), FileMode.CreateNew)) { var b = new UTF8Encoding(false).GetBytes(f.Value); s.Write(b, 0, b.Length); }
-                    after[f.Key] = null;
-                    log("+ " + f.Key);
-                }
-                foreach (var f in Changed) { after[f.Key] = null; File.WriteAllText(Full(f.Key), f.Value, new UTF8Encoding(false)); log("~ " + f.Key); }
-            }
-            catch (Exception e)
-            {
-                if (!(e is IOException || e is UnauthorizedAccessException)) throw;
-                Restore(after.Keys.ToList());
-                throw new InputException(Lang.T("تعذّرت الكتابة، وأعدت كل شيء كما كان: ") + e.Message);
-            }
-            Written = true;
-            try
-            {
-                if (string.IsNullOrWhiteSpace(flutter) || !File.Exists(flutter)) { log(Lang.T("لم أجد Flutter، فلم يُفحص الكود. حدّد مساره في صفحة المشروع.")); return false; }
-                var dart = Path.Combine(Path.GetDirectoryName(flutter), Os.Script("dart"));
-                if (File.Exists(dart)) runner.Run(dart, "format " + string.Join(" ", Created.Keys.Concat(Changed.Keys).Where(p => p.EndsWith(".dart")).Select(p => "\"" + p + "\"")), Root);
-                Remember();
-                var analyzed = runner.Run(flutter, "analyze", Root) == 0;
-                log(analyzed ? Lang.T("✓ flutter analyze بلا مشاكل") : Lang.T("✗ flutter analyze أظهر ملاحظات، راجعها أعلاه"));
-                var tests = Created.Keys.Where(p => p.EndsWith("_test.dart")).ToList();
-                var tested = tests.Count == 0 || runner.Run(flutter, "test " + string.Join(" ", tests.Select(p => "\"" + p + "\"")), Root) == 0;
-                if (tests.Count > 0) log(tested ? Lang.T("✓ نجح اختبار الطلب") : Lang.T("✗ فشل اختبار الطلب، راجعه أعلاه"));
-                return analyzed && tested;
-            }
-            finally { Remember(); }
-        }
-
-        void Remember()
-        {
-            foreach (var k in after.Keys.ToList()) if (after[k] == null && File.Exists(Full(k))) after[k] = File.ReadAllBytes(Full(k));
-        }
-
-        /// <summary>Puts everything back, unless a file was edited in the meantime.</summary>
-        public void Undo()
-        {
-            var edited = after.Where(f => f.Value == null || !File.Exists(Full(f.Key)) || !File.ReadAllBytes(Full(f.Key)).SequenceEqual(f.Value)).Select(f => f.Key).ToList();
-            if (edited.Count > 0) throw new InputException(Lang.T("لم أتراجع، لأن هذه الملفات تغيّرت بعد الإضافة:\n") + string.Join("\n", edited));
-            Restore(after.Keys.ToList());
-            after.Clear();
-            Written = false;
-        }
-
-        void Restore(List<string> paths)
-        {
-            foreach (var p in paths)
-            {
-                if (before.ContainsKey(p)) { File.WriteAllBytes(Full(p), before[p]); continue; }
-                File.Delete(Full(p));
-                for (var d = Path.GetDirectoryName(Full(p)); d.Length > Root.Length && !Directory.EnumerateFileSystemEntries(d).Any(); d = Path.GetDirectoryName(d)) Directory.Delete(d);
-            }
-        }
-    }
-
-    public static class Features
+    public static partial class Features
     {
         static readonly string[] Needed = { "pubspec.yaml", "lib/app/app.dart", "lib/app/injection.dart", "lib/app/router.dart", "lib/core/constants/app_strings.dart", "lib/core/error/error_mapper.dart", "lib/core/error/failure.dart", "lib/core/error/result.dart", "lib/core/network/api_endpoints.dart", "lib/core/utils/json_reader.dart", "lib/core/utils/validators.dart" };
         // Names of Flutter, Dart, Dio and this project that a model must not take.
         static readonly string[] TakenNames = ("Action Align Badge Banner Border Builder Card Center Checkbox Chip Color Column Container Cubit DataTable DateTime Dialog Dio Divider Drawer Duration Err Error Exception Failure Feedback Flow Form FormData Function Future Headers Hero Icon Image Iterable Key List Locale Map Material MenuItem Navigator Notification Object Ok Options Padding Page Placeholder Radio Record Response Result Route Row Router Set Size Slider Stack State Step Stepper Stream String Switch Tab Table Text Theme Title Tooltip Type Uri Widget").Split(' ');
         static readonly string[] DataKeys = { "data", "result", "results", "items", "payload", "response", "content", "records", "rows", "list", "docs" };
         static readonly string[] MetaKeys = ("success status message msg code statuscode error errors meta links pagination paging total count size page pages limit offset perpage pagesize currentpage lastpage totalpages totalcount totalitems next previous prev hasmore hasnext timestamp path ok").Split(' ');
+
+        /// <summary>The names are normalized: small letters and digits only.</summary>
+        public static bool IsPageKey(string name) { return Regex.IsMatch(name, @"\A(page|pageno|pagenumber|pageindex|currentpage)\z"); }
+        public static bool IsLimitKey(string name) { return Regex.IsMatch(name, @"\A(limit|perpage|pagesize|size|take|count)\z"); }
 
         static string Pascal(string name) { return char.ToUpperInvariant(name[0]) + name.Substring(1); }
         static string Snake(string name) { return Regex.Replace(Regex.Replace(name, "([a-z0-9])([A-Z])", "$1_$2"), "[^A-Za-z0-9]+", "_").Trim('_').ToLowerInvariant(); }
@@ -320,6 +252,7 @@ namespace FlutterAuthGen
                 var text = kv.Value as string;
                 var map = kv.Value as Dictionary<string, object>;
                 if (map != null && map.Count > 0) { result[kv.Key] = ReadBody(map, all, language); continue; }
+                if (text == "@file") { var file = NewField(kv.Key, null, all, language); file.Kind = "file"; file.Nullable = false; all.Add(new Param { Field = file, Key = kv.Key }); result[kv.Key] = new FieldRef { Field = file }; continue; }
                 if (text != null && text.StartsWith("=")) { result[kv.Key] = text.Substring(1); continue; }
                 var f = NewField(kv.Key, kv.Value, all, language);
                 if (map != null) { f.Kind = "list"; f.ListType = "Map<String, dynamic>"; }
@@ -364,32 +297,31 @@ namespace FlutterAuthGen
 
         public static FeaturePlan Plan(FeatureConfig c)
         {
-            var root = Os.Trim((c.ProjectDir ?? "").Trim());
-            var features = List(root);
-            var plan = new FeaturePlan { Root = root };
-            var texts = new Dictionary<string, string>();
-            var windows = new HashSet<string>();
-            Func<string, string> read = path =>
+            return Plan(new[] { c });
+        }
+
+        /// <summary>Several requests as one addition. A new feature may come more than once: the first request creates it.</summary>
+        public static FeaturePlan Plan(IEnumerable<FeatureConfig> requests)
+        {
+            var all = requests.ToList(); if (all.Count == 0) throw new InputException(Lang.T("اختر طلبًا واحدًا على الأقل."));
+            var root = Os.Trim((all[0].ProjectDir ?? "").Trim()); List(root);
+            var plan = new FeaturePlan { Root = root }; var parts = new List<string>(); var fresh = new HashSet<string>();
+            foreach (var c in all)
             {
-                string t;
-                if (texts.TryGetValue(path, out t)) return t;
-                t = File.ReadAllText(plan.Full(path));
-                if (t.Contains("\r\n")) { windows.Add(path); t = t.Replace("\r\n", "\n"); }
-                return texts[path] = t;
-            };
-            Action<string, Func<string, string>> edit = (path, change) =>
-            {
-                var old = read(path);
-                var now = change(old);
-                if (now == old) return;
-                texts[path] = now;
-                if (plan.Created.ContainsKey(path)) plan.Created[path] = now; else plan.Changed[path] = now;
-            };
-            Action<string, string> create = (path, text) =>
-            {
-                if (File.Exists(plan.Full(path))) throw new InputException(Lang.T("الملف موجود، ولن أكتب فوقه: ") + path);
-                plan.Created[path] = texts[path] = text.TrimEnd() + "\n";
-            };
+                try { parts.Add(Add(plan, c, fresh)); }
+                catch (InputException e) { if (all.Count == 1) throw; throw new InputException("\u200E" + c.Method + " " + c.Path + "\u200E: " + e.Message); }
+                plan.Notes.Clear();
+            }
+            foreach (var x in plan.Later) x();
+            var files = Lang.T("الملفات: ") + plan.Created.Count + Lang.T(" جديدة، و") + plan.Changed.Count + Lang.T(" تُعدَّل");
+            plan.Summary = all.Count == 1 ? parts[0].Replace("{{files}}", files) : Lang.T("الطلبات: ") + all.Count + "\n" + files + "\n\n" + string.Join("\n\n", parts.Select(p => p.Replace("{{files}}\n", "").Replace("\n{{files}}", "")));
+            return plan;
+        }
+
+        static string Add(FeaturePlan plan, FeatureConfig c, HashSet<string> freshFeatures)
+        {
+            var root = plan.Root; var features = plan.Features();
+            Func<string, string> read = plan.Read; Action<string, Func<string, string>> edit = plan.Edit; Action<string, string> create = plan.Create;
 
             // ---- What the user wants ----
             var pkgMatch = Regex.Match(read("pubspec.yaml"), @"^name:\s*['""]?(\w+)", RegexOptions.Multiline);
@@ -398,8 +330,9 @@ namespace FlutterAuthGen
             var language = read("lib/app/app.dart").Contains("TextDirection.rtl") ? "ar" : "en";
             var feature = Snake((c.Feature ?? "").Trim());
             if (!Regex.IsMatch(feature, @"\A[a-z][a-z0-9_]*\z")) throw new InputException(c.NewFeature ? Lang.T("اكتب اسم الميزة بأحرف إنجليزية، مثل products.") : Lang.T("اختر الميزة."));
-            if (c.NewFeature && features.Contains(feature)) throw new InputException(Lang.T("الميزة ") + feature + Lang.T(" موجودة. اختر \"ميزة موجودة\" لتضيف إليها."));
+            if (c.NewFeature && features.Contains(feature) && !freshFeatures.Contains(feature)) throw new InputException(Lang.T("الميزة ") + feature + Lang.T(" موجودة. اختر \"ميزة موجودة\" لتضيف إليها."));
             if (!c.NewFeature && !features.Contains(feature)) throw new InputException(Lang.T("الميزة ") + feature + Lang.T(" غير موجودة في المشروع."));
+            if (c.NewFeature) freshFeatures.Add(feature);
             var method = (c.Method ?? "").Trim().ToUpperInvariant();
             if (!new[] { "GET", "POST", "PUT", "PATCH", "DELETE" }.Contains(method)) throw new InputException(Lang.T("نوع الطلب يجب أن يكون GET أو POST أو PUT أو PATCH أو DELETE."));
             var isGet = method == "GET"; var hasBody = method == "POST" || method == "PUT" || method == "PATCH";
@@ -408,7 +341,7 @@ namespace FlutterAuthGen
             var url = (c.Path ?? "").Trim();
             var baseUrl = Regex.Match(read("lib/core/network/api_endpoints.dart"), @"defaultValue:\s*'([^']+)'").Groups[1].Value;
             if (baseUrl.Length > 0 && url.StartsWith(baseUrl, StringComparison.OrdinalIgnoreCase)) url = url.Substring(baseUrl.Length);
-            var query = url.Contains("?") ? url.Substring(url.IndexOf('?') + 1) : "";
+            var queryText = url.Contains("?") ? url.Substring(url.IndexOf('?') + 1) : "";
             if (url.Contains("?")) url = url.Substring(0, url.IndexOf('?'));
             if (!Regex.IsMatch(url, "^https?://")) url = url.TrimStart('/');
             if (url.Length == 0) throw new InputException(Lang.T("اكتب مسار الـ API، مثل products أو \u200Eproducts/{id}\u200E."));
@@ -430,7 +363,7 @@ namespace FlutterAuthGen
             }
             literal(url.Substring(position));
             endpoint.Append("'");
-            foreach (var part in query.Split('&').Where(p => p.Length > 0))
+            foreach (var part in queryText.Split('&').Where(p => p.Length > 0))
             {
                 var kv = part.Split(new[] { '=' }, 2);
                 var key = Uri.UnescapeDataString(kv[0]); var text = kv.Length > 1 ? Uri.UnescapeDataString(kv[1].Replace('+', ' ')) : "";
@@ -446,10 +379,15 @@ namespace FlutterAuthGen
                 var json = Analyzer.Parse(c.Request, Lang.T("مثال الطلب")) as Dictionary<string, object>;
                 if (json == null) throw new InputException(Lang.T("مثال الطلب: يجب أن يكون JSON كائنًا يبدأ بـ { ."));
                 if (json.Count > 0) body = ReadBody(json, all, language);
+                // A switch is always on or off, so it is always sent.
+                if (c.Optional != null) foreach (var p in all.Where(p => !p.InPath && !p.InQuery && p.Field.Kind != "bool" && c.Optional.Contains(p.Key))) p.Field.Nullable = p.Field.Omit = true;
             }
-            object response = string.IsNullOrWhiteSpace(c.Response) ? null : Analyzer.Parse(c.Response, Lang.T("مثال الرد"));
+            var upload = all.Any(p => p.Field.Kind == "file"); var download = c.Download; var progress = upload || download;
+            if (upload && c.BodyType != "multipart") throw new InputException(Lang.T("إرسال ملف يحتاج النوع multipart."));
+            if (download && !isGet) throw new InputException(Lang.T("تنزيل ملف يحتاج طلب GET."));
+            object response = download || string.IsNullOrWhiteSpace(c.Response) ? null : Analyzer.Parse(c.Response, Lang.T("مثال الرد"));
             if (response != null && !(response is IDictionary || response is object[])) throw new InputException(Lang.T("مثال الرد: يجب أن يبدأ بـ { أو [ ."));
-            if (isGet && response == null) throw new InputException(Lang.T("الصق مثالًا من رد الـ API، ومنه يُبنى المودل."));
+            if (isGet && response == null && !download) throw new InputException(Lang.T("الصق مثالًا من رد الـ API، ومنه يُبنى المودل."));
             var dataPath = new List<string>(); Shape data = null;
             if (response != null)
             {
@@ -473,12 +411,18 @@ namespace FlutterAuthGen
             var list = data != null && data.IsList;
             var action = (c.ActionName ?? "").Trim();
             if (action.Length > 0 && !Regex.IsMatch(action, @"\A[A-Za-z][A-Za-z0-9_]*\z")) throw new InputException(Lang.T("اسم الدالة: أحرف إنجليزية وأرقام فقط، مثل getProducts."));
-            action = Camel(action.Length > 0 ? action : (isGet ? "get" : method == "POST" ? "create" : method == "DELETE" ? "delete" : "update") + Pascal(list && isGet ? noun : one));
+            action = Camel(action.Length > 0 ? action : (download ? "download" : isGet ? "get" : method == "POST" ? "create" : method == "DELETE" ? "delete" : "update") + Pascal(list && isGet ? noun : one));
+            var classes = new HashSet<string>(plan.Dart("lib").SelectMany(f => Regex.Matches(read(f), @"^[a-z ]*\b(?:class|enum|mixin|typedef)\s+(\w+)", RegexOptions.Multiline).Cast<Match>().Select(m => m.Groups[1].Value)));
+            Func<string, bool> taken = x => TakenNames.Contains(Pascal(x)) || classes.Overlaps(new[] { Pascal(x), Pascal(x) + "Cubit", Pascal(x) + "Page", Pascal(x) + "Params" });
+            if ((c.ActionName ?? "").Trim().Length == 0 && taken(action))
+            {
+                // PUT and PATCH of one path, or the same word in two paths.
+                var verb = Regex.Match(action, "^[a-z]+").Value; var whole = string.Concat(segments.Select((s, i) => Pascal(Camel(i < segments.Count - 1 ? Singular(s) : list && isGet ? s : Singular(s)))));
+                action = new[] { method == "PATCH" ? "patch" + Pascal(one) : null, verb + whole, verb + Pascal(Camel(feature)) + Pascal(one), method.ToLowerInvariant() + whole }.FirstOrDefault(x => x != null && !taken(x)) ?? action;
+            }
             var Action = Pascal(action); var action_ = Snake(action);
             var dirOf = "lib/features/" + feature + "/";
-            var dart = Directory.GetFiles(Path.Combine(root, "lib"), "*.dart", SearchOption.AllDirectories);
-            var classes = new HashSet<string>(dart.SelectMany(f => Regex.Matches(File.ReadAllText(f), @"^[a-z ]*\b(?:class|enum|mixin|typedef)\s+(\w+)", RegexOptions.Multiline).Cast<Match>().Select(m => m.Groups[1].Value)));
-            if (TakenNames.Contains(Action) || classes.Overlaps(new[] { Action, Action + "Cubit", Action + "Page", Action + "Params" }))
+            if (taken(action))
                 throw new InputException(Lang.T("الاسم ") + action + Lang.T(" مستخدم في المشروع. اكتب اسمًا آخر للدالة في \"الأسماء ومكان البيانات\"."));
             if (data != null && data.IsClass)
             {
@@ -491,8 +435,9 @@ namespace FlutterAuthGen
                 if (Exists(plan, dirOf, data) && !Same(plan, dirOf, data))
                 {
                     if (custom.Length > 0) throw new InputException(Lang.T("المودل ") + name + Lang.T(" موجود في الميزة بحقول مختلفة. اكتب اسمًا آخر له."));
-                    if (isGet && !list) NameClasses(data, name + "Details", new HashSet<string>());
-                    if (!isGet || list || Exists(plan, dirOf, data) && !Same(plan, dirOf, data)) NameClasses(data, Action + "Result", new HashSet<string>());
+                    // One second model for the item, whichever request comes first. Not one for each request.
+                    NameClasses(data, name + "Details", new HashSet<string>());
+                    if (list && !Exists(plan, dirOf, data) || Exists(plan, dirOf, data) && !Same(plan, dirOf, data)) NameClasses(data, Action + "Result", new HashSet<string>());
                     plan.Notes.Add(Lang.T("المودل ") + name + Lang.T(" موجود بحقول مختلفة، فسمّيت الجديد ") + data.ClassName + ".");
                 }
                 if (Same(plan, dirOf, data)) plan.Notes.Add(Lang.T("المودل ") + data.ClassName + Lang.T(" موجود بالحقول نفسها، فسأستخدمه."));
@@ -506,28 +451,37 @@ namespace FlutterAuthGen
             vars["pkg"] = pkg;
             vars["material"] = Regex.IsMatch(read("lib/app/app.dart"), "package:material_ui/material_ui.dart") ? "package:material_ui/material_ui.dart" : "package:flutter/material.dart";
             Func<string, string> render = name => Generator.Template(Resource(name), name, vars, flags);
-            var withPage = c.Page && method != "DELETE";
-            foreach (var f in new[] { "lib/core/error/guard.dart", "lib/core/presentation/request_state.dart", "lib/core/presentation/failure_view.dart" })
-                if (!File.Exists(plan.Full(f)) && (withPage || !f.EndsWith("failure_view.dart"))) create(f, render(Path.GetFileNameWithoutExtension(f)));
+            var withPage = c.Page && method != "DELETE"; var query = new ListQuery(all); var paged = withPage && isGet && list && query.Any;
+            if (progress)
+            {
+                flags.Add("progress"); if (!plan.Exists("lib/core/files/progress.dart")) create("lib/core/files/progress.dart", render("progress"));
+                foreach (var f in upload ? new[] { "app_file", "pick_file", "multipart_file" } : new[] { "downloads" }) if (!plan.Exists("lib/core/files/" + f + ".dart")) create("lib/core/files/" + f + ".dart", render(f));
+                plan.Package(upload ? "file_selector" : "path_provider", upload ? "^1.1.0" : "^2.1.7");
+                if (download) { flags.Add("download"); plan.Notes.Add(Lang.T("التنزيل يحفظ في مجلد التطبيق، ولا يعمل في المتصفح.")); }
+            }
+            foreach (var f in new[] { "lib/core/error/guard.dart", "lib/core/presentation/request_state.dart", "lib/core/presentation/failure_view.dart" }.Concat(paged ? new[] { "lib/core/presentation/paged_state.dart", "lib/core/presentation/paged_tail.dart" } : new string[0]))
+                if (!plan.Exists(f) && (withPage || !f.EndsWith("failure_view.dart"))) create(f, render(Path.GetFileNameWithoutExtension(f)));
             edit("lib/core/utils/json_reader.dart", t =>
             {
                 foreach (Match m in Regex.Matches(Resource("readers"), @"^\S.*?\b(read\w+)[<(][\s\S]*?;\n", RegexOptions.Multiline))
                     if (!Regex.IsMatch(t, @"\b" + m.Groups[1].Value + "[<(]")) t = t.TrimEnd() + "\n\n" + m.Value;
                 return t;
             });
-            var strings = read("lib/core/constants/app_strings.dart");
-            var newStrings = new List<string>();
-            Action<string, string> text_ = (name, value) => { if (!Regex.IsMatch(strings, @"\b" + name + @"\s*=") && !newStrings.Any(s => s.Contains(" " + name + " ="))) newStrings.Add("static const " + name + " = " + Dart.Str(value) + ";"); };
 
             // ---- Request code ----
             var paramFile = "lib/features/" + feature + "/domain/entities/" + action_ + "_params.dart";
             var hasParams = all.Count > 0;
             if (hasParams)
-                create(paramFile, "class " + Action + "Params {\n  const " + Action + "Params({\n" + Lines(4, all.Select(p => (p.Default != null ? "" : p.Field.Nullable ? "" : "required ") + "this." + p.Field.Name + (p.Default != null ? " = " + p.Default : "") + ",")) + "\n  });\n\n" + Lines(2, all.Select(p => "final " + p.Field.DartType + " " + p.Field.Name + ";")) + "\n}");
-            var type = data == null ? "void" : data.Type("");
-            var remoteType = data == null ? "void" : data.Type("Model");
+                create(paramFile, (upload ? "import 'package:" + pkg + "/core/files/app_file.dart';\n\n" : "") + "class " + Action + "Params {\n  const " + Action + "Params({\n" + Lines(4, all.Select(p => (p.Default != null ? "" : p.Field.Nullable ? "" : "required ") + "this." + p.Field.Name + (p.Default != null ? " = " + p.Default : "") + ",")) + "\n  });\n\n" + Lines(2, all.Select(p => "final " + p.Field.DartType + " " + p.Field.Name + ";")) + "\n}");
+            var type = download ? "String" : data == null ? "void" : data.Type("");
+            var remoteType = download ? "String" : data == null ? "void" : data.Type("Model");
             var signature = hasParams ? Action + "Params params" : "";
-            var pass = hasParams ? "params" : "";
+            var pass = hasParams ? "params" : ""; var simpleSignature = signature; var simplePass = pass;
+            if (progress)
+            {
+                signature += (hasParams ? ", " : "") + (download ? "{required String folder, OnProgress? onProgress}" : "{OnProgress? onProgress}");
+                pass += (hasParams ? ", " : "") + (download ? "folder: folder, " : "") + "onProgress: onProgress";
+            }
 
             var constant = action;
             var endpoints = read("lib/core/network/api_endpoints.dart"); var routerText = read("lib/app/router.dart");
@@ -543,8 +497,9 @@ namespace FlutterAuthGen
             if (queries.Count > 0) call.Add("queryParameters: {" + string.Join(", ", queries.Select(p => Dart.Str(p.Key) + ": " + (p.Field.Nullable ? "?" : "") + "params." + p.Field.Name)) + "},");
             if (body != null)
             {
-                var code = Generator.Body(body);
+                var code = Dart.Literal(body, v => { var r = v as FieldRef; return r == null ? null : r.Field.Kind == "file" ? "multipartFile(params." + r.Field.Name + ")" : (r.Field.Omit ? "?" : "") + "params." + r.Field.Name; });
                 call.Add("data: " + (c.BodyType == "multipart" ? "FormData.fromMap(" + code + ")" : code) + ",");
+                if (upload) call.Add("onSendProgress: onProgress,");
                 if (c.BodyType == "urlencoded") call.Add("options: Options(contentType: Headers.formUrlEncodedContentType),");
             }
             var at = dataPath.Count == 0 ? "response.data" : "readPath(response.data, const " + Dart.Path(dataPath) + ")";
@@ -553,6 +508,11 @@ namespace FlutterAuthGen
             {
                 remote.Append("    final data = " + (data.IsList ? "readList(" + at + ")" : data.Kind == "object" ? "readMap(" + at + ")" : data.Read(at)) + ";\n");
                 remote.Append("    if (data == null) throw ApiException(serverMessage(response.data));\n    return " + (data.IsList ? data.Read("data") : data.Kind == "object" ? data.ClassName + "Model.fromJson(data)" : "data") + ";\n");
+            }
+            if (download)
+            {
+                call.Insert(1, "(headers) => downloadPath(folder, headers, " + Dart.Str(Snake(action.Substring(action.StartsWith("download") && action.Length > 8 ? 8 : 0))) + "),"); call.Add("onReceiveProgress: onProgress,");
+                remote.Clear().Append("  Future<String> " + action + "(" + signature + ") async {\n    var path = '';\n    await {{dio}}.download(\n" + Lines(6, call).Replace("=> downloadPath(", "=> path = downloadPath(") + "\n    );\n    return path;\n");
             }
             remote.Append("  }");
             var contract = "  Future<Result<" + type + ">> " + action + "(" + signature + ");";
@@ -563,6 +523,7 @@ namespace FlutterAuthGen
             var imports = new List<string>(); // of the contract: the entity and the params
             if (data != null && data.IsClass) imports.Add(own + "domain/entities/" + Snake(data.ClassName) + ".dart");
             if (hasParams) imports.Add(own + "domain/entities/" + action_ + "_params.dart");
+            if (progress) imports.Add("package:" + pkg + "/core/files/progress.dart");
             var modelImport = data != null && data.IsClass ? own + "data/models/" + Snake(data.ClassName) + "_model.dart" : null;
             var layers = FindLayers(plan, dirOf, read);
             vars["Feature"] = Pascal(Camel(feature)); vars["feature"] = feature;
@@ -580,19 +541,23 @@ namespace FlutterAuthGen
             edit(layers.Contract, t => import(DartCode.InClass(t, layers.ContractClass, contract, layers.Contract), new[] { core + "error/result.dart" }.Concat(imports)));
             edit(layers.Impl, t => import(DartCode.InClass(t, layers.ImplClass, "\n" + implementation.Replace("{{remote}}", layers.RemoteField), layers.Impl), new[] { core + "error/guard.dart", core + "error/result.dart" }.Concat(imports)));
             edit(layers.Remote, t => import(DartCode.InClass(t, layers.RemoteClass, "\n" + remote.ToString().Replace("{{dio}}", layers.DioField), layers.Remote),
-                new[] { "package:dio/dio.dart", core + "error/error_mapper.dart", core + "network/api_endpoints.dart", dataPath.Count > 0 || data != null ? core + "utils/json_reader.dart" : null, modelImport, hasParams ? own + "domain/entities/" + action_ + "_params.dart" : null }));
+                new[] { "package:dio/dio.dart", download ? null : core + "error/error_mapper.dart", progress ? core + "files/progress.dart" : null, upload ? core + "files/multipart_file.dart" : null, download ? core + "files/downloads.dart" : null, core + "network/api_endpoints.dart", dataPath.Count > 0 || data != null ? core + "utils/json_reader.dart" : null, modelImport, hasParams ? own + "domain/entities/" + action_ + "_params.dart" : null }));
 
             vars["action"] = action; vars["Action"] = Action; vars["action_"] = action_; vars["Type"] = type; vars["Repository"] = layers.ContractClass;
             vars["signature"] = signature; vars["pass"] = pass;
             vars["repositoryImport"] = own + layers.Contract.Substring(dirOf.Length);
+            if (progress) imports.RemoveAt(imports.Count - 1);
+            vars["cubitPass"] = download ? simplePass + (hasParams ? ", " : "") + "folder: folder, onProgress: _onProgress" : upload ? simplePass + ", onProgress: _onProgress" : pass;
             vars["imports"] = string.Join("\n", imports.Select(i => "import '" + i + "';"));
-            if (data == null) flags.Add("void");
+            if (data == null && !download) flags.Add("void");
+            Func<string, string> renderCubit = name => { vars["signature"] = simpleSignature; vars["pass"] = simplePass; return render(name); };
+            if (paged) PagedVars(data, all, query, vars, flags);
             create(dirOf + "domain/usecases/" + action_ + ".dart", render("usecase"));
-            create(dirOf + "presentation/cubit/" + action_ + "_cubit.dart", render(isGet ? "load_cubit" : "submit_cubit"));
+            create(dirOf + "presentation/cubit/" + action_ + "_cubit.dart", renderCubit(paged ? "paged_cubit" : isGet && !download ? "load_cubit" : "submit_cubit"));
 
             // ---- Dependency injection ----
             var register = "register" + vars["Feature"]; var injection = dirOf + feature + "_injection.dart";
-            if (!File.Exists(plan.Full(injection)))
+            if (!plan.Exists(injection))
             {
                 create(injection, render("injection"));
                 edit("lib/app/injection.dart", t => DartCode.Import(DartCode.Append(t, @"\bvoid\s+configureDependencies\s*\([^)]*\)\s*\{", "  " + register + "(getIt);", "injection.dart"), own + feature + "_injection.dart"));
@@ -610,52 +575,25 @@ namespace FlutterAuthGen
                 own + "domain/usecases/" + action_ + ".dart", own + "presentation/cubit/" + action_ + "_cubit.dart" }));
 
             // ---- Page and route ----
+            var self = new Link { Constant = constant, Action = action, Page = withPage, All = all, Data = data, Type = type, CubitImport = own + "presentation/cubit/" + action_ + "_cubit.dart", ParamsImport = hasParams ? own + "domain/entities/" + action_ + "_params.dart" : null, EntityImport = data != null && data.IsClass ? imports[0] : null };
+            plan.Links[method + " " + PathShape(url)] = self;
             if (withPage)
             {
-                var title = (c.PageTitle ?? "").Trim();
-                text_(action + "Title", title.Length > 0 ? title : list && isGet ? Human(feature) : Human(isGet ? one : action));
-                text_("retry", language == "ar" ? "إعادة المحاولة" : "Try again");
-                string page;
-                if (isGet) page = LoadPage(data, all, vars, flags, text_, language);
-                else page = FormPage(all, vars, flags, text_, language, plan);
-                if (pathParams.Count > 0) flags.Add("path");
-                if (hasParams) flags.Add("params");
-                create(dirOf + "presentation/pages/" + action_ + "_page.dart", render(page));
-                var routePath = "/" + feature.Replace('_', '-') + "/" + action_.Replace('_', '-');
-                var pattern = routePath + string.Concat(pathParams.Select(p => "/:" + p.Field.Name));
-                var given = string.Join(", ", pathParams.Select(p => p.Field.Name + ": state.pathParameters['" + p.Field.Name + "']!"));
-                var route = new List<string> { "GoRoute(", "  path: Routes." + constant + ",", "  builder: (context, state) {" };
-                if (isGet && hasParams) route.Add("    " + (given.Length > 0 ? "final" : "const") + " params = " + Action + "Params(" + given + ");");
-                route.Add("    return BlocProvider<" + Action + "Cubit>(");
-                route.Add("      create: (_) => getIt" + (isGet ? "<" + Action + "Cubit>()..load(" + pass + ")," : "(),"));
-                if (isGet) route.Add("      child: " + (hasParams ? "" : "const ") + Action + "Page(" + (hasParams ? "params: params" : "") + "),");
-                else
-                {
-                    route.Add("      child: " + Action + "Page(");
-                    route.AddRange(pathParams.Select(p => "        " + p.Field.Name + ": state.pathParameters['" + p.Field.Name + "']!,"));
-                    route.Add("        onDone: () {"); route.Add("          if (context.canPop()) context.pop();"); route.Add("        },"); route.Add("      ),");
-                }
-                route.AddRange(new[] { "    );", "  },", ")," });
-                edit("lib/app/router.dart", t =>
-                {
-                    t = DartCode.InClass(t, "Routes", "  static const " + constant + " = " + Dart.Str(pattern) + ";" + (pathParams.Count == 0 ? "" :
-                        "\n  static String " + constant + "Path(" + string.Join(", ", pathParams.Select(p => "String " + p.Field.Name)) + ") =>\n      '" + routePath + string.Concat(pathParams.Select(p => "/${Uri.encodeComponent(" + p.Field.Name + ")}")) + "';"), "router.dart");
-                    t = DartCode.Append(t, @"\bGoRouter\s*\([\s\S]*?\broutes:\s*(?:<\w+>)?\s*\[", Lines(6, route), "router.dart", true);
-                    return import(t, new[] { "package:flutter_bloc/flutter_bloc.dart", isGet && hasParams ? own + "domain/entities/" + action_ + "_params.dart" : null, own + "presentation/cubit/" + action_ + "_cubit.dart", own + "presentation/pages/" + action_ + "_page.dart" });
-                });
-                plan.Route = "context.push(Routes." + (pathParams.Count == 0 ? constant : constant + "Path(" + string.Join(", ", pathParams.Select(p => p.Field.Name)) + ")") + ");";
+                if (hasBody && Unfilled(all).Count > 0) plan.Notes.Add(Lang.T("هذه الحقول قوائم أو كائنات، فترسلها الصفحة فارغة حتى تضيف لها مدخلًا: ") + string.Join(Lang.T("، "), Unfilled(all).Select(f => f.Name)) + ".");
+                var work = new PageWork { Plan = plan, Config = c, Self = self, Url = url, Language = language, Feature = feature, Action = action, Action_ = action_, Pass = simplePass, Download = download, Dir = dirOf, Own = own, IsGet = isGet, List = list, Vars = new Dictionary<string, string>(vars), Flags = new HashSet<string>(flags), Query = query };
+                work.Render = name => Generator.Template(Resource(name), name, work.Vars, work.Flags); plan.Later.Add(() => WritePage(work));
             }
-            if (newStrings.Count > 0) edit("lib/core/constants/app_strings.dart", t => DartCode.InClass(t, "AppStrings", Lines(2, newStrings), "app_strings.dart"));
 
             // ---- Test ----
             if (layers.Simple)
             {
-                if (!File.Exists(plan.Full("test/helpers/fake_adapter.dart"))) create("test/helpers/fake_adapter.dart", render("fake_adapter"));
+                if (!plan.Exists("test/helpers/fake_adapter.dart")) create("test/helpers/fake_adapter.dart", render("fake_adapter"));
                 var sample = Shorten(response ?? new Dictionary<string, object>());
                 vars["method"] = method; vars["path"] = Dart.Str(testPath.ToString()); vars["response"] = Dart.Literal(sample, null);
-                Func<Param, string> argument = p => p.InPath ? "'1'" : Dart.Literal(p.Field.Kind == "string" && !(p.Field.Sample is string) ? "a" : p.Field.Sample, null);
+                Func<Param, string> argument = p => p.InPath ? "'1'" : p.Field.Kind == "file" ? "AppFile.bytes('a.txt', [1, 2, 3])" : Dart.Literal(p.Field.Kind == "string" && !(p.Field.Sample is string) ? "a" : p.Field.Sample, null);
                 var needed = all.Where(p => p.Default == null && !(p.InQuery && p.Field.Nullable)).ToList();
-                vars["args"] = hasParams ? "const " + Action + "Params(" + string.Join(", ", needed.Select(p => p.Field.Name + ": " + argument(p))) + ")" : "";
+                vars["folder"] = download ? (hasParams ? ", " : "") + "folder: folder.path" : ""; if (upload) vars["fileImport"] = "import 'package:" + pkg + "/core/files/app_file.dart';"; else vars["fileImport"] = "";
+                vars["args"] = hasParams ? (upload ? "" : "const ") + Action + "Params(" + string.Join(", ", needed.Select(p => p.Field.Name + ": " + argument(p))) + ")" : "";
                 vars["RemoteClass"] = layers.RemoteClass; vars["ImplClass"] = layers.ImplClass;
                 vars["remoteImport"] = own + layers.Remote.Substring(dirOf.Length); vars["implImport"] = own + layers.Impl.Substring(dirOf.Length);
                 vars["paramsImport"] = hasParams ? "import '" + own + "domain/entities/" + action_ + "_params.dart';" : "";
@@ -673,29 +611,27 @@ namespace FlutterAuthGen
                     if (checks.Any(x => x.Contains("(value"))) flags.Add("value");
                 }
                 vars["checks"] = Lines(4, checks);
-                create("test/features/" + feature + "/" + action_ + "_test.dart", render("test"));
+                create("test/features/" + feature + "/" + action_ + "_test.dart", render(download ? "download_test" : "test"));
             }
             else plan.Notes.Add(Lang.T("لا أكتب اختبارًا هنا، لأن طبقات الميزة ") + feature + Lang.T(" مبنية بشكل خاص."));
 
-            foreach (var p in windows.Where(plan.Changed.ContainsKey)) plan.Changed[p] = plan.Changed[p].Replace("\n", "\r\n");
-            plan.Summary = Summary(plan, method, url, action, all, data, dataPath, withPage, c.PageTitle);
-            return plan;
+            return Summary(plan, method, url, action, all, data, dataPath, withPage, type);
         }
 
-        static string Summary(FeaturePlan plan, string method, string url, string action, List<Param> all, Shape data, List<string> dataPath, bool page, string title)
+        static string Summary(FeaturePlan plan, string method, string url, string action, List<Param> all, Shape data, List<string> dataPath, bool page, string type)
         {
             const string ltr = "\u200E", end = "\u200E";
             var s = new StringBuilder();
             s.AppendLine(Lang.T("الطلب: ") + ltr + method + " " + url + end);
-            s.AppendLine(Lang.T("الدالة: ") + ltr + action + end + Lang.T("، وترجع ") + (data == null ? Lang.T("نجاح أو فشل بلا بيانات") : ltr + data.Type("") + end));
+            s.AppendLine(Lang.T("الدالة: ") + ltr + action + end + Lang.T("، وترجع ") + (type == "String" && data == null ? Lang.T("مكان الملف المحفوظ") : data == null ? Lang.T("نجاح أو فشل بلا بيانات") : ltr + data.Type("") + end));
             if (all.Count > 0) s.AppendLine(Lang.T("المدخلات: ") + ltr + string.Join(", ", all.Select(p => p.Field.Name + ": " + p.Field.DartType)) + end);
             if (data != null)
             {
                 s.AppendLine(Lang.T("مكان البيانات في الرد: ") + (dataPath.Count == 0 ? Lang.T("الرد كله") : ltr + string.Join(".", dataPath) + end));
                 if (data.IsClass) s.AppendLine(Lang.T("حقول ") + ltr + data.ClassName + end + ": " + ltr + string.Join(", ", data.Fields.Select(f => f.Name + ": " + f.FieldType)) + end);
             }
-            s.AppendLine(Lang.T("الصفحة: ") + (!page ? Lang.T("بلا صفحة") : method == "GET" ? (data.IsList ? Lang.T("قائمة") : Lang.T("تفاصيل")) + Lang.T(" مع تحميل وخطأ وإعادة محاولة") : Lang.T("نموذج إدخال مع تحقق ورسالة نجاح")));
-            s.Append(Lang.T("الملفات: ") + plan.Created.Count + Lang.T(" جديدة، و") + plan.Changed.Count + Lang.T(" تُعدَّل"));
+            s.AppendLine(Lang.T("الصفحة: ") + (!page ? Lang.T("بلا صفحة") : type == "String" && data == null ? Lang.T("تنزيل ملف مع نسبة التقدم") : method == "GET" ? (data.IsList ? (new ListQuery(all).Any ? Lang.T("قائمة بصفحات وبحث وتصفية") : Lang.T("قائمة")) : Lang.T("تفاصيل")) + Lang.T(" مع تحميل وخطأ وإعادة محاولة") : Lang.T("نموذج إدخال مع تحقق ورسالة نجاح")));
+            s.Append("{{files}}");
             foreach (var n in plan.Notes) s.Append("\n• " + n);
             return s.ToString();
         }
@@ -715,14 +651,14 @@ namespace FlutterAuthGen
 
         static string EntityFile(string dir, Shape s) { return dir + "domain/entities/" + Snake(s.ClassName) + ".dart"; }
         static string ModelFile(string dir, Shape s) { return dir + "data/models/" + Snake(s.ClassName) + "_model.dart"; }
-        static bool Exists(FeaturePlan plan, string dir, Shape s) { return File.Exists(plan.Full(EntityFile(dir, s))) || File.Exists(plan.Full(ModelFile(dir, s))) || s.Fields.Where(f => f.IsClass).Any(f => Exists(plan, dir, f)); }
+        static bool Exists(FeaturePlan plan, string dir, Shape s) { return plan.Exists(EntityFile(dir, s)) || plan.Exists(ModelFile(dir, s)) || s.Fields.Where(f => f.IsClass).Any(f => Exists(plan, dir, f)); }
 
         /// <summary>True when the feature already has these classes with at least these fields.</summary>
         static bool Same(FeaturePlan plan, string dir, Shape s)
         {
-            string entity = plan.Full(EntityFile(dir, s)), model = plan.Full(ModelFile(dir, s));
-            if (!File.Exists(entity) || !File.Exists(model) || !File.ReadAllText(model).Contains(s.ClassName + "Model.fromJson(")) return false;
-            var fields = Regex.Matches(File.ReadAllText(entity), @"^\s*final\s+(.+?)\s+(\w+);", RegexOptions.Multiline).Cast<Match>().ToLookup(m => m.Groups[2].Value, m => m.Groups[1].Value);
+            string entity = EntityFile(dir, s), model = ModelFile(dir, s);
+            if (!plan.Exists(entity) || !plan.Exists(model) || !plan.Read(model).Contains(s.ClassName + "Model.fromJson(")) return false;
+            var fields = Regex.Matches(plan.Read(entity), @"^\s*final\s+(.+?)\s+(\w+);", RegexOptions.Multiline).Cast<Match>().ToLookup(m => m.Groups[2].Value, m => m.Groups[1].Value);
             return s.Fields.All(f => fields.Contains(f.Name) && (f.Unknown || fields[f.Name].First() == f.FieldType) && (!f.IsClass || Same(plan, dir, f)));
         }
 
@@ -755,7 +691,7 @@ namespace FlutterAuthGen
 
         static Layers FindLayers(FeaturePlan plan, string dir, Func<string, string> read)
         {
-            Func<string, List<string>> files = sub => Directory.Exists(plan.Full(dir + sub)) ? Directory.GetFiles(plan.Full(dir + sub), "*.dart", SearchOption.AllDirectories).Select(f => f.Substring(plan.Root.Length + 1).Replace('\\', '/')).OrderBy(f => f, StringComparer.Ordinal).ToList() : new List<string>();
+            Func<string, List<string>> files = sub => plan.Dart(dir + sub);
             var contracts = files("domain/repositories");
             if (contracts.Count == 0) return null;
             var feature = dir.Split('/')[2];
@@ -781,78 +717,6 @@ namespace FlutterAuthGen
                     return l;
                 }
             throw problem;
-        }
-
-        // ---- Pages ----
-
-        static string LoadPage(Shape data, List<Param> all, Dictionary<string, string> vars, HashSet<string> flags, Action<string, string> text, string language)
-        {
-            if (data.IsList)
-            {
-                text("noData", language == "ar" ? "لا توجد بيانات" : "Nothing here yet");
-                Func<Shape, string> show = f => "Text(" + (f.Kind == "string" ? "item." + f.Name + " ?? ''" : "'${item." + f.Name + " ?? ''}'") + ")";
-                if (data.Kind == "values") { vars["tile"] = "Text(" + (data.ItemKind == "string" ? "item" : "'$item'") + ")"; vars["subtitle"] = ""; return "list_page"; }
-                var scalars = data.Fields.Where(f => f.IsScalar).ToList();
-                Func<string, Shape, Shape> pick = (names, not) => names.Split(' ').Select(n => scalars.FirstOrDefault(f => f != not && Analyzer.Norm(f.Key) == n)).FirstOrDefault(f => f != null);
-                var title = pick("title name fullname label username subject email code", null) ?? scalars.FirstOrDefault(f => f.Kind == "string") ?? scalars.FirstOrDefault();
-                var second = pick("description subtitle body summary price amount total status email phone date createdat", title);
-                vars["tile"] = title == null ? "Text('${index + 1}')" : show(title);
-                vars["subtitle"] = second == null ? "" : "                      subtitle: " + show(second) + ",";
-                if (title != null || second != null) flags.Add("item");
-                return "list_page";
-            }
-            var rows = new List<string>();
-            foreach (var f in data.Fields.Where(f => f.IsScalar))
-            {
-                var name = "field" + Pascal(f.Name);
-                text(name, f.Label);
-                rows.AddRange(new[] { "ListTile(", "  title: const Text(AppStrings." + name + "),", "  subtitle: Text(" + (f.Kind == "string" ? "data." + f.Name + " ?? '-'" : "'${data." + f.Name + " ?? '-'}'") + "),", ")," });
-            }
-            if (rows.Count == 0 && !data.IsClass) rows.Add("ListTile(title: Text('$data')),");
-            if (rows.Count > 0) flags.Add("rows");
-            vars["rows"] = Lines(16, rows);
-            return "details_page";
-        }
-
-        static string FormPage(List<Param> all, Dictionary<string, string> vars, HashSet<string> flags, Action<string, string> text, string language, FeaturePlan plan)
-        {
-            text("save", language == "ar" ? "حفظ" : "Save");
-            text("saved", language == "ar" ? "تم الحفظ" : "Saved");
-            var fields = all.Where(p => !p.InPath && !p.InQuery).Select(p => p.Field).ToList();
-            var lists = fields.Where(f => f.Kind == "list").ToList();
-            var inputs = fields.Except(lists).ToList();
-            var typed = inputs.Where(f => f.Kind != "bool").ToList();
-            if (lists.Count > 0) plan.Notes.Add(Lang.T("هذه الحقول قوائم أو كائنات، فترسلها الصفحة فارغة حتى تضيف لها مدخلًا: ") + string.Join(Lang.T("، "), lists.Select(f => f.Name)) + ".");
-            if (typed.Any(f => !f.Nullable || f.Kind != "string")) flags.Add("validators");
-            var path = all.Where(p => p.InPath).ToList();
-            vars["pageArgs"] = string.Concat(path.Select(p => "required this." + p.Field.Name + ", "));
-            vars["pageFields"] = Lines(2, path.Select(p => "final String " + p.Field.Name + ";"));
-            vars["state"] = Lines(2, inputs.Select(f => f.Kind == "bool" ? "bool _" + f.Name + " = " + (true.Equals(f.Sample) ? "true" : "false") + ";" : "final _" + f.Name + " = TextEditingController();"));
-            if (typed.Count > 0) flags.Add("dispose");
-            vars["dispose"] = Lines(4, typed.Select(f => "_" + f.Name + ".dispose();"));
-            var args = path.Select(p => p.Field.Name + ": widget." + p.Field.Name + ",").Concat(fields.Select(f =>
-                f.Kind != "list" ? f.Name + ": " + Generator.Read(f) + "," : "// Add an input for this value.\n        " + f.Name + ": const " + (f.ListType.StartsWith("Map") ? "{}" : "[]") + ",")).ToList();
-            vars["submit"] = all.Count == 0 ? "" : args.Count == 0 ? "const " + vars["Action"] + "Params()" : "\n      " + vars["Action"] + "Params(\n" + Lines(8, args) + "\n      ),\n    ";
-            var w = new List<string>();
-            foreach (var f in inputs)
-            {
-                text(f.LabelConst, f.Label);
-                if (f.Kind == "bool") w.AddRange(new[] { "SwitchListTile(", "  title: const Text(AppStrings." + f.LabelConst + "),", "  contentPadding: EdgeInsets.zero,", "  value: _" + f.Name + ",", "  onChanged: (value) => setState(() => _" + f.Name + " = value),", ")," });
-                else
-                {
-                    w.AddRange(new[] { "TextFormField(", "  controller: _" + f.Name + ",", "  decoration: const InputDecoration(", "    labelText: AppStrings." + f.LabelConst + ",", "    border: OutlineInputBorder(),", "  )," });
-                    if (f.Password) w.Add("  obscureText: true,");
-                    var keyboard = f.Email ? "TextInputType.emailAddress" : f.Phone ? "TextInputType.phone" : f.Kind == "int" ? "TextInputType.number" : f.Kind == "double" ? "const TextInputType.numberWithOptions(decimal: true)" : null;
-                    if (keyboard != null) w.Add("  keyboardType: " + keyboard + ",");
-                    if (!f.Nullable) w.Add("  validator: Validators." + (f.Email ? "email" : f.Kind == "int" ? "integer" : f.Kind == "double" ? "decimal" : "required") + ",");
-                    w.Add("  textInputAction: TextInputAction." + (f == typed.Last() ? "done" : "next") + ",");
-                    if (f == typed.Last()) w.Add("  onFieldSubmitted: (_) => _submit(),");
-                    w.Add("),");
-                }
-                w.Add("const SizedBox(height: 16),");
-            }
-            vars["fields"] = Lines(16, w);
-            return "form_page";
         }
     }
 }
