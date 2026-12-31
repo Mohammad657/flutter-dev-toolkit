@@ -3475,3 +3475,181 @@ Command Line Tools وحدها لا تكفي. ثبّت Xcode من App Store ثم 
 = Compare with a file
 تثبيت حزم Android الناقصة
 = Install the missing Android packages
+توجد مساحة عمل في هذا المجلد:
+= There is a workspace in this folder:
+لا توجد مساحة عمل هنا:
+= There is no workspace here:
+ملف مساحة العمل ليس صحيحًا:
+= The workspace file is not correct:
+مساحة العمل
+= Workspace
+عقد الـ API
+= API contract
+ملف OpenAPI أو Swagger أو Postman.
+= An OpenAPI, Swagger or Postman file.
+طلب
+= requests
+سيرفر تجريبي
+= Test server
+سيرفر محلي ببيانات من العقد.
+= A local server with data from the contract.
+تطبيق Flutter
+= Flutter app
+مشروع كامل مع ميزة لكل جزء من العقد.
+= A whole project with a feature for each part of the contract.
+طلبات في العقد وليست في التطبيق:
+= Requests in the contract that the app does not have:
+هل يناسب المشروع أدوات هذا الجهاز؟
+= Does the project fit the tools of this computer?
+الاختبار
+= Tests
+الفحص والاختبارات، ثم التطبيق ضد السيرفر التجريبي.
+= Analyze and tests, then the app against its test server.
+الـ Backend الحقيقي
+= Real backend
+مقارنته مع العقد، ثم التبديل إليه.
+= Compare it with the contract, then switch to it.
+ملف العقد غير موجود:
+= The contract file does not exist:
+لا يوجد طلب في هذا العقد.
+= There is no request in this contract.
+يوجد ملف آخر بهذا الاسم في مساحة العمل:
+= There is another file with this name in the workspace:
+لا يصف العقد مكان التوكن في رد الدخول، فيستخدم السيرفر شكله المعتاد.
+= The contract does not say where the token is in the sign-in response, so the server uses its usual shape.
+لم يستطع السيرفر استخدام طلب الدخول من العقد:
+= The server could not use the sign-in request of the contract:
+أنشئ السيرفر التجريبي أولًا.
+= Make the test server first.
+أنشئ التطبيق أولًا.
+= Make the app first.
+لا يوجد ما يمنع البناء.
+= Nothing stops the build.
+يحتاج إصلاحًا:
+= Needs a fix:
+التطبيق ضد السيرفر التجريبي
+= the app against the test server
+نجح الفحص والاختبارات، والتطبيق يفهم السيرفر التجريبي.
+= Analyze and tests passed, and the app understands its test server.
+لم ينجح:
+= Did not pass:
+طابقت الردود العقد:
+= Answers that fit the contract:
+، ولم تُجرَّب:
+= , not tried:
+لم يُجرَّب أي طلب.
+= No request was tried.
+افحص الـ Backend الحقيقي أولًا.
+= Check the real backend first.
+لا يطابق الـ Backend العقد، فلم أبدّل.
+= The backend does not fit the contract, so nothing was switched.
+لم أجد عنوان الـ API في التطبيق.
+= The address of the API was not found in the app.
+التطبيق يستخدم هذا العنوان.
+= The app uses this address.
+السيرفر يعمل:
+= The server is running:
+سيرفرات تجريبية لكل أنواع الدخول
+= Test servers for every kind of sign-in
+مشاريع Flutter وميزاتها
+= Flutter projects and their features
+Android SDK والأجهزة والمساحة
+= Android SDK, devices and disk space
+اختيار العقد
+= Choose the contract
+تبديل العقد
+= Change the contract
+تحديث من العقد
+= Update from the contract
+إيقاف السيرفر
+= Stop the server
+إنشاء تطبيق
+= Make an app
+إضافة الجديد من العقد
+= Add what is new in the contract
+استخدام تطبيق موجود
+= Use an app that you have
+فحص
+= Check
+تشغيل الاختبارات
+= Run the tests
+مقارنة
+= Compare
+التبديل إليه
+= Switch to it
+اختر مجلدًا لمساحة العمل
+= Choose a folder for the workspace
+اختر مجلد مساحة العمل
+= Choose the folder of the workspace
+جارٍ إنشاء السيرفر...
+= Making the server...
+جارٍ الفحص...
+= Checking...
+جارٍ الاختبار...
+= Testing...
+اختر ملف العقد
+= Choose the contract file
+جارٍ قراءة العقد...
+= Reading the contract...
+السيرفر يعمل على هذا الجهاز فقط.
+= The server runs on this computer only.
+جارٍ المقارنة مع العقد...
+= Comparing with the contract...
+إضافة إلى التطبيق؟
+= Add to the app?
+إضافة
+= Add
+أُضيفت الميزات، والفحص ناجح.
+= The features were added, and the checks passed.
+أُضيفت الميزات، لكن الفحص لم ينجح كله. راجع السجل.
+= The features were added, but not every check passed. See the log.
+جارٍ إنشاء التطبيق. قد يحتاج دقيقتين...
+= Making the app. It can take two minutes...
+التطبيق جاهز، والفحص والاختبارات ناجحة.
+= The app is ready. Its checks and tests passed.
+جارٍ المقارنة. تُرسل طلبات GET فقط...
+= Comparing. Only GET requests are sent...
+كتابة عنوان الـ Backend الحقيقي في التطبيق؟
+= Write the address of the real backend into the app?
+يستخدم التطبيق الآن
+= The app now uses
+مساحة أخرى
+= Another workspace
+من عقد الـ API إلى تطبيق مُختبَر
+= From an API contract to a tested app
+مساحة العمل ملف واحد يربط العقد، وسيرفرًا تجريبيًا، وتطبيق Flutter، والـ Backend الحقيقي. كل خطوة ترى نتيجتها قبل التالية.
+= A workspace is one file that connects the contract, a test server, a Flutter app and the real backend. You see the result of each step before the next one.
+اسم مساحة العمل (اختياري)
+= Name of the workspace (optional)
+مساحة جديدة
+= New workspace
+فتح مساحة
+= Open a workspace
+أو استخدم أداة وحدها
+= Or use one tool alone
+فتح
+= Open
+يظهر هنا ما تفعله كل خطوة.
+= What each step does is shown here.
+تطبيق جديد
+= New app
+يدخل إلى السيرفر التجريبي، وفيه كل ميزات العقد. له بيئتان: dev للسيرفر التجريبي، وprod للحقيقي.
+= It signs in to the test server and has every feature of the contract. It has two environments: dev for the test server and prod for the real one.
+العمل بلا اتصال
+= Works offline
+iOS بجانب Android
+= iOS beside Android
+إنشاء التطبيق
+= Make the app
+مقارنة الـ Backend الحقيقي
+= Compare the real backend
+تُرسل طلبات GET فقط إلى هذا العنوان، ويُقارن كل رد مع العقد.
+= Only GET requests are sent to this address, and every answer is compared with the contract.
+العنوان
+= Address
+توكن للتجربة (اختياري)
+= Token for the trial (optional)
+يُرسل إلى هذا العنوان فقط، ولا يُحفظ.
+= Sent to this address only, and not saved.
+عقد الـ Backend، ملف أو رابط (اختياري)
+= Contract of the backend, a file or an address (optional)

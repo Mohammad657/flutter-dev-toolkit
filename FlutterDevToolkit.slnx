@@ -6,6 +6,7 @@
   <Project Path="cli/authserver/authserver.csproj" />
   <Project Path="cli/apicontract/apicontract.csproj" />
   <Project Path="cli/projectdoctor/projectdoctor.csproj" />
+  <Project Path="cli/workspace/workspace.csproj" />
   <Project Path="ui/common/Common.csproj" />
   <Project Path="ui/doctor/ProjectDoctorApp.csproj" />
   <Project Path="ui/doctor/tests/DoctorWindowTests.csproj" />
@@ -14,12 +15,15 @@
   <Project Path="ui/generator/AuthGeneratorApp.csproj" />
   <Project Path="ui/generator/tests/GeneratorWindowTests.csproj" />
   <Project Path="ui/sdk/AndroidSdkApp.csproj" />
+  <Project Path="ui/workspace/WorkspaceApp.csproj" />
+  <Project Path="ui/workspace/tests/WorkspaceWindowTests.csproj" />
   <Project Path="ui/sdk/tests/SdkWindowTests.csproj" />
   <Project Path="core/tests/CoreTests.csproj" />
   <Project Path="core/tests/contract/ContractTests.csproj" />
   <Project Path="core/tests/features/FeatureTests.csproj" />
   <Project Path="core/tests/environment/EnvironmentTests.csproj" />
   <Project Path="core/tests/live/LiveTests.csproj" />
+  <Project Path="core/tests/workspace/WorkspaceTests.csproj" />
   <Project Path="core/tests/oidc/OidcTests.csproj" />
   <Project Path="core/tests/doctor/DoctorTests.csproj" />
   <Project Path="core/tests/json/JsonCases.csproj" />

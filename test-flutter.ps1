@@ -8,7 +8,7 @@ if (-not $Flutter) { $found = Get-Command flutter -ErrorAction SilentlyContinue;
 if ($windows -and $Flutter -notmatch '\.bat$') { $Flutter += '.bat' }
 function Program([string]$name) { "$root/artifacts/bin/$name/release/$name$exe" }
 # The kind of sign-in, then the way the app keeps its state.
-$parts = "shop", "shop_bloc", "shop_riverpod", "shop_freezed", "shop_json", "shop_riverpod_freezed", "shop_offline", "shop_bloc_json_offline", "otp", "otp_bloc", "otp_riverpod", "oauth2", "session", "api_key", "basic"
+$parts = "shop", "shop_bloc", "shop_riverpod", "shop_freezed", "shop_json", "shop_riverpod_freezed", "shop_offline", "shop_bloc_json_offline", "otp", "otp_bloc", "otp_riverpod", "oauth2", "session", "api_key", "basic", "workspace"
 if (-not $Work) { $Work = Join-Path ([IO.Path]::GetTempPath()) ('fdf' + [Guid]::NewGuid().ToString('N').Substring(0, 6)) }
 New-Item -ItemType Directory $Work -Force | Out-Null
 
@@ -37,6 +37,20 @@ if (-not $Child) {
 $port = 18031 + [array]::IndexOf($parts, $Only); $kind = $Only -replace "_(bloc|riverpod|freezed|json|offline).*$"; $state = if ($Only -match "bloc|riverpod") { $Matches[0] } else { "cubit" }; $models = if ($Only -match "freezed") { "freezed" } elseif ($Only -match "_json") { "json_serializable" } else { "plain" }; $dir = "$Work/$Only"; New-Item -ItemType Directory $dir | Out-Null
 function Must([string]$what, [scriptblock]$run) { $lines = & $run 2>&1 | ForEach-Object { "$_" }; if ($LASTEXITCODE) { $lines; "FAIL  $Only $what, exit code $LASTEXITCODE"; exit 1 }; "ok    $Only $what" }
 $ErrorActionPreference = 'Continue' # Windows PowerShell stops at the error text of a program
+if ($kind -eq "workspace") {
+    # The whole way with the terminal program, and a second test server as the real backend
+    $w = Program workspace; $in = "--in", $dir; Must "a workspace" { & $w new $dir }; Must "the contract" { & $w contract "$root/examples/shop-api.yaml" @in }; Must "the test server" { & $w server --port $port @in }
+    Must "the app" { & $w app my_shop --language en --flutter $Flutter @in }; Must "the tests, also against the test server" { & $w test --flutter $Flutter @in }
+    $real = Get-Content "$dir/servers.json" -Raw -Encoding UTF8 | ConvertFrom-Json; $real.Servers[0].Port = $port + 100; [IO.File]::WriteAllText("$dir/real.json", ($real | ConvertTo-Json -Depth 20), $utf)
+    $process = Start-Process (Program authserver) -ArgumentList "--project", "`"$dir/real.json`"" -PassThru -NoNewWindow -RedirectStandardOutput "$dir/real.log" -RedirectStandardError "$dir/real.err"
+    try {
+        for ($i = 0; $i -lt 50; $i++) { try { (New-Object Net.Sockets.TcpClient("127.0.0.1", $port + 100)).Close(); break } catch { Start-Sleep -Milliseconds 100 } }
+        $url = "http://127.0.0.1:$($port + 100)"; & $w backend $url @in | Out-Null; if ($LASTEXITCODE -ne 3) { "FAIL  workspace: a backend that refuses gave $LASTEXITCODE"; exit 1 }; & $w switch --yes @in 2>&1 | Out-Null; if ($LASTEXITCODE -ne 1) { "FAIL  workspace: switched in spite of differences"; exit 1 }
+        $env:SHOP_TOKEN = (Invoke-RestMethod "$url/auth/login" -Method Post -ContentType "application/json" -Body '{"email":"user@example.com","password":"secret123"}').access_token
+        Must "the real backend fits" { & $w backend $url --token-env SHOP_TOKEN @in }; Must "the switch" { & $w switch --yes @in }; if (-not [IO.File]::ReadAllText("$dir/my_shop/lib/core/config/environment.dart").Contains("prod('$url")) { "FAIL  workspace: the address is not in the app"; exit 1 }
+    } finally { if (-not $process.HasExited) { Stop-Process -Id $process.Id } }
+    exit 0
+}
 $source = if ($kind -eq 'shop') { "$root/examples/project.json" } else { "$root/examples/sign-in/$kind.json" }
 $config = Get-Content $source -Raw -Encoding UTF8 | ConvertFrom-Json; $config.OutputDir = $dir; $config.Platforms = 'android'; $config | Add-Member FlutterPath $Flutter -Force; $config | Add-Member State $state -Force; $config | Add-Member Models $models -Force; $config | Add-Member Offline ($Only -match "offline") -Force
 if ($state -ne "cubit" -and $kind -eq "shop") { foreach ($x in @{ SignUpEnabled = $true; SignUpPath = "auth/register"; SignUpRequest = '{"name":"Sara","email":"sara@example.com","password":"secret123"}'; SignUpResponse = $config.SignInResponse }.GetEnumerator()) { $config | Add-Member $x.Key $x.Value -Force } }

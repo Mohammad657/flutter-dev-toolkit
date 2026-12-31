@@ -9,6 +9,7 @@ New here? Start with the [quick start](quick-start.md).
 | [Auth Test Servers](auth-test-servers.md) | Choose a kind of auth, control tokens and create endpoints |
 | [Android SDK Manager](android-sdk-manager.md) | Prepare Android and choose a JDK |
 | [Project Doctor](project-doctor.md) | Check whether a project fits the tools on your computer (preview, from the source) |
+| [Workspace](workspace.md) | The whole way from a contract to the real backend, in seven steps (preview, from the source) |
 | [Flutter Environment Manager](environment-manager.md) | Several Flutter versions, phones, emulators and disk space (preview, from the source) |
 | [API contracts](api-contracts.md) | A local backend from OpenAPI, Swagger or Postman, and a comparison with the real one (preview, from the source) |
 | [Troubleshooting](troubleshooting.md) | Fix a common problem |

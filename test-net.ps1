@@ -134,7 +134,7 @@ try {
     if ($failed) { throw 'The build failed.' }
     # The long tests run beside each other.
     $beside = [ordered]@{}
-    foreach ($name in 'CoreTests', 'DoctorWindowTests', 'ServersWindowTests', 'GeneratorWindowTests', 'SdkWindowTests') {
+    foreach ($name in 'CoreTests', 'DoctorWindowTests', 'ServersWindowTests', 'GeneratorWindowTests', 'SdkWindowTests', 'WorkspaceWindowTests') {
         if ($Only -and $name -notmatch $Only) { continue }
         $beside[$name] = Start-Process (Program $name) -ArgumentList "`"$work/$name`"" -PassThru -NoNewWindow -RedirectStandardOutput "$work/$name.log" -RedirectStandardError "$work/$name.err"
         [void]$beside[$name].Handle # keeps the exit code
@@ -146,6 +146,7 @@ try {
     Step 'PKCE and OpenID Connect' { & (Program OidcTests) }
     Step 'WebSocket and Server-Sent Events' { & (Program LiveTests) }
     Step 'Features from a contract' { & (Program FeatureTests) "$work/features" }
+    Step 'Workspace' { & (Program WorkspaceTests) "$work/workspace" }
     Step 'Environment' { & (Program EnvironmentTests) "$work/environment" }
     Step 'Environment program' { Test-EnvironmentProgram }
     Step 'API contract program' { Test-ContractProgram }
