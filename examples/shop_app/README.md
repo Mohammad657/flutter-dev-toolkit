@@ -34,7 +34,13 @@ flutter test test/journey/shop_test.dart --dart-define=API_BASE_URL=http://127.0
 flutter test test/journey/offline_test.dart --dart-define=API_BASE_URL=http://127.0.0.1:8001/
 ```
 
-They were run on Windows without a screen. An APK was built, but the app has not been tried on an emulator or a phone.
+They run without a screen. This one signs in, adds a product and chats on an Android emulator, with the test server running:
+
+```powershell
+flutter test integration_test/app_test.dart -d emulator-5554 --flavor dev
+```
+
+It passed on an emulator with Android 37. The app has not been tried on a real phone.
 
 ## Make it again
 

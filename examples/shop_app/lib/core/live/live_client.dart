@@ -28,6 +28,12 @@ class LiveClient {
     bool socket = false,
   }) => _Feed(this, path, query, read, socket: socket);
 
+  /// True when there is another token than the one that was refused.
+  Future<bool> _renewed(Map<String, String> sent) async {
+    final token = sent[authHeader]?.substring(authPrefix.length);
+    return token != null && await _refresher.refresh(token) != null;
+  }
+
   Future<Map<String, String>> _headers() async {
     var token = _session.accessToken;
     if (token != null && _refresher.isExpired(token)) {
@@ -127,11 +133,12 @@ class _Feed<T extends Object> implements LiveFeed<T> {
   };
 
   Future<Failure?> _socket() async {
+    final headers = await _client._headers();
     try {
       final uri = Uri.parse(_client._dio.options.baseUrl).resolve(_path);
       final open = _open = await WebSocket.connect(
         '${uri.replace(scheme: uri.scheme == 'https' ? 'wss' : 'ws', queryParameters: _query.isEmpty ? null : _text(_query))}',
-        headers: await _client._headers(),
+        headers: headers,
       ).timeout(const Duration(seconds: 15));
       if (_ended) {
         await open.close();
@@ -152,6 +159,9 @@ class _Feed<T extends Object> implements LiveFeed<T> {
         }
       }
     } on WebSocketException catch (e) {
+      if (e.httpStatusCode == 401 && await _client._renewed(headers)) {
+        return null;
+      }
       return _final(e.httpStatusCode, null);
     } on IOException catch (e) {
       debugPrint('Live connection: $e');

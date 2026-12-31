@@ -12,6 +12,7 @@ using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.VisualTree;
 using AndroidSdkApp;
+using FlutterEnvironment;
 using SdkManager;
 using static Harness;
 
@@ -61,7 +62,8 @@ static class SdkWindowTests
         File.WriteAllText(Path.Combine(account, "FlutterSdkManager", "settings.json"), JsonSerializer.Serialize(new { SdkPath = sdk, FlutterPath = flutter, Theme = "", JdkRoot = "", Previews = false, UseGoogleTools = false, ExtraJdks = new[] { jdk } }));
         // An older version, to see the update.
         Directory.CreateDirectory(Path.Combine(sdk, "platform-tools")); File.WriteAllText(Os.Join(sdk, "platform-tools/source.properties"), "Pkg.Desc=Old tools\nPkg.Revision=30.0.1\n");
-        var model = new SdkModel(address, "http://127.0.0.1:9/"); var w = new MainWindow(model); w.Show(); string opened = null; model.OpenFolder = p => { opened = p; return Task.CompletedTask; };
+        var shell = new Pretend(sdk); var home = Path.Combine(folder, "home"); void Put(string file, string text) { Directory.CreateDirectory(Path.GetDirectoryName(file)); File.WriteAllText(file, text); }
+        var model = new SdkModel(address, "http://127.0.0.1:9/", shell, home, Path.Combine(folder, "fvm")); var w = new MainWindow(model); w.Show(); string opened = null; model.OpenFolder = p => { opened = p; return Task.CompletedTask; };
         await Until(() => !model.Loading && model.Packages.Count > 3000, "the list"); await Settle(w);
         Check("the direction follows the language", w.FlowDirection == (language == "ar" ? FlowDirection.RightToLeft : FlowDirection.LeftToRight));
         Check("the home page shows what is missing", model.Steps.Count == 5 && model.Steps[0].Done && model.Steps.Count(s => s.Next) == 1 && model.Steps[1].Next && model.SdkPath == sdk && !model.HasBanner, model.Banner);
@@ -121,12 +123,52 @@ static class SdkWindowTests
         Get<Control>(w, "ShowRaw").BringIntoView(); await Settle(w); Page(w, "9-flutter", language, dark); await Click(w, "ShowRaw"); Check("the whole output", Shown(Get<TextBox>(w, "DoctorLog")));
         await Click(w, "fix_android"); Check("a problem of Android leads to the steps", model.OnHome);
 
+        // Flutter versions
+        var pages = model.Environment; void MakeFlutter(string root, string version) { Put(Path.Combine(root, "bin", Os.Script("flutter")), ""); Put(Path.Combine(root, "bin", "cache", "flutter.version.json"), "{\"flutterVersion\": \"" + version + "\", \"dartSdkVersion\": \"3.9.0\"}"); }
+        await Click(w, "NavVersions"); await Until(() => pages.Idle, "versions"); await Type(w, "Wanted", "oops"); await Click(w, "InstallVersion"); await Until(() => model.HasDialog, "wrong version"); await Settle(w); Check("a wrong version is explained", model.Dialog.Text.Contains("3.35.0")); await Click(w, "DialogCancel");
+        shell.Then = x => { if (x.Contains("clone")) MakeFlutter(Path.Combine(folder, "fvm", "versions", ".partial-3.35.0"), "3.35.0"); }; await Type(w, "Wanted", "3.35.0"); await Click(w, "InstallVersion"); await Until(() => pages.Idle, "install"); await Settle(w); Check("a version is installed beside the others", pages.VersionRows.Any(v => v.Name == "Flutter 3.35.0" && v.CanDelete) && pages.Log.Contains("Receiving"), pages.Log); Page(w, "11-versions", language, dark);
+        var app = Path.Combine(folder, "my_app"); Put(Path.Combine(app, "pubspec.yaml"), "name: my_app\n"); model.PickFolder = _ => Task.FromResult(app); await Click(w, "pin_3.35.0"); await Until(() => model.HasDialog, "pin"); await Settle(w); Check("the change of a project is shown first", model.Dialog.Text.Contains("3.35.0") && !File.Exists(Path.Combine(app, ".fvmrc"))); Page(w, "11b-pin", language, dark); await Click(w, "DialogAccept"); await Until(() => pages.Idle, "pinned"); Check("and then written", File.ReadAllText(Path.Combine(app, ".fvmrc")).Contains("3.35.0"));
+        await Click(w, "delete_3.35.0"); await Until(() => model.HasDialog, "delete version"); await Settle(w); Check("deleting a version asks with the folder", model.Dialog.Text.Contains("fvm")); await Click(w, "DialogAccept"); await Until(() => pages.Idle, "deleted"); Check("a version is deleted", !Directory.Exists(Path.Combine(folder, "fvm", "versions", "3.35.0")));
+
+        // Devices
+        const string image = "system-images;android-36;google_apis;x86_64"; Put(Path.Combine(Os.Join(sdk, image.Replace(';', '/')), "source.properties"), "Pkg.Revision=1\nPkg.Path=" + image + "\n"); var avds = Path.Combine(home, ".android", "avd");
+        void MakeAvd(string name) { Put(Path.Combine(avds, name + ".ini"), "path=" + Path.Combine(avds, name + ".avd")); Put(Path.Combine(avds, name + ".avd", "config.ini"), "abi.type=x86_64\nhw.device.name=pixel_9\nimage.sysdir.1=" + image.Replace(';', '/') + "\n"); }
+        MakeAvd("My_Phone"); await Click(w, "NavDevices"); await Until(() => pages.Idle && pages.Devices.Count == 2, "devices"); await Settle(w); Check("devices and what they need", pages.Devices[0].Ready && pages.Devices[1].HasHint && pages.Avds.Single().Title == "My Phone" && pages.Image == image); Page(w, "12-devices", language, dark);
+        await Type(w, "PhoneAddress", "192.168.1.20:40001"); await Type(w, "PhoneCode", "123456"); await Click(w, "Pair"); await Until(() => pages.Idle, "pair"); Check("pairing", shell.Asked.Contains("adb pair 192.168.1.20:40001") && pages.Code == "" && !shell.Asked.Any(a => a.Contains("123456"))); await Type(w, "PhoneAddress", "nowhere"); await Click(w, "Connect"); await Until(() => model.HasDialog, "address"); await Settle(w); Check("a wrong address is explained", model.Dialog.Text.Contains("192.168")); await Click(w, "DialogCancel");
+        shell.Then = x => { if (x.Contains("create avd")) MakeAvd("New"); }; await Type(w, "AvdName", "New"); await Click(w, "CreateAvd"); await Until(() => pages.Idle && pages.Avds.Count == 2, "create"); await Settle(w); await Click(w, "delete_avd_New"); await Until(() => model.HasDialog, "delete avd"); await Settle(w); Check("deleting an emulator asks with its folder", model.Dialog.Text.Contains("New.avd")); await Click(w, "DialogAccept"); await Until(() => pages.Idle && pages.Avds.Count == 1, "deleted avd"); Check("an emulator is created and deleted", !Directory.Exists(Path.Combine(avds, "New.avd")));
+        await Type(w, "LogFind", "lamp"); await Click(w, "StartLog"); await Until(() => pages.Lines.Count == 1 && !pages.Logging, "log"); await Settle(w); Check("the log is filtered", pages.Lines[0].Text == "a lamp"); Page(w, "12b-log", language, dark);
+
+        // Disk space
+        var old = Path.Combine(home, ".gradle", "wrapper", "dists", "gradle-8.1-bin"); Put(Path.Combine(old, "big.bin"), new string('x', 90000)); Put(Path.Combine(home, ".gradle", "caches", "modules-2", "lib.jar"), new string('x', 5000));
+        await Click(w, "NavSpace"); Page(w, "13-space-empty", language, dark); Check("nothing can be deleted before it is measured", !pages.CanClean); await Click(w, "MeasureSpace"); await Until(() => pages.Idle && pages.HasSpace, "measure"); await Settle(w); Check("what is in use cannot be chosen", !pages.Space.Single(s => s.Title == image).Can);
+        await Click(w, "space_gradle-dist:gradle-8.1-bin"); Page(w, "13b-space", language, dark); await Click(w, "Clean"); await Until(() => model.HasDialog, "clean"); await Settle(w); Check("cleaning shows folder and size first", model.Dialog.Text.Contains("gradle-8.1-bin") && Directory.Exists(old)); Page(w, "13c-clean", language, dark); await Click(w, "DialogCancel"); await Until(() => pages.Idle, "no"); Check("no means no", Directory.Exists(old));
+        await Click(w, "Clean"); await Until(() => model.HasDialog, "clean again"); await Settle(w); await Click(w, "DialogAccept"); await Until(() => pages.Idle, "cleaned"); Check("only the chosen folder is gone", !Directory.Exists(old) && File.Exists(Path.Combine(home, ".gradle", "caches", "modules-2", "lib.jar")));
+
+        // This computer and others
+        await Click(w, "NavEnvironment"); await Until(() => pages.Idle && pages.Checks.Count > 2, "checks"); await Settle(w); var saved = Path.Combine(folder, "env.json"); model.SaveFile = _ => Task.FromResult(saved); await Click(w, "Export"); await Until(() => pages.Idle, "export"); Check("the environment is saved without folders", File.Exists(saved) && !File.ReadAllText(saved).Contains(Path.GetFileName(folder)));
+        File.WriteAllText(saved, "{\"Version\":1,\"FlutterVersions\":[\"3.1.0\"],\"Packages\":[\"ndk;1.2.3\"],\"Jdks\":[99]}"); model.PickFile = _ => Task.FromResult(saved); await Click(w, "Import"); await Until(() => pages.Idle && pages.HasMissing, "import"); await Settle(w); Check("what is missing is listed", pages.MissingText.Contains("3.1.0") && pages.MissingText.Contains("JDK 99") && pages.CanInstallMissing); Page(w, "14-environment", language, dark);
+
         // Another folder, and the other language
+        await Click(w, "NavHome");
         var other = Path.Combine(folder, "other"); Directory.CreateDirectory(other); model.PickFolder = _ => Task.FromResult(other); await Click(w, "ChangeSdk"); await Until(() => model.HasDialog, "new SDK"); await Settle(w); Check("a new SDK asks first", model.SdkPath == sdk && model.Dialog.Text.Contains(other)); await Click(w, "DialogAccept"); await Until(() => model.SdkPath == other, "new SDK"); Check("the folder is remembered", Settings.Load().SdkPath == other);
         var next = (MainWindow)await OtherLanguage<MainWindow>(w); Check("the language changes and the state stays", !w.IsVisible && next.FlowDirection != w.FlowDirection && model.SdkPath == other && Get<TextBlock>(next, "PageTitle").Text == Lang.T("البداية"));
-        next.Width = 980; next.Height = 620; foreach (var p in new[] { 0, 1, 2, 3, 5 }) { model.Page = p; await Settle(next); Page(next, "10-small-" + p, language == "ar" ? "en" : "ar", dark); }
+        next.Width = 980; next.Height = 620; await Until(() => model.Environment.Idle, "texts"); await Task.Delay(300); await Until(() => model.Environment.Idle, "all texts"); foreach (var p in new[] { 0, 1, 2, 3, 5, 7, 8, 9, 10 }) { model.Page = p; await Settle(next); Page(next, "10-small-" + p, language == "ar" ? "en" : "ar", dark); }
         next.Close(); await Settle(next); Check("the window closes", !next.IsVisible);
     }
+    /// <summary>adb, git and the others.</summary>
+    class Pretend : Shell
+    {
+        readonly string sdk; public readonly List<string> Asked = new(); public Action<string> Then = _ => { }; public Pretend(string sdk) { this.sdk = sdk; }
+        public override Task<(int Code, string Text)> Run(string file, IEnumerable<string> args, CancellationToken ct, int seconds = 60, string input = null, Action<string> line = null, string folder = null)
+        {
+            var all = Path.GetFileNameWithoutExtension(file) + " " + string.Join(" ", args); lock (Asked) Asked.Add(all); Then(all);
+            var text = all.Contains("devices -l") ? "List of devices attached\nR58M12 device model:Phone\nX1 unauthorized" : all.Contains("clone") ? "Receiving objects: 100%" : all.Contains("logcat") ? "12-31 04:23:01.123  1  5 E flutter : a lamp\n12-31 04:23:01.124  1  5 E flutter : fine" : all.Contains("--version") ? "version 3.1.2" : "";
+            if (line != null) foreach (var l in text.Split('\n')) line(l); return Task.FromResult((0, text));
+        }
+        public override bool Exists(string file) { return Path.GetFileNameWithoutExtension(file) is "adb" or "emulator"; }
+        public override string Find(string name) { if (name == "git") { var tool = Path.Combine(sdk, "cmdline-tools", "latest", "bin", Os.Script("avdmanager")); Directory.CreateDirectory(Path.GetDirectoryName(tool)); File.WriteAllText(tool, ""); } return name; }
+    }
+
     /// <summary>The pretend Flutter can be writing at the same moment. Then the next look finds it.</summary>
     static string Calls(string file) { try { return File.ReadAllText(file); } catch (IOException) { return ""; } }
     static bool Regex(string message) { return System.Text.RegularExpressions.Regex.IsMatch(message, @"\("); }

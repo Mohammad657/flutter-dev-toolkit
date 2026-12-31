@@ -100,12 +100,13 @@ namespace AndroidSdkApp
         public Action<Action> OnWindow = a => a();
 
         /// <summary>The addresses are replaced in tests.</summary>
-        public SdkModel(string address = null, string jdkApi = null)
+        public SdkModel(string address = null, string jdkApi = null, FlutterEnvironment.Shell shell = null, string home = null, string flutters = null)
         {
             settings = Settings.Load(); this.jdkApi = jdkApi;
             var program = File.Exists(settings.FlutterPath) ? settings.FlutterPath : Flutter.Find(); if (program != null) flutter = new Flutter(program);
             sdk = new Sdk(settings.SdkPath.Length > 0 ? settings.SdkPath : Sdk.Detect(Flutter.Setting("android-sdk")).FirstOrDefault() ?? Sdk.DefaultPath);
             repository = new Repository(Path.Combine(Settings.Folder, "cache"), address ?? Repository.Official);
+            Environment = new EnvironmentModel(this, shell, home, flutters);
             jdkManager = NewManager(settings.JdkRoot.Length > 0 ? settings.JdkRoot : Path.Combine(Settings.Folder, "jdk"));
         }
         JdkManager NewManager(string root) { return jdkApi == null ? new JdkManager(root) : new JdkManager(root, jdkApi); }
@@ -115,26 +116,37 @@ namespace AndroidSdkApp
         /// <summary>The texts name the programs of Windows.</summary>
         static string Named(string text) { return Os.Windows ? text : text.Replace("flutter.bat", "flutter").Replace("bin\\javac.exe", "bin/javac"); }
 
+        /// <summary>The pages for versions, devices, disk space and other computers.</summary>
+        public EnvironmentModel Environment { get; }
+        public Func<string, Task<string>> SaveFile = _ => Task.FromResult<string>(null);
+        internal void Toasted(string text) { ShowToast(text); } internal Task Explain(string title, string text) { return Tell(title, text); } internal Task<bool> Confirm(string title, string text, string yes) { return Sure(title, text, yes); }
+        internal async Task InstallPaths(List<string> paths)
+        {
+            if (catalog == null) { await Tell(Lang.T("لم تنجح العملية"), Lang.T("لم تُقرأ قائمة الحزم بعد. تحقق من الاتصال.")); return; }
+            var found = catalog.Packages.Where(p => paths.Contains(p.Path)).GroupBy(p => p.Path).Select(g => g.OrderByDescending(p => p.Stable).ThenByDescending(p => p.Revision).First()).ToList(); var gone = paths.Except(found.Select(p => p.Path)).ToList();
+            if (gone.Count > 0) await Tell(Lang.T("حزم لم تعد في المستودع"), string.Join("\n", gone)); await Install(found);
+        }
+
         // ---- Window ----
 
         public string Theme => settings.Theme;
         public void SaveTheme(string name) { settings.Theme = name; Save(); }
         void Save() { try { settings.Save(); } catch (Exception e) when (Expected(e)) { ShowToast(e.Message); } }
 
-        int page; public int Page { get => page; set { if (value < 0 || !Set(ref page, value)) return; ShowPage(); if (page == 3) LoadJdks(); if (page == 5) FlutterPage(); } }
+        int page; public int Page { get => page; set { if (value < 0 || !Set(ref page, value)) return; ShowPage(); if (page == 3) LoadJdks(); if (page == 5) FlutterPage(); if (page >= 7) _ = Environment.Open(page); } }
         void ShowPage() { Raise(nameof(PageTitle), nameof(PageHint), nameof(OnHome), nameof(OnEssentials), nameof(OnPackages), nameof(OnJdk), nameof(OnLicenses), nameof(OnFlutter), nameof(OnDownloads), nameof(HasRefresh)); }
         public bool OnHome => page == 0; public bool OnEssentials => page == 1; public bool OnPackages => page == 2; public bool OnJdk => page == 3; public bool OnLicenses => page == 4; public bool OnFlutter => page == 5; public bool OnDownloads => page == 6;
-        public string PageTitle => page switch { 0 => Lang.T("البداية"), 1 => "ANDROID FLUTTER", 2 => Lang.T("كل الحزم"), 3 => "JDK", 4 => Lang.T("التراخيص"), 5 => Lang.T("Flutter والمنصات"), _ => Lang.T("التنزيلات") };
+        public string PageTitle => page switch { 0 => Lang.T("البداية"), 1 => "ANDROID FLUTTER", 2 => Lang.T("كل الحزم"), 3 => "JDK", 4 => Lang.T("التراخيص"), 5 => Lang.T("Flutter والمنصات"), 7 => Lang.T("إصدارات Flutter"), 8 => Lang.T("الأجهزة والمحاكيات"), 9 => Lang.T("مساحة القرص"), 10 => Lang.T("بيئة هذا الجهاز"), _ => Lang.T("التنزيلات") };
         public string PageHint => page switch
         {
             0 => Lang.T("كل ما يحتاجه Flutter لبناء تطبيقات Android، بالترتيب."), 1 => Lang.T("الحزم الأساسية. اضغط اسم أي حزمة لاختيار إصدار آخر."), 2 => Lang.T("كل حزم Android SDK من المستودع الرسمي."),
             3 => Lang.T("Eclipse Temurin من الموقع الرسمي. يحتاجه Gradle لبناء تطبيقات Android، وهو منفصل عن Flutter."), 4 => Lang.T("اقرأ نص الترخيص ثم قرر. لا تُقبل التراخيص تلقائيًا أبدًا."),
-            5 => Lang.T("اربط الأدوات، وأوقف المنصات التي لا تحتاجها، واختر متصفح الويب."), _ => Lang.T("حالة كل ملف وحزمة.")
+            5 => Lang.T("اربط الأدوات، وأوقف المنصات التي لا تحتاجها، واختر متصفح الويب."), 7 => Lang.T("عدة إصدارات بجانب بعضها، ولكل مشروع إصداره."), 8 => Lang.T("الهواتف والمحاكيات وسجل Logcat."), 9 => Lang.T("ما تحفظه أدوات البناء على القرص، وما يمكن حذفه."), 10 => Lang.T("ما يحتاجه البناء هنا، ونقل البيئة إلى جهاز آخر."), _ => Lang.T("حالة كل ملف وحزمة.")
         };
         /// <summary>After a change of the language.</summary>
         public void Translate()
         {
-            Toast = ""; JdkMessage = ""; Raise(""); Show(); LoadJdkPage(); FlutterPage(); JobsChanged();
+            Toast = ""; JdkMessage = ""; Raise(""); Show(); LoadJdkPage(); FlutterPage(); JobsChanged(); Environment.Translate();
             if (doctorDone) DoctorState = DoctorResult();
             if (page == 3) LoadJdks();
             if (HasBanner) _ = Reload();

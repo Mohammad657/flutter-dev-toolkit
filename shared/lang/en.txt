@@ -3159,3 +3159,319 @@ Basic Auth يحتاج في طلب الدخول حقلًا للمستخدم وح�
 = Normal request
 اتصال مفتوح، ولا يُجرَّب تلقائيًا
 = A connection that stays open is not tried automatically
+وافق على رسالة USB debugging على شاشة الجهاز.
+= Accept the USB debugging message on the screen of the device.
+الجهاز لا يرد. افصله ثم صِله من جديد.
+= The device does not answer. Unplug it and connect it again.
+لا يملك حسابك إذن USB لهذا الجهاز. أضف قواعد udev.
+= Your account may not use this device over USB. Add udev rules.
+platform-tools غير مثبتة. ثبّتها من صفحة ANDROID FLUTTER.
+= platform-tools is not installed. Install it from the page ANDROID FLUTTER.
+رقم الجهاز غير صحيح:
+= The serial number is not correct:
+اكتب العنوان والمنفذ كما يظهران على الهاتف، مثل 192.168.1.20:37123
+= Write the address and port as the phone shows them, such as 192.168.1.20:37123
+رمز الاقتران ستة أرقام تظهر على الهاتف.
+= The pairing code has six digits. The phone shows it.
+الهاتف غير متصل بشبكة Wi-Fi.
+= The phone is not connected to Wi-Fi.
+الملف غير موجود:
+= The file does not exist:
+اسم الحزمة غير صحيح. مثال: com.example.my_app
+= The package name is not correct. Example: com.example.my_app
+التطبيق لا يعمل على الجهاز الآن:
+= The app is not running on the device now:
+لا يوجد محاكٍ بهذا الاسم:
+= There is no emulator with this name:
+برنامج Android Emulator غير مثبت. ثبّت الحزمة emulator.
+= Android Emulator is not installed. Install the package emulator.
+صورة النظام لهذا المحاكي غير مثبتة:
+= The system image of this emulator is not installed:
+لم يكتمل تشغيل المحاكي:
+= The emulator did not finish starting:
+اسم المحاكي: أحرف إنجليزية وأرقام و _ فقط.
+= Name of the emulator: only English letters, digits and _.
+يوجد محاكٍ بهذا الاسم، ولن أكتب فوقه:
+= There is an emulator with this name, and it will not be overwritten:
+صورة النظام غير مثبتة:
+= The system image is not installed:
+نوع الجهاز غير صحيح:
+= The kind of device is not correct:
+لم يُنشأ المحاكي.
+= The emulator was not created.
+أوقف المحاكي أولًا.
+= Stop the emulator first.
+هذا المجلد ليس محاكيًا، ولن أحذفه:
+= This folder is not an emulator and will not be deleted:
+ملف البيئة ليس صحيحًا:
+= The environment file is not correct:
+لم يرد البرنامج في الوقت المحدد:
+= The program did not answer in time:
+يُنزَّل من جديد عند الحاجة.
+= Downloaded again when needed.
+يستخدمه المشروع
+= Used by the project
+ذاكرة Gradle للإصدار
+= Gradle cache of version
+يكون البناء التالي أبطأ مرة واحدة.
+= The next build is slower once.
+مكتبات Gradle المنزّلة
+= Downloaded libraries of Gradle
+نتائج بناء Gradle
+= Build results of Gradle
+سجلات Gradle
+= Logs of Gradle
+حزم Dart وFlutter المنزّلة
+= Downloaded Dart and Flutter packages
+يحتاج كل مشروع flutter pub get من جديد.
+= Every project needs flutter pub get again.
+حزم Dart من Git
+= Dart packages from Git
+ذاكرة Android
+= Android cache
+يستخدمها المحاكي
+= Used by the emulator
+يحتاجه Flutter المثبت
+= Needed by the installed Flutter
+هو Flutter الأساسي
+= It is the usual Flutter
+يُنشأ من جديد عند البناء.
+= Made again by the next build.
+لم يعد موجودًا
+= Not there any more
+حُذف جزء منه فقط. أغلق البرامج التي تستخدمه.
+= Only a part was deleted. Close the programs that use it.
+ثبّت Git من git-scm.com.
+= Install Git from git-scm.com.
+Command Line Tools وحدها لا تكفي. ثبّت Xcode من App Store ثم شغّل:
+= The Command Line Tools alone are not enough. Install Xcode from the App Store, then run:
+ثبّت Xcode من App Store ثم شغّل:
+= Install Xcode from the App Store, then run:
+نزّل محاكي iOS:
+= Download an iOS simulator:
+هذا الإصدار قديم. حدّثه:
+= This version is old. Update it:
+تحتاجه الإضافات التي لا تدعم Swift Package Manager:
+= Needed by plugins without Swift Package Manager:
+على Ubuntu وDebian:
+= On Ubuntu and Debian:
+بدونه يعمل محاكي Android ببطء شديد. فعّل المحاكاة الافتراضية في BIOS.
+= Without it, the Android emulator is very slow. Turn on virtualization in the BIOS.
+ينقص الجزء Desktop development with C++. أضفه من Visual Studio Installer.
+= The part Desktop development with C++ is missing. Add it in the Visual Studio Installer.
+ثبّت Visual Studio Build Tools مع Desktop development with C++.
+= Install Visual Studio Build Tools with Desktop development with C++.
+أضف Windows SDK من Visual Studio Installer.
+= Add the Windows SDK in the Visual Studio Installer.
+تحتاجه الإضافات لإنشاء الروابط الرمزية. فعّله من:
+= Plugins need it to create symbolic links. Turn it on with:
+اكتب رقم إصدار مثل 3.35.0، أو stable أو beta.
+= Write a version such as 3.35.0, or stable or beta.
+هذا الإصدار مثبت:
+= This version is installed:
+لم أجد Git، ويحتاجه Flutter. ثبّته من git-scm.com.
+= Git was not found, and Flutter needs it. Install it from git-scm.com.
+لم يُنزَّل الإصدار. هل هو موجود؟
+= The version was not downloaded. Does it exist?
+نُزّل Flutter لكنه لم يعمل. جرّب تشغيله من الطرفية:
+= Flutter was downloaded but does not run. Try it in a terminal:
+هذا الإصدار ليس في مجلد FVM، ولن أحذفه:
+= This version is not in the folder of FVM and will not be deleted:
+يستخدم هذا الإصدار مشروع:
+= A project uses this version:
+الملف .fvmrc ليس JSON صحيحًا.
+= The file .fvmrc is not correct JSON.
+لا يذكر الملف .fvmrc إصدار flutter.
+= The file .fvmrc does not name a version of flutter.
+تعذّر جلب قائمة إصدارات Flutter.
+= Could not get the list of Flutter versions.
+المشروع يستخدم هذا الإصدار.
+= The project uses this version.
+هذا الإصدار غير مثبت هنا:
+= This version is not installed here:
+لم يتغير شيء. أضف --yes للكتابة.
+= Nothing has changed. Add --yes to write it.
+كُتب. للتراجع:
+= Written. To take it back:
+لم يُحذف شيء. أضف --yes للحذف.
+= Nothing was deleted. Add --yes to delete.
+حُذف.
+= Deleted.
+رمز الاقتران:
+= Pairing code:
+تم الاقتران. استخدم الآن connect مع العنوان الذي يظهر في صفحة Wireless debugging.
+= Paired. Now use connect with the address on the page Wireless debugging.
+متصل.
+= Connected.
+لا يوجد جهاز متصل.
+= No device is connected.
+صورة النظام غير مثبتة
+= The system image is not installed
+بدأ المحاكي. قد يحتاج دقيقة.
+= The emulator is starting. It can take a minute.
+هذا المحاكي لا يعمل:
+= This emulator is not running:
+المجموع. للحذف:
+= in all. To delete:
+غير موجود في القائمة:
+= Not in the list:
+ملف
+= files
+حُذف:
+= Deleted:
+هذا الجهاز فيه كل ما في الملف.
+= This computer has everything in the file.
+المشاريع:
+= Projects:
+جاهز
+= Ready
+اقتران
+= Pair
+اتصال
+= Connect
+لم تنجح العملية
+= It did not work
+ثُبّت
+= Installed
+حذف هذا الإصدار؟
+= Delete this version?
+كتابة .fvmrc في المشروع؟
+= Write .fvmrc in the project?
+تُحفظ نسخة، ويمكن التراجع من Project Doctor.
+= A copy is kept, and Project Doctor can take it back.
+كتابة
+= Write
+يستخدم المشروع الآن
+= The project now uses
+لا يوجد جهاز متصل. صِل هاتفًا وفعّل USB debugging، أو شغّل محاكيًا.
+= No device is connected. Connect a phone with USB debugging, or start an emulator.
+لم يظهر هاتف. افتح Wireless debugging على الهاتف، ويجب أن يكون على الشبكة نفسها.
+= No phone appeared. Open Wireless debugging on the phone. It must be in the same network.
+تم الاقتران. اكتب الآن العنوان الذي يظهر في صفحة Wireless debugging واضغط اتصال.
+= Paired. Now write the address on the page Wireless debugging and choose Connect.
+متصل بلا سلك:
+= Connected without a cable:
+. يمكنك فصل السلك.
+= . You can unplug the cable.
+حذف المحاكي؟
+= Delete the emulator?
+تُحذف تطبيقاته وبياناته نهائيًا.
+= Its apps and data are deleted for good.
+توقف السجل
+= The log has stopped
+المجموع:
+= In all:
+جارٍ الحساب...
+= Measuring...
+لا يمكن التراجع.
+= This cannot be undone.
+ما يحتاجه البناء على هذا النظام:
+= What building needs on this system:
+حُفظت البيئة في
+= The environment was saved in
+اختر ملف البيئة
+= Choose the environment file
+حزم Android
+= Android packages
+المحاكيات
+= Emulators
+ينقص هذا الجهاز:
+= Missing on this computer:
+لم تُقرأ قائمة الحزم بعد. تحقق من الاتصال.
+= The list of packages was not read yet. Check the connection.
+حزم لم تعد في المستودع
+= Packages that are not in the repository any more
+إصدارات Flutter
+= Flutter versions
+الأجهزة والمحاكيات
+= Devices and emulators
+مساحة القرص
+= Disk space
+بيئة هذا الجهاز
+= This computer
+عدة إصدارات بجانب بعضها، ولكل مشروع إصداره.
+= Several versions beside each other, and one for each project.
+الهواتف والمحاكيات وسجل Logcat.
+= Phones, emulators and Logcat.
+ما تحفظه أدوات البناء على القرص، وما يمكن حذفه.
+= What build tools keep on the disk, and what can be deleted.
+ما يحتاجه البناء هنا، ونقل البيئة إلى جهاز آخر.
+= What building needs here, and how to move to another computer.
+إضافة إصدار بجانب الموجود
+= Add a version beside the others
+رقم الإصدار
+= Version
+الإصدارات الرسمية
+= Official versions
+من مستودع Flutter الرسمي على GitHub، ويحتاج Git. المجلد نفسه الذي يستخدمه FVM، ولا يتغير Flutter الأساسي.
+= From the official Flutter repository on GitHub. Needs Git. FVM uses the same folder, and the usual Flutter does not change.
+الأساسي
+= Usual
+استخدام في مشروع
+= Use in a project
+الأجهزة المتصلة
+= Connected devices
+إعادة تشغيل adb
+= Restart adb
+العمل بلا سلك
+= Go on without cable
+فصل
+= Disconnect
+هاتف بلا سلك
+= A phone without a cable
+البحث في الشبكة
+= Search the network
+على الهاتف: خيارات المطور، ثم Wireless debugging، ثم Pair device with pairing code. اكتب العنوان والرمز كما يظهران. يعمل من Android 11.
+= On the phone: Developer options, Wireless debugging, Pair device with pairing code. Write the address and code as they are shown. For Android 11 and later.
+العنوان والمنفذ
+= Address and port
+رمز الاقتران
+= Pairing code
+يعمل
+= Running
+تشغيل من البداية
+= Cold start
+محاكٍ جديد
+= New emulator
+اسم المحاكي
+= Name of the emulator
+ثبّت صورة نظام من كل الحزم
+= Install a system image from All packages
+صورة النظام
+= System image
+نوع الجهاز
+= Kind of device
+إنشاء
+= Create
+الجهاز
+= Device
+أقل مستوى
+= Lowest level
+حزمة التطبيق (اختياري)
+= Package of the app (optional)
+نص للبحث
+= Text to find
+بدء السجل
+= Start the log
+قد يحتوي السجل على بيانات خاصة. يبقى في هذه النافذة فقط.
+= The log can contain private data. It stays in this window.
+إضافة مجلد مشروع
+= Add a project folder
+حساب المساحة
+= Measure
+اعرف أين ذهبت المساحة
+= See where the space went
+الحساب لا يغيّر شيئًا. لا يُحذف مجلد قبل أن ترى اسمه وحجمه وتوافق.
+= Measuring changes nothing. No folder is deleted before you see its name and size and agree.
+فحص من جديد
+= Check again
+نقل البيئة إلى جهاز آخر
+= Move the environment to another computer
+يحفظ الملف أرقام الإصدارات وأسماء الحزم والمحاكيات فقط. ليس فيه مجلدات ولا أسماء مشاريع ولا موافقات على التراخيص.
+= The file has only version numbers and the names of packages and emulators. It has no folders, no names of projects and no accepted licenses.
+حفظ بيئة هذا الجهاز
+= Save the environment of this computer
+المقارنة مع ملف
+= Compare with a file
+تثبيت حزم Android الناقصة
+= Install the missing Android packages

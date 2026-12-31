@@ -27,19 +27,20 @@ namespace AndroidSdkApp
             model.OnWindow = a => { if (Dispatcher.UIThread.CheckAccess()) a(); else Dispatcher.UIThread.Post(a); };
             model.PickFolder = async title => (await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = title })).FirstOrDefault()?.TryGetLocalPath();
             model.PickFile = async title => (await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions { Title = title })).FirstOrDefault()?.TryGetLocalPath();
+            model.SaveFile = async name => (await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions { SuggestedFileName = name, DefaultExtension = "json" }))?.TryGetLocalPath();
             model.OpenFolder = p => Launcher.LaunchDirectoryInfoAsync(new DirectoryInfo(p));
             Questions.Behind = Main;
             Packages.AddHandler(KeyDownEvent, OnPackageKey, RoutingStrategies.Tunnel); // before the list uses the key itself
             Buttons(ThemeButton, LanguageButton, model.SaveTheme, () => { model.Translate(); return new MainWindow(model, false); });
             if (first) Opened += async (s, e) => await model.Reload();
-            Closing += OnClosing;
+            Closing += OnClosing; Closed += (s, e) => { if (!Replaced) model.Environment.Cancel(); };
         }
 
         async void OnClosing(object s, WindowClosingEventArgs e)
         {
             if (sure || Replaced || !model.HasUnfinished) return;
             e.Cancel = true; if (model.HasDialog || !await model.MayClose()) return;
-            model.CancelAll(); sure = true; Close();
+            model.CancelAll(); model.Environment.Cancel(); sure = true; Close();
         }
 
         static TRow Row<TRow>(object s) { return (TRow)((Control)s).DataContext; }

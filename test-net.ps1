@@ -85,6 +85,15 @@ function Test-SdkProgram {
     $global:LASTEXITCODE = $bad
 }
 
+function Test-EnvironmentProgram {
+    $ErrorActionPreference = 'Continue'
+    $p = Program flutterenv; $bad = 0; $file = "$work/environment.json"; $env:FVM_CACHE_PATH = "$work/no fvm"
+    $cases = @(@(0, 'help'), @(2, 'nothing'), @(2, 'clean'), @(2, 'versions', '--wrong'), @(0, 'versions'), @(0, 'emulators'), @(1, 'remove', '3.1.0'), @(1, 'clean', 'not-there'), @(0, 'export', $file), @(1, 'export', $file), @(0, 'import', $file), @(1, 'import', "$work/none.json"))
+    foreach ($c in $cases) { $said = (& $p @($c | Select-Object -Skip 1) 2>&1) -join "`n"; if ($LASTEXITCODE -ne $c[0]) { $bad++; "FAIL  $($c[1..9] -join ' ') gave $LASTEXITCODE, not $($c[0]): $said" } else { "ok    $($c[1..9] -join ' ')".Replace($work, '') } }
+    & $p check | Out-Null; if ($LASTEXITCODE -notin 0, 3) { $bad++; 'FAIL  check' }
+    Remove-Item Env:FVM_CACHE_PATH; $global:LASTEXITCODE = $bad
+}
+
 function Test-DoctorProgram {
     $ErrorActionPreference = 'Continue'
     $p = Program projectdoctor; $bad = 0; $project = "$work/an app"
@@ -137,6 +146,8 @@ try {
     Step 'PKCE and OpenID Connect' { & (Program OidcTests) }
     Step 'WebSocket and Server-Sent Events' { & (Program LiveTests) }
     Step 'Features from a contract' { & (Program FeatureTests) "$work/features" }
+    Step 'Environment' { & (Program EnvironmentTests) "$work/environment" }
+    Step 'Environment program' { Test-EnvironmentProgram }
     Step 'API contract program' { Test-ContractProgram }
     Step 'Generator' { Test-Generator }
     Step 'Android SDK program' { Test-SdkProgram }

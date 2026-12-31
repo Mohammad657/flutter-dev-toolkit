@@ -35,7 +35,7 @@ namespace ProjectDoctor
 
         static string Key(string project) { return Os.Trim(Path.GetFullPath(project)); }
 
-        List<Profile> Load()
+        public List<Profile> Load()
         {
             try { return File.Exists(FilePath) ? JsonSerializer.Deserialize<List<Profile>>(File.ReadAllText(FilePath)) ?? new() : new(); }
             catch (JsonException e) { throw new UserException(Lang.T("ملف الإعدادات تالف: ") + FilePath + "\n" + e.Message, e); } // not overwritten, because it holds the choices of every project

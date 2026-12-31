@@ -34,6 +34,7 @@ For contributors, not in the installers yet:
 - The windows of Auth Test Servers, Flutter Auth Generator and Android SDK Manager, made again with Avalonia so that they can run on every system. They use the same settings. The windows in the installers are still the old ones
 - `test-net.ps1` builds and tests them. GitHub runs it on Windows, Linux and macOS
 - `package.ps1` makes one archive with every program and window, and with its own .NET. GitHub builds and tries it on Windows, Linux and macOS with Apple silicon. It has not been tried on a real Mac
+- `flutterenv`, a new terminal program, and four pages in the new window of Android SDK Manager: Flutter versions beside each other, phones with and without a cable, Logcat, emulators, disk space, and moving to another computer. See `docs/environment-manager.md`
 - `apicontract features` makes the features of an app from a contract. The new window of the generator chooses the requests and shows the changes
 - A page with all requests in the new window of Auth Test Servers, with search, details and saving
 - `apicontract mock --data` makes data from a contract. The new window has a page for data, live connections and roles

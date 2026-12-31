@@ -17,11 +17,13 @@ namespace ProjectDoctor
     /// <summary>One file before and after. Bytes are kept, so that encoding and line ends stay the same.</summary>
     public class FileChange
     {
+        /// <summary>Before is null for a new file.</summary>
         public string Name; public byte[] Before, After;
 
         /// <summary>Changed lines with "-" and "+", with the line numbers of the old file.</summary>
         public List<string> Diff()
         {
+            if (Before == null) return Text(After).Where(l => l.Length > 0).Select((l, i) => "+ " + (i + 1) + ": " + l.TrimEnd('\r')).ToList();
             string[] a = Text(Before), b = Text(After); var result = new List<string>();
             if (a.Length != b.Length) throw new InvalidOperationException("Edits keep the number of lines.");
             for (var i = 0; i < a.Length; i++) if (a[i] != b[i]) { result.Add("- " + (i + 1) + ": " + a[i].TrimEnd('\r')); result.Add("+ " + (i + 1) + ": " + b[i].TrimEnd('\r')); }
@@ -141,14 +143,14 @@ namespace ProjectDoctor
         public Backup Apply(FixPlan plan)
         {
             if (plan.Files.Count == 0) throw new UserException(Lang.T("لا يوجد تغيير يمكن تطبيقه على الملفات."));
-            foreach (var f in plan.Files) if (!File.ReadAllBytes(Os.Join(plan.Project, f.Name)).SequenceEqual(f.Before)) throw new UserException(Lang.T("تغيّر الملف بعد عرض الفرق. أعد الفحص أولًا: ") + f.Name);
+            foreach (var f in plan.Files) if (f.Before == null ? File.Exists(Os.Join(plan.Project, f.Name)) : !File.ReadAllBytes(Os.Join(plan.Project, f.Name)).SequenceEqual(f.Before)) throw new UserException(Lang.T("تغيّر الملف بعد عرض الفرق. أعد الفحص أولًا: ") + f.Name);
             var time = DateTime.UtcNow;
             var b = new Backup { Id = time.ToString("yyyyMMdd-HHmmssfff"), Project = plan.Project, Time = time };
             var home = Path.Combine(Folder(plan.Project), b.Id);
             for (var i = 0; i < plan.Files.Count; i++)
             {
-                var entry = new Backup.Entry { Name = plan.Files[i].Name, Copy = i + ".bak", Hash = Hash(plan.Files[i].After) };
-                Profiles.Atomic(Path.Combine(home, entry.Copy), plan.Files[i].Before); b.Files.Add(entry);
+                var entry = new Backup.Entry { Name = plan.Files[i].Name, Copy = plan.Files[i].Before == null ? "" : i + ".bak", Hash = Hash(plan.Files[i].After) };
+                if (entry.Copy.Length > 0) Profiles.Atomic(Path.Combine(home, entry.Copy), plan.Files[i].Before); b.Files.Add(entry);
             }
             // The list is written before the project changes, so an interrupted run can be undone too.
             Profiles.Atomic(Path.Combine(home, "backup.json"), new UTF8Encoding(false).GetBytes(JsonSerializer.Serialize(b, new JsonSerializerOptions { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping })));
@@ -156,7 +158,7 @@ namespace ProjectDoctor
             try { foreach (var f in plan.Files) { File.WriteAllBytes(Os.Join(plan.Project, f.Name), f.After); done.Add(f); } }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
             {
-                foreach (var f in done) File.WriteAllBytes(Os.Join(plan.Project, f.Name), f.Before);
+                foreach (var f in done) if (f.Before == null) File.Delete(Os.Join(plan.Project, f.Name)); else File.WriteAllBytes(Os.Join(plan.Project, f.Name), f.Before);
                 Files.TryDelete(home);
                 throw new UserException(Lang.T("تعذّرت الكتابة، وأُعيدت الملفات كما كانت: ") + e.Message, e);
             }
@@ -175,13 +177,13 @@ namespace ProjectDoctor
         {
             var b = Backups(project).FirstOrDefault() ?? throw new UserException(Lang.T("لا يوجد تغيير محفوظ لهذا المشروع."));
             var home = Path.Combine(Folder(project), b.Id);
-            var files = b.Files.Select(e => (Path: Os.Join(Os.Trim(Path.GetFullPath(project)), e.Name), e.Hash, Old: File.ReadAllBytes(Path.Combine(home, e.Copy)))).ToList();
+            var files = b.Files.Select(e => (Path: Os.Join(Os.Trim(Path.GetFullPath(project)), e.Name), e.Hash, Old: e.Copy.Length == 0 ? null : File.ReadAllBytes(Path.Combine(home, e.Copy)))).ToList();
             foreach (var f in files)
             {
                 var now = File.Exists(f.Path) ? File.ReadAllBytes(f.Path) : null;
-                if (!force && (now == null || Hash(now) != f.Hash && !now.SequenceEqual(f.Old))) throw new UserException(Lang.T("عُدّل الملف بعد الإصلاح، ولن أكتب فوق تعديلك: ") + f.Path);
+                if (!force && (now == null ? f.Old != null : Hash(now) != f.Hash && (f.Old == null || !now.SequenceEqual(f.Old)))) throw new UserException(Lang.T("عُدّل الملف بعد الإصلاح، ولن أكتب فوق تعديلك: ") + f.Path);
             }
-            foreach (var f in files) { Directory.CreateDirectory(Path.GetDirectoryName(f.Path)); File.WriteAllBytes(f.Path, f.Old); }
+            foreach (var f in files) { if (f.Old == null) { File.Delete(f.Path); continue; } Directory.CreateDirectory(Path.GetDirectoryName(f.Path)); File.WriteAllBytes(f.Path, f.Old); }
             Files.TryDelete(home);
             return b;
         }
