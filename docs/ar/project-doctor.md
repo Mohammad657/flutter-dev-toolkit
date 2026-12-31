@@ -10,7 +10,7 @@
 </picture>
 
 > [!NOTE]
-> ‏Project Doctor نسخة أولية غير موجودة في المثبّتات بعد. ابنها من المصدر باستخدام [‎.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). ينزّل أول بناء حزم Avalonia من nuget.org.
+> ‏Project Doctor نسخة أولية. هو في [الحزمة الجديدة](https://github.com/Mohammad657/flutter-dev-toolkit/releases/latest) وليس في المثبّتات. لبنائه من المصدر استخدم [‎.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). ينزّل أول بناء حزم Avalonia من nuget.org.
 
 </div>
 

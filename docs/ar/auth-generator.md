@@ -155,7 +155,7 @@ authgen feature features.json
 authgen feature-undo my_shop
 ```
 
-تعمل العقود في النافذة الجديدة وفي `apicontract`. كلاهما يحتاج ‎.NET 10 وليس في المثبّتات بعد. لا يعمل التنزيل في المتصفح.
+تعمل العقود في النافذة الجديدة وفي `apicontract`. كلاهما في [الحزمة الجديدة](https://github.com/Mohammad657/flutter-dev-toolkit/releases/latest)، وليس في المثبّتات. لا يعمل التنزيل في المتصفح.
 
 ## سطر الأوامر
 

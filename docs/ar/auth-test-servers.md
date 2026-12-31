@@ -182,7 +182,7 @@ authserver --project servers.json
 
 يعطي `"Cursor": "cursor", "Next": "meta.next_cursor"` الـ cursor بدل أرقام الصفحات. الـ cursor هو معرّف آخر عنصر، ويكون `null` بعد الجزء الأخير.
 
-مع `DataFile` تبقى العناصر في ملف SQLite بعد إعادة التشغيل، ويحتاج هذا برنامج ‎.NET 10. يعيد `POST /_test/reset` أو `authserver --reset` العناصر الأولى. مساراتك الخاصة لها الأولوية على البيانات في المسار نفسه، فتستطيع تجربة الأخطاء.
+مع `DataFile` تبقى العناصر في ملف SQLite بعد إعادة التشغيل، ويحتاج هذا برنامج [الحزمة الجديدة](https://github.com/Mohammad657/flutter-dev-toolkit/releases/latest). يعيد `POST /_test/reset` أو `authserver --reset` العناصر الأولى. مساراتك الخاصة لها الأولوية على البيانات في المسار نفسه، فتستطيع تجربة الأخطاء.
 
 ينشئ `apicontract mock shop.yaml --project servers.json --data` هذا كله من عقد.
 

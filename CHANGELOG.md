@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.0 (2026-12-31)
 
 With Flutter Auth Generator 1.6.0, Auth Test Servers 1.6.0 and Android SDK Manager 1.1.0.
 
@@ -25,7 +25,7 @@ With Flutter Auth Generator 1.6.0, Auth Test Servers 1.6.0 and Android SDK Manag
 - `authgen check` tells whether features can be added to a project that was made another way, and `authgen templates` writes the templates so that you can change them
 - `authgen feature-undo` takes an addition back, also after the tool was closed
 
-For contributors, not in the installers yet:
+In the new packages for Windows, Linux and macOS, not in the installers:
 
 - The engines, `authgen` and `authserver` also build on .NET 10, from the same source files. Their output is the same as before
 - `androidsdk`, a new terminal program for the Android SDK: status, list, install, update, uninstall, licenses and JDK

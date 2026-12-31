@@ -1,6 +1,6 @@
 # Workspace
 
-The whole way from an API contract to a tested app that talks to the real backend. One file, `workspace.json`, connects the parts. Every tool also works without it. It is a preview, from the source: the terminal program `workspace`, and a window with the seven steps. Both need .NET 10 and are not in the installers yet.
+The whole way from an API contract to a tested app that talks to the real backend. One file, `workspace.json`, connects the parts. Every tool also works without it. It is a preview: the terminal program `workspace`, and a window with the seven steps. Both are in the [new package](https://github.com/Mohammad657/flutter-dev-toolkit/releases/latest), not in the installers.
 
 ```powershell
 workspace new shop

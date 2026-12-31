@@ -8,7 +8,7 @@ Tells you whether an existing Flutter project fits the tools on your computer, b
 </picture>
 
 > [!NOTE]
-> Project Doctor is a preview and not in the installers yet. Build it from the source with the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). The first build downloads the packages of Avalonia from nuget.org.
+> Project Doctor is a preview. It is in the [new package](https://github.com/Mohammad657/flutter-dev-toolkit/releases/latest), not in the installers. To build it from the source, use the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). The first build downloads the packages of Avalonia from nuget.org.
 
 ```powershell
 dotnet run --project ui/doctor                                   # the window

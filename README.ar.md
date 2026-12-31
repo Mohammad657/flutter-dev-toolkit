@@ -69,6 +69,7 @@
 1. نزّل المثبّت من [آخر إصدار](https://github.com/Mohammad657/flutter-dev-toolkit/releases/latest):
    - <code dir="ltr">FlutterAuthGen-Setup.exe</code>: المولّد وسيرفرات التجربة.
    - <code dir="ltr">AndroidSdkManager-Setup.exe</code>: أداة Android.
+   - <code dir="ltr">FlutterDevToolkit</code>: حزم لويندوز وLinux وmacOS فيها كل البرامج الجديدة. فك الضغط وشغّل البرنامج دون تنصيب.
 2. شغّله. التنصيب لحسابك فقط ودون صلاحيات المدير.
 3. شغّل سيرفر «JWT + Refresh Token»، وأنشئ تطبيقًا يتصل به، ثم سجّل الدخول وراقب التجديد.
 
@@ -79,7 +80,7 @@
 
 ## التوثيق
 
-[البداية السريعة](docs/ar/quick-start.md)، و[المولّد](docs/ar/auth-generator.md)، و[السيرفرات](docs/ar/auth-test-servers.md)، و[Android](docs/ar/android-sdk-manager.md)، و[Project Doctor](docs/ar/project-doctor.md)، و[عقود الـ API](docs/ar/api-contracts.md) (نسخة أولية من المصدر)، و[حل المشاكل](docs/ar/troubleshooting.md).
+[البداية السريعة](docs/ar/quick-start.md)، و[المولّد](docs/ar/auth-generator.md)، و[السيرفرات](docs/ar/auth-test-servers.md)، و[Android](docs/ar/android-sdk-manager.md)، و[Project Doctor](docs/ar/project-doctor.md)، و[عقود الـ API](docs/ar/api-contracts.md) (نسخة أولية)، و[حل المشاكل](docs/ar/troubleshooting.md).
 
 ## المساهمة
 

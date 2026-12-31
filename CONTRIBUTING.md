@@ -76,4 +76,4 @@ Keep a pull request to one change, say what is different for the user, and add a
 1. Update `Version` in the `setup.txt` files, `CHANGELOG.md` and `RELEASE.md`.
 2. Push a tag such as `v1.1.0`.
 
-GitHub Actions builds, tests and publishes the installers.
+GitHub Actions builds, tests and publishes the installers and the packages of the three systems.

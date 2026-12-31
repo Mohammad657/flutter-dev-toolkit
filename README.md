@@ -70,7 +70,7 @@ Everything `flutter doctor` asks for on Android, without installing Android Stud
 
 ## Get started
 
-1. Download an installer from the [latest release](https://github.com/Mohammad657/flutter-dev-toolkit/releases/latest).
+1. Download an installer from the [latest release](https://github.com/Mohammad657/flutter-dev-toolkit/releases/latest). The `FlutterDevToolkit` archives there have all the new programs, for Windows, Linux and macOS. Unpack one and start a program. Nothing has to be installed.
 
    | Installer | Contains |
    |---|---|
@@ -105,10 +105,10 @@ Ready-made files are in [`examples`](examples).
 | [Flutter Auth Generator](docs/auth-generator.md) | What it writes, adding features, all options |
 | [Auth Test Servers](docs/auth-test-servers.md) | Kinds of auth, token life, your own endpoints |
 | [Android SDK Manager](docs/android-sdk-manager.md) | Setup, packages, JDK, what it changes |
-| [Workspace](docs/workspace.md) | Preview, from the source: from an API contract to a tested app in seven steps |
-| [Flutter Environment Manager](docs/environment-manager.md) | Preview, from the source: Flutter versions, phones, emulators, disk space |
-| [Project Doctor](docs/project-doctor.md) | Preview, from the source: check whether a project fits your computer |
-| [API contracts](docs/api-contracts.md) | Preview, from the source: a local backend from OpenAPI or Postman |
+| [Workspace](docs/workspace.md) | Preview: from an API contract to a tested app in seven steps |
+| [Flutter Environment Manager](docs/environment-manager.md) | Preview: Flutter versions, phones, emulators, disk space |
+| [Project Doctor](docs/project-doctor.md) | Preview: check whether a project fits your computer |
+| [API contracts](docs/api-contracts.md) | Preview: a local backend from OpenAPI or Postman |
 | [Troubleshooting](docs/troubleshooting.md) | Common problems and their fixes |
 
 ## Contributing

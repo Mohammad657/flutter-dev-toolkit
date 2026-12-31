@@ -2,7 +2,7 @@
 
 # Flutter Environment Manager
 
-إصدارات Flutter، والهواتف والمحاكيات، ومساحة القرص، والانتقال إلى جهاز آخر. هو نسخة أولية من المصدر: برنامج الطرفية `flutterenv`، وأربع صفحات في النافذة الجديدة لـ [Android SDK Manager](android-sdk-manager.md). كلاهما يحتاج ‎.NET 10 وليس في المثبّتات بعد.
+إصدارات Flutter، والهواتف والمحاكيات، ومساحة القرص، والانتقال إلى جهاز آخر. هو نسخة أولية: برنامج الطرفية `flutterenv`، وأربع صفحات في النافذة الجديدة لـ [Android SDK Manager](android-sdk-manager.md). كلاهما في [الحزمة الجديدة](https://github.com/Mohammad657/flutter-dev-toolkit/releases/latest)، وليس في المثبّتات.
 
 ## إصدارات Flutter
 

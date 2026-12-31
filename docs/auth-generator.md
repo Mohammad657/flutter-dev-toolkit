@@ -153,7 +153,7 @@ authgen feature features.json
 authgen feature-undo my_shop
 ```
 
-Contracts work in the new window and in `apicontract`. Both need .NET 10 and are not in the installers yet. A download does not work in a browser.
+Contracts work in the new window and in `apicontract`. Both are in the [new package](https://github.com/Mohammad657/flutter-dev-toolkit/releases/latest), not in the installers. A download does not work in a browser.
 
 ## Command line
 

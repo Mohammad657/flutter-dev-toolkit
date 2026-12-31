@@ -1,6 +1,6 @@
 # Flutter Environment Manager
 
-Flutter versions, phones and emulators, disk space, and moving to another computer. It is a preview, from the source: the terminal program `flutterenv`, and four pages in the new window of [Android SDK Manager](android-sdk-manager.md). Both need .NET 10 and are not in the installers yet.
+Flutter versions, phones and emulators, disk space, and moving to another computer. It is a preview: the terminal program `flutterenv`, and four pages in the new window of [Android SDK Manager](android-sdk-manager.md). Both are in the [new package](https://github.com/Mohammad657/flutter-dev-toolkit/releases/latest), not in the installers.
 
 ## Flutter versions
 
