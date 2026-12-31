@@ -3679,3 +3679,53 @@ iOS بجانب Android
 = Path or address of the sign-in page
 عنوان العودة إلى التطبيق (اختياري)
 = Address to come back to the app (optional)
+يحل محل الأدوات القديمة، وتبقى إعداداتك:
+= It replaces the older tools, and your settings stay:
+بقيت أداة قديمة
+= An older tool is left
+أغلقها ثم أزلها من إعدادات Windows:
+= Close it, then remove it in the settings of Windows:
+أو استخدم لهذا المشروع وحده إصدار Flutter يقبله، وتبقى ملفات المشروع كما هي.
+= Or use a Flutter version that accepts it, for this project only. The files of the project stay as they are.
+، مثبت على الجهاز
+= , installed on this computer
+، يُنزَّل بجانب الإصدار الحالي
+= , downloaded beside the current version
+، يُنزَّل
+= , downloaded
+تعذّرت قراءة متطلبات إصدارات Flutter من GitHub:
+= The needs of the Flutter versions could not be read from GitHub:
+لم أجد أدوات أخرى تحل هذا.
+= No other tools were found that solve this.
+أدوات لهذا المشروع وحده:
+= Tools for this project only:
+يبقى دون حل:
+= Not solved:
+أبحث عن أدوات تناسب المشروع…
+= Looking for tools that fit the project…
+في البيئة: أدوات أخرى لهذا المشروع وحده. لا تتغير ملفاته ولا المشاريع الأخرى.
+= In the environment: other tools for this project only. Its files and other projects do not change.
+في المشروع: إصدارات جديدة في ملفاته، مع نسخة احتياطية.
+= In the project: new versions in its files, with a backup.
+أين تريد الإصلاح؟
+= Where should it be fixed?
+استخدام أدوات أخرى لهذا المشروع؟
+= Use other tools for this project?
+في البيئة
+= In the environment
+في المشروع
+= In the project
+تُجهَّز أدوات المشروع…
+= Preparing the tools of the project…
+أدوات هذا المشروع جاهزة
+= The tools of this project are ready
+تعمل بها تجربة البناء هنا، والطرفية التي تفتحها من صفحة أدوات المشروع. لا يعرف Android Studio والمحررات الأخرى هذا الاختيار عندما تبدأ البناء من داخلها.
+= The build test here uses them, and so does the terminal that you open on the page of the project tools. Android Studio and other editors do not know this choice when you start the build in them.
+فتح طرفية المشروع
+= Open the project terminal
+كل الأدوات في مكان واحد: مساحة العمل، والمولّد، وسيرفرات التجربة، وبيئة Flutter وAndroid، وفحص المشاريع، مع برامج الطرفية. لا يحتاج المثبّت شيئًا آخر.
+= All tools in one place: the workspace, the generator, the test servers, the Flutter and Android environment, and the project check, with the terminal programs. Nothing else has to be installed.
+تبقى مشاريعك وإعداداتك، وFlutter وAndroid SDK وJDK كما هي.
+= Your projects and settings stay, and so do Flutter, the Android SDK and the JDK.
+حزم Android تُثبَّت بعد ذلك:
+= Android packages to install after it:

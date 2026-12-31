@@ -1,0 +1,13 @@
+Package: flutter-dev-toolkit
+Version: @version@
+Architecture: @arch@
+Installed-Size: @size@
+Maintainer: Mohammad657 <https://github.com/Mohammad657/flutter-dev-toolkit/issues>
+Homepage: https://github.com/Mohammad657/flutter-dev-toolkit
+Section: devel
+Priority: optional
+Depends: libc6, libgcc-s1, libstdc++6, zlib1g, libfontconfig1, libx11-6, libice6, libsm6, libssl3 | libssl3t64, libicu78 | libicu77 | libicu76 | libicu74 | libicu72 | libicu70
+Recommends: git
+Description: Tools for Flutter apps, from an API contract to the real backend
+ Flutter projects with sign-in, local test servers, Flutter and Android tools,
+ and a check whether a project fits this computer. Windows and terminal programs.

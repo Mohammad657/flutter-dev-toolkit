@@ -19,17 +19,6 @@ jobs:
       - name: Test
         shell: powershell
         run: ./test.ps1
-      - name: Collect installers
-        shell: powershell
-        run: |
-          New-Item -ItemType Directory out | Out-Null
-          Copy-Item android_sdk_manager/dist/AndroidSdkManager-Setup.exe, flutter_auth_gen/dist/FlutterAuthGen-Setup.exe out
-          $lines = Get-ChildItem out/*.exe | ForEach-Object { (Get-FileHash $_ -Algorithm SHA256).Hash.ToLower() + '  ' + $_.Name }
-          [IO.File]::WriteAllText("$PWD/out/SHA256SUMS.txt", ($lines -join "`n") + "`n")
-      - uses: actions/upload-artifact@v7
-        with:
-          name: installers
-          path: out
   programs:
     name: Terminal programs (${{ matrix.os }})
     strategy:
@@ -53,7 +42,7 @@ jobs:
       - name: Package
         shell: pwsh
         # The windows need a screen, and Linux gets a pretend one.
-        run: ${{ runner.os == 'Linux' && 'xvfb-run -a pwsh ./package.ps1 -Test' || './package.ps1 -Test' }}
+        run: ${{ runner.os == 'Linux' && 'xvfb-run -a pwsh ./package.ps1 -Install' || './package.ps1 -Install' }}
       - uses: actions/upload-artifact@v7
         with:
           name: package-${{ runner.os }}
@@ -70,7 +59,7 @@ jobs:
       - name: Build and test
         run: sh shared/tests/apart.sh 8 pwsh -File ./test-net.ps1
       - name: Package
-        run: sh shared/tests/apart.sh 4 pwsh -File ./package.ps1 -Test
+        run: sh shared/tests/apart.sh 5 pwsh -File ./package.ps1 -Install
       - uses: actions/upload-artifact@v7
         with:
           name: package-macOS
@@ -101,18 +90,14 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
-          name: installers
-          path: out
-      - uses: actions/download-artifact@v8
-        with:
           pattern: package-*
           path: out
           merge-multiple: true
       - name: Checksums of everything
         run: |
           cd out
-          test "$(ls | grep -c -E '^(FlutterDevToolkit-(win-x64\.zip|linux-x64\.tar\.gz|osx-arm64\.tar\.gz)|.*-Setup\.exe)$')" = 5
-          rm SHA256SUMS.txt; sha256sum -- * > /tmp/sums; mv /tmp/sums SHA256SUMS.txt; cat SHA256SUMS.txt
+          test "$(ls | grep -c -E '^FlutterDevToolkit-(Setup\.exe|linux-x64\.deb|macos-arm64\.pkg)$')" = 3
+          sha256sum -- * > /tmp/sums; mv /tmp/sums SHA256SUMS.txt; cat SHA256SUMS.txt
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}

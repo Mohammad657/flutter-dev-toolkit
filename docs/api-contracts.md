@@ -1,6 +1,6 @@
 # API contracts
 
-`apicontract` reads the description of an API, makes a local backend from it, and finds out what is different in the real one. It is a terminal program in the [new package](https://github.com/Mohammad657/flutter-dev-toolkit/releases/latest).
+`apicontract` reads the description of an API, makes a local backend from it, and finds out what is different in the real one. It is a terminal program of the toolkit.
 
 It reads OpenAPI 3.0 and 3.1, Swagger 2 (JSON or YAML), Postman 2 collections, and the project files of [Auth Test Servers](auth-test-servers.md).
 

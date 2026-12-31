@@ -1,0 +1,14 @@
+Name=Flutter Dev Toolkit
+Id=FlutterDevToolkit
+Version=1.2.0
+Accent=#0F6F87
+AccentDark=#5CC4DC
+Shortcut=Flutter Dev Toolkit|WorkspaceApp.exe
+Shortcut=Flutter Auth Generator|AuthGeneratorApp.exe|menu
+Shortcut=Auth Test Servers|AuthServersApp.exe|menu
+Shortcut=Flutter Environment Manager|AndroidSdkApp.exe|menu
+Shortcut=Project Doctor|ProjectDoctorApp.exe|menu
+Replaces=FlutterAuthGen
+Replaces=FlutterSdkManager
+About=كل الأدوات في مكان واحد: مساحة العمل، والمولّد، وسيرفرات التجربة، وبيئة Flutter وAndroid، وفحص المشاريع، مع برامج الطرفية. لا يحتاج المثبّت شيئًا آخر.
+Keeps=تبقى مشاريعك وإعداداتك، وFlutter وAndroid SDK وJDK كما هي.

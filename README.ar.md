@@ -66,21 +66,21 @@
 
 ## ابدأ الآن
 
-1. نزّل المثبّت من [آخر إصدار](https://github.com/Mohammad657/flutter-dev-toolkit/releases/latest):
-   - <code dir="ltr">FlutterAuthGen-Setup.exe</code>: المولّد وسيرفرات التجربة.
-   - <code dir="ltr">AndroidSdkManager-Setup.exe</code>: أداة Android.
-   - <code dir="ltr">FlutterDevToolkit</code>: حزم لويندوز وLinux وmacOS فيها كل البرامج الجديدة. فك الضغط وشغّل البرنامج دون تنصيب.
-2. شغّله. التنصيب لحسابك فقط ودون صلاحيات المدير.
+1. نزّل مثبّت نظامك من [آخر إصدار](https://github.com/Mohammad657/flutter-dev-toolkit/releases/latest). في كل ملف جميع الأدوات:
+   - <code dir="ltr">FlutterDevToolkit-Setup.exe</code>: ويندوز 10 أو 11 بنظام 64 بت.
+   - <code dir="ltr">FlutterDevToolkit-linux-x64.deb</code>: Ubuntu 22.04 أو Debian 12 أو أحدث.
+   - <code dir="ltr">FlutterDevToolkit-macos-arm64.pkg</code>: macOS 14 أو أحدث بمعالج Apple.
+2. شغّله. على ويندوز يكون التنصيب لحسابك فقط ودون صلاحيات المدير، ويحل محل الأداتين القديمتين.
 3. شغّل سيرفر «JWT + Refresh Token»، وأنشئ تطبيقًا يتصل به، ثم سجّل الدخول وراقب التجديد.
 
-المتطلبات: Windows 10 أو 11 (64-bit) مع .NET Framework 4.8. ويحتاج المولّد أيضًا إلى Flutter وGit.
+يحتاج المولّد أيضًا إلى Flutter وGit. حزمتا Linux وmacOS مجرّبتان على GitHub فقط.
 
 > [!NOTE]
 > النوافذ بالعربية والإنجليزية. المثبّتات غير موقّعة رقميًا، فقد يعرض SmartScreen تنبيهًا. قارن بصمة الملف مع <code dir="ltr">SHA256SUMS.txt</code> في صفحة الإصدار.
 
 ## التوثيق
 
-[البداية السريعة](docs/ar/quick-start.md)، و[المولّد](docs/ar/auth-generator.md)، و[السيرفرات](docs/ar/auth-test-servers.md)، و[Android](docs/ar/android-sdk-manager.md)، و[Project Doctor](docs/ar/project-doctor.md)، و[عقود الـ API](docs/ar/api-contracts.md) (نسخة أولية)، و[حل المشاكل](docs/ar/troubleshooting.md).
+[البداية السريعة](docs/ar/quick-start.md)، و[المولّد](docs/ar/auth-generator.md)، و[السيرفرات](docs/ar/auth-test-servers.md)، و[Android](docs/ar/android-sdk-manager.md)، و[Project Doctor](docs/ar/project-doctor.md)، و[عقود الـ API](docs/ar/api-contracts.md)، و[حل المشاكل](docs/ar/troubleshooting.md).
 
 ## المساهمة
 

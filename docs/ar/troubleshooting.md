@@ -7,7 +7,7 @@
 المثبّتات غير موقّعة رقميًا. قارن بصمة الملف مع `SHA256SUMS.txt` في [صفحة الإصدار](https://github.com/Mohammad657/flutter-dev-toolkit/releases/latest):
 
 ```powershell
-Get-FileHash .\FlutterAuthGen-Setup.exe -Algorithm SHA256
+Get-FileHash .\FlutterDevToolkit-Setup.exe -Algorithm SHA256
 ```
 
 إذا تطابقت البصمة فالملف هو الذي بناه GitHub Actions من هذا المستودع. ويمكنك أيضًا [بناؤه بنفسك](../../CONTRIBUTING.md).

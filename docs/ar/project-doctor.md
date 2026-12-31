@@ -9,14 +9,10 @@
   <img src="../images/ar/project-doctor-light.png" alt="مشروع لا يناسبه إصدارا Gradle وJDK">
 </picture>
 
-> [!NOTE]
-> ‏Project Doctor نسخة أولية. هو في [الحزمة الجديدة](https://github.com/Mohammad657/flutter-dev-toolkit/releases/latest) وليس في المثبّتات. لبنائه من المصدر استخدم [‎.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). ينزّل أول بناء حزم Avalonia من nuget.org.
-
 </div>
 
 ```powershell
-dotnet run --project ui/doctor                                   # the window
-dotnet run --project cli/projectdoctor -- C:\path\to\my_app      # the terminal program
+projectdoctor C:\path\to\my_app
 ```
 
 <div dir="rtl">
@@ -67,6 +63,15 @@ dotnet run --project cli/projectdoctor -- C:\path\to\my_app      # the terminal 
 
 رموز الخروج: `0` لا يوجد شيء غير متوافق أو ناقص، و`1` فشل الفحص، و`2` استخدام خاطئ، و`3` يوجد شيء غير متوافق أو ناقص.
 
+## الإصلاح في البيئة أو في المشروع
+
+يسألك زر **إصلاح التوافق** أين يكون التغيير:
+
+- **في البيئة:** أدوات أخرى لهذا المشروع وحده. تبحث الأداة عن إصدار Flutter يقبل Gradle وAndroid Gradle Plugin وKotlin الموجودة في المشروع، على جهازك أولًا ثم في الإصدارات الرسمية، وعن JDK مناسب. تبقى ملفات المشروع وكل المشاريع الأخرى كما هي. من الطرفية: `projectdoctor fix <folder> --environment`.
+- **في المشروع:** إصدارات جديدة في ملفاته، كما هو موضح أدناه.
+
+يُنزَّل Flutter الجديد بجانب الحالي في المجلد الذي يستخدمه FVM، ويحتاج ذلك عدة دقائق. للعثور عليه لا يُطلب من GitHub إلا أرقام الإصدارات. المشكلة بين ملفين في المشروع نفسه، مثل Gradle أقدم مما يحتاجه Android Gradle Plugin، لا تُحل إلا في المشروع.
+
 ## إصلاح ملفات المشروع
 
 يقترح الأمر `projectdoctor fix <folder>` إصدارات متوافقة من Gradle وAndroid Gradle Plugin وKotlin، ويصحح `compileSdk` و`minSdk` عندما يسببان مشكلة. يعرض كل سطر سيتغير ويسألك قبل الكتابة، ويحفظ نسخة من الملفات خارج المشروع.
@@ -88,7 +93,7 @@ projectdoctor run C:\apps\old_app -- flutter build apk
 
 <div dir="rtl">
 
-لا يستخدم الـ Profile إلا البرامج التي تشغّلها بالأمر `projectdoctor run`. يبقى `JAVA_HOME` و`PATH` و`flutter config` كما هي، فيعمل مشروعان في الوقت نفسه بإصدارات مختلفة. ويكتب Flutter مساراته في `android/local.properties` داخل المشروع كعادته.
+لا يستخدم الـ Profile إلا البرامج التي تشغّلها بالأمر `projectdoctor run`، أو في الطرفية التي تفتحها صفحة **أدوات المشروع** على ويندوز. لا يعرفه Android Studio والمحررات الأخرى عندما تبدأ البناء من داخلها. يبقى `JAVA_HOME` و`PATH` و`flutter config` كما هي، فيعمل مشروعان في الوقت نفسه بإصدارات مختلفة. ويكتب Flutter مساراته في `android/local.properties` داخل المشروع كعادته.
 
 الخيار `--clear` يحذف الـ Profile.
 

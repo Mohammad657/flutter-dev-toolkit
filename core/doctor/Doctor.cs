@@ -164,7 +164,7 @@ namespace ProjectDoctor
         void FlutterLimit(Item i, string name, Revision v)
         {
             if (r.Flutter == null || v == null) return;
-            if (r.Flutter.Error.TryGetValue(name, out var error) && v.CompareTo(error) < 0) i.Add(Status.Incompatible, F(Lang.T("يوقف Flutter {0} البناء مع إصدار أقدم من {1}."), r.Flutter.Version, error), F(Lang.T("ارفع الإصدار إلى {0} أو أحدث."), r.Flutter.Warn.GetValueOrDefault(name) ?? error));
+            if (r.Flutter.Error.TryGetValue(name, out var error) && v.CompareTo(error) < 0) { i.Add(Status.Incompatible, F(Lang.T("يوقف Flutter {0} البناء مع إصدار أقدم من {1}."), r.Flutter.Version, error), F(Lang.T("ارفع الإصدار إلى {0} أو أحدث."), r.Flutter.Warn.GetValueOrDefault(name) ?? error)); i.Fixes.Add(Lang.T("أو استخدم لهذا المشروع وحده إصدار Flutter يقبله، وتبقى ملفات المشروع كما هي.")); }
             else if (r.Flutter.Warn.TryGetValue(name, out var warn) && v.CompareTo(warn) < 0) i.Add(Status.Warning, F(Lang.T("سيتوقف Flutter قريبًا عن دعم الإصدارات الأقدم من {0}."), warn), F(Lang.T("ارفع الإصدار إلى {0} أو أحدث."), warn));
         }
 

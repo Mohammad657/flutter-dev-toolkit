@@ -70,17 +70,18 @@ Everything `flutter doctor` asks for on Android, without installing Android Stud
 
 ## Get started
 
-1. Download an installer from the [latest release](https://github.com/Mohammad657/flutter-dev-toolkit/releases/latest). The `FlutterDevToolkit` archives there have all the new programs, for Windows, Linux and macOS. Unpack one and start a program. Nothing has to be installed.
+1. Download the installer for your system from the [latest release](https://github.com/Mohammad657/flutter-dev-toolkit/releases/latest). Each one has all the tools.
 
-   | Installer | Contains |
+   | System | File |
    |---|---|
-   | `FlutterAuthGen-Setup.exe` | Flutter Auth Generator and Auth Test Servers |
-   | `AndroidSdkManager-Setup.exe` | Android SDK Manager |
+   | Windows 10 or 11, 64-bit | `FlutterDevToolkit-Setup.exe` |
+   | Ubuntu 22.04, Debian 12 or newer, x64 | `FlutterDevToolkit-linux-x64.deb` |
+   | macOS 14 or newer with Apple silicon | `FlutterDevToolkit-macos-arm64.pkg` |
 
-2. Run it. It installs for your account only and needs no administrator rights.
+2. Run it. On Windows it installs for your account only, needs no administrator rights, and takes the place of the two older tools. On Linux use `sudo apt install ./FlutterDevToolkit-linux-x64.deb`.
 3. Follow the [quick start](docs/quick-start.md) to build an app and see its token refresh.
 
-You need 64-bit Windows 10 or 11 with .NET Framework 4.8. The generator also needs Flutter and Git.
+The generator also needs Flutter and Git. The packages for Linux and macOS are tested on GitHub only.
 
 > [!NOTE]
 > The windows are in English and Arabic. The generated code, command line options and documentation are in English. The installers are not digitally signed, so SmartScreen may show a warning: see [how to check a download](docs/troubleshooting.md#windows-shows-a-smartscreen-warning).
@@ -105,10 +106,10 @@ Ready-made files are in [`examples`](examples).
 | [Flutter Auth Generator](docs/auth-generator.md) | What it writes, adding features, all options |
 | [Auth Test Servers](docs/auth-test-servers.md) | Kinds of auth, token life, your own endpoints |
 | [Android SDK Manager](docs/android-sdk-manager.md) | Setup, packages, JDK, what it changes |
-| [Workspace](docs/workspace.md) | Preview: from an API contract to a tested app in seven steps |
-| [Flutter Environment Manager](docs/environment-manager.md) | Preview: Flutter versions, phones, emulators, disk space |
-| [Project Doctor](docs/project-doctor.md) | Preview: check whether a project fits your computer |
-| [API contracts](docs/api-contracts.md) | Preview: a local backend from OpenAPI or Postman |
+| [Workspace](docs/workspace.md) | From an API contract to a tested app in seven steps |
+| [Flutter Environment Manager](docs/environment-manager.md) | Flutter versions, phones, emulators, disk space |
+| [Project Doctor](docs/project-doctor.md) | Check whether a project fits your computer |
+| [API contracts](docs/api-contracts.md) | A local backend from OpenAPI or Postman |
 | [Troubleshooting](docs/troubleshooting.md) | Common problems and their fixes |
 
 ## Contributing

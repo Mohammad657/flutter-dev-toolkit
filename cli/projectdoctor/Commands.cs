@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using FlutterEnvironment;
 using ProjectDoctor;
 using SdkManager;
 
@@ -35,23 +36,43 @@ static class Commands
 
     static async Task<int> Fix(List<string> args)
     {
-        var root = Project(args); var yes = args.Remove("--yes"); var offline = args.Remove("--offline");
+        var root = Project(args); var yes = args.Remove("--yes"); var offline = args.Remove("--offline"); var tools = args.Remove("--environment");
         if (args.Count > 1) throw new Usage("Unknown option: " + args[1]);
+        if (tools) return await FixTools(root, yes, offline);
         var plan = ProjectFixer.Plan(await Check(root, offline));
         foreach (var f in plan.Files) { Console.WriteLine(f.Name); foreach (var l in f.Diff()) Console.WriteLine("  " + l); }
         if (plan.Notes.Count > 0) { Console.WriteLine((plan.Files.Count > 0 ? "\n" : "") + Lang.T("ما يبقى عليك:")); foreach (var n in plan.Notes.Distinct()) Console.WriteLine("  - " + n); }
         if (plan.Files.Count == 0) { Console.WriteLine(Lang.T("لا يوجد تغيير يمكن تطبيقه على الملفات.")); return 0; }
-        if (!yes)
-        {
-            if (Console.IsInputRedirected) { Console.WriteLine("\nNothing was changed. Add --yes to apply this."); return 0; }
-            Console.Write("\nApply these changes? Type \"yes\": ");
-            if ((Console.ReadLine() ?? "").Trim().ToLowerInvariant() != "yes") { Console.WriteLine("Nothing was changed."); return 0; }
-        }
+        if (!yes && !Agreed()) return 0;
         new ProjectFixer().Apply(plan);
         Console.WriteLine("\nDone. To go back: projectdoctor undo \"" + root + "\"\n");
         var after = await Check(root, offline);
         Program.Print(after, true);
         return after.Worst >= Status.Missing ? 3 : 0;
+    }
+
+    static bool Agreed()
+    {
+        if (Console.IsInputRedirected) { Console.WriteLine("\nNothing was changed. Add --yes to apply this."); return false; }
+        Console.Write("\nApply these changes? Type \"yes\": ");
+        if ((Console.ReadLine() ?? "").Trim().ToLowerInvariant() == "yes") return true;
+        Console.WriteLine("Nothing was changed."); return false;
+    }
+
+    static async Task<int> FixTools(string root, bool yes, bool offline)
+    {
+        var fix = new EnvironmentFix(); var report = await Check(root, offline); var plan = await fix.Plan(report, CancellationToken.None);
+        if (plan.Empty) { Console.WriteLine(Lang.T("لم أجد أدوات أخرى تحل هذا.")); return report.Worst >= Status.Missing ? 3 : 0; }
+        Console.WriteLine(Lang.T("أدوات لهذا المشروع وحده:") + "\n" + string.Join("\n", plan.Steps().Select(s => "  - " + s)));
+        if (plan.Rest().Length > 0) Console.WriteLine(plan.Rest());
+        if (!yes && !Agreed()) return 0;
+        await fix.Apply(root, plan, new VersionManager(), new Profiles(), async (major, ct) =>
+        {
+            var s = Settings.Load(); var m = new JdkManager(s.JdkRoot.Length > 0 ? s.JdkRoot : Path.Combine(Settings.Folder, "jdk"));
+            return await m.Install((await m.Releases(ct)).FirstOrDefault(x => x.Major == major) ?? throw new UserException(Lang.T("لم يُرجع موقع Adoptium أي إصدار لهذا النظام.")), new Job("JDK " + major), ct);
+        }, Console.Error.WriteLine, CancellationToken.None);
+        Console.WriteLine("\nDone. The files of the project are unchanged. Start programs like this:\n  projectdoctor run \"" + root + "\" -- flutter run\nTo go back: projectdoctor profile \"" + root + "\" --clear\n");
+        var after = await Check(root, offline); Program.Print(after, true); return after.Worst >= Status.Missing ? 3 : 0;
     }
 
     static int Undo(List<string> args)
