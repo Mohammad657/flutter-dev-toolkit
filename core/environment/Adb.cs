@@ -45,13 +45,14 @@ namespace FlutterEnvironment
     /// <summary>The devices of this computer. A phone is paired only with the code that its screen shows.</summary>
     public class Adb
     {
-        readonly Shell shell; readonly string program;
+        readonly Shell shell; readonly string program; bool ready;
         public Adb(string sdk, Shell shell = null) { this.shell = shell ?? new Shell(); program = Path.Combine(sdk, "platform-tools", Os.Program("adb")); }
         public bool Installed => shell.Exists(program);
 
         async Task<string> Ask(IEnumerable<string> args, CancellationToken ct, int seconds = 30, string input = null)
         {
             if (!Installed) throw new UserException(Lang.T("platform-tools غير مثبتة. ثبّتها من صفحة ANDROID FLUTTER."));
+            if (!ready) { ready = true; await Task.Run(() => shell.Service(program, new[] { "start-server" }), ct).ConfigureAwait(false); }
             var (code, text) = await shell.Run(program, args, ct, seconds, input).ConfigureAwait(false);
             // Some commands end with 0 also when they failed.
             if (code != 0 || Regex.IsMatch(text, @"^(error|failed|cannot|unable)\b|: failed|failed to connect", RegexOptions.IgnoreCase | RegexOptions.Multiline)) throw new UserException(text.Length == 0 ? "adb: " + code : text.Split('\n').Last(l => l.Trim().Length > 0).Trim());

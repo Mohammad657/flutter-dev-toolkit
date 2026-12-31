@@ -82,7 +82,7 @@ try {
         Users = @(@{ Login = 'admin@example.com'; Password = 'admin-pass'; Roles = @('admin'); Values = @{ name = 'Adam' } }, @{ Login = 'editor@example.com'; Password = 'editor-pass'; Roles = @('editor') })
         Collections = @(
             @{ Path = 'products'; Request = @{ title = 'x'; price = 1.5 }; Seed = @(@{ id = 1; title = 'Pen'; price = 2.5; tags = @('blue', 'small') }, @{ id = 2; title = 'Book'; price = 12; tags = @('paper') }, @{ id = 5; title = 'apple'; price = 1; tags = @() }) }
-            @{ Path = 'products/groups'; Protected = $false; Wrap = ''; WrapItem = ''; IdField = 'key'; Seed = @(@{ key = 'a'; name = 'A' }) }
+            @{ Path = 'products/groups'; Protected = $false; Wrap = ''; WrapItem = ''; IdField = 'key'; Seed = @([ordered]@{ key = 'a'; name = 'A' }) }
             @{ Path = 'logs'; Protected = $false; Cursor = 'after'; Next = 'meta.next'; Seed = @(1..5 | ForEach-Object { @{ id = $_; text = "Line $_" } }) }
             @{ Path = 'notes' })
         Live = @(@{ Path = 'events'; Changes = 'products'; Chat = $true; Messages = @(@{ Event = 'hello'; Data = @{ n = 1 } }) })

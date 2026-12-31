@@ -26,9 +26,18 @@ namespace FlutterEnvironment
         /// <summary>A program that goes on after this one has ended, such as the emulator.</summary>
         public virtual void Detach(string file, IEnumerable<string> args)
         {
-            var info = new System.Diagnostics.ProcessStartInfo(file, Quote(file, args)) { UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = Path.GetDirectoryName(file) };
-            try { using var p = System.Diagnostics.Process.Start(info); } catch (System.ComponentModel.Win32Exception e) { throw new UserException(Lang.T("تعذّر تشغيل ") + Path.GetFileName(file) + ": " + e.Message, e); }
+            try { using var p = System.Diagnostics.Process.Start(Alone(file, args)); } catch (System.ComponentModel.Win32Exception e) { throw new UserException(Lang.T("تعذّر تشغيل ") + Path.GetFileName(file) + ": " + e.Message, e); }
         }
+
+        /// <summary>For a program that leaves a service behind, such as adb. Waits only for the program.</summary>
+        public virtual void Service(string file, IEnumerable<string> args)
+        {
+            if (!Os.Windows || !File.Exists(file)) return; // the other systems share nothing that keeps a reader waiting
+            try { using var p = System.Diagnostics.Process.Start(Alone(file, args)); p?.WaitForExit(20000); } catch (System.ComponentModel.Win32Exception) { } // the next command tells what is wrong
+        }
+
+        /// <summary>Started by the shell, a program on Windows gets no open files of this one. Otherwise it keeps our output open, and whoever reads that waits forever.</summary>
+        static System.Diagnostics.ProcessStartInfo Alone(string file, IEnumerable<string> args) { return new(file, Quote(file, args)) { UseShellExecute = Os.Windows, CreateNoWindow = true, WindowStyle = System.Diagnostics.ProcessWindowStyle.Hidden, WorkingDirectory = Path.GetDirectoryName(file) }; }
 
         public virtual bool Exists(string file) { return File.Exists(file); }
 
