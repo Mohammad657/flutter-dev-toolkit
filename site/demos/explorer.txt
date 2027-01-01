@@ -1,0 +1,26 @@
+# Files of examples/shop_app for the project explorer: path | English | Arabic
+pubspec.yaml | The packages. The newest compatible versions were added when the project was created. | الحزم. أُضيفت أحدث الإصدارات المتوافقة عند إنشاء المشروع.
+flutter_dev_toolkit.json | The choices for state, models and offline use. Later features follow them, so keep this file in Git. | اختيارات الحالة والمودلز والعمل دون اتصال. تتبعها الميزات اللاحقة، فاحفظ الملف في Git.
+lib/main.dart | Starts the app after the saved session was read. | يشغّل التطبيق بعد قراءة الجلسة المحفوظة.
+lib/app/injection.dart | Connects the classes with get_it. | يربط الأصناف بمكتبة get_it.
+lib/app/router.dart | The addresses of the pages. It follows the session, so nobody sees a page without signing in. | مسارات الصفحات. تتبع الجلسة، فلا يصل أحد إلى صفحة دون دخول.
+lib/core/config/environment.dart | The flavors dev and prod with their addresses. | بيئتا dev وprod وعنوان كل منهما.
+lib/core/error/result.dart | A request gives Ok or Err, never an exception. | يعيد الطلب Ok أو Err، ولا يرمي استثناء.
+lib/core/error/failure.dart | The kinds of failures that a page can show. | أنواع الأخطاء التي تعرضها الصفحات.
+lib/core/network/api_endpoints.dart | Every path of the API in one place. | كل مسارات الـ API في مكان واحد.
+lib/core/network/dio_interceptor.dart | Adds the token, and sends a request again after a refresh. | يضيف التوكن، ويعيد إرسال الطلب بعد التجديد.
+lib/core/network/token_refresher.dart | One refresh for all requests that wait. | تجديد واحد لكل الطلبات المنتظرة.
+lib/core/session/session_manager.dart | Who is signed in. The router listens to it. | من هو المستخدم الحالي. يستمع إليه الـ router.
+lib/core/storage/secure_store.dart | Tokens in the secure storage of the system. | التوكنات في التخزين الآمن للنظام.
+lib/core/offline/outbox.dart | Changes that wait for a connection. | التغييرات التي تنتظر الاتصال.
+lib/core/utils/json_reader.dart | Readers that accept a number sent as text, or a missing field. | قارئات تقبل رقمًا أُرسل كنص أو حقلًا ناقصًا.
+lib/features/products/domain/entities/product.dart | The entity: plain Dart without JSON. | الـ entity: كود Dart بلا JSON.
+lib/features/products/domain/repositories/products_repository.dart | What the feature can do, without saying how. | ما تستطيعه الميزة، دون كيف.
+lib/features/products/domain/usecases/get_products.dart | One use case for each request. | حالة استخدام واحدة لكل طلب.
+lib/features/products/data/models/product_model.dart | Reads the JSON of the server. | يقرأ JSON السيرفر.
+lib/features/products/data/datasources/products_remote_data_source.dart | Sends the requests with Dio. | يرسل الطلبات بـ Dio.
+lib/features/products/data/repositories/products_repository_impl.dart | Turns exceptions into failures. | يحوّل الاستثناءات إلى أخطاء مفهومة.
+lib/features/products/presentation/cubit/get_products_cubit.dart | The state of the list, with pages. | حالة القائمة مع صفحاتها.
+lib/features/products/presentation/pages/get_products_page.dart | The page with search, filters and loading while scrolling. | الصفحة مع البحث والتصفية والتحميل أثناء التمرير.
+test/core/network/dio_interceptor_test.dart | The test of the refresh, also for several requests together. | اختبار التجديد، ومنه عدة طلبات معًا.
+test/features/products/get_products_test.dart | Each request has its own test. | لكل طلب اختباره.

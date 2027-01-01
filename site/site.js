@@ -1,127 +1,104 @@
+/* The parts that every page has: theme, menu, copy buttons, tabs, table of contents and search. Pages can be read without it. */
 (function () {
   'use strict';
-  var html = document.documentElement, dark = matchMedia('(prefers-color-scheme: dark)');
-  document.getElementById('theme').addEventListener('click', function () {
-    var now = html.dataset.theme || (dark.matches ? 'dark' : 'light'), next = now === 'dark' ? 'light' : 'dark';
-    html.dataset.theme = next;
-    try { localStorage.setItem('theme', next); } catch (e) { /* the choice lasts for this page */ }
-  });
+  var html = document.documentElement, body = document.body, ar = html.lang === 'ar';
+  var $ = function (id) { return document.getElementById(id); }, all = function (s, from) { return Array.from((from || document).querySelectorAll(s)); };
 
-  // Tabs with the generated files.
-  document.querySelectorAll('[role=tablist]').forEach(function (list) {
-    var tabs = Array.from(list.children);
-    function show(tab) {
-      tabs.forEach(function (t) {
-        var on = t === tab;
-        t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1;
-        document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
-      });
-    }
+  // Theme: as the system, light, dark.
+  var theme = $('theme');
+  function named() { theme.setAttribute('aria-label', theme.dataset[html.dataset.theme || 'system']); theme.title = theme.getAttribute('aria-label'); }
+  theme.addEventListener('click', function () {
+    var next = { '': 'light', light: 'dark', dark: '' }[html.dataset.theme || ''];
+    if (next) html.dataset.theme = next; else delete html.dataset.theme;
+    try { localStorage.setItem('theme', next || 'system'); } catch (e) { /* the choice lasts for this page */ }
+    named(); document.dispatchEvent(new Event('themechange'));
+  });
+  named();
+
+  // The language link keeps the place on the page when both languages have it.
+  var other = document.querySelector('.other'), otherPage = other.getAttribute('href');
+  function keep() { other.setAttribute('href', otherPage + (/^#[\w-]+$/.test(location.hash) ? location.hash : '')); }
+  addEventListener('hashchange', keep); keep();
+
+  // Menu on small screens: the links at the top and the pages of the documentation.
+  var menu = $('menu'), drawer = $('drawer');
+  function open(on) {
+    if (on && !drawer.firstChild) { drawer.append(document.querySelector('.top .main').cloneNode(true)); var side = $('side'); if (side) { var copy = side.cloneNode(true); copy.removeAttribute('id'); copy.style.cssText = 'position:static;max-height:none;padding:0'; drawer.append(copy); } }
+    drawer.hidden = !on; menu.setAttribute('aria-expanded', on); body.style.overflow = on ? 'hidden' : ''; $('main').inert = on;
+    if (on) { var here = drawer.querySelector('[aria-current]') || drawer.querySelector('a'); here.focus(); }
+  }
+  menu.addEventListener('click', function () { open(drawer.hidden); });
+  drawer.addEventListener('click', function (e) { if (e.target.closest('a')) open(false); });
+  matchMedia('(min-width: 981px)').addEventListener('change', function () { open(false); });
+
+  // Copy buttons.
+  window.addCopy = function (box) {
+    var pre = box.querySelector('pre'); if (!pre || box.querySelector('.copy')) return;
+    var b = document.createElement('button'), name = ar ? 'نسخ' : 'Copy'; b.type = 'button'; b.className = 'copy'; b.textContent = name; b.lang = html.lang;
+    b.addEventListener('click', function () {
+      navigator.clipboard.writeText(box.querySelector('pre').textContent).then(function () { b.textContent = ar ? 'نُسخ' : 'Copied'; }, function () { b.textContent = ar ? 'لم يُنسخ' : 'Not copied'; });
+      setTimeout(function () { b.textContent = name; }, 1600);
+    });
+    box.append(b);
+  };
+  all('.code').forEach(function (box) { if (box.dataset.kind !== 'text' && !box.querySelector('.tabs')) addCopy(box); });
+
+  // Tabs, also with the arrow keys. show(tab) is told which one was chosen.
+  window.makeTabs = function (list, show) {
+    var tabs = all('[role=tab]', list);
+    function pick(t) { tabs.forEach(function (x) { x.setAttribute('aria-selected', x === t); x.tabIndex = x === t ? 0 : -1; }); show(t); }
     tabs.forEach(function (t, i) {
-      t.addEventListener('click', function () { show(t); });
+      t.addEventListener('click', function () { pick(t); });
       t.addEventListener('keydown', function (e) {
-        var step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-        if (step) { var n = tabs[(i + step + tabs.length) % tabs.length]; show(n); n.focus(); }
+        var flip = getComputedStyle(list).direction === 'rtl' ? -1 : 1, step = { ArrowRight: flip, ArrowLeft: -flip, Home: -i, End: tabs.length - 1 - i }[e.key];
+        if (step === undefined) return; e.preventDefault(); var n = tabs[(i + step + tabs.length) % tabs.length]; pick(n); n.focus();
       });
     });
+    return pick;
+  };
+  all('[data-tabs]').forEach(function (box) { makeTabs(box.querySelector('[role=tablist]'), function (t) { all('[role=tabpanel]', box).forEach(function (p) { p.hidden = p.id !== t.getAttribute('aria-controls'); }); }); });
+
+  // The heading that is being read.
+  var links = all('.toc a'), heads = links.map(function (a) { return $(decodeURIComponent(a.hash.slice(1))); });
+  if (links.length && 'IntersectionObserver' in window) {
+    var mark = function () { var now = 0; heads.forEach(function (h, i) { if (h && h.getBoundingClientRect().top < 130) now = i; }); links.forEach(function (a, i) { if (i === now) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }); };
+    var waiting = false; addEventListener('scroll', function () { if (!waiting) { waiting = true; requestAnimationFrame(function () { waiting = false; mark(); }); } }, { passive: true }); mark();
+  }
+  var side = $('side'), here = side && side.querySelector('[aria-current]'); if (here && here.offsetTop > side.clientHeight - 80) side.scrollTop = here.offsetTop - side.clientHeight / 2;
+
+  // Search in the browser. The list of words is loaded at the first use.
+  var box = $('search-box'), input = $('search-query'), list = $('search-results'), found = $('search-found'), words, chosen = -1;
+  // Marks and forms of letters that people leave out in Arabic do not count.
+  function simple(s) { return s.toLowerCase().replace(/[\u064B-\u0652\u0640\u200E\u200F]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي'); }
+  function start() { if (box.open) return; open(false); box.showModal(); input.select(); found.textContent = box.dataset.hint; if (!words) fetch(box.dataset.index).then(function (r) { return r.json(); }).then(function (w) { words = w.map(function (x) { return { to: x[0], page: x[1], head: x[2], text: x[3], p: simple(x[1]), h: simple(x[2]), t: simple(x[3]) }; }); look(); }); }
+  function look() {
+    var asked = simple(input.value).split(/\s+/).filter(Boolean); list.textContent = ''; chosen = -1; input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant');
+    if (!asked.length || !words) { found.textContent = box.dataset.hint; return; }
+    var hits = words.map(function (w) {
+      var score = 0;
+      for (var i = 0; i < asked.length; i++) { var q = asked[i], s = 0, at; if (w.h === q) s += 60; if ((at = w.h.indexOf(q)) >= 0) s += at === 0 || /\W/.test(w.h[at - 1]) ? 30 : 12; if (w.p.indexOf(q) >= 0) s += 9; if ((at = w.t.indexOf(q)) >= 0) s += 5 + Math.min(4, w.t.split(q).length - 1); if (!s) return null; score += s; }
+      return { w: w, score: score - (w.to.indexOf('changelog') >= 0 ? 15 : 0) };
+    }).filter(Boolean).sort(function (a, b) { return b.score - a.score; });
+    found.textContent = hits.length ? hits.length + ' ' + box.dataset.count : box.dataset.none + ' "' + input.value.trim() + '"';
+    hits.slice(0, 14).forEach(function (h, i) {
+      var li = document.createElement('li'), a = document.createElement('a'), strong = document.createElement('strong'), small = document.createElement('small'), from = Math.max(0, h.w.t.indexOf(asked[0]) - 50);
+      li.id = 'hit' + i; li.setAttribute('role', 'option'); li.setAttribute('aria-selected', 'false'); a.href = body.dataset.home + h.w.to; a.tabIndex = -1;
+      strong.textContent = h.w.head === h.w.page ? h.w.page : h.w.page + ' › ' + h.w.head; light(small, (from ? '… ' : '') + h.w.text.substr(from, 150), asked); a.append(strong, small); li.append(a); list.append(li);
+    });
+    if (hits.length) { input.setAttribute('aria-expanded', 'true'); choose(0); }
+  }
+  function light(el, text, asked) { // the found words stand out
+    var low = text.toLowerCase(), at = 0; while (at < text.length) { var next = -1, len = 0; asked.forEach(function (q) { var i = low.indexOf(q, at); if (i >= 0 && (next < 0 || i < next)) { next = i; len = q.length; } }); if (next < 0) break; el.append(text.slice(at, next)); var m = document.createElement('mark'); m.textContent = text.substr(next, len); el.append(m); at = next + len; } el.append(text.slice(at));
+  }
+  function choose(i) { var items = list.children; if (!items.length) return; if (chosen >= 0) items[chosen].setAttribute('aria-selected', 'false'); chosen = (i + items.length) % items.length; items[chosen].setAttribute('aria-selected', 'true'); items[chosen].scrollIntoView({ block: 'nearest' }); input.setAttribute('aria-activedescendant', items[chosen].id); }
+  $('find').addEventListener('click', start); input.addEventListener('input', look);
+  input.addEventListener('keydown', function (e) { if (e.key === 'ArrowDown') { e.preventDefault(); choose(chosen + 1); } else if (e.key === 'ArrowUp') { e.preventDefault(); choose(chosen - 1); } else if (e.key === 'Enter') { e.preventDefault(); if (chosen >= 0) list.children[chosen].firstChild.click(); } });
+  list.addEventListener('mousemove', function (e) { var li = e.target.closest('li'); if (li) { var i = Array.from(list.children).indexOf(li); if (i !== chosen) choose(i); } });
+  list.addEventListener('click', function (e) { if (e.target.closest('a')) box.close(); });
+  box.addEventListener('click', function (e) { if (e.target === box) box.close(); });
+  addEventListener('keydown', function (e) {
+    var typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' || e.key === '/' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); start(); }
+    else if (e.key === 'Escape' && !drawer.hidden) { open(false); menu.focus(); }
   });
-
-  // The simulation: tokens are bars on a timeline, requests are dots.
-  var box = document.getElementById('sim');
-  if (!box) return;
-  var $ = function (id) { return document.getElementById(id); };
-  var canvas = $('sim-line'), c = canvas.getContext('2d'), log = $('sim-log'), state = $('sim-state');
-  var SPAN = 22, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var life = 8, time = 0, auto = !calm, busy = false, visible = true, last = null, nextAuto = 2, count = 0;
-  var tokens = [], events = [], later = [], started = Date.now() - 13000;
-
-  function stamp() { return new Date(started + time * 1000).toTimeString().slice(0, 8); }
-  function write(text, status, kind) {
-    var line = document.createElement('div'), t = document.createElement('span'), s = document.createElement('span');
-    t.className = 't'; t.textContent = stamp() + '  '; s.className = kind; s.textContent = status;
-    line.append(t, text + ' → ', s); log.append(line);
-    while (log.children.length > 6) log.firstChild.remove();
-  }
-  function event(kind) { events.push({ at: time, kind: kind }); }
-  function issue() { count++; tokens.push({ from: time, to: time + life, n: count }); }
-  function current() { return tokens[tokens.length - 1]; }
-  function after(s, f) { later.push({ at: time + s, run: f }); }
-  function ok() { event('ok'); write('GET /products', '200', 'g'); }
-  function send() {
-    if (busy) return;
-    if (time < current().to) { ok(); return; }
-    busy = true;
-    event('bad'); write('GET /products', '401', 'r');
-    after(.6, function () { issue(); event('new'); write('POST /auth/refresh', '200', 'b'); });
-    after(1.2, function () { ok(); busy = false; });
-  }
-
-  var colors = {};
-  function readColors() {
-    var s = getComputedStyle(html);
-    ['--ink', '--soft', '--line', '--green', '--red', '--blue', '--card'].forEach(function (k) { colors[k] = s.getPropertyValue(k).trim(); });
-  }
-  function draw() {
-    var ratio = window.devicePixelRatio || 1, w = canvas.clientWidth, h = 112;
-    if (canvas.width !== Math.round(w * ratio)) { canvas.width = Math.round(w * ratio); canvas.height = h * ratio; }
-    c.setTransform(ratio, 0, 0, ratio, 0, 0); c.clearRect(0, 0, w, h);
-    var now = w * .62, scale = w / SPAN, x = function (t) { return now + (t - time) * scale; };
-    c.strokeStyle = colors['--line']; c.lineWidth = 1;
-    for (var s = Math.ceil(time - now / scale); s < time + (w - now) / scale; s++) { c.beginPath(); c.moveTo(x(s), s % 5 ? 104 : 99); c.lineTo(x(s), 110); c.stroke(); }
-    tokens.forEach(function (t) {
-      var a = x(t.from), b = x(t.to), y = t.n % 2 ? 14 : 44;
-      if (b < -10) return;
-      c.globalAlpha = .22; c.fillStyle = colors['--green']; bar(a, y, b - a);
-      c.globalAlpha = 1; var used = Math.min(b, now);
-      c.save(); c.beginPath(); c.rect(a, y, Math.max(0, used - a), 24); c.clip(); c.globalAlpha = .45; bar(a, y, b - a); c.restore();
-      c.fillStyle = colors['--ink']; c.font = '500 12.5px "IBM Plex Mono", monospace'; c.direction = 'ltr'; c.textAlign = 'left';
-      if (b - a > 74) c.fillText('token ' + t.n, Math.max(a, 0) + 9 < b - 66 ? Math.max(a, 0) + 9 : b - 66, y + 16);
-    });
-    c.strokeStyle = colors['--ink']; c.lineWidth = 2; c.beginPath(); c.moveTo(now, 4); c.lineTo(now, 110); c.stroke();
-    events.forEach(function (e) {
-      c.beginPath(); c.arc(x(e.at), 86, 6.5, 0, 7); c.fillStyle = colors[e.kind === 'ok' ? '--green' : e.kind === 'bad' ? '--red' : '--blue']; c.fill();
-      c.lineWidth = 2; c.strokeStyle = colors['--card']; c.stroke();
-    });
-  }
-  function bar(x, y, w) { c.beginPath(); if (c.roundRect) c.roundRect(x, y, Math.max(w, 2), 24, 6); else c.rect(x, y, Math.max(w, 2), 24); c.fill(); }
-  var shown = '';
-  function label() {
-    var left = Math.ceil(current().to - time), text = left > 0 ? box.dataset.left + ' 0:' + (left < 10 ? '0' : '') + left : box.dataset.over;
-    if (text !== shown) { shown = text; state.textContent = text; state.parentNode.classList.toggle('over', left <= 0); }
-  }
-  function step(dt) {
-    time += dt;
-    later.filter(function (l) { return l.at <= time; }).forEach(function (l) { l.run(); });
-    later = later.filter(function (l) { return l.at > time; });
-    if (auto && time >= nextAuto) { send(); nextAuto = time + 3; }
-    events = events.filter(function (e) { return e.at > time - SPAN; });
-    tokens = tokens.filter(function (t, i) { return i === tokens.length - 1 || t.to > time - SPAN; });
-    label();
-  }
-  function frame(t) {
-    if (last !== null) step(Math.min((t - last) / 1000, .1));
-    last = t; draw();
-    if (visible) requestAnimationFrame(frame); else last = null;
-  }
-
-  $('sim-send').addEventListener('click', send);
-  $('sim-expire').addEventListener('click', function () { if (time < current().to) current().to = time; label(); });
-  // As in the tool: a new life is for new tokens.
-  $('sim-life').addEventListener('input', function () { life = +this.value; $('sim-value').textContent = life + ' s'; });
-  var button = $('sim-auto');
-  function name() { button.textContent = auto ? box.dataset.pause : box.dataset.play; }
-  button.addEventListener('click', function () { auto = !auto; nextAuto = time + .5; name(); });
-  new MutationObserver(readColors).observe(html, { attributes: true, attributeFilter: ['data-theme'] });
-  dark.addEventListener('change', readColors);
-
-  readColors(); issue(); event('new'); write('POST /auth/login', '200', 'b');
-  // Start with some history, not with an empty timeline.
-  auto = true;
-  for (var i = 0; i < 130; i++) step(.1);
-  auto = !calm; name();
-  if (calm) { setInterval(function () { step(1); draw(); }, 1000); draw(); } // moves once a second only
-  else {
-    new IntersectionObserver(function (e) { var was = visible; visible = e[0].isIntersecting; if (visible && !was) requestAnimationFrame(frame); }).observe(box);
-    requestAnimationFrame(frame);
-  }
 })();

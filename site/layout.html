@@ -5,42 +5,66 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{title}}</title>
 <meta name="description" content="{{about}}">
+{{robots}}
 <link rel="canonical" href="{{self}}">
 <link rel="alternate" hreflang="en" href="{{en}}">
 <link rel="alternate" hreflang="ar" href="{{arabic}}">
+<link rel="alternate" hreflang="x-default" href="{{en}}">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="Flutter Dev Toolkit">
+<meta property="og:locale" content="[[en_US||ar_AR]]">
 <meta property="og:title" content="{{title}}">
 <meta property="og:description" content="{{about}}">
 <meta property="og:url" content="{{self}}">
 <meta property="og:image" content="{{url}}assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Flutter Dev Toolkit">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="{{root}}assets/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="{{root}}assets/style.css">
-<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
-<script src="{{root}}assets/site.js" defer></script>
+<meta name="theme-color" content="#08090c" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f5f0" media="(prefers-color-scheme: light)">
+<link rel="icon" href="{{asset favicon.svg}}" type="image/svg+xml">
+<link rel="preload" href="{{root}}assets/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+[[||<link rel="preload" href="{{root}}assets/fonts/readex-pro-arabic.woff2" as="font" type="font/woff2" crossorigin>]]
+<link rel="stylesheet" href="{{theme}}">{{homestyle}}
+<script>document.documentElement.classList.add('js');try{var t=localStorage.getItem('theme')||'dark';if(t!=='system')document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<script src="{{script}}" defer></script>
+<script src="{{demos}}" defer></script>{{homescript}}{{count}}
+<script type="application/ld+json">{{data}}</script>
 </head>
-<body class="{{kind}}">
+<body class="{{kind}}" data-tool="{{tool}}" data-root="{{root}}" data-home="{{home}}">
 <a class="skip" href="#main">[[Skip to content||انتقل إلى المحتوى]]</a>
-<header class="top"><div class="wrap">
-  <a class="brand" href="{{home}}"><img src="{{root}}assets/favicon.svg" width="28" height="28" alt=""><span>Flutter Dev Toolkit</span></a>
-  <nav aria-label="[[Main||الرئيسية]]">
-    <a class="wide" href="{{home}}#tools">[[Tools||الأدوات]]</a>
+<header class="top{{night}}"><div class="wrap">
+  <a class="brand" href="{{home}}index.html"><img src="{{asset favicon.svg}}" width="28" height="28" alt=""><span>Flutter Dev Toolkit</span></a>
+  <nav class="main" aria-label="[[Main||الرئيسية]]">
     <a href="{{home}}docs/index.html">[[Docs||التوثيق]]</a>
-    <a class="wide" href="{{git}}">GitHub</a>
-    <a href="{{other}}" lang="[[ar||en]]">[[العربية||English]]</a>
-    <button id="theme" type="button" aria-label="[[Switch between light and dark||التبديل بين الفاتح والداكن]]"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
+    <a href="{{home}}docs/tutorials/index.html">[[Tutorials||الدروس]]</a>
+    <a href="{{home}}docs/cli.html">[[Commands||الأوامر]]</a>
+    <a href="{{home}}docs/downloads.html">[[Download||التنزيل]]</a>
   </nav>
+  <div class="tools">
+    <button type="button" class="find" id="find" aria-haspopup="dialog" aria-label="[[Search the documentation||البحث في التوثيق]]">{{icon search 17}}<span>[[Search||بحث]]</span><kbd dir="ltr">Ctrl K</kbd></button>
+    <a class="square other" href="{{other}}" lang="[[ar||en]]" hreflang="[[ar||en]]">[[العربية||English]]</a>
+    <button type="button" class="square" id="theme" aria-label="[[Theme||المظهر]]" data-system="[[Theme: as the system||المظهر: مثل النظام]]" data-light="[[Theme: light||المظهر: فاتح]]" data-dark="[[Theme: dark||المظهر: داكن]]"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><g class="i-system"><rect x="2.500" y="4" width="15" height="10" rx="1.500"/><path d="M7 17h6"/></g><g class="i-light"><circle cx="10" cy="10" r="3.500"/><path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.300 4.300l1.400 1.400M14.300 14.300l1.400 1.400M15.700 4.300l-1.400 1.400M5.700 14.300l-1.400 1.400"/></g><path class="i-dark" d="M16.500 12A7 7 0 0 1 8 3.500 7 7 0 1 0 16.500 12z"/></svg></button>
+    <a class="square" href="{{git}}" aria-label="GitHub">{{icon github 19}}</a>
+    <button type="button" class="square menu-button" id="menu" aria-expanded="false" aria-controls="drawer" aria-label="[[Menu||القائمة]]">{{icon menu 20}}</button>
+  </div>
 </div></header>
+<div id="drawer" class="drawer{{night}}" hidden></div>
 <main id="main">
 {{body}}
 </main>
-<footer class="bottom"><div class="wrap">
-  <p>[[Open source under the <a href="{{git}}/blob/main/LICENSE">MIT license</a>. The code that the generator writes is yours.||مفتوح المصدر برخصة <a href="{{git}}/blob/main/LICENSE">MIT</a>. الكود الذي يكتبه المولّد ملكك.]]</p>
-  <p>[[Independent project, not affiliated with Google. Flutter and Android are trademarks of Google LLC.||مشروع مستقل غير تابع لـ Google. ‏Flutter وAndroid علامتان تجاريتان لشركة Google LLC.]]</p>
-  <ul><li><a href="{{git}}/releases">[[Releases||الإصدارات]]</a></li><li><a href="{{git}}/issues/new/choose">[[Report a bug||الإبلاغ عن خطأ]]</a></li><li><a href="{{git}}/blob/main/CONTRIBUTING.md">[[Contribute||المساهمة]]</a></li></ul>
+<footer class="bottom{{night}}"><div class="wrap">
+  <div class="about"><a class="brand" href="{{home}}index.html"><img src="{{asset favicon.svg}}" width="28" height="28" alt=""><span>Flutter Dev Toolkit</span></a>
+    <p>[[Open source under the <a href="{{git}}/blob/main/LICENSE">MIT license</a>. The code that the generator writes is yours.||مفتوح المصدر برخصة <a href="{{git}}/blob/main/LICENSE">MIT</a>. الكود الذي يكتبه المولّد ملكك.]]</p></div>
+  <section><h2>[[Tools||الأدوات]]</h2><ul><li><a href="{{link workspace}}">Workspace</a></li><li><a href="{{link auth-generator}}">Flutter Auth Generator</a></li><li><a href="{{link auth-test-servers}}">Auth Test Servers</a></li><li><a href="{{link environment-manager}}">Flutter Environment Manager</a></li><li><a href="{{link project-doctor}}">Project Doctor</a></li></ul></section>
+  <section><h2>[[Learn||تعلّم]]</h2><ul><li><a href="{{link quick-start}}">[[Quick start||البداية السريعة]]</a></li><li><a href="{{link tutorials/README}}">[[Tutorials||الدروس]]</a></li><li><a href="{{link playground}}">[[Interactive examples||أمثلة تفاعلية]]</a></li><li><a href="{{link architecture}}">[[Architecture||البنية الداخلية]]</a></li><li><a href="{{link troubleshooting}}">[[Troubleshooting||حل المشاكل]]</a></li></ul></section>
+  <section><h2>[[Project||المشروع]]</h2><ul><li><a href="{{git}}">GitHub</a></li><li><a href="{{git}}/releases">[[Releases||الإصدارات]]</a></li><li><a href="{{link changelog}}">[[Changelog||سجل التغييرات]]</a></li><li><a href="{{link contributing}}">[[Contributing||المساهمة]]</a></li><li><a href="{{git}}/issues/new/choose">[[Report a problem||الإبلاغ عن مشكلة]]</a></li></ul></section>
+  <p class="legal">[[An independent project, not affiliated with Google. Flutter and Android are trademarks of Google LLC.||مشروع مستقل غير تابع لـ Google. ‏Flutter وAndroid علامتان تجاريتان لشركة Google LLC.]]{{counted}}</p>
 </div></footer>
+<dialog id="search-box" aria-label="[[Search the documentation||البحث في التوثيق]]" data-index="{{root}}assets/search-{{lang}}.json" data-none="[[Nothing found for||لا نتائج لـ]]" data-hint="[[Write a word, such as refresh, Gradle or --data.||اكتب كلمة، مثل التجديد أو Gradle أو ‎--data.]]" data-count="[[results||نتائج]]">
+  <form method="dialog">{{icon search 20}}<input type="search" id="search-query" role="combobox" aria-expanded="false" aria-controls="search-results" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="[[Search the documentation||ابحث في التوثيق]]" aria-label="[[Search the documentation||ابحث في التوثيق]]"><button type="submit">[[Close||إغلاق]]</button></form>
+  <p id="search-found" class="fine" role="status"></p><ul id="search-results" role="listbox" aria-label="[[Results||النتائج]]"></ul>
+</dialog>
 </body>
 </html>

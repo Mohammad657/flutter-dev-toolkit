@@ -1,128 +1,137 @@
-<p align="center"><img src="docs/images/banner.png" alt="Flutter Dev Toolkit: set up Android, generate the app with working auth, and test it against a local backend"></p>
+<p align="center">
+  <img src="docs/images/banner.webp" alt="Flutter Dev Toolkit. One file. The whole app.">
+</p>
 
 <div align="center">
 
 [![Build](https://github.com/Mohammad657/flutter-dev-toolkit/actions/workflows/build.yml/badge.svg)](https://github.com/Mohammad657/flutter-dev-toolkit/actions/workflows/build.yml)
 [![Release](https://img.shields.io/github/v/release/Mohammad657/flutter-dev-toolkit?color=1560c4)](https://github.com/Mohammad657/flutter-dev-toolkit/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-0e7a55)](LICENSE)
-![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-444c56)
 
-**[Website](https://mohammad657.github.io/flutter-dev-toolkit/)** &nbsp;·&nbsp; **[Download](https://github.com/Mohammad657/flutter-dev-toolkit/releases/latest)** &nbsp;·&nbsp; **[Documentation](docs/README.md)** &nbsp;·&nbsp; **[العربية](README.ar.md)** &nbsp;·&nbsp; **[Report a bug](https://github.com/Mohammad657/flutter-dev-toolkit/issues/new/choose)**
+**[Website](https://mohammad657.github.io/flutter-dev-toolkit/)** &nbsp;·&nbsp; **[Download](#install)** &nbsp;·&nbsp; **[Quick start](docs/quick-start.md)** &nbsp;·&nbsp; **[Documentation](docs/README.md)** &nbsp;·&nbsp; **[Tutorials](docs/tutorials/README.md)** &nbsp;·&nbsp; **[العربية](README.ar.md)**
 
 </div>
 
-Flutter Dev Toolkit is a set of three free Windows apps that take you from an empty computer to a Flutter app with tested sign-in. Paste an example of your API and get a complete project. Then run a local backend that expires tokens when you tell it to.
+Flutter Dev Toolkit writes a Flutter app with working sign-in, runs a local backend that fails when you tell it to, and checks whether your computer can build it. Five windows and seven commands, in one free installer for Windows, Linux and macOS.
 
-## See a token refresh happen
+**Use it when** the backend is not ready yet, when you want to see what your app does with an expired token, or when a project from last year does not build any more.
 
-![A token expires, the next request returns 401, the refresh returns a new token and the request succeeds](docs/images/token-refresh.gif)
+![The token of a test server ends. The next request gets a 401, the refresh gives a new token, and the request works](docs/images/token-refresh.webp)
 
-The access token lives for six seconds. The next request gets `401`, `/auth/refresh` returns a new token, and the request works again. No backend, no waiting for an hour.
+<p align="center"><sub>A token that lives for five seconds. The next request gets <code>401</code>, the refresh gives a new token, and the request works again. No backend, and no waiting for an hour.</sub></p>
 
 ## The tools
 
-### <img src="docs/images/icon-auth.png" width="28" align="top" alt=""> Flutter Auth Generator
+| | Tool | What it does for you | Command |
+|---|---|---|---|
+| <img src="docs/images/icon-workspace.png" alt="" width="28"> | **[Workspace](docs/workspace.md)** | Goes from an OpenAPI or Postman file to an app that talks to the real backend, in seven steps | `workspace` |
+| <img src="docs/images/icon-auth.png" alt="" width="28"> | **[Flutter Auth Generator](docs/auth-generator.md)** | Writes the app from examples of your API: sign-in, token refresh, features and their tests | `authgen` |
+| <img src="docs/images/icon-server.png" alt="" width="28"> | **[Auth Test Servers](docs/auth-test-servers.md)** | Gives you eight kinds of sign-in on your computer, with data, roles, errors and broken connections on demand | `authserver` |
+| <img src="docs/images/icon-sdk.png" alt="" width="28"> | **[Flutter Environment Manager](docs/environment-manager.md)** | Installs the JDK and Android SDK without Android Studio, and manages Flutter versions, devices and disk space | `androidsdk`, `flutterenv` |
+| <img src="docs/images/icon-doctor.png" alt="" width="28"> | **[Project Doctor](docs/project-doctor.md)** | Tells you which versions of Gradle, Kotlin, JDK and Flutter do not work together, and fixes them | `projectdoctor` |
+| <img src="docs/images/icon-workspace.png" alt="" width="28"> | **[API contracts](docs/api-contracts.md)** | Turns a contract into a backend or an app, and compares it with the real API | `apicontract` |
 
-Paste a sign-in request and its response. The generator finds the tokens, the user and the form fields, and writes a project that passes `flutter analyze` and its own tests.
-
-- **Complete sign-in:** sign-in, sign-up, sign-out and a restored session
-- **Token refresh done right:** one refresh for all waiting requests, then each one is repeated
-- **Clean Architecture:** Dio, Cubit, `get_it`, `go_router` and secure storage
-- **Grows with the app:** add a feature or an API call later, from the model to the page and its test
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/add-feature-dark.png">
-  <img src="docs/images/add-feature-light.png" alt="Adding a feature to a project from an example response">
-</picture>
-
-[Read the guide](docs/auth-generator.md)
-
-### <img src="docs/images/icon-server.png" width="28" align="top" alt=""> Auth Test Servers
-
-One click starts a local backend for JWT, OAuth2, OTP, sessions, API keys or Basic auth.
-
-- **Control the token:** set its life in seconds, minutes or hours, or expire it now
-- **Create any endpoint:** your path, request, status, response and delay
-- **Switch to an error in one click:** change `200` to `500` while the app runs
-- **Try it in the browser:** Swagger and Scalar pages for every server
+### From a contract to an app
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/custom-apis-dark.png">
-  <img src="docs/images/custom-apis-light.png" alt="Custom endpoints, each with its own status">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/workspace-dark.webp">
+  <img src="docs/images/workspace-light.webp" alt="The Workspace window with seven steps. Contract, test server and app are done">
 </picture>
 
-[Read the guide](docs/auth-test-servers.md)
-
-### <img src="docs/images/icon-sdk.png" width="28" align="top" alt=""> Android SDK Manager
-
-Everything `flutter doctor` asks for on Android, without installing Android Studio.
-
-- **Guided setup:** JDK, command-line tools, licenses, packages, and the connection to Flutter
-- **The right versions:** recommendations come from your installed Flutter
-- **Safe downloads:** official sources, verified checksums, and interrupted downloads that continue
+### Every new line, before it is written
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/sdk-manager-dark.png">
-  <img src="docs/images/sdk-manager-light.png" alt="Recommended Android packages">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/generator-diff-dark.webp">
+  <img src="docs/images/generator-diff-light.webp" alt="The generator shows the lines that it will add to the router">
 </picture>
 
-[Read the guide](docs/android-sdk-manager.md)
+### Why a project does not build
 
-## Get started
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/doctor-dark.webp">
+  <img src="docs/images/doctor-light.webp" alt="Project Doctor explains that Gradle is too old and the JDK too new">
+</picture>
 
-1. Download the installer for your system from the [latest release](https://github.com/Mohammad657/flutter-dev-toolkit/releases/latest). Each one has all the tools.
+## Install
 
-   | System | File |
-   |---|---|
-   | Windows 10 or 11, 64-bit | `FlutterDevToolkit-Setup.exe` |
-   | Ubuntu 22.04, Debian 12 or newer, x64 | `FlutterDevToolkit-linux-x64.deb` |
-   | macOS 14 or newer with Apple silicon | `FlutterDevToolkit-macos-arm64.pkg` |
+| System | File |
+|---|---|
+| Windows 10 or 11, 64-bit | [FlutterDevToolkit-Setup.exe](https://github.com/Mohammad657/flutter-dev-toolkit/releases/latest/download/FlutterDevToolkit-Setup.exe) |
+| Ubuntu 22.04, Debian 12 or newer, x64 | [FlutterDevToolkit-linux-x64.deb](https://github.com/Mohammad657/flutter-dev-toolkit/releases/latest/download/FlutterDevToolkit-linux-x64.deb) |
+| macOS 14 or newer with Apple silicon | [FlutterDevToolkit-macos-arm64.pkg](https://github.com/Mohammad657/flutter-dev-toolkit/releases/latest/download/FlutterDevToolkit-macos-arm64.pkg) |
 
-2. Run it. On Windows it installs for your account only, needs no administrator rights, and takes the place of the two older tools. On Linux use `sudo apt install ./FlutterDevToolkit-linux-x64.deb`.
-3. Follow the [quick start](docs/quick-start.md) to build an app and see its token refresh.
-
-The generator also needs Flutter and Git. The packages for Linux and macOS are tested on GitHub only.
+On Windows it needs no administrator rights. Making apps also needs Flutter and Git. [All about installing](docs/installation.md)
 
 > [!NOTE]
-> The windows are in English and Arabic. The generated code, command line options and documentation are in English. The installers are not digitally signed, so SmartScreen may show a warning: see [how to check a download](docs/troubleshooting.md#windows-shows-a-smartscreen-warning).
+> The installers are not digitally signed, so Windows and macOS may show a warning. [Check your download](docs/installation.md#check-your-download) with the published checksums.
 
-## Use it from the command line
+## Quick start
 
-Everything in the generator and the servers also works from scripts and coding agents:
+With the windows, follow the [quick start](docs/quick-start.md). In the terminal, this takes [a contract](examples/shop-api.yaml) to a tested app:
 
 ```powershell
-authgen create project.json              # a new project
-authgen feature feature.json             # a new feature or API call
-authserver jwt_refresh server.json       # a local backend
+workspace new shop
+cd shop
+workspace contract ../shop-api.yaml    # OpenAPI, Swagger or Postman
+workspace server                       # a local backend with its data
+workspace app my_shop                  # a Flutter app with every feature
+workspace test                         # the app signs in and reads every list
 ```
 
-Ready-made files are in [`examples`](examples).
+Each tool also works alone:
 
-## Documentation
+```powershell
+authserver jwt_refresh --scenario refresh_fails    # how does your app react?
+authgen create project.json                        # an app from examples
+projectdoctor my_old_app --problems                # what does not fit?
+```
 
-| | |
-|---|---|
-| [Quick start](docs/quick-start.md) | From installation to a refreshed token |
-| [Flutter Auth Generator](docs/auth-generator.md) | What it writes, adding features, all options |
-| [Auth Test Servers](docs/auth-test-servers.md) | Kinds of auth, token life, your own endpoints |
-| [Android SDK Manager](docs/android-sdk-manager.md) | Setup, packages, JDK, what it changes |
-| [Workspace](docs/workspace.md) | From an API contract to a tested app in seven steps |
-| [Flutter Environment Manager](docs/environment-manager.md) | Flutter versions, phones, emulators, disk space |
-| [Project Doctor](docs/project-doctor.md) | Check whether a project fits your computer |
-| [API contracts](docs/api-contracts.md) | A local backend from OpenAPI or Postman |
-| [Troubleshooting](docs/troubleshooting.md) | Common problems and their fixes |
+On Windows, [add the commands to the `PATH`](docs/installation.md#windows) first. On Linux and macOS, `workspace` is called `flutter-workspace`. More is in the [command line](docs/cli.md) guide.
+
+## What works where
+
+| | Windows | Linux | macOS |
+|---|---|---|---|
+| All windows and commands | Yes | Yes | Yes |
+| Tried on | A real computer and GitHub | GitHub only | GitHub only |
+| Making real apps | Tried, 20 kinds | Not tried yet | Not tried yet |
+
+Version 1.2.0 is the current release, and there is no separate preview. Parts that were not tried in every way, such as iOS builds and phones without a cable, are listed in [platforms and status](docs/platforms.md).
+
+<details>
+<summary><b>What is in a generated app</b></summary>
+
+- Clean Architecture with Dio, `get_it`, `go_router` and secure storage
+- Cubit, Bloc or Riverpod, with plain, JSON Serializable or Freezed models
+- JWT, OAuth2, OpenID Connect with PKCE, codes, cookies, API keys and Basic Auth
+- One refresh for all requests that wait, and a session that survives a lost network
+- Lists with pages, search and filters, forms, uploads, downloads and live messages
+- Flavors, offline use, and a test for each request
+
+[`examples/shop_app`](examples/shop_app) is a whole one to read. [The generated project](docs/generated-project.md) explains it.
+
+</details>
+
+<details>
+<summary><b>How the toolkit is built</b></summary>
+
+```mermaid
+flowchart LR
+    windows[Windows<br>ui/] --> core[core/]
+    commands[Commands<br>cli/] --> core
+    core --> gen[Generator<br>and servers]
+    core --> sdk[Android SDK<br>and JDK]
+```
+
+A window and its command use the same engine. It is written in C#, runs on .NET 10, and brings its own runtime. There is no telemetry and no account. [Architecture](docs/architecture.md)
+
+</details>
 
 ## Contributing
 
-Bug reports, ideas and pull requests are welcome in English or Arabic. The whole project builds with one script and nothing to install:
+Reports, ideas and pull requests are welcome in English or Arabic. [CONTRIBUTING.md](CONTRIBUTING.md) shows how to build, test and find your way. Questions go to the places in [SUPPORT.md](SUPPORT.md).
 
-```powershell
-git clone https://github.com/Mohammad657/flutter-dev-toolkit.git
-cd flutter-dev-toolkit
-powershell -ExecutionPolicy Bypass -File build.ps1
-```
-
-Start with [CONTRIBUTING.md](CONTRIBUTING.md).
+Found a security problem? Please do not open an issue. [SECURITY.md](SECURITY.md) says what to do.
 
 ## License
 

@@ -1,10 +1,11 @@
 <div class="wrap docs">
-  <details class="menu"><summary>%HERE%</summary><ul>%NAV%</ul></details>
-  <nav class="side" aria-label="[[Guides||الأدلة]]"><ul>%NAV%</ul></nav>
+  <nav class="side" id="side" aria-label="[[Documentation||التوثيق]]">%NAV%</nav>
   <article class="prose">
+    <nav class="crumbs" aria-label="[[You are here||أنت هنا]]"><ol><li><a href="{{home}}docs/index.html">[[Docs||التوثيق]]</a></li><li>%SECTION%</li><li aria-current="page">%HERE%</li></ol></nav>
+    <details class="here"><summary>[[On this page||في هذه الصفحة]]</summary><ul>%TOC%</ul></details>
 %CONTENT%
-    <nav class="steps" aria-label="[[Previous and next guide||الدليل السابق والتالي]]">%PREV%%NEXT%</nav>
     <p class="edit"><a href="%EDIT%">[[Suggest a change to this page||اقترح تعديلًا على هذه الصفحة]]</a></p>
+    <nav class="steps" aria-label="[[Previous and next page||الصفحة السابقة والتالية]]">%PREV%%NEXT%</nav>
   </article>
-  <nav class="toc" aria-label="[[On this page||في هذه الصفحة]]"><p>[[On this page||في هذه الصفحة]]</p><ul>%TOC%</ul></nav>
+  <nav class="toc" aria-label="[[On this page||في هذه الصفحة]]"><h2>[[On this page||في هذه الصفحة]]</h2><ul>%TOC%</ul></nav>
 </div>

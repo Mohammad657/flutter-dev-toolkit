@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Takes the pictures for the website and the README from the real windows, without a screen. See Shots.cs. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <StartupObject>Shots</StartupObject>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../ui/common/tests/Harness.cs" />
+    <!-- Its pretend Flutter makes a project in a moment, and the code in it comes from the real generator. -->
+    <Compile Include="../../core/tests/workspace/WorkspaceTests.cs" />
+    <PackageReference Include="Avalonia.Headless" Version="12.2.2" />
+    <ProjectReference Include="../../ui/workspace/WorkspaceApp.csproj" />
+    <ProjectReference Include="../../ui/generator/AuthGeneratorApp.csproj" />
+    <ProjectReference Include="../../ui/servers/AuthServersApp.csproj" />
+    <ProjectReference Include="../../ui/sdk/AndroidSdkApp.csproj" />
+    <ProjectReference Include="../../ui/doctor/ProjectDoctorApp.csproj" />
+  </ItemGroup>
+</Project>

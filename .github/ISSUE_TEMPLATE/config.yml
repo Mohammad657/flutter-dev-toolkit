@@ -1,1 +1,8 @@
 blank_issues_enabled: true
+contact_links:
+  - name: Documentation and search
+    url: https://mohammad657.github.io/flutter-dev-toolkit/docs/
+    about: Guides, tutorials and troubleshooting, in English and Arabic.
+  - name: Security problem
+    url: https://github.com/Mohammad657/flutter-dev-toolkit/blob/main/SECURITY.md
+    about: Please read this first, and do not write details in an issue.
