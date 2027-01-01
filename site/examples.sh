@@ -2,7 +2,7 @@
 # Uses the files of the guides with the real programs. Usage: sh site/examples.sh <folder with the programs>
 # The folder is the installed toolkit, or artifacts/bin after test-net.ps1. Needs curl, and the ports 8001 and 8007.
 set -e
-from=$1; here=$(cd "$(dirname "$0")/.." && pwd); work=$(mktemp -d); server=; trap 'cd /; [ -z "$server" ] || { kill $server; wait $server; } 2> /dev/null || :; rm -rf "$work"' EXIT
+from=$(cd "$1" && pwd); here=$(cd "$(dirname "$0")/.." && pwd); work=$(mktemp -d); server=; trap 'cd /; [ -z "$server" ] || { kill $server; wait $server; } 2> /dev/null || :; rm -rf "$work"' EXIT
 export FDT_LANG=en; bad=0
 run() { p=$1; shift; for f in "$from/$p.exe" "$from/$p" "$from/$p/release/$p.exe" "$from/$p/release/$p"; do [ -f "$f" ] && { "$f" "$@"; return; }; done; echo "$p is not in $from"; exit 1; }
 ok() { if [ "$2" = "$3" ]; then echo "ok    $1"; else echo "FAIL  $1: $2, not $3"; bad=1; fi; }
