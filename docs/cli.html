@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Command line · Flutter Dev Toolkit</title>
+<meta name="description" content="Seven programs, one for each part of the toolkit. They use the same engines as the windows, so both give the same result.">
+
+<link rel="canonical" href="https://mohammad657.github.io/flutter-dev-toolkit/docs/cli.html">
+<link rel="alternate" hreflang="en" href="https://mohammad657.github.io/flutter-dev-toolkit/docs/cli.html">
+<link rel="alternate" hreflang="ar" href="https://mohammad657.github.io/flutter-dev-toolkit/ar/docs/cli.html">
+<link rel="alternate" hreflang="x-default" href="https://mohammad657.github.io/flutter-dev-toolkit/docs/cli.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Flutter Dev Toolkit">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Command line · Flutter Dev Toolkit">
+<meta property="og:description" content="Seven programs, one for each part of the toolkit. They use the same engines as the windows, so both give the same result.">
+<meta property="og:url" content="https://mohammad657.github.io/flutter-dev-toolkit/docs/cli.html">
+<meta property="og:image" content="https://mohammad657.github.io/flutter-dev-toolkit/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Flutter Dev Toolkit">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#101214" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f3f1ea" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../assets/favicon.svg?e1f6eba6" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+
+<link rel="stylesheet" href="../assets/style.css?3e6b209d">
+<script>document.documentElement.classList.add('js');try{var t=localStorage.getItem('theme')||'dark';if(t!=='system')document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<script src="../assets/site.js?1ed676b3" defer></script>
+<script src="../assets/demos.js?63d65653" defer></script><script>if(location.hostname==='mohammad657.github.io'){var s=document.createElement('script');s.type='module';s.src='https://static.cloudflareinsights.com/beacon.min.js';s.dataset.cfBeacon='{"token":"56d1710f8d50460b86db303b30eb9728"}';document.head.append(s)}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","item":"https://mohammad657.github.io/flutter-dev-toolkit/docs/","name":"Documentation","position":1},{"@type":"ListItem","name":"Reference","position":2},{"@type":"ListItem","item":"https://mohammad657.github.io/flutter-dev-toolkit/docs/cli.html","name":"Command line","position":3}]}</script>
+</head>
+<body data-git="https://github.com/Mohammad657/flutter-dev-toolkit" class="doc" data-tool="" data-root="../" data-home="../">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../index.html"><img src="../assets/favicon.svg?e1f6eba6" width="28" height="28" alt=""><span>Flutter Dev Toolkit</span></a>
+  <nav class="main" aria-label="Main">
+    <a href="../docs/index.html">Docs</a>
+    <a href="../docs/tutorials/index.html">Tutorials</a>
+    <a href="../docs/cli.html">Commands</a>
+    <a href="../docs/downloads.html">Download</a>
+  </nav>
+  <div class="tools">
+    <button type="button" class="find" id="find" aria-haspopup="dialog" aria-label="Search the documentation"><svg class="icon" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M11 4.500a6.500 6.500 0 1 1 0 13 6.500 6.500 0 0 1 0-13zM16 16l4 4"/></svg><span>Search</span><kbd dir="ltr">Ctrl K</kbd></button>
+    <a class="square other" href="../ar/docs/cli.html" lang="ar" hreflang="ar">العربية</a>
+    <button type="button" class="square" id="theme" aria-label="Theme" data-system="Theme: as the system" data-light="Theme: light" data-dark="Theme: dark"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><g class="i-system"><rect x="2.500" y="4" width="15" height="10" rx="1.500"/><path d="M7 17h6"/></g><g class="i-light"><circle cx="10" cy="10" r="3.500"/><path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.300 4.300l1.400 1.400M14.300 14.300l1.400 1.400M15.700 4.300l-1.400 1.400M5.700 14.300l-1.400 1.400"/></g><path class="i-dark" d="M16.500 12A7 7 0 0 1 8 3.500 7 7 0 1 0 16.500 12z"/></svg></button>
+    <a class="square" href="https://github.com/Mohammad657/flutter-dev-toolkit" aria-label="GitHub"><svg class="icon full" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.160 19.490c.5.090.680-.220.680-.480l-.010-1.870c-2.780.600-3.370-1.180-3.370-1.180-.450-1.160-1.110-1.470-1.110-1.470-.910-.620.070-.610.070-.610 1 .070 1.530 1.030 1.530 1.030.890 1.530 2.340 1.090 2.910.830.090-.650.350-1.090.630-1.340-2.220-.250-4.560-1.110-4.560-4.940 0-1.090.390-1.980 1.030-2.680-.100-.250-.450-1.270.100-2.650 0 0 .840-.270 2.750 1.020a9.580 9.580 0 0 1 5 0c1.910-1.290 2.750-1.020 2.750-1.020.550 1.380.200 2.400.100 2.650.640.700 1.030 1.590 1.030 2.680 0 3.840-2.340 4.690-4.570 4.930.360.310.680.920.680 1.850l-.010 2.750c0 .270.180.580.690.480A10 10 0 0 0 12 2z"/></svg></a>
+    <button type="button" class="square menu-button" id="menu" aria-expanded="false" aria-controls="drawer" aria-label="Menu"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+</div></header>
+<div id="drawer" class="drawer" hidden></div>
+<main id="main">
+<div class="wrap docs">
+  <nav class="side" id="side" aria-label="Documentation"><details open><summary><svg class="icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 4v16M6 5h11l-2.500 3.500L17 12H6"/></svg><span>Get started</span><svg class="icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary><ul><li><a href="../docs/index.html"><span>Overview</span></a></li><li><a href="../docs/installation.html"><span>Installation</span></a></li><li><a href="../docs/quick-start.html"><span>Quick start</span></a></li><li><a href="../docs/platforms.html"><span>Platforms and status</span></a></li></ul></details><details open><summary><svg class="icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 4h6.500v6.500H4zM13.500 4H20v6.500h-6.500zM4 13.500h6.500V20H4zM13.500 13.500H20V20h-6.500z"/></svg><span>Tools</span><svg class="icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary><ul><li><a data-tool="workspace" href="../docs/workspace.html"><img class="logo" src="../assets/icon-workspace.png" alt="" width="18" height="18"><span>Workspace</span></a></li><li><a data-tool="generator" href="../docs/auth-generator.html"><img class="logo" src="../assets/icon-auth.png" alt="" width="18" height="18"><span>Flutter Auth Generator</span></a></li><li class="sub"><a data-tool="generator" href="../docs/generated-project.html"><span>The generated project</span></a></li><li class="sub"><a data-tool="generator" href="../docs/add-features.html"><span>Add features to an app</span></a></li><li><a data-tool="servers" href="../docs/auth-test-servers.html"><img class="logo" src="../assets/icon-server.png" alt="" width="18" height="18"><span>Auth Test Servers</span></a></li><li class="sub"><a data-tool="servers" href="../docs/test-server-endpoints.html"><span>Your own endpoints</span></a></li><li class="sub"><a data-tool="servers" href="../docs/test-server-data.html"><span>Data, roles and live messages</span></a></li><li><a data-tool="sdk" href="../docs/environment-manager.html"><img class="logo" src="../assets/icon-sdk.png" alt="" width="18" height="18"><span>Flutter Environment Manager</span></a></li><li class="sub"><a data-tool="sdk" href="../docs/android-sdk-manager.html"><span>Android SDK and JDK</span></a></li><li><a data-tool="doctor" href="../docs/project-doctor.html"><img class="logo" src="../assets/icon-doctor.png" alt="" width="18" height="18"><span>Project Doctor</span></a></li><li><a data-tool="workspace" href="../docs/api-contracts.html"><svg class="icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 3.500h7l4 4v13H7zM14 3.500v4h4M10 12h5M10 15.500h5"/></svg><span>API contracts</span></a></li></ul></details><details><summary><svg class="icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 6.500C10 5 7 4.500 4 5v13c3-.500 6 0 8 1.500 2-1.500 5-2 8-1.500V5c-3-.500-6 0-8 1.500zM12 6.500v13"/></svg><span>Tutorials</span><svg class="icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary><ul><li><a href="../docs/tutorials/index.html"><span>All tutorials</span></a></li><li><a href="../docs/tutorials/set-up-flutter.html"><span>Set up a computer for Flutter</span></a></li><li><a href="../docs/tutorials/generate-an-app.html"><span>Generate an app with sign-in</span></a></li><li><a href="../docs/tutorials/connect-a-test-server.html"><span>Connect the app to a test server</span></a></li><li><a href="../docs/tutorials/expired-tokens.html"><span>Test an expired access token</span></a></li><li><a href="../docs/tutorials/failed-refresh.html"><span>Test a refresh that fails</span></a></li><li><a href="../docs/tutorials/import-openapi.html"><span>Import an OpenAPI file</span></a></li><li><a href="../docs/tutorials/import-postman.html"><span>Import a Postman collection</span></a></li><li><a href="../docs/tutorials/mock-backend.html"><span>Write a mock backend by hand</span></a></li><li><a href="../docs/tutorials/features-from-a-contract.html"><span>Make features from a contract</span></a></li><li><a href="../docs/tutorials/automate-with-the-cli.html"><span>Automate with the command line</span></a></li><li><a href="../docs/tutorials/diagnose-a-project.html"><span>Diagnose a project</span></a></li><li><a href="../docs/tutorials/move-to-the-real-backend.html"><span>Move to the real backend</span></a></li></ul></details><details open><summary><svg class="icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM7 10l2.500 2.500L7 15M12.500 15H16"/></svg><span>Reference</span><svg class="icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary><ul><li><a href="../docs/cli.html" aria-current="page"><span>Command line</span></a></li><li><a href="../docs/generator-options.html"><span>Generator options</span></a></li><li><a href="../docs/server-options.html"><span>Server options</span></a></li><li><a href="../docs/automation.html"><span>CI, Docker and coding agents</span></a></li><li><a href="../docs/architecture.html"><span>Architecture</span></a></li><li><a href="../docs/playground.html"><span>Interactive examples</span></a></li></ul></details><details><summary><svg class="icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3.500a8.500 8.500 0 1 1 0 17 8.500 8.500 0 0 1 0-17zM9.800 9.500a2.300 2.300 0 1 1 3.300 2.200c-.700.400-1.100.900-1.100 1.800M12 16.800v.100"/></svg><span>Help and project</span><svg class="icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary><ul><li><a href="../docs/troubleshooting.html"><span>Troubleshooting</span></a></li><li><a href="../docs/faq.html"><span>Questions and answers</span></a></li><li><a href="../docs/downloads.html"><span>Downloads</span></a></li><li><a href="../docs/changelog.html"><span>Changelog</span></a></li><li><a href="../docs/contributing.html"><span>Contributing</span></a></li></ul></details></nav>
+  <article class="prose">
+    <nav class="crumbs" aria-label="You are here"><ol><li><a href="../docs/index.html">Docs</a></li><li>Reference</li><li aria-current="page">Command line</li></ol></nav>
+    
+    <details class="here"><summary>On this page</summary><ul><li class="d2"><a href="#rules-for-all-of-them">Rules for all of them</a></li><li class="d2"><a href="#workspace"><code dir="ltr">workspace</code></a></li><li class="d2"><a href="#authgen"><code dir="ltr">authgen</code></a></li><li class="d2"><a href="#authserver"><code dir="ltr">authserver</code></a></li><li class="d2"><a href="#apicontract"><code dir="ltr">apicontract</code></a></li><li class="d2"><a href="#projectdoctor"><code dir="ltr">projectdoctor</code></a></li><li class="d2"><a href="#flutterenv"><code dir="ltr">flutterenv</code></a></li><li class="d2"><a href="#androidsdk"><code dir="ltr">androidsdk</code></a></li><li class="d2"><a href="#related">Related</a></li></ul></details>
+<header class="head"><div><h1>Command line</h1>
+<p>Seven programs, one for each part of the toolkit. They use the same engines as the windows, so both give the same result.</p>
+</div></header>
+<div class="scroll" tabindex="0"><table><thead><tr><th scope="col">Program</th><th scope="col">For</th></tr></thead><tbody><tr><td><a href="#workspace"><code dir="ltr">workspace</code></a></td><td>From a contract to a tested app</td></tr><tr><td><a href="#authgen"><code dir="ltr">authgen</code></a></td><td>Apps with sign-in, and features</td></tr><tr><td><a href="#authserver"><code dir="ltr">authserver</code></a></td><td>Test servers</td></tr><tr><td><a href="#apicontract"><code dir="ltr">apicontract</code></a></td><td>Reading, converting and comparing contracts</td></tr><tr><td><a href="#projectdoctor"><code dir="ltr">projectdoctor</code></a></td><td>Checking and fixing a project</td></tr><tr><td><a href="#flutterenv"><code dir="ltr">flutterenv</code></a></td><td>Flutter versions, devices and disk space</td></tr><tr><td><a href="#androidsdk"><code dir="ltr">androidsdk</code></a></td><td>Android packages and JDKs</td></tr></tbody></table></div>
+<p>On Windows the programs are in <code dir="ltr">%LOCALAPPDATA%\Programs\FlutterDevToolkit</code>, which is <a href="../docs/installation.html#windows">not in the <code dir="ltr">PATH</code></a>. On Linux and macOS they are in the <code dir="ltr">PATH</code>, and <code dir="ltr">workspace</code> is called <code dir="ltr">flutter-workspace</code>.</p>
+<section class="demo" data-demo="builder"><div class="demo-head"><p class="title">Command builder</p><span class="tag">Runs nothing</span></div>
+<div class="demo-body"><div class="row"><label class="over small">Goal<select data-id="goal"></select></label><label class="over small">System<select data-id="system"><option value="win">Windows</option><option value="unix">Linux / macOS</option></select></label></div>
+  <div class="fields" data-id="fields"></div><div class="code" dir="ltr" data-kind="powershell"><pre tabindex="0"><code data-id="out"></code></pre></div><p class="fine" data-id="about"></p></div>
+</section>
+<h2 id="rules-for-all-of-them">Rules for all of them<a class="anchor" href="#rules-for-all-of-them" aria-label="Rules for all of them"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6.5 9.5a3 3 0 0 0 4.2 0l2.4-2.4a3 3 0 0 0-4.2-4.2l-.9.9m1.5 2.7a3 3 0 0 0-4.2 0L2.900 8.900a3 3 0 0 0 4.200 4.200l.9-.9"/></svg></a></h2>
+<p><strong>Nothing is written or deleted by surprise.</strong> Commands that change a project, delete something or switch an address show it first and need <code dir="ltr">--yes</code>. The exceptions do what their name says: <code dir="ltr">create</code>, <code dir="ltr">feature</code>, <code dir="ltr">mock</code>, <code dir="ltr">install</code>.</p>
+<p><strong>Exit codes:</strong></p>
+<div class="scroll" tabindex="0"><table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td>0</td><td>Done</td></tr><tr><td>1</td><td>It could not be done. The reason is in the error output</td></tr><tr><td>2</td><td>Wrong usage</td></tr><tr><td>3</td><td>Done, and there is something to look at: a missing tool, a difference, a license</td></tr></tbody></table></div>
+<p><code dir="ltr">authgen</code> and <code dir="ltr">authserver</code> use only <code dir="ltr">0</code>, <code dir="ltr">1</code> and <code dir="ltr">2</code>. <code dir="ltr">projectdoctor run</code> gives the exit code of the program that it started.</p>
+<p><strong>Language:</strong> messages follow the choice in the windows, or the language of the system. <code dir="ltr">FDT_LANG=en</code> or <code dir="ltr">FDT_LANG=ar</code> sets it for one command. Scripts should set it, and read exit codes or JSON and not the text.</p>
+<p><strong>Secrets:</strong> tokens are read from variables, such as <code dir="ltr">--token-env SHOP_TOKEN</code>, so they are not in the history of the terminal. They are never shown.</p>
+<h2 id="workspace"><code dir="ltr">workspace</code><a class="anchor" href="#workspace" aria-label="workspace"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6.5 9.5a3 3 0 0 0 4.2 0l2.4-2.4a3 3 0 0 0-4.2-4.2l-.9.9m1.5 2.7a3 3 0 0 0-4.2 0L2.900 8.900a3 3 0 0 0 4.200 4.200l.9-.9"/></svg></a></h2>
+<p>Run it in the folder of a workspace, or name the folder with <code dir="ltr">--in</code>. See the <a href="../docs/workspace.html">guide</a>.</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th scope="col">Command</th><th scope="col">Result</th></tr></thead><tbody><tr><td><code dir="ltr">workspace new &lt;folder&gt; [--name &lt;name&gt;]</code></td><td>Makes <code dir="ltr">workspace.json</code> in the folder</td></tr><tr><td><code dir="ltr">workspace contract &lt;file&gt;</code></td><td>Copies a contract into the workspace</td></tr><tr><td><code dir="ltr">workspace server [--kind &lt;kind&gt;] [--port &lt;port&gt;]</code></td><td>Makes the test server, or adds what is new in the contract</td></tr><tr><td><code dir="ltr">workspace app &lt;name&gt;</code></td><td>Makes the app with every feature of the contract. Options: <code dir="ltr">--state</code>, <code dir="ltr">--models</code>, <code dir="ltr">--offline</code>, <code dir="ltr">--platforms</code>, <code dir="ltr">--language</code></td></tr><tr><td><code dir="ltr">workspace use-app &lt;folder&gt;</code></td><td>Takes an app that you have</td></tr><tr><td><code dir="ltr">workspace features [--yes]</code></td><td>Adds what is new in the contract to the app</td></tr><tr><td><code dir="ltr">workspace doctor [--offline]</code></td><td>Compares the app with this computer</td></tr><tr><td><code dir="ltr">workspace test</code></td><td>Analyzes, tests, and runs the app against its test server</td></tr><tr><td><code dir="ltr">workspace backend &lt;address&gt;</code></td><td>Compares the real backend with the contract. Options: <code dir="ltr">--token-env</code>, <code dir="ltr">--contract</code></td></tr><tr><td><code dir="ltr">workspace switch [--yes] [--anyway]</code></td><td>Puts the address of the real backend into the app</td></tr><tr><td><code dir="ltr">workspace status</code></td><td>Where things stand</td></tr><tr><td><code dir="ltr">workspace start</code></td><td>Runs the test server</td></tr></tbody></table></div>
+<p><code dir="ltr">--flutter &lt;path&gt;</code> chooses the Flutter to use.</p>
+<details><summary>The whole help text</summary><div>
+<div class="code" dir="ltr" data-kind="text"><pre tabindex="0"><code>workspace - from an API contract to a tested Flutter app
+
+  workspace new &lt;folder&gt; [--name &lt;name&gt;]     1. makes workspace.json
+  workspace contract &lt;file&gt;                  2. OpenAPI, Swagger or Postman
+  workspace server [--kind &lt;kind&gt;] [--port &lt;port&gt;]
+                                             3. a test server with data from the contract
+  workspace app &lt;name&gt; [--state &lt;cubit|bloc|riverpod&gt;] [--models &lt;plain|json_serializable|freezed&gt;]
+                [--offline] [--platforms &lt;android,ios&gt;] [--language &lt;ar|en&gt;]
+                                             4. a Flutter app with every feature of the contract
+  workspace use-app &lt;folder&gt;                 4. or an app that you have, when its structure fits
+  workspace features [--yes]                    adds what is new in the contract. Without --yes only shows it
+  workspace doctor [--offline]               5. does the project fit this computer?
+  workspace test                             6. analyze, tests, and the app against its test server
+  workspace backend &lt;address&gt; [--token-env &lt;name&gt;] [--contract &lt;file or address&gt;]
+                                             7. compares the real backend with the contract. Sends only GET
+  workspace switch [--yes] [--anyway]        7. puts its address into the app. Without --yes only shows the change
+
+  workspace status                           where things stand
+  workspace start                            runs the test server until you press Ctrl+C
+
+Options: --in &lt;folder&gt;   the workspace, when it is not this folder     --flutter &lt;path&gt;
+FDT_LANG=ar or en chooses the language of the messages. Exit codes: 0 done, 1 failed, 2 wrong usage, 3 there are problems to look at.</code></pre></div>
+</div></details>
+<h2 id="authgen"><code dir="ltr">authgen</code><a class="anchor" href="#authgen" aria-label="authgen"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6.5 9.5a3 3 0 0 0 4.2 0l2.4-2.4a3 3 0 0 0-4.2-4.2l-.9.9m1.5 2.7a3 3 0 0 0-4.2 0L2.900 8.900a3 3 0 0 0 4.200 4.200l.9-.9"/></svg></a></h2>
+<p>See the <a href="../docs/auth-generator.html">guide</a> and the <a href="../docs/generator-options.html">keys of the files</a>.</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th scope="col">Command</th><th scope="col">Result</th></tr></thead><tbody><tr><td><code dir="ltr">authgen analyze project.json</code></td><td>Shows what the tool understood</td></tr><tr><td><code dir="ltr">authgen preview project.json</code></td><td>Writes only <code dir="ltr">lib</code> and <code dir="ltr">test</code>, without Flutter</td></tr><tr><td><code dir="ltr">authgen create project.json</code></td><td>Creates the project, analyzes and tests it</td></tr><tr><td><code dir="ltr">authgen feature-plan feature.json</code></td><td>Shows what a feature would add</td></tr><tr><td><code dir="ltr">authgen feature-diff feature.json</code></td><td>Shows every changed line, in the form of <code dir="ltr">git diff</code></td></tr><tr><td><code dir="ltr">authgen feature feature.json</code></td><td>Adds the feature, or a list of them, and checks it</td></tr><tr><td><code dir="ltr">authgen feature-undo &lt;project&gt; [--force]</code></td><td>Takes the last addition back. <code dir="ltr">--force</code> also throws away your edits in those files</td></tr><tr><td><code dir="ltr">authgen check &lt;project&gt;</code></td><td>Whether features can be added to a project that was made another way</td></tr><tr><td><code dir="ltr">authgen templates &lt;folder&gt;</code></td><td>Writes the templates to a new folder</td></tr></tbody></table></div>
+<p><code dir="ltr">--templates &lt;folder&gt;</code> uses your own templates with any of the commands that write code.</p>
+<details><summary>The whole help text</summary><div>
+<div class="code" dir="ltr" data-kind="text"><pre tabindex="0"><code>Usage: authgen &lt;analyze|preview|create|feature-plan|feature-diff|feature&gt; config.json
+       authgen feature-undo &lt;project folder&gt; [--force]
+       authgen check &lt;project folder&gt;      what an app of another kind needs, so that features can be added
+       authgen templates &lt;new folder&gt;      writes the templates, to change them and use them with --templates &lt;folder&gt;
+The config of the feature commands is one request, or a list of requests that are added together.</code></pre></div>
+</div></details>
+<h2 id="authserver"><code dir="ltr">authserver</code><a class="anchor" href="#authserver" aria-label="authserver"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6.5 9.5a3 3 0 0 0 4.2 0l2.4-2.4a3 3 0 0 0-4.2-4.2l-.9.9m1.5 2.7a3 3 0 0 0-4.2 0L2.900 8.900a3 3 0 0 0 4.200 4.200l.9-.9"/></svg></a></h2>
+<p>See the <a href="../docs/auth-test-servers.html">guide</a> and the <a href="../docs/server-options.html">keys of the files</a>. A server runs until you press <kbd>Ctrl</kbd>+<kbd>C</kbd>.</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th scope="col">Command</th><th scope="col">Result</th></tr></thead><tbody><tr><td><code dir="ltr">authserver</code></td><td>Lists the kinds and options. The exit code is <code dir="ltr">2</code>, because nothing was started</td></tr><tr><td><code dir="ltr">authserver &lt;kind&gt;</code></td><td>Starts a server with the usual settings</td></tr><tr><td><code dir="ltr">authserver &lt;kind&gt; server.json</code></td><td>Starts a server with your settings</td></tr><tr><td><code dir="ltr">authserver --project servers.json</code></td><td>Starts every server of a project file</td></tr></tbody></table></div>
+<div class="scroll" tabindex="0"><table><thead><tr><th scope="col">Option</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code dir="ltr">--requests &lt;file&gt;</code></td><td>Adds every request and its answer to the file, one JSON object in each line</td></tr><tr><td><code dir="ltr">--scenario &lt;name&gt;</code></td><td>Plays a <a href="../docs/auth-test-servers.html#play-a-scenario">ready scenario</a></td></tr><tr><td><code dir="ltr">--reset</code></td><td>Starts with the first items again, also when they are kept in a file</td></tr><tr><td><code dir="ltr">--lan</code></td><td>Other devices can connect</td></tr></tbody></table></div>
+<details><summary>The whole help text</summary><div>
+<div class="code" dir="ltr" data-kind="text"><pre tabindex="0"><code>Usage: authserver &lt;kind&gt; [config.json] [options]   (Ctrl+C stops it)
+       authserver --project servers.json [options]   starts every server of a project file
+
+Options:
+  --requests &lt;file&gt;    adds every request and its answer to the file, one JSON object in each line, with tokens and passwords hidden
+  --scenario &lt;name&gt;    token_expires, refresh_fails, parallel, timeout, disconnect, flaky, refresh_offline
+  --reset              starts with the first items again, also when they are kept in a file
+  --lan                other devices can connect too. Only for your own network, or inside a container
+
+Kinds:
+  jwt_refresh  port 8001  JWT + Refresh Token
+  jwt          port 8002  JWT without refresh
+  permanent    port 8003  Permanent token
+  oauth2       port 8004  OAuth2 Password
+  otp          port 8005  Phone code (OTP)
+  session      port 8006  Session Cookie
+  api_key      port 8007  API Key
+  basic        port 8008  Basic Auth</code></pre></div>
+</div></details>
+<h2 id="apicontract"><code dir="ltr">apicontract</code><a class="anchor" href="#apicontract" aria-label="apicontract"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6.5 9.5a3 3 0 0 0 4.2 0l2.4-2.4a3 3 0 0 0-4.2-4.2l-.9.9m1.5 2.7a3 3 0 0 0-4.2 0L2.900 8.900a3 3 0 0 0 4.200 4.200l.9-.9"/></svg></a></h2>
+<p>See the <a href="../docs/api-contracts.html">guide</a>.</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th scope="col">Command</th><th scope="col">Result</th></tr></thead><tbody><tr><td><code dir="ltr">apicontract show &lt;contract&gt;</code></td><td>Lists the requests, and what was not understood</td></tr><tr><td><code dir="ltr">apicontract convert &lt;contract&gt; --to &lt;format&gt; --out &lt;file&gt;</code></td><td>Writes it as <code dir="ltr">openapi</code>, <code dir="ltr">swagger</code> or <code dir="ltr">postman</code></td></tr><tr><td><code dir="ltr">apicontract mock &lt;contract&gt; --project &lt;servers.json&gt;</code></td><td>Makes endpoints for the test servers. Options: <code dir="ltr">--kind</code>, <code dir="ltr">--data</code>, <code dir="ltr">--replace</code></td></tr><tr><td><code dir="ltr">apicontract features &lt;contract&gt; --app &lt;project&gt; --out &lt;file&gt;</code></td><td>Makes the list for <code dir="ltr">authgen feature</code>. Option: <code dir="ltr">--only</code></td></tr><tr><td><code dir="ltr">apicontract compare &lt;contract&gt; &lt;real contract&gt;</code></td><td>What an app for the first one would miss in the second one</td></tr><tr><td><code dir="ltr">apicontract check &lt;contract&gt; --url &lt;address&gt;</code></td><td>Compares the answers of a running backend. Options: <code dir="ltr">--token-env</code>, <code dir="ltr">--api-key-env</code>, <code dir="ltr">--changes</code></td></tr></tbody></table></div>
+<details><summary>The whole help text</summary><div>
+<div class="code" dir="ltr" data-kind="text"><pre tabindex="0"><code>apicontract - reads the description of an API and compares it with the real one
+
+  apicontract show &lt;contract&gt;                              the requests in it, and what was not understood
+  apicontract convert &lt;contract&gt; --to &lt;format&gt; --out &lt;file&gt;
+                                                           format: openapi, swagger or postman
+  apicontract mock &lt;contract&gt; --project &lt;servers.json&gt; [--kind &lt;kind&gt;] [--data] [--replace]
+                                                           makes the routes for &quot;authserver --project&quot;. Routes that exist stay, unless --replace is given.
+                                                           --data: lists that POST, PUT, PATCH and DELETE really change
+  apicontract features &lt;contract&gt; --app &lt;flutter project&gt; --out &lt;file&gt; [--only &lt;feature,...&gt;]
+                                                           makes the list for &quot;authgen feature&quot;: models, requests and pages for an app of the generator
+  apicontract compare &lt;contract&gt; &lt;real contract&gt;           what an app made for the first one would miss in the second one
+  apicontract check &lt;contract&gt; --url &lt;address&gt; [--token-env &lt;name&gt;] [--api-key-env &lt;header&gt;=&lt;name&gt;] [--changes]
+                                                           sends requests to a backend and compares the answers. Only GET, unless --changes is given
+
+A contract is OpenAPI 3, Swagger 2 (JSON or YAML), a Postman 2 collection, or a project file of authserver. compare also takes an https address.
+Tokens are read from variables, so that they are not in the history of the terminal. They are never shown.
+Exit codes: 0 done and equal, 1 failed, 2 wrong usage, 3 differences that can break an app.</code></pre></div>
+</div></details>
+<h2 id="projectdoctor"><code dir="ltr">projectdoctor</code><a class="anchor" href="#projectdoctor" aria-label="projectdoctor"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6.5 9.5a3 3 0 0 0 4.2 0l2.4-2.4a3 3 0 0 0-4.2-4.2l-.9.9m1.5 2.7a3 3 0 0 0-4.2 0L2.900 8.900a3 3 0 0 0 4.200 4.200l.9-.9"/></svg></a></h2>
+<p>See the <a href="../docs/project-doctor.html">guide</a>. Its help is <code dir="ltr">projectdoctor --help</code>, because a word without dashes is a folder.</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th scope="col">Command</th><th scope="col">Result</th></tr></thead><tbody><tr><td><code dir="ltr">projectdoctor &lt;project&gt;</code></td><td>Compares it with this computer. Options: <code dir="ltr">--problems</code>, <code dir="ltr">--json</code>, <code dir="ltr">--flutter</code>, <code dir="ltr">--offline</code></td></tr><tr><td><code dir="ltr">projectdoctor fix &lt;project&gt; [--yes]</code></td><td>New versions in the files of the project</td></tr><tr><td><code dir="ltr">projectdoctor fix &lt;project&gt; --environment [--yes]</code></td><td>Other tools for this project only</td></tr><tr><td><code dir="ltr">projectdoctor undo &lt;project&gt; [--force]</code></td><td>Puts the files back</td></tr><tr><td><code dir="ltr">projectdoctor profile &lt;project&gt;</code></td><td>Shows or sets the tools of a project. Options: <code dir="ltr">--flutter</code>, <code dir="ltr">--jdk</code>, <code dir="ltr">--sdk</code>, <code dir="ltr">--clear</code></td></tr><tr><td><code dir="ltr">projectdoctor run &lt;project&gt; -- &lt;program&gt;</code></td><td>Starts a program with the tools of the project</td></tr></tbody></table></div>
+<details><summary>The whole help text</summary><div>
+<div class="code" dir="ltr" data-kind="text"><pre tabindex="0"><code>Usage: projectdoctor &lt;project folder&gt; [options]
+
+Compares the versions that a Flutter project needs with this computer. It reads files only and changes nothing.
+A folder that is called like a command below needs &quot;./&quot; in front.
+
+  --json       the result for scripts and AI tools
+  --problems   shows only what needs attention
+  --offline    does not load the list of Flutter releases
+  --flutter    also runs &quot;flutter doctor -v&quot; and &quot;flutter analyze --suggestions&quot;, the second one on a
+               temporary copy of the Gradle files. This takes some seconds
+
+Other commands:
+  projectdoctor fix &lt;project folder&gt;       shows new versions for the project files, asks, and saves a copy
+                                           before it writes. --yes: no question.
+                                           --environment: other tools for this project, and its files stay
+  projectdoctor undo &lt;project folder&gt;      puts the files back. --force: also over your later edits
+  projectdoctor profile &lt;project folder&gt;   shows the tools of this project. --flutter, --jdk and --sdk &lt;folder&gt;
+                                           choose others for this project only, --clear removes the choice
+  projectdoctor run &lt;project folder&gt; -- &lt;program&gt; [arguments]
+                                           starts a program with the tools of this project
+
+FDT_LANG=ar or en chooses the language of the messages.
+Exit codes: 0 nothing incompatible or missing, 1 the check failed, 2 wrong usage, 3 something is incompatible or missing.</code></pre></div>
+</div></details>
+<h2 id="flutterenv"><code dir="ltr">flutterenv</code><a class="anchor" href="#flutterenv" aria-label="flutterenv"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6.5 9.5a3 3 0 0 0 4.2 0l2.4-2.4a3 3 0 0 0-4.2-4.2l-.9.9m1.5 2.7a3 3 0 0 0-4.2 0L2.900 8.900a3 3 0 0 0 4.200 4.200l.9-.9"/></svg></a></h2>
+<p>See the <a href="../docs/environment-manager.html">guide</a>.</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th scope="col">Command</th><th scope="col">Result</th></tr></thead><tbody><tr><td><code dir="ltr">flutterenv versions [--available]</code></td><td>The Flutter versions here, or the official ones</td></tr><tr><td><code dir="ltr">flutterenv install &lt;version&gt;</code></td><td>Downloads one beside the others</td></tr><tr><td><code dir="ltr">flutterenv use &lt;version&gt; --project &lt;folder&gt; [--yes]</code></td><td>Chooses it for a project in <code dir="ltr">.fvmrc</code></td></tr><tr><td><code dir="ltr">flutterenv remove &lt;version&gt; [--yes]</code></td><td>Deletes one from the folder of FVM</td></tr><tr><td><code dir="ltr">flutterenv devices</code>, <code dir="ltr">nearby</code></td><td>Connected phones, and phones in the network that wait</td></tr><tr><td><code dir="ltr">flutterenv pair</code>, <code dir="ltr">connect</code>, <code dir="ltr">disconnect</code>, <code dir="ltr">unplug</code></td><td>Phones without a cable</td></tr><tr><td><code dir="ltr">flutterenv logs</code></td><td>Logcat. Options: <code dir="ltr">--device</code>, <code dir="ltr">--app</code>, <code dir="ltr">--level</code>, <code dir="ltr">--find</code></td></tr><tr><td><code dir="ltr">flutterenv emulators</code></td><td>The emulators, and which ones run</td></tr><tr><td><code dir="ltr">flutterenv start &lt;name&gt; [--cold] [--test]</code>, <code dir="ltr">stop &lt;name&gt;</code></td><td>Starts or stops one</td></tr><tr><td><code dir="ltr">flutterenv create &lt;name&gt; --image &lt;package&gt; [--model &lt;model&gt;]</code></td><td>Makes one</td></tr><tr><td><code dir="ltr">flutterenv delete &lt;name&gt; [--yes]</code></td><td>Deletes one with its apps and data</td></tr><tr><td><code dir="ltr">flutterenv check</code></td><td>What building for this system needs</td></tr><tr><td><code dir="ltr">flutterenv space [--project &lt;folder&gt;]</code></td><td>What can be deleted, with its size</td></tr><tr><td><code dir="ltr">flutterenv clean &lt;id&gt; [--yes]</code></td><td>Shows folders, and deletes them</td></tr><tr><td><code dir="ltr">flutterenv export &lt;file&gt;</code>, <code dir="ltr">import &lt;file&gt;</code></td><td>Moves versions, packages and emulators to another computer</td></tr></tbody></table></div>
+<details><summary>The whole help text</summary><div>
+<div class="code" dir="ltr" data-kind="text"><pre tabindex="0"><code>flutterenv - the Flutter versions, devices and disk space of this computer
+
+  flutterenv versions [--available]          the Flutter versions here, or the official ones
+  flutterenv install &lt;version&gt;               downloads one beside the others, for example 3.35.0
+  flutterenv use &lt;version&gt; --project &lt;folder&gt; [--yes]
+                                             shows the change of .fvmrc, and writes it with --yes
+  flutterenv remove &lt;version&gt; [--yes]        deletes one from the folder of FVM
+
+  flutterenv devices                         phones and emulators that adb sees
+  flutterenv nearby                          phones in this network that wait for a connection
+  flutterenv pair &lt;address:port&gt;             asks for the code that the phone shows (Android 11 and later)
+  flutterenv connect &lt;address:port&gt;    flutterenv disconnect &lt;device&gt;
+  flutterenv unplug &lt;device&gt;                 goes on without the cable
+  flutterenv logs [--device &lt;device&gt;] [--app &lt;package&gt;] [--level &lt;V|D|I|W|E|F&gt;] [--find &lt;text&gt;]
+
+  flutterenv emulators
+  flutterenv start &lt;name&gt; [--cold] [--test]     flutterenv stop &lt;name&gt;
+                                             --test: without a window, and nothing in it is kept
+  flutterenv create &lt;name&gt; --image &lt;package&gt; [--model &lt;model&gt;]
+  flutterenv delete &lt;name&gt; [--yes]           with its apps and data
+
+  flutterenv check                           what apps for this system need: Xcode, Visual Studio, GTK and others
+  flutterenv space [--project &lt;folder&gt;]...   what can be deleted, with its size. Deletes nothing
+  flutterenv clean &lt;id&gt;... [--project &lt;folder&gt;]... [--yes]
+                                             shows the folders, and deletes them with --yes
+
+  flutterenv export &lt;file&gt;                   versions, packages and emulators, without folders and names of projects
+  flutterenv import &lt;file&gt;                   what is missing here, with the commands for it. Installs nothing
+
+Options: --sdk &lt;folder&gt;
+FDT_LANG=ar or en chooses the language of the messages. Exit codes: 0 done, 1 failed, 2 wrong usage, 3 something is missing.</code></pre></div>
+</div></details>
+<h2 id="androidsdk"><code dir="ltr">androidsdk</code><a class="anchor" href="#androidsdk" aria-label="androidsdk"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6.5 9.5a3 3 0 0 0 4.2 0l2.4-2.4a3 3 0 0 0-4.2-4.2l-.9.9m1.5 2.7a3 3 0 0 0-4.2 0L2.900 8.900a3 3 0 0 0 4.200 4.200l.9-.9"/></svg></a></h2>
+<p>See the <a href="../docs/android-sdk-manager.html">guide</a>.</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th scope="col">Command</th><th scope="col">Result</th></tr></thead><tbody><tr><td><code dir="ltr">androidsdk status</code></td><td>The SDK, its packages, what Flutter needs, and the JDKs</td></tr><tr><td><code dir="ltr">androidsdk list [text]</code></td><td>Packages in the official repository. Options: <code dir="ltr">--installed</code>, <code dir="ltr">--updates</code></td></tr><tr><td><code dir="ltr">androidsdk install &lt;package&gt;</code></td><td>Installs one or more, and asks about licenses</td></tr><tr><td><code dir="ltr">androidsdk update</code></td><td>Installs every update</td></tr><tr><td><code dir="ltr">androidsdk uninstall &lt;package&gt;</code></td><td>Removes one or more</td></tr><tr><td><code dir="ltr">androidsdk licenses</code></td><td>The licenses, and whether you accepted them</td></tr><tr><td><code dir="ltr">androidsdk accept &lt;license&gt; [--yes]</code></td><td>Shows a license and saves your answer</td></tr><tr><td><code dir="ltr">androidsdk jdk &lt;17|21|25&gt;</code></td><td>Downloads Temurin</td></tr></tbody></table></div>
+<p><code dir="ltr">--sdk &lt;folder&gt;</code> chooses another SDK, and <code dir="ltr">--previews</code> shows packages that are not stable.</p>
+<details><summary>The whole help text</summary><div>
+<div class="code" dir="ltr" data-kind="text"><pre tabindex="0"><code>Usage: androidsdk &lt;command&gt; [options]
+
+  status                    the SDK, the installed packages, Flutter and its needs, and the JDKs
+  list [text]               packages in the official repository. --installed or --updates shows fewer
+  install &lt;package&gt;...      for example: androidsdk install &quot;platforms;android-36&quot; platform-tools
+  update                    installs every available update
+  uninstall &lt;package&gt;...
+  licenses                  the licenses and whether you accepted them
+  accept &lt;license&gt;          shows the text, asks, and saves your answer. --yes: no question
+  jdk &lt;17|21|25&gt;            downloads Temurin into the folder of this tool
+
+Options: --sdk &lt;folder&gt;   --previews
+FDT_LANG=ar or en chooses the language of the messages. Exit codes: 0 done, 1 failed, 2 wrong usage, 3 a license is needed.</code></pre></div>
+</div></details>
+<h2 id="related">Related<a class="anchor" href="#related" aria-label="Related"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6.5 9.5a3 3 0 0 0 4.2 0l2.4-2.4a3 3 0 0 0-4.2-4.2l-.9.9m1.5 2.7a3 3 0 0 0-4.2 0L2.900 8.900a3 3 0 0 0 4.200 4.200l.9-.9"/></svg></a></h2>
+<ul><li><a href="../docs/automation.html">CI, Docker and coding agents</a></li><li><a href="../docs/tutorials/automate-with-the-cli.html">Automate with the command line</a>, a whole script</li></ul>
+
+    <p class="edit"><a href="https://github.com/Mohammad657/flutter-dev-toolkit/edit/main/docs/cli.md">Suggest a change to this page</a></p>
+    <nav class="steps" aria-label="Previous and next page"><a class="prev" rel="prev" href="../docs/tutorials/move-to-the-real-backend.html"><small>Previous</small>Move to the real backend</a><a class="next" rel="next" href="../docs/generator-options.html"><small>Next</small>Generator options</a></nav>
+  </article>
+  <nav class="toc" aria-label="On this page"><h2>On this page</h2><ul><li class="d2"><a href="#rules-for-all-of-them">Rules for all of them</a></li><li class="d2"><a href="#workspace"><code dir="ltr">workspace</code></a></li><li class="d2"><a href="#authgen"><code dir="ltr">authgen</code></a></li><li class="d2"><a href="#authserver"><code dir="ltr">authserver</code></a></li><li class="d2"><a href="#apicontract"><code dir="ltr">apicontract</code></a></li><li class="d2"><a href="#projectdoctor"><code dir="ltr">projectdoctor</code></a></li><li class="d2"><a href="#flutterenv"><code dir="ltr">flutterenv</code></a></li><li class="d2"><a href="#androidsdk"><code dir="ltr">androidsdk</code></a></li><li class="d2"><a href="#related">Related</a></li></ul></nav>
+</div>
+
+</main>
+<footer class="bottom"><div class="wrap">
+  <div class="about"><a class="brand" href="../index.html"><img src="../assets/favicon.svg?e1f6eba6" width="28" height="28" alt=""><span>Flutter Dev Toolkit</span></a>
+    <p>Open source under the <a href="https://github.com/Mohammad657/flutter-dev-toolkit/blob/main/LICENSE">MIT license</a>. The code that the generator writes is yours.</p></div>
+  <section><h2>Tools</h2><ul><li><a href="../docs/workspace.html">Workspace</a></li><li><a href="../docs/auth-generator.html">Flutter Auth Generator</a></li><li><a href="../docs/auth-test-servers.html">Auth Test Servers</a></li><li><a href="../docs/environment-manager.html">Flutter Environment Manager</a></li><li><a href="../docs/project-doctor.html">Project Doctor</a></li></ul></section>
+  <section><h2>Learn</h2><ul><li><a href="../docs/quick-start.html">Quick start</a></li><li><a href="../docs/tutorials/index.html">Tutorials</a></li><li><a href="../docs/playground.html">Interactive examples</a></li><li><a href="../docs/architecture.html">Architecture</a></li><li><a href="../docs/troubleshooting.html">Troubleshooting</a></li></ul></section>
+  <section><h2>Project</h2><ul><li><a href="https://github.com/Mohammad657/flutter-dev-toolkit">GitHub</a></li><li><a href="https://github.com/Mohammad657/flutter-dev-toolkit/releases">Releases</a></li><li><a href="../docs/changelog.html">Changelog</a></li><li><a href="../docs/contributing.html">Contributing</a></li><li><a href="https://github.com/Mohammad657/flutter-dev-toolkit/issues/new/choose">Report a problem</a></li></ul></section>
+  <p class="legal">An independent project, not affiliated with Google. Flutter and Android are trademarks of Google LLC. The website counts visits with Cloudflare Web Analytics, without cookies.</p>
+</div></footer>
+<dialog id="search-box" aria-label="Search the documentation" data-index="../assets/search-en.json" data-none="Nothing found for" data-hint="Write a word, such as refresh, Gradle or --data." data-count="results">
+  <form method="dialog"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M11 4.500a6.500 6.500 0 1 1 0 13 6.500 6.500 0 0 1 0-13zM16 16l4 4"/></svg><input type="search" id="search-query" role="combobox" aria-expanded="false" aria-controls="search-results" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Search the documentation" aria-label="Search the documentation"><button type="submit">Close</button></form>
+  <p id="search-found" class="fine" role="status"></p><ul id="search-results" role="listbox" aria-label="Results"></ul>
+</dialog>
+</body>
+</html>

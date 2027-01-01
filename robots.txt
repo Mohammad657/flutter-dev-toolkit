@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://mohammad657.github.io/flutter-dev-toolkit/sitemap.xml

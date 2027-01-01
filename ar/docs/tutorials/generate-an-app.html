@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>إنشاء تطبيق بتسجيل دخول · Flutter Dev Toolkit</title>
+<meta name="description" content="أنشئ مشروع Flutter فيه تسجيل دخول وتجديد توكن واختبارات من ملف JSON واحد.">
+
+<link rel="canonical" href="https://mohammad657.github.io/flutter-dev-toolkit/ar/docs/tutorials/generate-an-app.html">
+<link rel="alternate" hreflang="en" href="https://mohammad657.github.io/flutter-dev-toolkit/docs/tutorials/generate-an-app.html">
+<link rel="alternate" hreflang="ar" href="https://mohammad657.github.io/flutter-dev-toolkit/ar/docs/tutorials/generate-an-app.html">
+<link rel="alternate" hreflang="x-default" href="https://mohammad657.github.io/flutter-dev-toolkit/docs/tutorials/generate-an-app.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Flutter Dev Toolkit">
+<meta property="og:locale" content="ar_AR">
+<meta property="og:title" content="إنشاء تطبيق بتسجيل دخول · Flutter Dev Toolkit">
+<meta property="og:description" content="أنشئ مشروع Flutter فيه تسجيل دخول وتجديد توكن واختبارات من ملف JSON واحد.">
+<meta property="og:url" content="https://mohammad657.github.io/flutter-dev-toolkit/ar/docs/tutorials/generate-an-app.html">
+<meta property="og:image" content="https://mohammad657.github.io/flutter-dev-toolkit/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Flutter Dev Toolkit">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#101214" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f3f1ea" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../../../assets/favicon.svg?e1f6eba6" type="image/svg+xml">
+<link rel="preload" href="../../../assets/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../../assets/fonts/readex-pro-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css?3e6b209d">
+<script>document.documentElement.classList.add('js');try{var t=localStorage.getItem('theme')||'dark';if(t!=='system')document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<script src="../../../assets/site.js?1ed676b3" defer></script>
+<script src="../../../assets/demos.js?63d65653" defer></script><script>if(location.hostname==='mohammad657.github.io'){var s=document.createElement('script');s.type='module';s.src='https://static.cloudflareinsights.com/beacon.min.js';s.dataset.cfBeacon='{"token":"56d1710f8d50460b86db303b30eb9728"}';document.head.append(s)}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","item":"https://mohammad657.github.io/flutter-dev-toolkit/ar/docs/","name":"التوثيق","position":1},{"@type":"ListItem","name":"الدروس","position":2},{"@type":"ListItem","item":"https://mohammad657.github.io/flutter-dev-toolkit/ar/docs/tutorials/generate-an-app.html","name":"إنشاء تطبيق بتسجيل دخول","position":3}]}</script>
+</head>
+<body data-git="https://github.com/Mohammad657/flutter-dev-toolkit" class="doc" data-tool="" data-root="../../../" data-home="../../../ar/">
+<a class="skip" href="#main">انتقل إلى المحتوى</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../../../ar/index.html"><img src="../../../assets/favicon.svg?e1f6eba6" width="28" height="28" alt=""><span>Flutter Dev Toolkit</span></a>
+  <nav class="main" aria-label="الرئيسية">
+    <a href="../../../ar/docs/index.html">التوثيق</a>
+    <a href="../../../ar/docs/tutorials/index.html">الدروس</a>
+    <a href="../../../ar/docs/cli.html">الأوامر</a>
+    <a href="../../../ar/docs/downloads.html">التنزيل</a>
+  </nav>
+  <div class="tools">
+    <button type="button" class="find" id="find" aria-haspopup="dialog" aria-label="البحث في التوثيق"><svg class="icon" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M11 4.500a6.500 6.500 0 1 1 0 13 6.500 6.500 0 0 1 0-13zM16 16l4 4"/></svg><span>بحث</span><kbd dir="ltr">Ctrl K</kbd></button>
+    <a class="square other" href="../../../docs/tutorials/generate-an-app.html" lang="en" hreflang="en">English</a>
+    <button type="button" class="square" id="theme" aria-label="المظهر" data-system="المظهر: مثل النظام" data-light="المظهر: فاتح" data-dark="المظهر: داكن"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><g class="i-system"><rect x="2.500" y="4" width="15" height="10" rx="1.500"/><path d="M7 17h6"/></g><g class="i-light"><circle cx="10" cy="10" r="3.500"/><path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.300 4.300l1.400 1.400M14.300 14.300l1.400 1.400M15.700 4.300l-1.400 1.400M5.700 14.300l-1.400 1.400"/></g><path class="i-dark" d="M16.500 12A7 7 0 0 1 8 3.500 7 7 0 1 0 16.500 12z"/></svg></button>
+    <a class="square" href="https://github.com/Mohammad657/flutter-dev-toolkit" aria-label="GitHub"><svg class="icon full" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.160 19.490c.5.090.680-.220.680-.480l-.010-1.870c-2.780.600-3.370-1.180-3.370-1.180-.450-1.160-1.110-1.470-1.110-1.470-.910-.620.070-.610.070-.610 1 .070 1.530 1.030 1.530 1.030.890 1.530 2.340 1.090 2.910.830.090-.650.350-1.090.630-1.340-2.220-.250-4.560-1.110-4.560-4.940 0-1.090.390-1.980 1.030-2.680-.100-.250-.450-1.270.100-2.650 0 0 .840-.270 2.750 1.020a9.580 9.580 0 0 1 5 0c1.910-1.290 2.750-1.020 2.750-1.020.550 1.380.200 2.400.100 2.650.640.700 1.030 1.590 1.030 2.680 0 3.840-2.340 4.690-4.570 4.930.360.310.680.920.680 1.850l-.010 2.750c0 .270.180.580.690.480A10 10 0 0 0 12 2z"/></svg></a>
+    <button type="button" class="square menu-button" id="menu" aria-expanded="false" aria-controls="drawer" aria-label="القائمة"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+</div></header>
+<div id="drawer" class="drawer" hidden></div>
+<main id="main">
+<div class="wrap docs">
+  <nav class="side" id="side" aria-label="التوثيق"><details open><summary><svg class="icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 4v16M6 5h11l-2.500 3.500L17 12H6"/></svg><span>ابدأ من هنا</span><svg class="icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary><ul><li><a href="../../../ar/docs/index.html"><span>نظرة عامة</span></a></li><li><a href="../../../ar/docs/installation.html"><span>التثبيت</span></a></li><li><a href="../../../ar/docs/quick-start.html"><span>البداية السريعة</span></a></li><li><a href="../../../ar/docs/platforms.html"><span>الأنظمة وحالة الدعم</span></a></li></ul></details><details open><summary><svg class="icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 4h6.500v6.500H4zM13.500 4H20v6.500h-6.500zM4 13.500h6.500V20H4zM13.500 13.500H20V20h-6.500z"/></svg><span>الأدوات</span><svg class="icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary><ul><li><a data-tool="workspace" href="../../../ar/docs/workspace.html"><img class="logo" src="../../../assets/icon-workspace.png" alt="" width="18" height="18"><span>مساحة العمل</span></a></li><li><a data-tool="generator" href="../../../ar/docs/auth-generator.html"><img class="logo" src="../../../assets/icon-auth.png" alt="" width="18" height="18"><span>Flutter Auth Generator</span></a></li><li class="sub"><a data-tool="generator" href="../../../ar/docs/generated-project.html"><span>المشروع المولَّد</span></a></li><li class="sub"><a data-tool="generator" href="../../../ar/docs/add-features.html"><span>إضافة ميزات إلى التطبيق</span></a></li><li><a data-tool="servers" href="../../../ar/docs/auth-test-servers.html"><img class="logo" src="../../../assets/icon-server.png" alt="" width="18" height="18"><span>Auth Test Servers</span></a></li><li class="sub"><a data-tool="servers" href="../../../ar/docs/test-server-endpoints.html"><span>طلباتك الخاصة</span></a></li><li class="sub"><a data-tool="servers" href="../../../ar/docs/test-server-data.html"><span>البيانات والأدوار والبث</span></a></li><li><a data-tool="sdk" href="../../../ar/docs/environment-manager.html"><img class="logo" src="../../../assets/icon-sdk.png" alt="" width="18" height="18"><span>Flutter Environment Manager</span></a></li><li class="sub"><a data-tool="sdk" href="../../../ar/docs/android-sdk-manager.html"><span>Android SDK وJDK</span></a></li><li><a data-tool="doctor" href="../../../ar/docs/project-doctor.html"><img class="logo" src="../../../assets/icon-doctor.png" alt="" width="18" height="18"><span>Project Doctor</span></a></li><li><a data-tool="workspace" href="../../../ar/docs/api-contracts.html"><svg class="icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 3.500h7l4 4v13H7zM14 3.500v4h4M10 12h5M10 15.500h5"/></svg><span>عقود الـ API</span></a></li></ul></details><details open><summary><svg class="icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 6.500C10 5 7 4.500 4 5v13c3-.500 6 0 8 1.500 2-1.500 5-2 8-1.500V5c-3-.500-6 0-8 1.500zM12 6.500v13"/></svg><span>الدروس</span><svg class="icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary><ul><li><a href="../../../ar/docs/tutorials/index.html"><span>كل الدروس</span></a></li><li><a href="../../../ar/docs/tutorials/set-up-flutter.html"><span>تجهيز جهاز لـ Flutter</span></a></li><li><a href="../../../ar/docs/tutorials/generate-an-app.html" aria-current="page"><span>إنشاء تطبيق بتسجيل دخول</span></a></li><li><a href="../../../ar/docs/tutorials/connect-a-test-server.html"><span>ربط التطبيق بسيرفر تجريبي</span></a></li><li><a href="../../../ar/docs/tutorials/expired-tokens.html"><span>اختبار توكن منتهٍ</span></a></li><li><a href="../../../ar/docs/tutorials/failed-refresh.html"><span>اختبار فشل التجديد</span></a></li><li><a href="../../../ar/docs/tutorials/import-openapi.html"><span>استيراد ملف OpenAPI</span></a></li><li><a href="../../../ar/docs/tutorials/import-postman.html"><span>استيراد مجموعة Postman</span></a></li><li><a href="../../../ar/docs/tutorials/mock-backend.html"><span>كتابة سيرفر تجريبي يدويًا</span></a></li><li><a href="../../../ar/docs/tutorials/features-from-a-contract.html"><span>إنشاء ميزات من عقد</span></a></li><li><a href="../../../ar/docs/tutorials/automate-with-the-cli.html"><span>الأتمتة من سطر الأوامر</span></a></li><li><a href="../../../ar/docs/tutorials/diagnose-a-project.html"><span>تشخيص مشروع</span></a></li><li><a href="../../../ar/docs/tutorials/move-to-the-real-backend.html"><span>الانتقال إلى السيرفر الحقيقي</span></a></li></ul></details><details><summary><svg class="icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM7 10l2.500 2.500L7 15M12.500 15H16"/></svg><span>المرجع</span><svg class="icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary><ul><li><a href="../../../ar/docs/cli.html"><span>سطر الأوامر</span></a></li><li><a href="../../../ar/docs/generator-options.html"><span>خيارات المولّد</span></a></li><li><a href="../../../ar/docs/server-options.html"><span>خيارات السيرفرات</span></a></li><li><a href="../../../ar/docs/automation.html"><span>‏CI وDocker ووكلاء البرمجة</span></a></li><li><a href="../../../ar/docs/architecture.html"><span>البنية الداخلية</span></a></li><li><a href="../../../ar/docs/playground.html"><span>أمثلة تفاعلية</span></a></li></ul></details><details><summary><svg class="icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3.500a8.500 8.500 0 1 1 0 17 8.500 8.500 0 0 1 0-17zM9.800 9.500a2.300 2.300 0 1 1 3.300 2.200c-.700.400-1.100.900-1.100 1.800M12 16.800v.100"/></svg><span>المساعدة والمشروع</span><svg class="icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary><ul><li><a href="../../../ar/docs/troubleshooting.html"><span>حل المشاكل</span></a></li><li><a href="../../../ar/docs/faq.html"><span>أسئلة وأجوبة</span></a></li><li><a href="../../../ar/docs/downloads.html"><span>التنزيلات</span></a></li><li><a href="../../../ar/docs/changelog.html"><span>سجل التغييرات</span></a></li><li><a href="../../../ar/docs/contributing.html"><span>المساهمة</span></a></li></ul></details></nav>
+  <article class="prose">
+    <nav class="crumbs" aria-label="أنت هنا"><ol><li><a href="../../../ar/docs/index.html">التوثيق</a></li><li>الدروس</li><li aria-current="page">إنشاء تطبيق بتسجيل دخول</li></ol></nav>
+    <nav class="path" aria-label="مسار التعلّم"><p>مسار التعلّم · الخطوة 2 من 7</p><ol><li class="past"><a href="../../../ar/docs/installation.html">التثبيت</a></li><li><a href="../../../ar/docs/tutorials/generate-an-app.html" aria-current="step">الإنشاء</a></li><li><a href="../../../ar/docs/tutorials/connect-a-test-server.html">السيرفر</a></li><li><a href="../../../ar/docs/tutorials/expired-tokens.html">التوكن</a></li><li><a href="../../../ar/docs/tutorials/import-openapi.html">العقد</a></li><li><a href="../../../ar/docs/tutorials/diagnose-a-project.html">التشخيص</a></li><li><a href="../../../ar/docs/tutorials/move-to-the-real-backend.html">السيرفر الحقيقي</a></li></ol></nav>
+    <details class="here"><summary>في هذه الصفحة</summary><ul><li class="d2"><a href="#1-صف-الـ-api">1. صف الـ API</a></li><li class="d2"><a href="#2-اعرف-ما-فهمته-الأداة">2. اعرف ما فهمته الأداة</a></li><li class="d2"><a href="#3-أنشئ-المشروع">3. أنشئ المشروع</a></li><li class="d2"><a href="#تحقق-من-النتيجة">تحقق من النتيجة</a></li><li class="d2"><a href="#غيّر-البنية">غيّر البنية</a></li><li class="d2"><a href="#إذا-حدثت-مشكلة">إذا حدثت مشكلة</a></li><li class="d2"><a href="#صفحات-ذات-صلة">صفحات ذات صلة</a></li></ul></details>
+<header class="head"><div><h1>إنشاء تطبيق بتسجيل دخول</h1>
+<p>أنشئ مشروع Flutter فيه تسجيل دخول وتجديد توكن واختبارات من ملف JSON واحد.</p>
+</div></header>
+<div class="scroll" tabindex="0"><table><thead><tr><th scope="col"></th><th scope="col"></th></tr></thead><tbody><tr><td><strong>الهدف</strong></td><td>مشروع يجتاز <code dir="ltr">flutter analyze</code> واختباراته</td></tr><tr><td><strong>تحتاج</strong></td><td><a href="../../../ar/docs/installation.html">الأدوات</a> وFlutter وGit</td></tr><tr><td><strong>الصعوبة</strong></td><td>سهل</td></tr></tbody></table></div>
+<h2 id="1-صف-الـ-api" class="step"><span class="stop"><span>1</span></span>صف الـ API<a class="anchor" href="#1-صف-الـ-api" aria-label="1. صف الـ API"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6.5 9.5a3 3 0 0 0 4.2 0l2.4-2.4a3 3 0 0 0-4.2-4.2l-.9.9m1.5 2.7a3 3 0 0 0-4.2 0L2.900 8.900a3 3 0 0 0 4.200 4.200l.9-.9"/></svg></a></h2>
+<p>احفظ هذا باسم <code dir="ltr">project.json</code>. هو <a href="https://github.com/Mohammad657/flutter-dev-toolkit/blob/main/examples/project.json"><code dir="ltr">examples/project.json</code></a> بتطبيق إنجليزي. اكتب <code dir="ltr">&quot;Language&quot;: &quot;ar&quot;</code> لتطبيق عربي:</p>
+<div class="code" dir="ltr" data-kind="json"><p class="file">project.json</p><pre tabindex="0"><code>{
+  <span class="k">&quot;ProjectName&quot;</span>: <span class="s">&quot;my_shop&quot;</span>,
+  <span class="k">&quot;OutputDir&quot;</span>: <span class="s">&quot;.&quot;</span>,
+  <span class="k">&quot;Platforms&quot;</span>: <span class="s">&quot;android,ios&quot;</span>,
+  <span class="k">&quot;Language&quot;</span>: <span class="s">&quot;en&quot;</span>,
+  <span class="k">&quot;BaseUrl&quot;</span>: <span class="s">&quot;http://10.0.2.2:8001/&quot;</span>,
+  <span class="k">&quot;SignInPath&quot;</span>: <span class="s">&quot;auth/login&quot;</span>,
+  <span class="k">&quot;SignInRequest&quot;</span>: <span class="s">&quot;{\&quot;email\&quot;:\&quot;user@example.com\&quot;,\&quot;password\&quot;:\&quot;secret123\&quot;}&quot;</span>,
+  <span class="k">&quot;SignInResponse&quot;</span>: <span class="s">&quot;{\&quot;access_token\&quot;:\&quot;a\&quot;,\&quot;refresh_token\&quot;:\&quot;r\&quot;,\&quot;expires_in\&quot;:300,\&quot;user\&quot;:{\&quot;id\&quot;:1,\&quot;name\&quot;:\&quot;Test User\&quot;,\&quot;email\&quot;:\&quot;user@example.com\&quot;}}&quot;</span>,
+  <span class="k">&quot;RefreshPath&quot;</span>: <span class="s">&quot;auth/refresh&quot;</span>,
+  <span class="k">&quot;RefreshRequest&quot;</span>: <span class="s">&quot;{\&quot;refresh_token\&quot;:\&quot;r\&quot;}&quot;</span>,
+  <span class="k">&quot;RefreshResponse&quot;</span>: <span class="s">&quot;{\&quot;access_token\&quot;:\&quot;a\&quot;,\&quot;refresh_token\&quot;:\&quot;r\&quot;,\&quot;expires_in\&quot;:300}&quot;</span>,
+  <span class="k">&quot;LogoutPath&quot;</span>: <span class="s">&quot;auth/logout&quot;</span>
+}</code></pre></div>
+<p>الأمثلة JSON داخل نص، لذلك تحتاج كل <code dir="ltr">&quot;</code> فيها إلى <code dir="ltr">\</code> قبلها. أما <a href="../../../ar/docs/auth-generator.html">النافذة</a> فتأخذ JSON عاديًا.</p>
+<h2 id="2-اعرف-ما-فهمته-الأداة" class="step"><span class="stop"><span>2</span></span>اعرف ما فهمته الأداة<a class="anchor" href="#2-اعرف-ما-فهمته-الأداة" aria-label="2. اعرف ما فهمته الأداة"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6.5 9.5a3 3 0 0 0 4.2 0l2.4-2.4a3 3 0 0 0-4.2-4.2l-.9.9m1.5 2.7a3 3 0 0 0-4.2 0L2.900 8.900a3 3 0 0 0 4.200 4.200l.9-.9"/></svg></a></h2>
+<div class="code" dir="ltr" data-kind="powershell"><p class="file">PowerShell</p><pre tabindex="0"><code><span class="w">authgen</span> analyze project.json</code></pre></div>
+<div class="code" dir="ltr" data-kind="text"><pre tabindex="0"><code>Token: access_token, not a JWT in the example
+Refresh token: refresh_token
+User details: user
+Sign-in fields: email, password
+Session: the token is refreshed automatically</code></pre></div>
+<p>إذا كان سطر خاطئًا فصححه الآن، مثلًا بـ <code dir="ltr">&quot;AccessTokenPath&quot;: &quot;data.token&quot;</code>.</p>
+<h2 id="3-أنشئ-المشروع" class="step"><span class="stop"><span>3</span></span>أنشئ المشروع<a class="anchor" href="#3-أنشئ-المشروع" aria-label="3. أنشئ المشروع"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6.5 9.5a3 3 0 0 0 4.2 0l2.4-2.4a3 3 0 0 0-4.2-4.2l-.9.9m1.5 2.7a3 3 0 0 0-4.2 0L2.900 8.900a3 3 0 0 0 4.200 4.200l.9-.9"/></svg></a></h2>
+<div class="code" dir="ltr" data-kind="powershell"><p class="file">PowerShell</p><pre tabindex="0"><code><span class="w">authgen</span> create project.json</code></pre></div>
+<p>نهاية المخرجات مختصرة:</p>
+<div class="code" dir="ltr" data-kind="text"><pre tabindex="0"><code>&gt; flutter create --empty --org com.example --platforms android,ios my_shop
+&gt; flutter pub add dio flutter_secure_storage flutter_bloc get_it go_router
+Note: the base URL uses http without encryption, so it was allowed in the Android and iOS settings. Use https before you publish.
+&gt; dart format lib test
+&gt; flutter analyze
+No issues found!
+&gt; flutter test
+✓ flutter analyze has no issues
+✓ The tests passed</code></pre></div>
+<h2 id="تحقق-من-النتيجة">تحقق من النتيجة<a class="anchor" href="#تحقق-من-النتيجة" aria-label="تحقق من النتيجة"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6.5 9.5a3 3 0 0 0 4.2 0l2.4-2.4a3 3 0 0 0-4.2-4.2l-.9.9m1.5 2.7a3 3 0 0 0-4.2 0L2.900 8.900a3 3 0 0 0 4.200 4.200l.9-.9"/></svg></a></h2>
+<div class="code" dir="ltr" data-kind="powershell"><p class="file">PowerShell</p><pre tabindex="0"><code><span class="w">cd</span> my_shop
+<span class="w">flutter</span> test</code></pre></div>
+<p>انظر إلى <code dir="ltr">lib/core/network/token_refresher.dart</code> و<code dir="ltr">lib/features/auth</code>. يشرح <a href="../../../ar/docs/generated-project.html">المشروع المولَّد</a> المجلدات.</p>
+<h2 id="غيّر-البنية">غيّر البنية<a class="anchor" href="#غيّر-البنية" aria-label="غيّر البنية"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6.5 9.5a3 3 0 0 0 4.2 0l2.4-2.4a3 3 0 0 0-4.2-4.2l-.9.9m1.5 2.7a3 3 0 0 0-4.2 0L2.900 8.900a3 3 0 0 0 4.200 4.200l.9-.9"/></svg></a></h2>
+<p>أضف أيًا من هذه الأسطر وأنشئ المشروع من جديد في مجلد فارغ:</p>
+<div class="code" dir="ltr" data-kind="json"><p class="file">JSON</p><pre tabindex="0"><code>{
+  <span class="k">&quot;State&quot;</span>: <span class="s">&quot;riverpod&quot;</span>,
+  <span class="k">&quot;Models&quot;</span>: <span class="s">&quot;freezed&quot;</span>,
+  <span class="k">&quot;Offline&quot;</span>: <span class="w">true</span>,
+  <span class="k">&quot;DevUrl&quot;</span>: <span class="s">&quot;http://10.0.2.2:8001/&quot;</span>,
+  <span class="k">&quot;StagingUrl&quot;</span>: <span class="s">&quot;https://staging.example.com/&quot;</span>
+}</code></pre></div>
+<p>مع <code dir="ltr">DevUrl</code> اجعل <code dir="ltr">BaseUrl</code> عنوان السيرفر الحقيقي. لكل بيئة عنوان مختلف.</p>
+<h2 id="إذا-حدثت-مشكلة">إذا حدثت مشكلة<a class="anchor" href="#إذا-حدثت-مشكلة" aria-label="إذا حدثت مشكلة"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6.5 9.5a3 3 0 0 0 4.2 0l2.4-2.4a3 3 0 0 0-4.2-4.2l-.9.9m1.5 2.7a3 3 0 0 0-4.2 0L2.900 8.900a3 3 0 0 0 4.200 4.200l.9-.9"/></svg></a></h2>
+<div class="scroll" tabindex="0"><table><thead><tr><th scope="col">ترى</th><th scope="col">افعل هذا</th></tr></thead><tbody><tr><td>الـ JSON غير صحيح</td><td>تنقص <code dir="ltr">\</code> أو فاصلة. تقول الرسالة في أي مفتاح</td></tr><tr><td>المجلد موجود وليس فارغًا</td><td>لا تكتب الأداة فوق مشروع أبدًا. اختر <code dir="ltr">Project<wbr>Name</code> أو مجلدًا آخر</td></tr><tr><td>لم يُعثر على Flutter</td><td>أضف <code dir="ltr">&quot;Flutter<wbr>Path&quot;: &quot;C:\\src\\flutter\\bin\\flutter.bat&quot;</code></td></tr><tr><td>في الرد توكن تجديد ولا يوجد مسار</td><td>أضف <code dir="ltr">Refresh<wbr>Path</code>، أو <code dir="ltr">&quot;Token<wbr>Mode&quot;: &quot;permanent&quot;</code></td></tr></tbody></table></div>
+<h2 id="صفحات-ذات-صلة">صفحات ذات صلة<a class="anchor" href="#صفحات-ذات-صلة" aria-label="صفحات ذات صلة"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6.5 9.5a3 3 0 0 0 4.2 0l2.4-2.4a3 3 0 0 0-4.2-4.2l-.9.9m1.5 2.7a3 3 0 0 0-4.2 0L2.900 8.900a3 3 0 0 0 4.200 4.200l.9-.9"/></svg></a></h2>
+<ul><li><a href="../../../ar/docs/generator-options.html">كل الخيارات</a></li><li><a href="https://github.com/Mohammad657/flutter-dev-toolkit/tree/main/examples/sign-in">ملفات لأنواع الدخول الأخرى</a></li><li>التالي: <a href="../../../ar/docs/tutorials/connect-a-test-server.html">ربط التطبيق بسيرفر تجريبي</a></li></ul>
+
+    <p class="edit"><a href="https://github.com/Mohammad657/flutter-dev-toolkit/edit/main/docs/ar/tutorials/generate-an-app.md">اقترح تعديلًا على هذه الصفحة</a></p>
+    <nav class="steps" aria-label="الصفحة السابقة والتالية"><a class="prev" rel="prev" href="../../../ar/docs/tutorials/set-up-flutter.html"><small>السابق</small>تجهيز جهاز لـ Flutter</a><a class="next" rel="next" href="../../../ar/docs/tutorials/connect-a-test-server.html"><small>التالي</small>ربط التطبيق بسيرفر تجريبي</a></nav>
+  </article>
+  <nav class="toc" aria-label="في هذه الصفحة"><h2>في هذه الصفحة</h2><ul><li class="d2"><a href="#1-صف-الـ-api">1. صف الـ API</a></li><li class="d2"><a href="#2-اعرف-ما-فهمته-الأداة">2. اعرف ما فهمته الأداة</a></li><li class="d2"><a href="#3-أنشئ-المشروع">3. أنشئ المشروع</a></li><li class="d2"><a href="#تحقق-من-النتيجة">تحقق من النتيجة</a></li><li class="d2"><a href="#غيّر-البنية">غيّر البنية</a></li><li class="d2"><a href="#إذا-حدثت-مشكلة">إذا حدثت مشكلة</a></li><li class="d2"><a href="#صفحات-ذات-صلة">صفحات ذات صلة</a></li></ul></nav>
+</div>
+
+</main>
+<footer class="bottom"><div class="wrap">
+  <div class="about"><a class="brand" href="../../../ar/index.html"><img src="../../../assets/favicon.svg?e1f6eba6" width="28" height="28" alt=""><span>Flutter Dev Toolkit</span></a>
+    <p>مفتوح المصدر برخصة <a href="https://github.com/Mohammad657/flutter-dev-toolkit/blob/main/LICENSE">MIT</a>. الكود الذي يكتبه المولّد ملكك.</p></div>
+  <section><h2>الأدوات</h2><ul><li><a href="../../../ar/docs/workspace.html">Workspace</a></li><li><a href="../../../ar/docs/auth-generator.html">Flutter Auth Generator</a></li><li><a href="../../../ar/docs/auth-test-servers.html">Auth Test Servers</a></li><li><a href="../../../ar/docs/environment-manager.html">Flutter Environment Manager</a></li><li><a href="../../../ar/docs/project-doctor.html">Project Doctor</a></li></ul></section>
+  <section><h2>تعلّم</h2><ul><li><a href="../../../ar/docs/quick-start.html">البداية السريعة</a></li><li><a href="../../../ar/docs/tutorials/index.html">الدروس</a></li><li><a href="../../../ar/docs/playground.html">أمثلة تفاعلية</a></li><li><a href="../../../ar/docs/architecture.html">البنية الداخلية</a></li><li><a href="../../../ar/docs/troubleshooting.html">حل المشاكل</a></li></ul></section>
+  <section><h2>المشروع</h2><ul><li><a href="https://github.com/Mohammad657/flutter-dev-toolkit">GitHub</a></li><li><a href="https://github.com/Mohammad657/flutter-dev-toolkit/releases">الإصدارات</a></li><li><a href="../../../ar/docs/changelog.html">سجل التغييرات</a></li><li><a href="../../../ar/docs/contributing.html">المساهمة</a></li><li><a href="https://github.com/Mohammad657/flutter-dev-toolkit/issues/new/choose">الإبلاغ عن مشكلة</a></li></ul></section>
+  <p class="legal">مشروع مستقل غير تابع لـ Google. ‏Flutter وAndroid علامتان تجاريتان لشركة Google LLC. يعدّ الموقع الزيارات عبر Cloudflare Web Analytics، دون cookies.</p>
+</div></footer>
+<dialog id="search-box" aria-label="البحث في التوثيق" data-index="../../../assets/search-ar.json" data-none="لا نتائج لـ" data-hint="اكتب كلمة، مثل التجديد أو Gradle أو ‎--data." data-count="نتائج">
+  <form method="dialog"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M11 4.500a6.500 6.500 0 1 1 0 13 6.500 6.500 0 0 1 0-13zM16 16l4 4"/></svg><input type="search" id="search-query" role="combobox" aria-expanded="false" aria-controls="search-results" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="ابحث في التوثيق" aria-label="ابحث في التوثيق"><button type="submit">إغلاق</button></form>
+  <p id="search-found" class="fine" role="status"></p><ul id="search-results" role="listbox" aria-label="النتائج"></ul>
+</dialog>
+</body>
+</html>
