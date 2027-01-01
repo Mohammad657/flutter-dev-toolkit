@@ -27,7 +27,8 @@
       <StreamGeometry x:Key="IconFolder">M2.5,5 L2.5,15.5 L17.5,15.5 L17.5,6.5 L10,6.5 L8,4.5 L2.5,4.5 Z</StreamGeometry>
     </ResourceDictionary>
   </Styles.Resources>
-    <Style Selector="TextBlock"><Setter Property="Foreground" Value="{DynamicResource Text}"/><Setter Property="FontSize" Value="13.5"/></Style>
+    <!-- A wrapped Arabic line starts a little outside of its box, and its first letter would be cut. -->
+    <Style Selector="TextBlock"><Setter Property="Foreground" Value="{DynamicResource Text}"/><Setter Property="FontSize" Value="13.5"/><Setter Property="ClipToBounds" Value="False"/></Style>
     <Style Selector="TextBlock.h1"><Setter Property="FontSize" Value="26"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
     <Style Selector="TextBlock.h2"><Setter Property="FontSize" Value="15"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
     <Style Selector="TextBlock.muted"><Setter Property="Foreground" Value="{DynamicResource Text2}"/><Setter Property="FontSize" Value="13"/><Setter Property="TextWrapping" Value="Wrap"/></Style>
@@ -71,6 +72,8 @@
     <Style Selector="TextBox.ltr"><Setter Property="FlowDirection" Value="LeftToRight"/><Setter Property="FontFamily" Value="{StaticResource MonoFont}"/><Setter Property="FontSize" Value="13"/></Style>
     <Style Selector="TextBox.json"><Setter Property="FlowDirection" Value="LeftToRight"/><Setter Property="FontFamily" Value="{StaticResource MonoFont}"/><Setter Property="FontSize" Value="13"/><Setter Property="AcceptsReturn" Value="True"/><Setter Property="VerticalContentAlignment" Value="Top"/><Setter Property="TextWrapping" Value="NoWrap"/><Setter Property="Padding" Value="12,10"/></Style>
     <Style Selector="TextBox.log"><Setter Property="FlowDirection" Value="LeftToRight"/><Setter Property="FontFamily" Value="{StaticResource MonoFont}"/><Setter Property="FontSize" Value="12"/><Setter Property="VerticalContentAlignment" Value="Top"/><Setter Property="Padding" Value="12,10"/></Style>
+    <!-- The same for the Arabic lines of a log -->
+    <Style Selector="TextBox.log /template/ TextPresenter#PART_TextPresenter"><Setter Property="Margin" Value="0,0,8,0"/><Setter Property="ClipToBounds" Value="False"/></Style>
     <Style Selector="TextBlock.field"><Setter Property="Margin" Value="0,0,0,6"/></Style>
     <Style Selector="TextBlock.check"><Setter Property="FontSize" Value="12.5"/></Style><Style Selector="TextBlock.status"><Setter Property="Foreground" Value="{DynamicResource Ok}"/></Style>
     <Style Selector="TextBlock.good"><Setter Property="Foreground" Value="{DynamicResource Ok}"/></Style><Style Selector="TextBlock.check.wrong"><Setter Property="Foreground" Value="{DynamicResource Warn}"/></Style><Style Selector="TextBlock.muted.wrong"><Setter Property="Foreground" Value="{DynamicResource Bad}"/></Style><Style Selector="TextBlock.status.wrong"><Setter Property="Foreground" Value="{DynamicResource Bad}"/></Style>

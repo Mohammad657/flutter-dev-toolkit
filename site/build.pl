@@ -71,8 +71,8 @@ sub page {
 }
 
 # ---- Text from other files, so that nothing is written twice ----
-sub releases { # the newest version of the changelog
-    my ($text) = slurp($repo . (ar() ? '/docs/ar/changelog.md' : '/CHANGELOG.md')) =~ /^## (.+?)(?=^## )/ms or die "changelog\n"; my ($head, @points) = split /\n+/, $text; @points = grep { /^- / } @points;
+sub releases { # the newest version of the changelog that is released
+    my ($text) = slurp($repo . (ar() ? '/docs/ar/changelog.md' : '/CHANGELOG.md')) =~ /^## (\d.+?)(?=^## )/ms or die "changelog\n"; my ($head, @points) = split /\n+/, $text; @points = grep { /^- / } @points;
     local $Markdown::on{link} = sub { $_[0] }; return '<h3>' . esc($head) . '</h3>' . markdown(join "\n", @points[0 .. (@points > 5 ? 4 : $#points)]);
 }
 my @words; # for the search

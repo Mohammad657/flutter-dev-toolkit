@@ -136,14 +136,14 @@ static class DoctorWindowTests
 
         var before = File.ReadAllText(Os.Join(project, "android/gradle/wrapper/gradle-wrapper.properties"));
         Get<ScrollViewer>(w, "CheckScroll").Offset = default; await Settle(w);
-        await Click(w, "FixButton"); await Until(() => model.HasDialog, "where to fix"); await Settle(w); Check("the environment or the project", model.Dialog.HasOther && model.Dialog.Text.Contains("JDK 21.0.5") && model.Dialog.Text.Contains("9.4.0 → 9.5.0") && File.ReadAllText(Os.Join(project, "android/gradle/wrapper/gradle-wrapper.properties")) == before, model.Dialog.Text); Page(w, "3a-where", language, dark);
-        await Click(w, "DialogOther"); await Until(() => model.HasDialog, "fix question"); await Settle(w);
+        await Click(w, "FixButton"); await Until(() => model.HasDialog, "where to fix"); await Settle(w); Check("the environment or the project, and the one that solves it is the main button", model.Dialog.HasOther && model.Dialog.Accept == Lang.T("في المشروع") && model.Dialog.Text.Contains("JDK 21.0.5") && model.Dialog.Text.Contains("9.4.0 → 9.5.0") && File.ReadAllText(Os.Join(project, "android/gradle/wrapper/gradle-wrapper.properties")) == before, model.Dialog.Text); Page(w, "3a-where", language, dark);
+        await Click(w, "DialogAccept"); await Until(() => model.HasDialog, "fix question"); await Settle(w);
         Check("the difference is shown first", model.Dialog.Lines.Any(l => l.Added && l.Text.Contains("9.5.0")) && model.Dialog.Lines.Any(l => l.Removed && l.Text.Contains("9.4.0")) && File.ReadAllText(Os.Join(project, "android/gradle/wrapper/gradle-wrapper.properties")) == before);
         Check("the window behind a question cannot be used", !Get<Button>(w, "RecheckButton").IsEffectivelyEnabled);
         Page(w, "3-fix", language, dark);
         w.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null); await Settle(w);
         Check("Escape says no and nothing changes", !model.HasDialog && File.ReadAllText(Os.Join(project, "android/gradle/wrapper/gradle-wrapper.properties")) == before);
-        await Click(w, "FixButton"); await Until(() => model.HasDialog, "where to fix"); await Settle(w); await Click(w, "DialogOther"); await Until(() => model.HasDialog, "fix question"); await Settle(w); await Click(w, "DialogAccept"); await Until(() => model.Idle && !model.HasDialog, "fix"); await Settle(w);
+        await Click(w, "FixButton"); await Until(() => model.HasDialog, "where to fix"); await Settle(w); await Click(w, "DialogAccept"); await Until(() => model.HasDialog, "fix question"); await Settle(w); await Click(w, "DialogAccept"); await Until(() => model.Idle && !model.HasDialog, "fix"); await Settle(w);
         Check("after yes the file is changed and checked again", File.ReadAllText(Os.Join(project, "android/gradle/wrapper/gradle-wrapper.properties")).Contains("9.5.0") && model.Items.First(i => i.Item.Id == "gradle").Ok && model.CanUndo);
 
         // Another JDK for this project only
@@ -170,6 +170,8 @@ static class DoctorWindowTests
         Page(w, "6-build", language, dark);
         File.WriteAllText(Path.Combine(project, "fail.txt"), ""); await Click(w, "BuildButton"); await Until(() => model.HasDialog, "question"); model.Answer(true); await Until(() => model.Busy, "start"); await Until(() => model.Idle && !model.Building, "failing build"); await Settle(w);
         Check("a failed build is not hidden", model.BuildBad && model.BuildResult.Contains("4")); File.Delete(Path.Combine(project, "fail.txt"));
+        var app = Os.Join(project, "android/app/build.gradle.kts"); var plainApp = File.ReadAllText(app); File.WriteAllText(app, plainApp + "\nandroid { productFlavors { create(\"prod\") { }\n create(\"dev\") { } } }\n"); await model.Recheck(); model.Page = 2; await Settle(w);
+        await Click(w, "BuildButton"); await Until(() => model.HasDialog, "question"); Check("an app with flavors is built with one", model.Dialog.Text.Contains("flutter build apk --debug --flavor dev"), model.Dialog.Text); model.Answer(false); await Settle(w); File.WriteAllText(app, plainApp); await model.Recheck(); model.Page = 2; await Settle(w);
         if (!dark)
         {
             File.WriteAllText(Path.Combine(project, "slow.txt"), ""); var clock = System.Diagnostics.Stopwatch.StartNew();

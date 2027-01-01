@@ -32,6 +32,7 @@ static class ServersWindowTests
         catch (HttpRequestException) { return (0, ""); }
     }
     static string Field(string json, string name) { return Regex.Match(json, "\"" + name + "\"\\s*:\\s*\"?([^\",}]+)").Groups[1].Value; }
+    static string Error(string json) { try { FlutterAuthGen.Analyzer.Parse(json, "x"); return ""; } catch (FlutterAuthGen.InputException e) { return e.Message; } }
     static int FreePort() { var l = new TcpListener(System.Net.IPAddress.Loopback, 0); l.Start(); var p = ((System.Net.IPEndPoint)l.LocalEndpoint).Port; l.Stop(); return p; }
 
     static async Task Window(string language, bool dark)
@@ -47,6 +48,7 @@ static class ServersWindowTests
         Page(w, "2-setup", language, dark);
         await Type(w, "Request", "{ broken"); Check("broken JSON is noticed while typing", model.Setup.Request.Bad);
         await Click(w, "StartButton"); Check("bad JSON is explained and nothing starts", model.HasSetup && Get<TextBlock>(w, "Error").Text.Length > 5 && model.Running.Count == 0);
+        Check("broken JSON names its line and has no English text", Regex.IsMatch(Error("{\n  \"a\": 1,\n  broken }"), ": 3$"), Error("{\n  \"a\": 1,\n  broken }"));
         await Click(w, "ResetButton"); Check("defaults come back", model.Setup.Request.Good && model.Setup.Error == "");
         await Click(w, "SectionSettings"); Page(w, "3-settings", language, dark);
         await Type(w, "Port", "abc"); await Click(w, "StartButton"); Check("a wrong port is explained", model.Setup?.Error.Length > 5);
@@ -79,6 +81,7 @@ static class ServersWindowTests
 
         // Own routes while a server runs
         await Click(w, "TabApis"); Check("the empty list says so", Shown(Get<TextBlock>(w, "NoApis"))); await Click(w, "AddApi");
+        Check("the example of a path is written as the user writes it", Get<TextBox>(w, "ApiPath").PlaceholderText == "products/{id}", Get<TextBox>(w, "ApiPath").PlaceholderText);
         await Click(w, "SaveApi"); Check("a missing path is explained", model.HasEditor && model.Editor.Error.Length > 5);
         model.Editor.Method = 1; await Settle(w); await Type(w, "ApiPath", "orders"); await Click(w, "ApiProtected"); await Type(w, "ApiRequest", "{\"title\": \"x\"}"); await Type(w, "ApiResponse", "{\"title\": \"{{title}}\"}");
         Page(w, "5-api", language, dark); await Click(w, "SaveApi");
@@ -145,6 +148,7 @@ static class ServersWindowTests
         await Click(w, "start_jwt"); await Click(w, "StartButton"); Check("and its own server settings", (await Ask(u + "/posts")).Text == "[{\"id\":1}]"); model.PickOpen = () => Task.FromResult(shop);
         await Click(w, "OpenProject"); await Until(() => model.HasDialog, "question"); await Settle(w); Check("running servers stop only after a question", model.Running.Count == 1); await Click(w, "DialogAccept"); await Until(() => model.ProjectText.Contains("shop"), "first project"); Check("the first project is unchanged", model.Running.Count == 0 && model.Apis.Count == 0);
         Check("the project is opened again next time", new ServersModel(folder).ProjectPath == shop); File.WriteAllText(blog, "{\"Servers\": 5}"); model.PickOpen = () => Task.FromResult(blog); await Click(w, "OpenProject"); await Until(() => model.HasDialog, "damaged"); await Settle(w); await Click(w, "DialogCancel"); Check("a damaged project is explained and nothing changes", model.ProjectPath == shop);
+        File.WriteAllText(Path.Combine(folder, "app.txt"), folder); Check("the app of the generator is not taken for a project file", new ServersModel(folder).ProjectPath == shop && !File.ReadAllText(Path.Combine(folder, "project.txt")).Contains("app.txt"));
         await Click(w, "CloseProject"); await Until(() => !model.HasProject, "close"); await Settle(w);
 
         await Click(w, "start_" + id); await Click(w, "SectionSettings"); Check("the last settings are remembered", Get<TextBox>(w, "Port").Text == port + "" && model.Setup.Time.Text == "2");

@@ -85,7 +85,21 @@ namespace ApiContract
         }
     }
 
-    public class Checked { public Operation Operation; public string Url = "", Skipped = ""; public int Status; public long Milliseconds; public readonly List<Difference> Differences = new(); public bool Ok => Skipped.Length == 0 && !Differences.Any(d => d.Breaking); }
+    public class Checked { public Operation Operation; public string Url = "", Skipped = ""; /// <summary>No answer at all, or an answer that asks for a sign-in. Neither says anything about the contract.</summary>
+        public bool Unreachable, NeedsSignIn; public int Status; public long Milliseconds; public readonly List<Difference> Differences = new(); public bool Ok => Skipped.Length == 0 && !Differences.Any(d => d.Breaking); }
+
+    /// <summary>Why a comparison says nothing about the contract.</summary>
+    public static class Obstacle
+    {
+        public const string Offline = "offline", SignIn = "sign-in";
+        /// <summary>Empty when the answers are different for another reason, or not at all.</summary>
+        public static string Of(IEnumerable<Checked> answers)
+        {
+            var tried = answers.Where(a => a.Skipped.Length == 0).ToList(); var bad = tried.Where(a => !a.Ok).ToList(); if (bad.Count == 0) return "";
+            return tried.All(a => a.Unreachable) ? Offline : bad.All(a => a.NeedsSignIn) ? SignIn : "";
+        }
+        public static string Text(string obstacle) { return obstacle == Offline ? Lang.T("لم يصل رد من السيرفر. تأكد من العنوان ومن أنه يعمل.") : Lang.T("يطلب السيرفر تسجيل الدخول. أضف توكنًا صالحًا ثم قارن من جديد."); }
+    }
 
     /// <summary>Sends requests to a backend and compares the answers with the contract. Only GET, unless the user allows the others.</summary>
     public class Probe
@@ -133,8 +147,8 @@ namespace ApiContract
             }
             var clock = Stopwatch.StartNew(); string text;
             try { using var a = await http.SendAsync(m, ct); text = await a.Content.ReadAsStringAsync(ct); r.Status = (int)a.StatusCode; }
-            catch (Exception e) when (e is HttpRequestException || e is TaskCanceledException && !ct.IsCancellationRequested) { Add("", Lang.T("لم يصل رد: ") + (e is TaskCanceledException ? "Timeout" : e.Message), true); return r; }
-            r.Milliseconds = clock.ElapsedMilliseconds;
+            catch (Exception e) when (e is HttpRequestException || e is TaskCanceledException && !ct.IsCancellationRequested) { r.Unreachable = true; Add("", Lang.T("لم يصل رد: ") + (e is TaskCanceledException ? "Timeout" : e.Message), true); return r; }
+            r.Milliseconds = clock.ElapsedMilliseconds; r.NeedsSignIn = o.Secured && r.Status is (401 or 403);
             if (!o.Answers.TryGetValue(r.Status, out var answer)) { Add(r.Status + "", Lang.T("هذه الحالة غير موجودة في العقد: ") + string.Join(", ", o.Answers.Keys), true); return r; }
             if (r.Status >= 300) Add(r.Status + "", Lang.T("وصل رد خطأ، فلم يُفحص الرد الناجح"), true);
             if (r.Status == 204 || answer.Body == null && answer.Example == null) return r;

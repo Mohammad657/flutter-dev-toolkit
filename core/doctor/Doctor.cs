@@ -72,7 +72,7 @@ namespace ProjectDoctor
             if (!p.HasAndroid) return; // iOS, web and the desktop have no versions in the project that can be compared
             gradle = Revision.Parse(p.Gradle?.Value); agp = Revision.Parse(p.Agp?.Value); kotlin = Revision.Parse(p.Kotlin?.Value);
             agpRow = Versions.FindAgp(agp);
-            CheckGradle(); CheckAgp(); CheckKotlin(); CheckJdk(); CheckJavaTarget(); CheckSdk(); CheckPath();
+            CheckGradle(); CheckAgp(); CheckKotlin(); CheckJdk(); CheckJavaTarget(); CheckSdk(); CheckPath(); OneVersion();
         }
 
         // ---- Flutter ----
@@ -166,6 +166,20 @@ namespace ProjectDoctor
             if (r.Flutter == null || v == null) return;
             if (r.Flutter.Error.TryGetValue(name, out var error) && v.CompareTo(error) < 0) { i.Add(Status.Incompatible, F(Lang.T("يوقف Flutter {0} البناء مع إصدار أقدم من {1}."), r.Flutter.Version, error), F(Lang.T("ارفع الإصدار إلى {0} أو أحدث."), r.Flutter.Warn.GetValueOrDefault(name) ?? error)); i.Fixes.Add(Lang.T("أو استخدم لهذا المشروع وحده إصدار Flutter يقبله، وتبقى ملفات المشروع كما هي.")); }
             else if (r.Flutter.Warn.TryGetValue(name, out var warn) && v.CompareTo(warn) < 0) i.Add(Status.Warning, F(Lang.T("سيتوقف Flutter قريبًا عن دعم الإصدارات الأقدم من {0}."), warn), F(Lang.T("ارفع الإصدار إلى {0} أو أحدث."), warn));
+        }
+
+        /// <summary>Each check names the version that it needs itself. Together they need the one that a fix writes, so only that is advised.</summary>
+        void OneVersion()
+        {
+            List<Edit> edits; try { edits = ProjectFixer.Plan(r).Edits; } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return; }
+            var raise = Lang.T("ارفع الإصدار إلى {0} أو أحدث."); var around = raise.Split("{0}");
+            foreach (var e in edits)
+            {
+                var i = r.Items.FirstOrDefault(x => x.Id == e.Item); if (i == null) continue;
+                var at = i.Fixes.FindIndex(f => f.StartsWith(around[0]) && f.EndsWith(around[1])); if (at < 0) continue;
+                i.Fixes.RemoveAll(f => f.StartsWith(around[0]) && f.EndsWith(around[1])); i.Fixes.Insert(at, F(raise, e.To));
+                if (e.Item == "gradle") { i.Commands.RemoveAll(c => c.StartsWith("gradlew wrapper ")); i.Commands.Add("gradlew wrapper --gradle-version " + e.To); }
+            }
         }
 
         static Revision Max(params Revision[] v) { return v.Where(x => x != null).OrderByDescending(x => x).FirstOrDefault(); }

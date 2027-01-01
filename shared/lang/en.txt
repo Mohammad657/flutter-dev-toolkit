@@ -3729,3 +3729,15 @@ iOS بجانب Android
 = Your projects and settings stay, and so do Flutter, the Android SDK and the JDK.
 حزم Android تُثبَّت بعد ذلك:
 = Android packages to install after it:
+لم يصل رد من السيرفر. تأكد من العنوان ومن أنه يعمل.
+= The server did not answer. Check the address, and whether it is running.
+يطلب السيرفر تسجيل الدخول. أضف توكنًا صالحًا ثم قارن من جديد.
+= The server asks for a sign-in. Add a valid token and compare again.
+لم أبدّل العنوان.
+= The address was not switched.
+السطر:
+= Line:
+لم ينجح الاقتران. تأكد من الرمز والعنوان والمنفذ، فهي تتغير كل مرة تفتح فيها صفحة الاقتران.
+= Pairing did not work. Check the code, the address and the port. They change each time you open the pairing page.
+لا يوجد هاتف ينتظر الاتصال في هذه الشبكة. افتح Wireless debugging على الهاتف.
+= No phone in this network waits for a connection. Open Wireless debugging on the phone.

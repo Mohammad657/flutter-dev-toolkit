@@ -43,7 +43,7 @@ namespace AuthGeneratorApp
             CodeRequest.Text = "{\n  \"phone\": \"+9647700000000\"\n}";
             SignInRequest.Text = "{\n  \"email\": \"user@example.com\",\n  \"password\": \"secret\"\n}";
             presets = Path.Combine(settings ?? Path.Combine(Os.Config, "FlutterAuthGen"), "presets"); ReadPresets();
-            Feature = new FeatureModel(this, Path.Combine(settings ?? Path.Combine(Os.Config, "FlutterAuthGen"), "project.txt"));
+            Feature = new FeatureModel(this, Path.Combine(settings ?? Path.Combine(Os.Config, "FlutterAuthGen"), "app.txt"));
         }
 
         // ---- Pages ----
@@ -253,7 +253,13 @@ namespace AuthGeneratorApp
         {
             this.model = model; this.savedPath = savedPath; Log = new LogText(model);
             Request.PropertyChanged += (s, e) => Later(); Response.PropertyChanged += (s, e) => Later();
-            try { if (File.Exists(savedPath)) project = File.ReadAllText(savedPath).Trim(); } catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { }
+            try
+            {
+                // Until 1.2.0 the note was project.txt, which the test servers use for their own file.
+                var old = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(savedPath), "project.txt"); var note = File.Exists(savedPath) ? savedPath : old;
+                if (File.Exists(note) && File.ReadAllText(note).Trim() is { Length: > 0 } last && (note == savedPath || Directory.Exists(last))) project = last;
+            }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { }
             Load();
         }
 

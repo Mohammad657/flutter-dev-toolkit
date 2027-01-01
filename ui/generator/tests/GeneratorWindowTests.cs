@@ -103,9 +103,11 @@ static class GeneratorWindowTests
         var later = new GeneratorModel(Path.Combine(folder, "settings"), flutter) { }; Check("undo is there after a restart", later.Feature.Project == root && later.Feature.CanUndo); later.Feature.Undo(); Check("and gives back every file", Tree(root) == first, later.Status); f.SetShown(true); await Settle(w);
         await Click(w, "FByHand");
 
-        var next = await OtherLanguage<MainWindow>(w); Check("the language changes and the fields stay", next.FlowDirection != w.FlowDirection && Get<TextBlock>(next, "PageTitle").Text == model.PageTitle && f.Project == root && model.ProjectName == "real_demo"); w = (MainWindow)next;
+        var next = await OtherLanguage<MainWindow>(w); Check("the language changes and the fields stay", next.FlowDirection != w.FlowDirection && Toolkit.Bidi.Plain(Get<TextBlock>(next, "PageTitle").Text) == model.PageTitle && f.Project == root && model.ProjectName == "real_demo"); w = (MainWindow)next;
         w.Width = 920; w.Height = 620; Lang.Use(language == "ar" ? "en" : "ar"); await Settle(w); foreach (var p in new[] { 0, 3, 5 }) { model.Page = p; await Settle(w); Page(w, "8-small-" + p, language == "ar" ? "en" : "ar", dark); }
         Check("the project is remembered", new GeneratorModel(Path.Combine(folder, "settings"), flutter).Feature.Project == root);
+        var notes = Path.Combine(folder, "notes"); Directory.CreateDirectory(notes); var own = Path.Combine(notes, "servers.json"); File.WriteAllText(own, "{}"); File.WriteAllText(Path.Combine(notes, "project.txt"), own); Check("the file of the test servers is not taken for an app", new GeneratorModel(notes, flutter).Feature.Project == "");
+        File.WriteAllText(Path.Combine(notes, "project.txt"), root); Check("the app from before 1.2.1 is found", new GeneratorModel(notes, flutter).Feature.Project == root);
         w.Close(); await Settle(w);
     }
 }

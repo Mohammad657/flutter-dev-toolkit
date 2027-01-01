@@ -62,7 +62,7 @@ An app of the generator renews a JWT 10 seconds before its end, or after a `401`
 2. In **Flutter Auth Generator**, open **Add a feature or API**, choose the project folder, name the feature `products`, enter the path `products` and paste the same response.
 3. Choose **Show the changes** to see every line, then **Add to the project**.
 
-The tool shows the line that opens the new page:
+The start page of the app gets a row that opens the new page. To open it from somewhere else, use the line that the tool shows:
 
 ```dart
 context.push(Routes.getProducts);

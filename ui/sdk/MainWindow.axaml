@@ -148,7 +148,7 @@
               <StackPanel Grid.Column="1" Spacing="4"><TextBlock Classes="label" FlowDirection="LeftToRight" HorizontalAlignment="Left" TextWrapping="Wrap" Text="{Binding Title}"/><TextBlock Classes="mono" HorizontalAlignment="Left" Text="{Binding Details}" IsVisible="{Binding HasDetails}"/></StackPanel>
               <Button Grid.Column="2" Margin="14,0,0,0" VerticalAlignment="Top" Content="{Binding FixText}" IsVisible="{Binding HasFix}" AutomationProperties.AutomationId="{Binding Fix, StringFormat=fix_{0}}" Click="OnFixDoctor"/>
             </Grid></Border></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
-            <StackPanel IsVisible="{Binding HasDoctorLog}"><CheckBox x:Name="ShowRaw" Content="{c:T 'إظهار المخرجات الكاملة'}" IsChecked="{Binding ShowRaw}" Margin="0,8"/><TextBox x:Name="DoctorLog" Classes="log" Height="260" Margin="0,0,0,10" IsReadOnly="True" AcceptsReturn="True" Text="{Binding DoctorLog, Mode=OneWay}" IsVisible="{Binding ShowRaw}"/></StackPanel>
+            <StackPanel IsVisible="{Binding HasDoctorLog}"><CheckBox x:Name="ShowRaw" Content="{c:T 'إظهار المخرجات الكاملة'}" IsChecked="{Binding ShowRaw}" Margin="0,8"/><TextBox x:Name="DoctorLog" Classes="log" Height="260" Margin="0,0,0,10" IsReadOnly="True" AcceptsReturn="True" Text="{Binding DoctorLog, Mode=OneWay, Converter={x:Static c:Bidi.Log}}" IsVisible="{Binding ShowRaw}"/></StackPanel>
           </StackPanel></Border>
         </StackPanel></ScrollViewer>
 

@@ -60,6 +60,7 @@ namespace Toolkit
         /// <summary>True when this window closes only because the other language takes its place.</summary>
         protected bool Replaced { get; private set; }
 
+        static ToolWindow() { Bidi.Start(); }
         public ToolWindow() { FlowDirection = Lang.Arabic ? FlowDirection.RightToLeft : FlowDirection.LeftToRight; }
 
         /// <summary>Without a choice the window follows the system.</summary>

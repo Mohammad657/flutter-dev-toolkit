@@ -27,6 +27,8 @@ test/                     interceptor, response model, navigation
 flutter_dev_toolkit.json  the choices, for features that are added later
 ```
 
+The page in `home` has a row for each page that needs no value, and each feature that you add puts its own there.
+
 Keep `flutter_dev_toolkit.json` in Git. Without it, later features are written for Cubit with plain models.
 
 ## Packages

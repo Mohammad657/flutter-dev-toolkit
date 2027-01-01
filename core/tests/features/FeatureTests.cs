@@ -71,6 +71,7 @@ static class FeatureTests
         // A file that changes between the preview and writing
         File.AppendAllText(router, "// mine\r\n"); var touched = Sums(root); Check("a file that changed after the preview stops it", Error(() => plan.Apply("", _ => { }, new Runner(_ => { }))).Contains("router.dart") && Same(touched, Sums(root)) && FeatureChange.For(root).Count == 0);
         plan = Features.Plan(requests.Where(r => r.Ready).Select(r => r.Config)); plan.Apply("", _ => { }, new Runner(_ => { })); Check("the files are written", plan.Created.All(f => At(root, f.Key) == f.Value) && At(root, "lib/app/router.dart").Contains("// mine"));
+        var start = At(root, "lib/features/home/presentation/pages/home_page.dart"); Check("the start page opens every page that needs no value, and not what a list opens", new[] { "(AppStrings.getProductsTitle, Routes.getProducts),", "Routes.getOrders", "Routes.watchChat", "Routes.watchOrderEvents", "import 'package:shop/app/router.dart';" }.All(start.Contains) && !start.Contains("Routes.createProduct") && !start.Contains("Routes.getProduct)") && !start.Contains("downloadInvoice"), start);
         requests = Generate.Requests(contract, root); Check("the same contract again has nothing new", !requests.Any(r => r.Ready), string.Join(", ", requests.Where(r => r.Ready).Select(r => r.Operation)));
 
         // More in the same project, then back step by step

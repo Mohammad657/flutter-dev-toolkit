@@ -104,7 +104,7 @@ Without options, `profile` shows the choice. `--clear` removes it. In the window
 
 ## Try the build
 
-This page of the window runs a real `flutter build apk --debug`, only after you agree. Its result is separate from the check, because it can take minutes and Gradle may download files.
+This page of the window runs a real `flutter build apk --debug`, only after you agree. When the app has flavors, it builds `dev`, or the first one. Its result is separate from the check, because it can take minutes and Gradle may download files.
 
 ## Limits
 

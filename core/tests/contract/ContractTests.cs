@@ -65,10 +65,12 @@ static class ContractTests
         Check("the mock fits its contract", result.Where(r => r.Skipped.Length == 0).All(r => r.Ok) && result.Count(r => r.Skipped.Length > 0) == 4, string.Join("; ", result.SelectMany(r => r.Differences)));
         Check("the id comes from the list", result.Single(r => r.Operation.Path.Contains("product-id") && r.Operation.Method == "GET").Url.EndsWith("/products/1"), result.Last(r => r.Url.Length > 0).Url);
         Check("without a token", (await new Probe(shop, url).Run(false, null, default)).Any(r => r.Status == 401 && !r.Ok));
+        Check("a missing sign-in is not a difference", Obstacle.Of(await new Probe(shop, url).Run(false, null, default)) == Obstacle.SignIn && Obstacle.Of(result) == "");
         var seen = 0; server.Seen = e => { if (e.Method != "GET") Interlocked.Increment(ref seen); }; await new Probe(shop, url, auth).Run(false, null, default); var before = seen; await new Probe(shop, url, auth).Run(true, null, default); Check("nothing is changed without permission", before == 0 && seen > 1, before + " " + seen);
         project.Apis.First(x => x.Shape == "GET /products").Responses["200"] = "{\"data\":[{\"id\":\"7\",\"title\":null,\"price\":1,\"state\":\"broken\",\"extra\":1}]}"; server.SetApis(project.Apis);
         var bad = (await new Probe(shop, url, auth).Run(false, null, default)).First(r => r.Operation.Shape == "GET /products").Differences; Check("wrong answers are found", new[] { "data[].id", "data[].title", "data[].state" }.All(x => bad.Any(d => d.Breaking && d.Where == "200." + x)) && bad.Any(d => !d.Breaking && d.Where.EndsWith("extra")), string.Join("; ", bad));
         server.Stop(); Check("a backend that is off", (await new Probe(shop, url).Run(false, null, default)).Where(r => r.Skipped.Length == 0).All(r => !r.Ok && r.Status == 0));
+        Check("a backend that is off is not a difference", Obstacle.Of(await new Probe(shop, url).Run(false, null, default)) == Obstacle.Offline);
 
         // Data from a contract
         var live = new ServersFile { DataFile = "data.db" }; Mock.AddTo(live, shop, false, "jwt", true); live.Servers[0].Port = FreePort(); var livePlace = Path.Combine(work, "live.json"); live.Save(livePlace); live = ServersFile.Load(livePlace); var goods = live.Collections.Single();

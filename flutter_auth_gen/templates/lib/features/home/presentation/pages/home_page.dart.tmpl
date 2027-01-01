@@ -1,9 +1,13 @@
 import '{{material}}';
+import 'package:go_router/go_router.dart';
 import 'package:{{pkg}}/core/constants/app_strings.dart';
 
-/// Empty start page. Build the app from here.
+/// Start page with a row for each page of the app. Change it as you like.
 class HomePage extends StatelessWidget {
   const HomePage({required this.onSignOut, super.key});
+
+  /// Title and route. Flutter Dev Toolkit adds the pages that it makes here.
+  static const pages = <(String, String)>[];
 
   final VoidCallback onSignOut;
 
@@ -18,6 +22,16 @@ class HomePage extends StatelessWidget {
             tooltip: AppStrings.signOut,
             icon: const Icon(Icons.logout),
           ),
+        ],
+      ),
+      body: ListView(
+        children: [
+          for (final (title, route) in pages)
+            ListTile(
+              title: Text(title),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push(route),
+            ),
         ],
       ),
     );
