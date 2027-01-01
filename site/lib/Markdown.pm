@@ -6,6 +6,8 @@ our @EXPORT_OK = qw(markdown slug plain);
 # Given by the builder: link (address), figure (name, text), demo (name). toc and words are filled here.
 our (%on, @toc, $last);
 
+# Places where a long name in a table may break on a phone: SignIn|Path, auth/|login.
+sub soft { my ($t) = @_; $t =~ s{(<code[^>]*>)([^<]*)(</code>)}{my ($a, $b, $c) = ($1, $2, $3); $b =~ s{(?<=[a-z])(?=[A-Z])|(?<=[/_])(?=[A-Za-z])}{<wbr>}g; $a . $b . $c}ge; return $t }
 sub slug { my $id = lc shift; $id =~ s/<[^>]+>//g; $id =~ s/`//g; $id =~ s/[^\w\s-]//g; $id =~ s/^\s+|\s+$//g; $id =~ s/\s/-/g; $id }
 sub plain { my $t = shift; $t =~ s/<[^>]+>//g; $t =~ s/&lt;/</g; $t =~ s/&gt;/>/g; $t =~ s/&quot;/"/g; $t =~ s/&amp;/&/g; $t }
 
@@ -61,7 +63,7 @@ sub markdown {
             my @r = $l; push @r, shift @l while @l && $l[0] =~ /^\|/;
             my @cells = map { my $row = s/^\|\s*|\s*\|\s*$//gr; $row =~ s/\\\|/\x03/g; [map { my $c = $_; $c =~ s/\x03/|/g; inline($c) } split /\s*\|\s*/, $row, -1] } $r[0], @r[2 .. $#r]; my $head = shift @cells;
             for (@cells) { die "a table row with " . @$_ . " cells, not " . @$head . ": $_->[0]\n" if @$_ != @$head }
-            $o .= '<div class="scroll" tabindex="0"><table><thead><tr>' . join('', map { "<th scope=\"col\">$_</th>" } @$head) . '</tr></thead><tbody>' . join('', map { '<tr>' . join('', map { "<td>$_</td>" } @$_) . '</tr>' } @cells) . "</tbody></table></div>\n";
+            $o .= '<div class="scroll" tabindex="0"><table><thead><tr>' . join('', map { "<th scope=\"col\">$_</th>" } @$head) . '</tr></thead><tbody>' . join('', map { '<tr>' . join('', map { '<td>' . soft($_) . '</td>' } @$_) . '</tr>' } @cells) . "</tbody></table></div>\n";
         } elsif ($l =~ /^(\d+\.|-) (.*)/) {
             my $tag = $1 eq '-' ? 'ul' : 'ol'; my $mark = $tag eq 'ul' ? qr/^- (.*)/ : qr/^\d+\. (.*)/; my @items = ([$2]);
             while (@l) {
