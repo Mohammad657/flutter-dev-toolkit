@@ -1,6 +1,6 @@
 Name=Flutter Dev Toolkit
 Id=FlutterDevToolkit
-Version=1.2.0
+Version=1.2.1
 Accent=#0F6F87
 AccentDark=#5CC4DC
 Shortcut=Flutter Dev Toolkit|WorkspaceApp.exe

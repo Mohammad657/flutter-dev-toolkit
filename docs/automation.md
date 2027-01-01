@@ -45,7 +45,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-        with: { repository: Mohammad657/flutter-dev-toolkit, ref: v1.2.0, path: toolkit }
+        with: { repository: Mohammad657/flutter-dev-toolkit, ref: v1.2.1, path: toolkit }
       - run: docker build -t auth-test-servers toolkit
       - run: docker run -d -p 127.0.0.1:8001:8001 auth-test-servers jwt_refresh
       - uses: actions/checkout@v7

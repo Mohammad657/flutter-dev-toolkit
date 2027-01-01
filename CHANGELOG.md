@@ -1,6 +1,6 @@
 # Changelog
 
-## Not released yet
+## 1.2.1 (2027-01-02)
 
 - The test build of Project Doctor works for apps with flavors. Until now it said that they failed, also when the build was good
 - Arabic text with English names, paths and numbers inside is shown in the right order in every window, and no first letter is cut

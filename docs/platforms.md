@@ -16,7 +16,7 @@ What runs where, and how well it was tried. "Tried" means that a person or a tes
 
 ## Stable, and what to be careful with
 
-Version 1.2.0 is the current release. There is no separate preview build of the toolkit. These parts are in the release and have not been tried in every way yet:
+Version 1.2.1 is the current release. There is no separate preview build of the toolkit. These parts are in the release and have not been tried in every way yet:
 
 | Part | What was tried | What was not |
 |---|---|---|

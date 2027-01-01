@@ -5,7 +5,7 @@
 </picture>
 </p>
 
-One installer with all the tools, for Windows, Linux and macOS. Project Doctor can now fix a project without changing its files.
+This version fixes what a check of every tool on a real Windows computer found. It has no new tools, and settings and projects stay.
 
 **[Website](https://mohammad657.github.io/flutter-dev-toolkit/)** &nbsp;·&nbsp; **[Quick start](https://mohammad657.github.io/flutter-dev-toolkit/docs/quick-start.html)** &nbsp;·&nbsp; **[Documentation](https://mohammad657.github.io/flutter-dev-toolkit/docs/)** &nbsp;·&nbsp; **[العربية](https://github.com/Mohammad657/flutter-dev-toolkit/blob/main/README.ar.md)**
 
@@ -13,22 +13,25 @@ One installer with all the tools, for Windows, Linux and macOS. Project Doctor c
 
 | System | Needs | File |
 |---|---|---|
-| **Windows** | Windows 10 or 11, x64 | [FlutterDevToolkit-Setup.exe](https://github.com/Mohammad657/flutter-dev-toolkit/releases/download/v1.2.0/FlutterDevToolkit-Setup.exe) |
-| **Linux** | Ubuntu 22.04, Debian 12 or newer, x64 | [FlutterDevToolkit-linux-x64.deb](https://github.com/Mohammad657/flutter-dev-toolkit/releases/download/v1.2.0/FlutterDevToolkit-linux-x64.deb) |
-| **macOS** | macOS 14 or newer, Apple silicon | [FlutterDevToolkit-macos-arm64.pkg](https://github.com/Mohammad657/flutter-dev-toolkit/releases/download/v1.2.0/FlutterDevToolkit-macos-arm64.pkg) |
+| **Windows** | Windows 10 or 11, x64 | [FlutterDevToolkit-Setup.exe](https://github.com/Mohammad657/flutter-dev-toolkit/releases/download/v1.2.1/FlutterDevToolkit-Setup.exe) |
+| **Linux** | Ubuntu 22.04, Debian 12 or newer, x64 | [FlutterDevToolkit-linux-x64.deb](https://github.com/Mohammad657/flutter-dev-toolkit/releases/download/v1.2.1/FlutterDevToolkit-linux-x64.deb) |
+| **macOS** | macOS 14 or newer, Apple silicon | [FlutterDevToolkit-macos-arm64.pkg](https://github.com/Mohammad657/flutter-dev-toolkit/releases/download/v1.2.1/FlutterDevToolkit-macos-arm64.pkg) |
 
 On Windows no administrator rights are needed, and the older Flutter Auth Generator and Android SDK Manager are replaced. Settings and projects stay.
 
 > [!IMPORTANT]
-> The installers are not digitally signed, so Windows and macOS may show a warning. Compare the file with [SHA256SUMS.txt](https://github.com/Mohammad657/flutter-dev-toolkit/releases/download/v1.2.0/SHA256SUMS.txt) before you open it. [How to check](https://mohammad657.github.io/flutter-dev-toolkit/docs/installation.html#check-your-download)
+> The installers are not digitally signed, so Windows and macOS may show a warning. Compare the file with [SHA256SUMS.txt](https://github.com/Mohammad657/flutter-dev-toolkit/releases/download/v1.2.1/SHA256SUMS.txt) before you open it. [How to check](https://mohammad657.github.io/flutter-dev-toolkit/docs/installation.html#check-your-download)
 
-## What is new
+## What is fixed
 
-- **One installer for each system**, with every window and every command
-- **Fix compatibility** asks where: in the environment, with another Flutter or JDK for this project only, or in the files of the project
-- **A Flutter version that accepts the project** is found and downloaded beside the current one
-- **A terminal with the tools of the project**, from a button on Windows
-- On Linux and macOS, the command `workspace` is called `flutter-workspace`
+- **Apps with flavors** build in the test build of Project Doctor. It said that they failed, also when the build was good
+- **Arabic windows** show English names, paths and numbers in the right order, and no first letter is cut
+- **The start page of a generated app** opens its pages
+- **A backend that does not answer**, or that asks for a sign-in, is no longer called a difference from the contract
+- **Project Doctor** names one version for each problem, and asks only for the steps that are still needed after a fix
+- **Clear messages** for a wrong pairing code, for no connected device and for broken JSON
+
+`workspace backend` and `apicontract check` now end with exit code 1 when nothing answers.
 
 All changes are in the [changelog](https://github.com/Mohammad657/flutter-dev-toolkit/blob/main/CHANGELOG.md).
 
@@ -60,7 +63,7 @@ All changes are in the [changelog](https://github.com/Mohammad657/flutter-dev-to
 
 ## بالعربية
 
-مثبّت واحد فيه كل الأدوات لويندوز وLinux وmacOS. ويصلح Project Doctor المشروع كما تختار: في البيئة لهذا المشروع وحده، أو في ملفاته.
+يصلح هذا الإصدار ما وجده فحص كل الأدوات على جهاز ويندوز حقيقي: تجربة بناء التطبيقات التي لها Flavors، وترتيب النص العربي في النوافذ، والصفحة الرئيسية للتطبيق المُنشأ، ورسائل أوضح. تبقى إعداداتك ومشاريعك كما هي.
 
 **[الموقع](https://mohammad657.github.io/flutter-dev-toolkit/ar/)** &nbsp;·&nbsp; **[البداية السريعة](https://mohammad657.github.io/flutter-dev-toolkit/ar/docs/quick-start.html)** &nbsp;·&nbsp; **[تعريف المشروع](https://github.com/Mohammad657/flutter-dev-toolkit/blob/main/README.ar.md)** &nbsp;·&nbsp; **[سجل التغييرات](https://github.com/Mohammad657/flutter-dev-toolkit/blob/main/docs/ar/changelog.md)**
 
