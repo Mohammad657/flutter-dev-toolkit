@@ -148,8 +148,20 @@ namespace FlutterAuthGen
             }
             catch (Exception e)
             {
-                throw new InputException(what + Lang.T(": صيغة JSON غير صحيحة. راجع الأقواس والفواصل وعلامات التنصيص.\n") + e.Message);
+                throw new InputException(what + Lang.T(": صيغة JSON غير صحيحة. راجع الأقواس والفواصل وعلامات التنصيص.\n") + Place(e, json));
             }
+        }
+
+        /// <summary>The line of the mistake. The message of .NET is in English and names a position that nobody can count.</summary>
+        static string Place(Exception e, string json)
+        {
+            var line = 0;
+#if NET
+            var inner = e.InnerException as System.Text.Json.JsonException; if (inner != null && inner.LineNumber != null) line = (int)inner.LineNumber.Value + 1;
+#else
+            var m = Regex.Match(e.Message, @"\((\d+)\)"); if (m.Success) line = json.Take(Math.Min(int.Parse(m.Groups[1].Value), json.Length)).Count(c => c == '\n') + 1;
+#endif
+            return line == 0 ? e.Message : Lang.T("السطر: ") + line;
         }
 
         static Dictionary<string, object> ParseObject(string json, string what)

@@ -140,8 +140,18 @@ namespace FlutterAuthGen
                 t = DartCode.Append(t, @"\bGoRouter\s*\([\s\S]*?\broutes:\s*(?:<\w+>)?\s*\[", routeText, "router.dart", true);
                 return new[] { riverpod ? null : "package:flutter_bloc/flutter_bloc.dart", w.IsGet && routeText.Contains(Action + "Params(") ? w.Self.ParamsImport : null, riverpod ? null : StateStyle.Path(w.Self.CubitImport, plan.Style), w.Own + "presentation/pages/" + w.Action_ + "_page.dart" }.Concat(routeImports.Where(u => !riverpod || u == null || !u.Contains("/presentation/cubit/")).Select(u => u == null ? null : StateStyle.Path(u, plan.Style))).Where(u => !string.IsNullOrEmpty(u)).Aggregate(t, DartCode.Import);
             });
+            // A form that a list opens is reached from there. The start page has the rest that needs no value.
+            var fromList = !w.IsGet && links.TryGetValue("GET " + shape, out item) && item.Page;
+            if (path.Count == 0 && !fromList) OnHome(plan, w.Own.Split('/')[0], action + "Title", w.Self.Constant);
             plan.Routes.Add("context.push(Routes." + (path.Count == 0 ? w.Self.Constant : w.Self.Constant + "Path(" + string.Join(", ", path.Select(p => p.Field.Name)) + ")") + ");");
             if (newStrings.Count > 0) plan.Edit("lib/core/constants/app_strings.dart", t => DartCode.InClass(t, "AppStrings", Lines(2, newStrings), "app_strings.dart"));
+        }
+
+        /// <summary>A row on the start page. An app from before 1.2.1, or one with another start page, stays as it is.</summary>
+        static void OnHome(FeaturePlan plan, string package, string title, string route)
+        {
+            const string file = "lib/features/home/presentation/pages/home_page.dart", list = @"\bstatic\s+const\s+pages\s*=\s*<\(String,\s*String\)>\s*\["; if (!plan.Exists(file) || !Regex.IsMatch(plan.Read(file), list)) return;
+            plan.Edit(file, t => DartCode.Import(DartCode.Append(t, list, "    (AppStrings." + title + ", Routes." + route + "),", "home_page.dart", true), package + "/app/router.dart"));
         }
 
         /// <summary>A connection that stays open: its source, the class that keeps the messages, and a page.</summary>

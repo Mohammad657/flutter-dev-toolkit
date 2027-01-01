@@ -108,9 +108,9 @@ The token is sent only to the address that you give. Redirects are not followed,
 | Exit code | Meaning |
 |---|---|
 | 0 | No difference that breaks an app |
-| 1 | It could not be done |
+| 1 | It could not be done, or the backend did not answer |
 | 2 | Wrong usage |
-| 3 | Differences that can break an app |
+| 3 | Differences that can break an app, or the backend asks for a sign-in |
 
 ## Limits
 

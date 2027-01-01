@@ -114,12 +114,13 @@ static class Program
         var headers = new Dictionary<string, string>(); if (options.TryGetValue("--token-env", out var t)) headers["Authorization"] = "Bearer " + Secret(t);
         if (options.TryGetValue("--api-key-env", out var k)) { var at = k.IndexOf('='); if (at < 1) throw new Usage("Write --api-key-env X-API-Key=NAME."); headers[k.Substring(0, at)] = Secret(k.Substring(at + 1)); }
         var all = new List<Difference>(); var skipped = 0;
-        await new Probe(c, url, headers).Run(options.ContainsKey("--changes"), r =>
+        var answers = await new Probe(c, url, headers).Run(options.ContainsKey("--changes"), r =>
         {
             if (r.Skipped.Length > 0) { skipped++; Console.WriteLine("-   " + r.Operation + "   " + r.Skipped); return; }
             Console.WriteLine((r.Ok ? "ok  " : "✕   ") + r.Operation + "   " + (r.Status == 0 ? "" : r.Status + "   ") + r.Milliseconds + " ms"); all.AddRange(r.Differences);
             foreach (var d in r.Differences) Console.WriteLine((d.Breaking ? "      ✕ " : "      · ") + (d.Where.Length > 0 ? d.Where + ": " : "") + d.Text);
         }, ct);
+        var obstacle = Obstacle.Of(answers); if (obstacle.Length > 0) { Console.WriteLine("\n" + Obstacle.Text(obstacle)); return obstacle == Obstacle.Offline ? 1 : 3; }
         var bad = all.Count(d => d.Breaking); Console.WriteLine("\n" + (bad == 0 ? Lang.T("الردود التي وصلت تطابق العقد.") : Lang.T("فروق قد تكسر التطبيق: ") + bad) + (skipped > 0 ? "  " + Lang.T("لم تُفحص: ") + skipped : "")); return bad > 0 ? 3 : 0;
     }
 }

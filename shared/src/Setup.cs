@@ -171,6 +171,16 @@ public static class Setup
         return left;
     }
 
+    /// <summary>Shortcuts in the Start menu from copies that had no uninstaller. Only those whose program is gone.</summary>
+    static void RemoveLeftovers()
+    {
+        foreach (var l in lines.Where(l => l.Key == "Leftover"))
+        {
+            var link = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), l.Value); if (!File.Exists(link) || File.Exists((string)Shell().CreateShortcut(link).TargetPath)) continue;
+            File.Delete(link); var folder = Path.GetDirectoryName(link); if (!Directory.EnumerateFileSystemEntries(folder).Any()) Directory.Delete(folder);
+        }
+    }
+
     static List<string> Install(string dir, bool desktop, bool filesOnly)
     {
         Directory.CreateDirectory(dir);
@@ -188,6 +198,7 @@ public static class Setup
             Link(LinkFile(Environment.SpecialFolder.Programs, s[0]), Path.Combine(dir, s[1]), dir);
             if (desktop && s.Length < 3) Link(LinkFile(Environment.SpecialFolder.DesktopDirectory, s[0]), Path.Combine(dir, s[1]), dir);
         }
+        RemoveLeftovers();
         using (var k = Registry.CurrentUser.CreateSubKey(RegPath))
         {
             k.SetValue("DisplayName", Name);

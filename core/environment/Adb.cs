@@ -79,11 +79,14 @@ namespace FlutterEnvironment
         static string Address(string s) { s = (s ?? "").Trim(); var m = Regex.Match(s, @"\A([A-Za-z0-9.-]+|\[[0-9a-fA-F:]+\]):(\d{1,5})\z"); if (!m.Success || int.Parse(m.Groups[2].Value) is 0 or > 65535) throw new UserException(Lang.T("اكتب العنوان والمنفذ كما يظهران على الهاتف، مثل 192.168.1.20:37123")); return s; }
 
         /// <summary>Android 11 and later: Developer options, Wireless debugging, Pair device with pairing code.</summary>
-        public Task Pair(string address, string code, CancellationToken ct)
+        public async Task Pair(string address, string code, CancellationToken ct)
         {
             if (!Regex.IsMatch((code ?? "").Trim(), @"\A\d{6}\z")) throw new UserException(Lang.T("رمز الاقتران ستة أرقام تظهر على الهاتف."));
             // Not as an argument, because other programs can read those.
-            return Ask(new[] { "pair", Address(address) }, ct, 30, code.Trim() + "\n");
+            var place = Address(address);
+            // adb says little more than that it failed.
+            try { await Ask(new[] { "pair", place }, ct, 30, code.Trim() + "\n").ConfigureAwait(false); }
+            catch (UserException e) when (Installed) { var why = Regex.Replace(e.Message, "^(Enter pairing code:|adb: \\d+)\\s*", ""); throw new UserException(Lang.T("لم ينجح الاقتران. تأكد من الرمز والعنوان والمنفذ، فهي تتغير كل مرة تفتح فيها صفحة الاقتران.") + (why.Length > 0 ? "\n" + why : ""), e); }
         }
         public Task Connect(string address, CancellationToken ct) { return Ask(new[] { "connect", Address(address) }, ct, 20); }
         public Task Disconnect(string serial, CancellationToken ct) { return Ask(new[] { "disconnect", Serial(serial) }, ct); }

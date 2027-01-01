@@ -17,6 +17,13 @@ static class EnvironmentTests
     static void Write(string file, string text = "x") { Directory.CreateDirectory(Path.GetDirectoryName(file)); File.WriteAllText(file, text); }
 
     /// <summary>Answers by the arguments, and remembers what it was asked.</summary>
+    /// <summary>As adb does with a wrong code: the question without an end of the line, and then only that it failed.</summary>
+    class Refusing : Shell
+    {
+        public override Task<(int Code, string Text)> Run(string file, IEnumerable<string> args, CancellationToken ct, int seconds = 60, string input = null, Action<string> line = null, string folder = null) { return Task.FromResult(args.First() == "pair" ? (1, "Enter pairing code:") : (0, "")); }
+        public override void Service(string file, IEnumerable<string> args) { }
+        public override bool Exists(string file) { return true; }
+    }
     class Pretend : Shell
     {
         public readonly List<string> Asked = new(); public readonly List<string> Inputs = new(); public readonly Dictionary<string, (int, string)> Answers = new(); public readonly HashSet<string> Programs = new(); public Action<string> Then = _ => { };
@@ -46,6 +53,7 @@ static class EnvironmentTests
         Check("an emulator knows its name", (await adb.Devices(none))[0].Avd == "My_Phone");
         await adb.Pair("192.168.1.20:40001", " 123456 ", none); Check("the code is not in the arguments", shell.Asked.Last() == "adb pair 192.168.1.20:40001" && shell.Inputs.Last() == "123456\n");
         Check("wrong addresses and codes are refused", (await Error(() => adb.Pair("192.168.1.20", "123456", none))).Length > 5 && (await Error(() => adb.Pair("a:1", "12", none))).Length > 5 && (await Error(() => adb.Connect("a:1 -x", none))).Length > 5 && (await Error(() => adb.Connect("a:99999", none))).Length > 5);
+        Check("a wrong code gives a reason", (await Error(() => new Adb("sdk", new Refusing()).Pair("192.168.1.20:40001", "000000", none))) is { } why && why.Length > 40 && !why.Contains("Enter pairing code"), await Error(() => new Adb("sdk", new Refusing()).Pair("192.168.1.20:40001", "000000", none)));
         shell.Answers["connect"] = (0, "failed to connect to 192.168.1.20:1"); Check("adb says 0 but failed", (await Error(() => adb.Connect("192.168.1.20:1", none))).Contains("failed to connect")); shell.Answers["connect"] = (0, "connected to x");
         shell.Answers["wlan0"] = (0, "    inet 192.168.1.20/24 brd 192.168.1.255"); Check("without the cable", await adb.Unplug("R58", none) == "192.168.1.20:5555" && shell.Asked.Contains("adb -s R58 tcpip 5555")); shell.Answers["wlan0"] = (0, ""); Check("no Wi-Fi is explained", (await Error(() => adb.Unplug("R58", none))).Contains("Wi-Fi"));
         shell.Answers["logcat"] = (0, "12-31 04:23:01.123  1  5 E flutter : bad\n12-31 04:23:01.124  1  5 D flutter : fine"); shell.Answers["pidof"] = (0, "4321"); var lines = new List<LogLine>(); await adb.Logcat("R58", new LogFilter { Level = "W", Package = "com.example.app" }, lines.Add, none); Check("the log of one app", lines.Single().Text == "bad" && shell.Asked.Last().EndsWith("--pid=4321"));

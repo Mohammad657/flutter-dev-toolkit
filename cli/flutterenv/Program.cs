@@ -90,8 +90,8 @@ static class Program
                     Expect(1, 1, "--yes"); var v = versions.List().FirstOrDefault(x => x.Managed && x.Name == rest[0]) ?? throw new UserException(Lang.T("هذا الإصدار ليس في مجلد FVM، ولن أحذفه: ") + rest[0]);
                     Console.WriteLine(Format.Size(Disk.Size(v.Root, ct).Bytes) + "   " + v.Root); if (!Yes) { Console.WriteLine(Lang.T("لم يُحذف شيء. أضف --yes للحذف.")); return 0; } versions.Remove(rest[0]); Console.WriteLine(Lang.T("حُذف.")); return 0;
                 }
-                case "devices": Expect(0, 0); foreach (var d in await adb.Devices(ct)) { Console.WriteLine(d); if (d.Hint.Length > 0) Console.WriteLine("  ! " + d.Hint); } return 0;
-                case "nearby": Expect(0, 0); foreach (var n in await adb.Nearby(ct)) Console.WriteLine(n.Address.PadRight(24) + n.Name + (n.Pairing ? "   pair" : "")); return 0;
+                case "devices": { Expect(0, 0); var all = await adb.Devices(ct); foreach (var d in all) { Console.WriteLine(d); if (d.Hint.Length > 0) Console.WriteLine("  ! " + d.Hint); } if (all.Count == 0) Console.Error.WriteLine(Lang.T("لا يوجد جهاز متصل.")); return 0; }
+                case "nearby": { Expect(0, 0); var all = await adb.Nearby(ct); foreach (var n in all) Console.WriteLine(n.Address.PadRight(24) + n.Name + (n.Pairing ? "   pair" : "")); if (all.Count == 0) Console.Error.WriteLine(Lang.T("لا يوجد هاتف ينتظر الاتصال في هذه الشبكة. افتح Wireless debugging على الهاتف.")); return 0; }
                 case "pair": Expect(1, 1); Console.Error.Write(Lang.T("رمز الاقتران: ")); await adb.Pair(rest[0], Console.ReadLine() ?? "", ct); Console.WriteLine(Lang.T("تم الاقتران. استخدم الآن connect مع العنوان الذي يظهر في صفحة Wireless debugging.")); return 0;
                 case "connect": Expect(1, 1); await adb.Connect(rest[0], ct); Console.WriteLine(Lang.T("متصل.")); return 0;
                 case "disconnect": Expect(1, 1); await adb.Disconnect(rest[0], ct); return 0;

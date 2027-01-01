@@ -208,9 +208,10 @@ namespace ProjectDoctorApp
             var names = r.Items.GroupBy(i => i.Id).ToDictionary(g => g.Key, g => g.First().Title);
             var text = Lang.T("في البيئة: أدوات أخرى لهذا المشروع وحده. لا تتغير ملفاته ولا المشاريع الأخرى.") + "\n" + List(tools.Steps()) + (tools.Rest().Length > 0 ? "\n" + tools.Rest() : "");
             if (files.Files.Count > 0) text += "\n\n" + Lang.T("في المشروع: إصدارات جديدة في ملفاته، مع نسخة احتياطية.") + "\n" + List(files.Edits.Select(e => names.GetValueOrDefault(e.Item, e.Item) + "  \u200E" + e.From + " → " + e.To + "\u200E"));
-            var d = new Dialog { Title = files.Files.Count > 0 ? Lang.T("أين تريد الإصلاح؟") : Lang.T("استخدام أدوات أخرى لهذا المشروع؟"), Text = text, Accept = Lang.T("في البيئة"), Other = files.Files.Count > 0 ? Lang.T("في المشروع") : null, Cancel = Lang.T("إلغاء") };
+            var choice = files.Files.Count > 0; var inFiles = choice && tools.Left.Count > 0; // the way that solves more is the main button
+            var d = new Dialog { Title = files.Files.Count > 0 ? Lang.T("أين تريد الإصلاح؟") : Lang.T("استخدام أدوات أخرى لهذا المشروع؟"), Text = text, Accept = inFiles ? Lang.T("في المشروع") : Lang.T("في البيئة"), Other = !choice ? null : inFiles ? Lang.T("في البيئة") : Lang.T("في المشروع"), Cancel = Lang.T("إلغاء") };
             if (!await Ask(d)) return;
-            if (d.TookOther) { await FixFiles(files); return; }
+            if (d.TookOther != inFiles) { await FixFiles(files); return; }
             var done = false;
             await Work(Lang.T("تُجهَّز أدوات المشروع…"), async ct =>
             {
@@ -366,7 +367,7 @@ namespace ProjectDoctorApp
         {
             if (busy || report == null) return;
             if (report.Flutter == null) { Message = Lang.T("لم أجد Flutter على هذا الجهاز."); return; }
-            const string command = "build apk --debug";
+            var command = "build apk --debug" + (report.Project.Flavor.Length > 0 ? " --flavor " + report.Project.Flavor : "");
             if (!await Ask(new Dialog { Title = Lang.T("بدء بناء حقيقي؟"), Text = "flutter " + command + "\n\n" + Lang.T("قد يستغرق عدة دقائق، وقد ينزّل Gradle مكتبات وحزمًا ناقصة. يكتب في مجلد build وملفات Flutter المؤقتة داخل المشروع."), Accept = Lang.T("ابدأ البناء"), Cancel = Lang.T("إلغاء") })) return;
             ClearBuild(); Building = true;
             var text = new StringBuilder("> flutter " + command + "\n"); var gate = new object();

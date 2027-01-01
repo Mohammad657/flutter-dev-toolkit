@@ -24,6 +24,8 @@ namespace FlutterWorkspace
     public class StepResult
     {
         public string Step { get; set; } = ""; public bool Ok { get; set; } public List<string> Values { get; set; } = new(); public DateTime Time { get; set; }
+        /// <summary>The real backend could not be compared.</summary>
+        [JsonIgnore] public bool Obstacle => Step == "backend" && !Ok && Values.Count > 3 && Values[3].Length > 0;
         /// <summary>Made when it is shown, so that it follows the language.</summary>
         [JsonIgnore] public string Text
         {
@@ -33,7 +35,7 @@ namespace FlutterWorkspace
                 return Step switch
                 {
                     "doctor" => Ok ? Lang.T("لا يوجد ما يمنع البناء.") : Lang.T("يحتاج إصلاحًا: ") + all, "test" => Ok ? Lang.T("نجح الفحص والاختبارات، والتطبيق يفهم السيرفر التجريبي.") : Lang.T("لم ينجح: ") + all,
-                    _ => Ok ? Lang.T("طابقت الردود العقد: ") + V(1) + Lang.T("، ولم تُجرَّب: ") + V(2) : V(1) == "0" ? Lang.T("لم يُجرَّب أي طلب.") : Lang.T("فروق قد تكسر التطبيق: ") + V(0)
+                    _ => Ok ? Lang.T("طابقت الردود العقد: ") + V(1) + Lang.T("، ولم تُجرَّب: ") + V(2) : V(1) == "0" ? Lang.T("لم يُجرَّب أي طلب.") : V(3).Length > 0 ? ApiContract.Obstacle.Text(V(3)) : Lang.T("فروق قد تكسر التطبيق: ") + V(0)
                 };
             }
         }
@@ -93,7 +95,7 @@ namespace FlutterWorkspace
             void Try(string id, string title, string waiting, bool there, Func<(bool, string)> look) { if (!there) { Add(id, title, false, waiting); return; } try { var (ok, text) = look(); Add(id, title, ok, text); } catch (Exception e) when (e is UserException or InputException or IOException or UnauthorizedAccessException or InvalidOperationException or ArgumentException) { Add(id, title, false, e.Message, true); } }
             Contract c = null; Add("workspace", Lang.T("مساحة العمل"), true, Folder);
             Try("contract", Lang.T("عقد الـ API"), Lang.T("ملف OpenAPI أو Swagger أو Postman."), Contract.Length > 0, () => { c = LoadContract(); return (true, c.Title + "   •   " + c.Operations.Count + Lang.T(" طلب") + (c.Notes.Count > 0 ? "   •   " + Lang.T("ملاحظات: ") + c.Notes.Count : "")); });
-            Try("server", Lang.T("سيرفر تجريبي"), Lang.T("سيرفر محلي ببيانات من العقد."), File.Exists(ServersPath), () => { var f = ServersFile.Load(ServersPath); return (f.Servers.Count > 0, string.Join(", ", f.Servers.Select(s => s.Kind + "  \u200Ehttp://localhost:" + s.Port + "\u200E"))); });
+            Try("server", Lang.T("سيرفر تجريبي"), Lang.T("سيرفر محلي ببيانات من العقد."), File.Exists(ServersPath), () => { var f = ServersFile.Load(ServersPath); return (f.Servers.Count > 0, string.Join(", ", f.Servers.Select(s => s.Kind + "  http://localhost:" + s.Port))); });
             Try("app", Lang.T("تطبيق Flutter"), Lang.T("مشروع كامل مع ميزة لكل جزء من العقد."), App.Length > 0 && File.Exists(Path.Combine(AppFolder, "pubspec.yaml")), () => { var fresh = c == null ? 0 : Generate.Requests(c, AppFolder).Count(r => r.Ready); return (fresh == 0, fresh == 0 ? App : Lang.T("طلبات في العقد وليست في التطبيق: ") + fresh); });
             foreach (var (id, title, waiting) in new[] { ("doctor", "Project Doctor", Lang.T("هل يناسب المشروع أدوات هذا الجهاز؟")), ("test", Lang.T("الاختبار"), Lang.T("الفحص والاختبارات، ثم التطبيق ضد السيرفر التجريبي.")), ("backend", Lang.T("الـ Backend الحقيقي"), Lang.T("مقارنته مع العقد، ثم التبديل إليه.")) })
             { var r = Results.GetValueOrDefault(id); Add(id, title, r?.Ok == true, r == null ? waiting : r.Text + "   •   " + r.Time.ToLocalTime().ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture), r?.Ok == false); }
@@ -238,13 +240,13 @@ namespace FlutterWorkspace
         {
             var c = LoadContract(); var answers = await new Probe(c, url, headers).Run(false, done, ct).ConfigureAwait(false); var differences = real == null ? new() : Compare.Contracts(c, real);
             var bad = answers.SelectMany(a => a.Differences).Concat(differences).Count(d => d.Breaking); var tried = answers.Count(a => a.Skipped.Length == 0); var ok = bad == 0 && tried > 0; Backend = url.TrimEnd('/') + "/"; Save();
-            Remember("backend", ok, new[] { bad, tried, answers.Count - tried }.Select(n => n + "")); return (answers, differences);
+            Remember("backend", ok, new[] { bad, tried, answers.Count - tried }.Select(n => n + "").Append(ApiContract.Obstacle.Of(answers))); return (answers, differences);
         }
 
         /// <summary>The address of the real backend in the app. Only after a check without breaking differences. Apply it with ProjectFixer.</summary>
         public FixPlan PlanSwitch(bool anyway = false)
         {
-            if (App.Length == 0) throw new UserException(Lang.T("أنشئ التطبيق أولًا.")); if (Backend.Length == 0 || Results.GetValueOrDefault("backend") is not { } r) throw new UserException(Lang.T("افحص الـ Backend الحقيقي أولًا.")); if (!r.Ok && !anyway) throw new UserException(Lang.T("لا يطابق الـ Backend العقد، فلم أبدّل. ") + r.Text);
+            if (App.Length == 0) throw new UserException(Lang.T("أنشئ التطبيق أولًا.")); if (Backend.Length == 0 || Results.GetValueOrDefault("backend") is not { } r) throw new UserException(Lang.T("افحص الـ Backend الحقيقي أولًا.")); if (!r.Ok && !anyway) throw new UserException((r.Obstacle ? Lang.T("لم أبدّل العنوان. ") : Lang.T("لا يطابق الـ Backend العقد، فلم أبدّل. ")) + r.Text);
             var plan = new FixPlan { Project = AppFolder };
             foreach (var (name, pattern) in new[] { ("lib/core/config/environment.dart", @"(\bprod\(\s*')([^']*)(')"), ("lib/core/network/api_endpoints.dart", @"('API_BASE_URL',\s*defaultValue:\s*')([^']*)(')") })
             {

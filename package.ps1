@@ -54,8 +54,12 @@ function Test-Installation {
         # The two tools of version 1.0 and 1.1 are replaced.
         foreach ($o in "$PSScriptRoot\flutter_auth_gen\dist\FlutterAuthGen-Setup.exe", "$PSScriptRoot\android_sdk_manager\dist\AndroidSdkManager-Setup.exe") { Start-Process $o -ArgumentList '/silent' -Wait }
         $menu = [Environment]::GetFolderPath('Programs'); if (-not (Test-Path "$env:LOCALAPPDATA\Programs\FlutterAuthGen\FlutterAuthGen.exe")) { throw 'The old tool was not installed' }
+        # A shortcut of an old copy whose program is gone.
+        $old = "$menu\Android SDK Manager for Flutter"; New-Item -ItemType Directory $old | Out-Null; $shell = New-Object -ComObject WScript.Shell
+        $link = $shell.CreateShortcut("$old\Android SDK Manager.lnk"); $link.TargetPath = "$env:LOCALAPPDATA\Programs\gone\AndroidSDKManager.exe"; $link.Save()
         foreach ($i in 1..2) { $p = Start-Process $installer -ArgumentList '/silent' -PassThru -Wait; if ($p.ExitCode) { throw "The installer gave $($p.ExitCode)" } }
         if (@('Flutter Dev Toolkit', 'Project Doctor', 'Auth Test Servers', 'Flutter Auth Generator', 'Flutter Environment Manager' | Where-Object { -not (Test-Path "$menu\$_.lnk") })) { throw 'A shortcut is missing' }
+        if (Test-Path $old) { throw 'The dead shortcut of an old copy is still there' }
         if ((Test-Path "$env:LOCALAPPDATA\Programs\FlutterAuthGen\FlutterAuthGen.exe") -or (Test-Path "$menu\Android SDK Manager for Flutter.lnk")) { throw 'The old tools are still there' }
     } elseif ($IsMacOS) { sudo installer -pkg $installer -target / } else { sudo apt-get install -y $installer }
     if (-not $windows -and $LASTEXITCODE) { throw 'The installation failed' }; 'ok    installed'

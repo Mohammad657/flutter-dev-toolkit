@@ -52,7 +52,7 @@ It then prints the line that opens each new page.
 
 ## 4. Open a page
 
-Put one of these lines behind a button of your home page:
+The home page has a row for each page that needs no value, such as the lists. To open a page from somewhere else, use its line:
 
 ```dart
 context.push(Routes.getProducts);

@@ -30,7 +30,7 @@ namespace FlutterAuthGen
         bool Existing { get { return Find<ListBox>("FTarget").SelectedIndex == 1; } }
         string Method { get { return Methods[Math.Max(0, Find<ListBox>("FMethod").SelectedIndex)]; } }
 
-        static string SavedPath { get { return Path.Combine(Environment.GetEnvironmentVariable("APPDATA") ?? Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), @"FlutterAuthGen\project.txt"); } }
+        static string SavedPath { get { return Path.Combine(Environment.GetEnvironmentVariable("APPDATA") ?? Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), @"FlutterAuthGen\app.txt"); } }
 
         public FeaturePage(Window window, Action<string, bool> status, Func<string> flutter, Action<bool> busy)
         {

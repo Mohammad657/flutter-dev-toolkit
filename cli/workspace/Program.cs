@@ -75,7 +75,7 @@ static class Program
                 {
                     Expect(1, "--token-env", "--contract"); var w = Here(); var headers = new Dictionary<string, string>(); if (Get("--token-env").Length > 0) headers["Authorization"] = "Bearer " + (Environment.GetEnvironmentVariable(Get("--token-env")) is { Length: > 0 } t ? t : throw new UserException(Lang.T("المتغير فارغ أو غير موجود: ") + Get("--token-env")));
                     var real = Get("--contract").Length == 0 ? null : await Workspace.LoadReal(Get("--contract"), ct);
-                    var (_, differences) = await w.CheckBackend(rest[0], headers, real, r => { if (r.Skipped.Length > 0) { Console.WriteLine("-   " + r.Operation + "   " + r.Skipped); return; } Console.WriteLine((r.Ok ? "ok  " : "✕   ") + r.Operation + "   " + r.Status); Show(r.Differences); }, ct); Show(differences); Status(w); return w.Results["backend"].Ok ? 0 : 3;
+                    var (_, differences) = await w.CheckBackend(rest[0], headers, real, r => { if (r.Skipped.Length > 0) { Console.WriteLine("-   " + r.Operation + "   " + r.Skipped); return; } Console.WriteLine((r.Ok ? "ok  " : "✕   ") + r.Operation + "   " + r.Status); Show(r.Differences); }, ct); Show(differences); Status(w); return w.Results["backend"].Ok ? 0 : w.Results["backend"].Values.Contains(Obstacle.Offline) ? 1 : 3;
                 }
                 case "switch":
                 {

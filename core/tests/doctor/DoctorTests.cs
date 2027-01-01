@@ -156,6 +156,13 @@ static class DoctorTests
         var oldGradle = Run(Kts(gradle: "9.4.0"));
         Expect("Gradle too old for the plugin", oldGradle, ("gradle", Status.Incompatible));
         Check("the needed version is named", Of(oldGradle, "gradle").Required == "9.5.0+" && Of(oldGradle, "gradle").Commands[0].EndsWith("9.5.0"));
+        var all = Run(Kts("8.1.0", "1.7.10", "7.5"));
+        Check("one advice for Gradle, the same as the fix", Of(all, "gradle").Fixes.Count(f => f.Contains("9.")) == 1 && Of(all, "gradle").Fixes[0].Contains("9.5.0") && Of(all, "gradle").Commands.SequenceEqual(new[] { "gradlew wrapper --gradle-version 9.5.0" }) && Of(all, "agp").Fixes.Count(f => f.Contains("9.")) == 1 && Of(all, "agp").Fixes[0].Contains("9.3.1"), string.Join("|", Of(all, "gradle").Fixes.Concat(Of(all, "gradle").Commands).Concat(Of(all, "agp").Fixes)));
+        foreach (var (name, code, flavor) in new[] {
+            ("no flavors", "android { buildTypes { release { } } }", ""), ("dev is taken first", "android { flavorDimensions += \"env\"\n productFlavors {\n create(\"prod\") { dimension = \"env\" }\n create(\"dev\") { dimension = \"env\"\n manifestPlaceholders[\"x\"] = \"{\" + \"}\" }\n } }", "dev"),
+            ("Groovy", "android {\n productFlavors {\n all { x 1 }\n free { }\n paid { }\n }\n}", "free"), ("two dimensions", "flavorDimensions 'shop', 'env'\nproductFlavors {\n prod { dimension 'env' }\n dev { dimension 'env' }\n red { dimension 'shop' }\n}", "redDev") })
+            Check("flavor: " + name, ProjectInfo.FlavorOf(code) == flavor, ProjectInfo.FlavorOf(code));
+        Check("the usual flavor of pubspec.yaml needs no name", ProjectInfo.Load(Write(With(With(Kts(), "pubspec.yaml", "name: a\nenvironment:\n  sdk: ^3.10.0\nflutter:\n  default-flavor: prod\n"), "android/app/build.gradle.kts", "android { productFlavors { create(\"prod\") { } } }"))).Flavor == "" && ProjectInfo.Load(Write(With(Kts(), "android/app/build.gradle.kts", "android { productFlavors { create(\"prod\") { } } }"))).Flavor == "prod");
         Expect("Flutter refuses old versions", Run(Kts("8.7.3", "2.1.0", "8.10.2")), ("gradle", Status.Incompatible), ("agp", Status.Incompatible), ("kotlin", Status.Incompatible));
         Expect("Flutter warns first", Run(Kts("9.2.0", "2.4.10", "9.4.1")), ("gradle", Status.Warning), ("agp", Status.Warning), ("kotlin", Status.Warning));
         var dart = Computer(); dart.Flutters.Insert(0, Old());
@@ -231,6 +238,9 @@ static class DoctorTests
         var plan = ProjectFixer.Plan(Look(root));
         Check("all three versions together", string.Join(", ", plan.Edits.OrderBy(e => e.Item).Select(e => e.Item + " " + e.To)) == "agp 9.3.1, gradle 9.5.0, kotlin 2.4.20", string.Join(", ", plan.Edits));
         Check("planning changes nothing", before == Sums(root));
+        var ancient = Write(Kts("8.1.0", "1.7.10", "7.5")); var was = Look(ancient); var steps = ProjectFixer.Plan(was);
+        Check("the old versions ask for an older JDK", was.Items.Any(i => i.Id == "jdk" && i.Status >= Status.Warning), All(was));
+        Check("steps that the fix makes needless are not left for the person", steps.Edits.Count == 3 && !steps.Notes.Any(n => n.StartsWith("JDK") || n.StartsWith("Build-Tools")), string.Join("|", steps.Notes));
         Check("the difference shows only these lines", plan.Files.Sum(f => f.Diff().Count) == 6 && plan.Files.SelectMany(f => f.Diff()).Any(l => l.StartsWith("+ 3: ") && l.Contains("version \"9.3.1\" apply false")), string.Join("|", plan.Files.SelectMany(f => f.Diff())));
         Check("a large step is mentioned", plan.Notes.Any(n => n.Contains("8.7.3") && n.Contains("9.3.1")));
         fixer.Apply(plan);

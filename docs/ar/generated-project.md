@@ -29,6 +29,8 @@ test/                     interceptor, response model, navigation
 flutter_dev_toolkit.json  the choices, for features that are added later
 ```
 
+في صفحة `home` سطر لكل صفحة لا تحتاج قيمة، وكل ميزة تضيفها تضع سطرها هناك.
+
 احفظ `flutter_dev_toolkit.json` في Git. من دونه تُكتب الميزات اللاحقة لـ Cubit بمودلز عادية.
 
 ## الحزم

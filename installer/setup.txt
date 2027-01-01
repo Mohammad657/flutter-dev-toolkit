@@ -10,5 +10,6 @@ Shortcut=Flutter Environment Manager|AndroidSdkApp.exe|menu
 Shortcut=Project Doctor|ProjectDoctorApp.exe|menu
 Replaces=FlutterAuthGen
 Replaces=FlutterSdkManager
+Leftover=Android SDK Manager for Flutter\Android SDK Manager.lnk
 About=كل الأدوات في مكان واحد: مساحة العمل، والمولّد، وسيرفرات التجربة، وبيئة Flutter وAndroid، وفحص المشاريع، مع برامج الطرفية. لا يحتاج المثبّت شيئًا آخر.
 Keeps=تبقى مشاريعك وإعداداتك، وFlutter وAndroid SDK وJDK كما هي.

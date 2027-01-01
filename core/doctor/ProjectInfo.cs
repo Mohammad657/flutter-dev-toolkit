@@ -26,7 +26,29 @@ namespace ProjectDoctor
         public Setting Gradle, Agp, Kotlin, CompileSdk, TargetSdk, MinSdk, Ndk, BuildTools, JavaTarget, Toolchain, DaemonJdk, GradleJavaHome;
         public bool ToolchainDownload, OverridePathCheck, GradleWrapper;
 
+        /// <summary>The flavor to build when the project has some: dev or the first one. Empty when it has none, or when pubspec.yaml names the usual one.</summary>
+        public string Flavor = ""; string DefaultFlavor = "";
+
         public string AppFile = "android/app/build.gradle";
+
+        /// <summary>The same project with other versions, to look at the result of a fix before it is written.</summary>
+        public ProjectInfo With(IEnumerable<Edit> edits)
+        {
+            var p = (ProjectInfo)MemberwiseClone();
+            foreach (var e in edits)
+            {
+                var s = new Setting { Value = e.To, Raw = e.To, File = e.File, Line = e.Line };
+                switch (e.Item)
+                {
+                    case "gradle": p.Gradle = s; break;
+                    case "agp": p.Agp = s; break;
+                    case "kotlin": p.Kotlin = s; break;
+                    case "compile-sdk": p.CompileSdk = s; break;
+                    case "min-sdk": p.MinSdk = s; break;
+                }
+            }
+            return p;
+        }
 
         TextFile Read(string name)
         {
@@ -71,6 +93,7 @@ namespace ProjectDoctor
             Name = y.GetValueOrDefault("name")?.Value ?? "";
             Dart = y.GetValueOrDefault("environment/sdk"); Flutter = y.GetValueOrDefault("environment/flutter");
             UsesFlutter = y.GetValueOrDefault("dependencies/flutter/sdk")?.Value == "flutter" || y.ContainsKey("flutter");
+            DefaultFlavor = y.GetValueOrDefault("flutter/default-flavor")?.Value ?? "";
             var l = Try("pubspec.lock", Yaml.Parse, Nothing);
             LockDart = l.GetValueOrDefault("sdks/dart"); LockFlutter = l.GetValueOrDefault("sdks/flutter");
             CreatedRevision = Try(".metadata", Yaml.Parse, Nothing).GetValueOrDefault("version/revision")?.Value ?? "";
@@ -108,8 +131,10 @@ namespace ProjectDoctor
             }
 
             var catalog = Try("android/gradle/libs.versions.toml", Catalog.Parse, null);
-            var g = new Gradle(new[] { "settings.gradle.kts", "settings.gradle", "build.gradle.kts", "build.gradle", "app/build.gradle.kts", "app/build.gradle" }.Select(n => Read("android/" + n)).ToList(), properties, local, catalog);
+            var sources = new[] { "settings.gradle.kts", "settings.gradle", "build.gradle.kts", "build.gradle", "app/build.gradle.kts", "app/build.gradle" }.Select(n => Read("android/" + n)).ToList();
+            var g = new Gradle(sources, properties, local, catalog);
             if (Files.Contains("android/app/build.gradle.kts")) AppFile = "android/app/build.gradle.kts";
+            if (DefaultFlavor.Length == 0) Flavor = FlavorOf(sources.Where(f => f != null && f.Name.Contains("/app/")).Select(f => global::ProjectDoctor.Gradle.WithoutComments(f.Text)).FirstOrDefault() ?? "");
             Agp = g.Plugin("com.android.application", null, "com.android.tools.build:gradle");
             Kotlin = g.Plugin("org.jetbrains.kotlin.android", "android", "org.jetbrains.kotlin:kotlin-gradle-plugin") ?? g.Plugin("kotlin-android", null, "org.jetbrains.kotlin:kotlin-gradle-plugin");
             const string app = "android/app/build.gradle";
@@ -122,6 +147,28 @@ namespace ProjectDoctor
             Toolchain = g.First(@"\bjvmToolchain\s*\(\s*([^)\s]+)\s*\)") ?? g.First(@"\bJavaLanguageVersion\.of\s*\(\s*([^)\s]+)\s*\)");
             ToolchainDownload = g.Has(@"org\.gradle\.toolchains\.foojay-resolver");
         }
+
+        /// <summary>Flutter builds an app with flavors only when one is named. With several dimensions the name has one flavor of each.</summary>
+        public static string FlavorOf(string gradle)
+        {
+            var block = Inside(gradle, @"\bproductFlavors\s*\{"); if (block == null) return "";
+            var found = new List<(string Name, string Dimension)>();
+            for (var at = 0; ;)
+            {
+                var m = new Regex(@"(?:\b(?:create|register|maybeCreate|getByName)\s*\(\s*[""'](?<n>\w+)[""']\s*\)|(?<n>\b[A-Za-z_]\w*)|[""'](?<n>\w+)[""'])\s*\{").Match(block, at); if (!m.Success) break;
+                var open = m.Index + m.Length - 1; var end = Close(block, open); var body = block.Substring(open + 1, end - open - 1); at = end + 1;
+                // "all { }" and "configureEach { }" are for every flavor.
+                if (m.Groups["n"].Value is "all" or "configureEach" or "each") continue;
+                found.Add((m.Groups["n"].Value, Regex.Match(body, @"\bdimension\s*(?:=\s*)?\(?\s*[""']([^""']+)[""']").Groups[1].Value));
+            }
+            if (found.Count == 0) return "";
+            static string Best(IEnumerable<string> names) => names.FirstOrDefault(n => n.Equals("dev", StringComparison.OrdinalIgnoreCase)) ?? names.First();
+            var order = Regex.Matches(Regex.Match(gradle, @"\bflavorDimensions\b[^\n]*").Value, @"[""']([^""']+)[""']").Select(m => m.Groups[1].Value).ToList();
+            var groups = found.GroupBy(f => f.Dimension).OrderBy(g => order.IndexOf(g.Key)).Select(g => Best(g.Select(f => f.Name))).ToList();
+            return groups[0] + string.Concat(groups.Skip(1).Select(n => char.ToUpperInvariant(n[0]) + n.Substring(1)));
+        }
+        static string Inside(string s, string pattern) { var m = Regex.Match(s, pattern); if (!m.Success) return null; var open = m.Index + m.Length - 1; return s.Substring(open + 1, Close(s, open) - open - 1); }
+        static int Close(string s, int open) { var depth = 0; for (var i = open; i < s.Length; i++) { if (s[i] == '{') depth++; else if (s[i] == '}' && --depth == 0) return i; } return s.Length; }
 
         /// <summary>"android-34" is an older way to write 34.</summary>
         static Setting Api(Setting s)

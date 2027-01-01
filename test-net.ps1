@@ -91,6 +91,14 @@ function Test-EnvironmentProgram {
     $cases = @(@(0, 'help'), @(2, 'nothing'), @(2, 'clean'), @(2, 'versions', '--wrong'), @(0, 'versions'), @(0, 'emulators'), @(1, 'remove', '3.1.0'), @(1, 'clean', 'not-there'), @(0, 'export', $file), @(1, 'export', $file), @(0, 'import', $file), @(1, 'import', "$work/none.json"))
     foreach ($c in $cases) { $said = (& $p @($c | Select-Object -Skip 1) 2>&1) -join "`n"; if ($LASTEXITCODE -ne $c[0]) { $bad++; "FAIL  $($c[1..9] -join ' ') gave $LASTEXITCODE, not $($c[0]): $said" } else { "ok    $($c[1..9] -join ' ')".Replace($work, '') } }
     & $p check | Out-Null; if ($LASTEXITCODE -notin 0, 3) { $bad++; 'FAIL  check' }
+    # No phone: a message, and nothing in the output for a script. A pretend adb answers.
+    $sdk = "$work/pretend sdk"; New-Item -ItemType Directory "$sdk/platform-tools" | Out-Null
+    if ($windows) { [IO.File]::WriteAllText("$work/adb.cs", 'class P { static void Main(string[] a) { System.Console.WriteLine(a.Length > 0 && a[0] == "devices" ? "List of devices attached" : "List of discovered mdns services"); } }'); & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo "/out:$sdk\platform-tools\adb.exe" "$work\adb.cs" | Out-Null }
+    else { [IO.File]::WriteAllText("$sdk/platform-tools/adb", "#!/bin/sh`necho List of devices attached`n"); chmod +x "$sdk/platform-tools/adb" }
+    foreach ($c in 'devices', 'nearby') {
+        $out = (& $p $c --sdk $sdk 2> "$work/said.txt") -join "`n"; $said = [IO.File]::ReadAllText("$work/said.txt")
+        if ($LASTEXITCODE -or $out.Trim() -or $said.Trim().Length -lt 10) { $bad++; "FAIL  $c without a phone gave $LASTEXITCODE, out: $out, said: $said" } else { "ok    $c without a phone says so" }
+    }
     Remove-Item Env:FVM_CACHE_PATH; $global:LASTEXITCODE = $bad
 }
 
@@ -121,7 +129,7 @@ function Test-ContractProgram {
         Expect 0 'compare', $shop, $shop
         Expect 3 'compare', $shop, "$root/examples/servers-project.json"
         Expect 1 'check', $shop, '--url', 'http://127.0.0.1:9', '--token-env', 'NOT_THERE_AT_ALL'
-        Expect 3 'check', $shop, '--url', 'http://127.0.0.1:9'
+        Expect 1 'check', $shop, '--url', 'http://127.0.0.1:9'
         Expect 2 'check', $shop
         Expect 1 'show', "$dir/nothing.yaml"
     )

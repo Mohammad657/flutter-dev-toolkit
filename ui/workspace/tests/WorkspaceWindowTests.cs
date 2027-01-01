@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using Avalonia.VisualTree;
 using FlutterAuthGen;
 using WorkspaceApp;
 using static Harness;
@@ -24,6 +25,19 @@ static class WorkspaceWindowTests
         var root = AppContext.BaseDirectory; while (!Directory.Exists(Path.Combine(root, "examples"))) root = Path.GetDirectoryName(root); var flutter = WorkspaceTests.Flutter(folder); var tools = Path.Combine(folder, "tools"); Directory.CreateDirectory(tools); File.WriteAllText(Path.Combine(tools, Os.Program("AuthServersApp")), "");
         var settings = Path.Combine(folder, "settings", "workspace.txt"); var model = new WorkspaceModel(settings, flutter, tools); var w = new MainWindow(model); w.Show(); await Settle(w); string started = null; model.StartProgram = p => started = p;
         Check("the direction follows the language", w.FlowDirection == (language == "ar" ? FlowDirection.RightToLeft : FlowDirection.LeftToRight)); Check("it starts without a workspace", model.None && model.Tools.Count == 1); Page(w, "1-start", language, dark); await Click(w, "tool_AuthServersApp"); Check("a tool can be used alone", started != null && started.Contains("AuthServersApp"));
+        const string L = "\u200E", R = "\u200F";
+        foreach (var (given, shown) in new[] {
+            ("منفصل عن Flutter.", "منفصل عن " + L + "Flutter" + L + R + "." + R + R), ("و?sort=-price", "و" + L + "?sort=-price" + L + R), ("56.0 MB", L + "56.0 MB" + L), ("Shop   •   12 طلب", L + "Shop" + L + "   " + R + "•" + R + "   12 طلب" + R),
+            ("المجموع: 2.08 GB", "المجموع: " + L + "2.08" + L + " " + L + "GB" + L + R), ("كل شيء جاهز.", "كل شيء جاهز."), ("• Gradle 9.4.0 → 9.5.0", "•" + R + " " + L + "Gradle 9.4.0 → 9.5.0" + L), ("JWT\r\nA", L + "JWT" + L + "\r\n" + L + "A" + L) })
+            Check("order of: " + given, Toolkit.Bidi.Show(given) == shown && Toolkit.Bidi.Plain(shown) == given, string.Join(" ", Toolkit.Bidi.Show(given).Select(c => ((int)c).ToString("X"))));
+        Check("a line of a log without Arabic stays", Toolkit.Bidi.InLeftToRight("GET /me -> 200") == "GET /me -> 200" && Toolkit.Bidi.Plain(Toolkit.Bidi.InLeftToRight("10:00 [JWT] متصل الآن.\nGET /me")) == "10:00 [JWT] متصل الآن.\nGET /me");
+        if (language == "ar")
+        {
+            // A sentence in a real window: in order, not cut, and plain again in a copy. A field from left to right has its hint in order too.
+            var text = Get<TextBlock>(w, "PageHint"); Check("texts of the window have their marks and nothing is cut", text.Text.Contains(L + "Backend" + L) && !text.ClipToBounds && Toolkit.Bidi.Plain(text.Text) == Lang.T("مساحة العمل ملف واحد يربط العقد، وسيرفرًا تجريبيًا، وتطبيق Flutter، والـ Backend الحقيقي. كل خطوة ترى نتيجتها قبل التالية."), text.Text);
+            var hint = Get<TextBox>(w, "Log").GetVisualDescendants().OfType<TextBlock>().First(t => Toolkit.Bidi.Plain(t.Text) == Get<TextBox>(w, "Log").PlaceholderText); Check("the hint of the log reads from right to left", hint.Text.StartsWith("\u202B") && hint.Text.EndsWith("\u202C"));
+            var changing = new TextBlock(); ((Panel)text.Parent).Children.Add(changing); changing.Text = "مع Flutter."; await Settle(w); var one = changing.Text; changing.Text = "مع JDK."; await Settle(w); Check("a text that changes is put in order again", one.Contains(L + "Flutter" + L) && changing.Text.Contains(L + "JDK" + L) && !changing.Text.Contains("Flutter")); ((Panel)text.Parent).Children.Remove(changing);
+        }
 
         var place = Path.Combine(folder, "places"); Directory.CreateDirectory(place); model.PickFolder = _ => Task.FromResult(place); await Click(w, "Open"); await Settle(w); Check("a folder without a workspace is explained", model.StatusBad && model.None); await Type(w, "NewName", "Shop"); await Click(w, "Create"); await Settle(w); Check("a workspace is made", model.Has && model.Name == "Shop" && model.Steps.Count == 7 && model.Steps[1].Next && !model.Steps[3].HasAction);
         model.PickFile = _ => Task.FromResult(Path.Combine(root, "examples", "project.json")); await Click(w, "do_contract"); await Until(() => model.Idle, "no contract"); Check("a file that is no contract is explained", model.StatusBad && !model.Steps[1].Done, model.Status); model.PickFile = _ => Task.FromResult(Path.Combine(root, "examples", "shop-api.yaml")); await Click(w, "do_contract"); await Until(() => model.Idle && model.Steps[1].Done, "contract"); await Settle(w);

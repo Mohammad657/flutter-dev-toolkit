@@ -1,5 +1,17 @@
 # Changelog
 
+## Not released yet
+
+- The test build of Project Doctor works for apps with flavors. Until now it said that they failed, also when the build was good
+- Arabic text with English names, paths and numbers inside is shown in the right order in every window, and no first letter is cut
+- The start page of a generated app has a row for each page that needs no value
+- A real backend that does not answer, or that asks for a sign-in, is no longer called a difference from the contract
+- Project Doctor names one version for each problem, the same that its fix writes, and the main button is the way that solves more
+- What is left for you after a fix is what the new versions need. It could ask for a JDK that nobody needs after the fix
+- Flutter Auth Generator and Auth Test Servers no longer share the note about the last project
+- Messages for a wrong pairing code, for no connected device and for broken JSON
+- The installer removes a dead shortcut of an old Android SDK Manager
+
 ## 1.2.0 (2027-01-01)
 
 - One installer with all the tools for each system: `.exe` for Windows, `.deb` for Linux and `.pkg` for macOS. It takes the place of the two older installers and of the archives, and settings stay
