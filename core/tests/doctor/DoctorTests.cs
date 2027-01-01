@@ -238,6 +238,9 @@ static class DoctorTests
         var plan = ProjectFixer.Plan(Look(root));
         Check("all three versions together", string.Join(", ", plan.Edits.OrderBy(e => e.Item).Select(e => e.Item + " " + e.To)) == "agp 9.3.1, gradle 9.5.0, kotlin 2.4.20", string.Join(", ", plan.Edits));
         Check("planning changes nothing", before == Sums(root));
+        var ancient = Write(Kts("8.1.0", "1.7.10", "7.5")); var was = Look(ancient); var steps = ProjectFixer.Plan(was);
+        Check("the old versions ask for an older JDK", was.Items.Any(i => i.Id == "jdk" && i.Status >= Status.Warning), All(was));
+        Check("steps that the fix makes needless are not left for the person", steps.Edits.Count == 3 && !steps.Notes.Any(n => n.StartsWith("JDK") || n.StartsWith("Build-Tools")), string.Join("|", steps.Notes));
         Check("the difference shows only these lines", plan.Files.Sum(f => f.Diff().Count) == 6 && plan.Files.SelectMany(f => f.Diff()).Any(l => l.StartsWith("+ 3: ") && l.Contains("version \"9.3.1\" apply false")), string.Join("|", plan.Files.SelectMany(f => f.Diff())));
         Check("a large step is mentioned", plan.Notes.Any(n => n.Contains("8.7.3") && n.Contains("9.3.1")));
         fixer.Apply(plan);

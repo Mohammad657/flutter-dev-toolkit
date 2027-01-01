@@ -98,6 +98,8 @@ namespace ProjectDoctor
             }
             if (Bad(r, "target-sdk") && p.CompileSdk?.Value != null && p.TargetSdk?.Value != null) Suggest(plan, "compile-sdk", p.CompileSdk, p.TargetSdk.Value);
             if (Bad(r, "min-sdk") && p.MinSdk?.Value != null && Limit("MinSdk") is { } min && Revision.Parse(p.MinSdk.Value).CompareTo(min) < 0) Suggest(plan, "min-sdk", p.MinSdk, min.ToString());
+            // What is left is what the new versions need. The old ones may ask for a JDK or a package that nobody needs afterwards.
+            if (plan.Edits.Count > 0) r = Doctor.After(r, plan.Edits);
             foreach (var id in new[] { "flutter", "jdk", "toolchain", "java-target", "profile", "project-path" })
                 foreach (var i in r.Items.Where(x => x.Id == id && x.Status >= Status.Warning)) plan.Notes.AddRange(i.Fixes.Select(f => i.Title + ": " + f));
             foreach (var i in r.Items.Where(x => x.Status == Status.Missing)) plan.Notes.AddRange(i.Commands.Select(c => i.Title + ": " + c));

@@ -46,11 +46,13 @@ namespace ProjectDoctor
     {
         const string LicenseHash = "24333f8a63b6825ea9c5514f83c2829b004d1fee"; // of the current text of android-sdk-license
         readonly ProjectInfo p; readonly Machine m; readonly Report r;
-        Revision gradle, agp, kotlin; Versions.Agp agpRow; List<LocalPackage> packages = new();
+        Revision gradle, agp, kotlin; Versions.Agp agpRow; List<LocalPackage> packages = new(); bool after;
 
         Doctor(ProjectInfo project, Machine machine) { p = project; m = machine; r = new Report { Project = p, Machine = m }; }
 
         public static Report Check(ProjectInfo project, Machine machine) { var d = new Doctor(project, machine); d.Run(); return d.r; }
+        /// <summary>The same checks as if these values were already written. Nothing is written.</summary>
+        public static Report After(Report r, IEnumerable<Edit> edits) { var d = new Doctor(r.Project.With(edits), r.Machine) { after = true }; d.Run(); return d.r; }
 
         static string F(string text, params object[] values) { return string.Format(text, values); }
         Item Item(string id, string title, Setting s = null)
@@ -72,7 +74,7 @@ namespace ProjectDoctor
             if (!p.HasAndroid) return; // iOS, web and the desktop have no versions in the project that can be compared
             gradle = Revision.Parse(p.Gradle?.Value); agp = Revision.Parse(p.Agp?.Value); kotlin = Revision.Parse(p.Kotlin?.Value);
             agpRow = Versions.FindAgp(agp);
-            CheckGradle(); CheckAgp(); CheckKotlin(); CheckJdk(); CheckJavaTarget(); CheckSdk(); CheckPath(); OneVersion();
+            CheckGradle(); CheckAgp(); CheckKotlin(); CheckJdk(); CheckJavaTarget(); CheckSdk(); CheckPath(); if (!after) OneVersion();
         }
 
         // ---- Flutter ----

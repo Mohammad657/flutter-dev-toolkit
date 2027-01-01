@@ -31,6 +31,25 @@ namespace ProjectDoctor
 
         public string AppFile = "android/app/build.gradle";
 
+        /// <summary>The same project with other versions, to look at the result of a fix before it is written.</summary>
+        public ProjectInfo With(IEnumerable<Edit> edits)
+        {
+            var p = (ProjectInfo)MemberwiseClone();
+            foreach (var e in edits)
+            {
+                var s = new Setting { Value = e.To, Raw = e.To, File = e.File, Line = e.Line };
+                switch (e.Item)
+                {
+                    case "gradle": p.Gradle = s; break;
+                    case "agp": p.Agp = s; break;
+                    case "kotlin": p.Kotlin = s; break;
+                    case "compile-sdk": p.CompileSdk = s; break;
+                    case "min-sdk": p.MinSdk = s; break;
+                }
+            }
+            return p;
+        }
+
         TextFile Read(string name)
         {
             var path = Os.Join(Root, name);
