@@ -1,0 +1,34 @@
+{
+  "Version": 1,
+  "Servers": [{ "Kind": "jwt_refresh", "Port": 8001, "TokenSeconds": 60 }],
+  "Collections": [
+    {
+      "Path": "notes",
+      "Request": { "text": "Buy milk" },
+      "Seed": [
+        { "id": 1, "text": "First note", "done": false },
+        { "id": 2, "text": "Second note", "done": true }
+      ]
+    }
+  ],
+  "Apis": [
+    {
+      "Method": "GET",
+      "Path": "coupons/{code}",
+      "Responses": { "200": { "code": "{{code}}", "discount": 10 } },
+      "Rules": [
+        { "When": "path.code = EXPIRED", "Status": 422, "Response": { "message": "The coupon {{code}} has expired" } }
+      ]
+    },
+    {
+      "Method": "GET",
+      "Path": "reports",
+      "Permission": "reports:read",
+      "DelaySeconds": 2,
+      "Responses": { "200": { "total": 12 } }
+    }
+  ],
+  "Roles": { "admin": ["*"], "member": ["notes:*"] },
+  "DefaultRoles": ["member"],
+  "Users": [{ "Login": "admin@example.com", "Password": "secret123", "Roles": ["admin"], "Values": { "name": "Adam" } }]
+}

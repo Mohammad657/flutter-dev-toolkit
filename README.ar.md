@@ -1,93 +1,144 @@
-<p align="center"><img src="docs/images/banner.png" alt="Flutter Dev Toolkit"></p>
+<p align="center">
+  <img src="docs/images/ar/banner.webp" alt="Flutter Dev Toolkit. ملف واحد. تطبيق كامل.">
+</p>
 
 <div align="center">
 
 [![Build](https://github.com/Mohammad657/flutter-dev-toolkit/actions/workflows/build.yml/badge.svg)](https://github.com/Mohammad657/flutter-dev-toolkit/actions/workflows/build.yml)
 [![Release](https://img.shields.io/github/v/release/Mohammad657/flutter-dev-toolkit?color=1560c4)](https://github.com/Mohammad657/flutter-dev-toolkit/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-0e7a55)](LICENSE)
-![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-444c56)
 
-**[الموقع](https://mohammad657.github.io/flutter-dev-toolkit/ar/)** &nbsp;·&nbsp; **[التنزيل](https://github.com/Mohammad657/flutter-dev-toolkit/releases/latest)** &nbsp;·&nbsp; **[التوثيق](docs/ar/README.md)** &nbsp;·&nbsp; **[English](README.md)** &nbsp;·&nbsp; **[الإبلاغ عن خطأ](https://github.com/Mohammad657/flutter-dev-toolkit/issues/new/choose)**
+**[الموقع](https://mohammad657.github.io/flutter-dev-toolkit/ar/)** &nbsp;·&nbsp; **[التنزيل](#التثبيت)** &nbsp;·&nbsp; **[البداية السريعة](docs/ar/quick-start.md)** &nbsp;·&nbsp; **[التوثيق](docs/ar/README.md)** &nbsp;·&nbsp; **[الدروس](docs/ar/tutorials/README.md)** &nbsp;·&nbsp; **[English](README.md)**
 
 </div>
 
 <div dir="rtl">
 
-ثلاثة تطبيقات ويندوز مجانية توصلك من جهاز فارغ إلى تطبيق Flutter بتسجيل دخول مجرَّب. الصق مثالًا من الـ API لتحصل على مشروع كامل، ثم شغّل سيرفرًا محليًا تنتهي فيه صلاحية التوكن متى أردت.
+يكتب Flutter Dev Toolkit تطبيق Flutter بتسجيل دخول كامل، ويشغّل سيرفرًا محليًا يفشل متى أردت، ويفحص هل يستطيع جهازك بناءه. خمس نوافذ وسبعة أوامر في مثبّت مجاني واحد لويندوز وLinux وmacOS.
 
-## شاهد التوكن وهو يتجدد
+**استخدمه عندما** لا يكون السيرفر جاهزًا بعد، أو تريد أن ترى ما يفعله تطبيقك مع توكن منتهٍ، أو لا يعود مشروع من السنة الماضية يُبنى.
 
-![توكن ينتهي، ثم 401، ثم تجديد، ثم ينجح الطلب](docs/images/ar/token-refresh.gif)
+![ينتهي توكن السيرفر التجريبي، فيرجع الطلب التالي 401، ثم يعطي التجديد توكنًا جديدًا وينجح الطلب](docs/images/ar/token-refresh.webp)
 
-مدة التوكن هنا ست ثوانٍ. الطلب التالي يرجع <code dir="ltr">401</code>، ثم يعطي <code dir="ltr">/auth/refresh</code> توكنًا جديدًا وينجح الطلب. دون باك اند ودون انتظار ساعة.
+<p align="center"><sub>توكن عمره خمس ثوانٍ. يرجع الطلب التالي <code>401</code>، ويعطي التجديد توكنًا جديدًا، ثم ينجح الطلب. دون سيرفر حقيقي ودون انتظار ساعة.</sub></p>
 
 ## الأدوات
 
-### &rlm;<img src="docs/images/icon-auth.png" width="28" align="top" alt=""> &rlm;Flutter Auth Generator
+| | الأداة | ما تفعله لك | الأمر |
+|---|---|---|---|
+| <img src="docs/images/icon-workspace.png" alt="" width="28"> | **[مساحة العمل](docs/ar/workspace.md)** | تنتقل من ملف OpenAPI أو Postman إلى تطبيق يتصل بالسيرفر الحقيقي في سبع خطوات | `workspace` |
+| <img src="docs/images/icon-auth.png" alt="" width="28"> | **[Flutter Auth Generator](docs/ar/auth-generator.md)** | يكتب التطبيق من أمثلة الـ API: الدخول وتجديد التوكن والميزات واختباراتها | `authgen` |
+| <img src="docs/images/icon-server.png" alt="" width="28"> | **[Auth Test Servers](docs/ar/auth-test-servers.md)** | تعطيك ثمانية أنواع من الدخول على جهازك، مع بيانات وأدوار وأخطاء وانقطاعات عند الطلب | `authserver` |
+| <img src="docs/images/icon-sdk.png" alt="" width="28"> | **[Flutter Environment Manager](docs/ar/environment-manager.md)** | يثبّت JDK وAndroid SDK دون Android Studio، ويدير إصدارات Flutter والأجهزة ومساحة القرص | `androidsdk`، `flutterenv` |
+| <img src="docs/images/icon-doctor.png" alt="" width="28"> | **[Project Doctor](docs/ar/project-doctor.md)** | يخبرك أي إصدارات Gradle وKotlin وJDK وFlutter لا تعمل معًا، ويصلحها | `projectdoctor` |
+| <img src="docs/images/icon-workspace.png" alt="" width="28"> | **[عقود الـ API](docs/ar/api-contracts.md)** | تحوّل العقد إلى سيرفر أو تطبيق، وتقارنه بالـ API الحقيقي | `apicontract` |
 
-الصق طلب تسجيل الدخول ورده. تستخرج الأداة التوكنات والمستخدم وحقول الصفحة، وتكتب مشروعًا يجتاز <code dir="ltr">flutter analyze</code> واختباراته.
-
-- **تسجيل دخول كامل:** دخول وإنشاء حساب وخروج واستعادة الجلسة.
-- **تجديد صحيح للتوكن:** تجديد واحد لكل الطلبات المنتظرة، ثم تُعاد كلها.
-- **معمارية نظيفة:** ‏Clean Architecture مع Dio وCubit وget_it وgo_router وتخزين آمن.
-- **تكبر مع التطبيق:** أضف لاحقًا ميزة أو طلب API، من الـ model إلى الصفحة والاختبار.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/ar/add-feature-dark.png">
-  <img src="docs/images/ar/add-feature-light.png" alt="إضافة ميزة من مثال الرد">
-</picture>
-
-### &rlm;<img src="docs/images/icon-server.png" width="28" align="top" alt=""> &rlm;Auth Test Servers
-
-زر واحد يشغّل سيرفرًا محليًا لـ JWT أو OAuth2 أو OTP أو Session أو API Key أو Basic.
-
-- **تحكّم بالتوكن:** حدّد مدته بالثواني أو الدقائق أو الساعات، أو أنهِ صلاحيته الآن.
-- **أنشئ أي API:** المسار والطلب والحالة والرد والتأخير كما تريد.
-- **جرّب الأخطاء بنقرة:** حوّل الرد من 200 إلى 500 والتطبيق يعمل.
-- **جرّبه من المتصفح:** صفحتا Swagger وScalar لكل سيرفر.
+### من العقد إلى التطبيق
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/ar/custom-apis-dark.png">
-  <img src="docs/images/ar/custom-apis-light.png" alt="الـ APIs الخاصة، لكل منها حالته">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/ar/workspace-dark.webp">
+  <img src="docs/images/ar/workspace-light.webp" alt="نافذة مساحة العمل بسبع خطوات، اكتمل منها العقد والسيرفر والتطبيق">
 </picture>
 
-### &rlm;<img src="docs/images/icon-sdk.png" width="28" align="top" alt=""> &rlm;Android SDK Manager
-
-كل ما يطلبه <code dir="ltr">flutter doctor</code> لـ Android، دون تثبيت Android Studio.
-
-- **خطوات مرتبة:** ‏JDK وأدوات سطر الأوامر والتراخيص والحزم والربط بـ Flutter.
-- **الإصدارات المناسبة:** تُقرأ من نسخة Flutter المثبتة لديك.
-- **تنزيل آمن:** مصادر رسمية وبصمات مفحوصة، والتنزيل المتوقف يكمل من مكانه.
+### كل سطر جديد قبل كتابته
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/ar/sdk-manager-dark.png">
-  <img src="docs/images/ar/sdk-manager-light.png" alt="حزم Android الموصى بها">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/ar/generator-diff-dark.webp">
+  <img src="docs/images/ar/generator-diff-light.webp" alt="يعرض المولّد الأسطر التي سيضيفها إلى الـ router">
 </picture>
 
-## ابدأ الآن
+### لماذا لا يُبنى المشروع
 
-1. نزّل مثبّت نظامك من [آخر إصدار](https://github.com/Mohammad657/flutter-dev-toolkit/releases/latest). في كل ملف جميع الأدوات:
-   - <code dir="ltr">FlutterDevToolkit-Setup.exe</code>: ويندوز 10 أو 11 بنظام 64 بت.
-   - <code dir="ltr">FlutterDevToolkit-linux-x64.deb</code>: Ubuntu 22.04 أو Debian 12 أو أحدث.
-   - <code dir="ltr">FlutterDevToolkit-macos-arm64.pkg</code>: macOS 14 أو أحدث بمعالج Apple.
-2. شغّله. على ويندوز يكون التنصيب لحسابك فقط ودون صلاحيات المدير، ويحل محل الأداتين القديمتين.
-3. شغّل سيرفر «JWT + Refresh Token»، وأنشئ تطبيقًا يتصل به، ثم سجّل الدخول وراقب التجديد.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/ar/doctor-dark.webp">
+  <img src="docs/images/ar/doctor-light.webp" alt="يوضح Project Doctor أن Gradle قديم والـ JDK أحدث من اللازم">
+</picture>
 
-يحتاج المولّد أيضًا إلى Flutter وGit. حزمتا Linux وmacOS مجرّبتان على GitHub فقط.
+## التثبيت
+
+| النظام | الملف |
+|---|---|
+| ويندوز 10 أو 11، ‏64 بت | [FlutterDevToolkit-Setup.exe](https://github.com/Mohammad657/flutter-dev-toolkit/releases/latest/download/FlutterDevToolkit-Setup.exe) |
+| ‏Ubuntu 22.04 أو Debian 12 أو أحدث، x64 | [FlutterDevToolkit-linux-x64.deb](https://github.com/Mohammad657/flutter-dev-toolkit/releases/latest/download/FlutterDevToolkit-linux-x64.deb) |
+| ‏macOS 14 أو أحدث بمعالج Apple | [FlutterDevToolkit-macos-arm64.pkg](https://github.com/Mohammad657/flutter-dev-toolkit/releases/latest/download/FlutterDevToolkit-macos-arm64.pkg) |
+
+لا يحتاج على ويندوز صلاحيات المدير. ويحتاج إنشاء التطبيقات أيضًا إلى Flutter وGit. [كل شيء عن التثبيت](docs/ar/installation.md)
 
 > [!NOTE]
-> النوافذ بالعربية والإنجليزية. المثبّتات غير موقّعة رقميًا، فقد يعرض SmartScreen تنبيهًا. قارن بصمة الملف مع <code dir="ltr">SHA256SUMS.txt</code> في صفحة الإصدار.
+> المثبّتات غير موقّعة رقميًا، فقد يعرض ويندوز وmacOS تنبيهًا. [تحقق من الملف](docs/ar/installation.md#تحقق-من-الملف) بالبصمات المنشورة.
 
-## التوثيق
+## البداية السريعة
 
-[البداية السريعة](docs/ar/quick-start.md)، و[المولّد](docs/ar/auth-generator.md)، و[السيرفرات](docs/ar/auth-test-servers.md)، و[Android](docs/ar/android-sdk-manager.md)، و[Project Doctor](docs/ar/project-doctor.md)، و[عقود الـ API](docs/ar/api-contracts.md)، و[حل المشاكل](docs/ar/troubleshooting.md).
+بالنوافذ اتبع [البداية السريعة](docs/ar/quick-start.md). وفي الطرفية يأخذ هذا [عقدًا](examples/shop-api.yaml) إلى تطبيق مجرَّب:
+
+```powershell
+workspace new shop
+cd shop
+workspace contract ../shop-api.yaml    # OpenAPI, Swagger or Postman
+workspace server                       # a local backend with its data
+workspace app my_shop                  # a Flutter app with every feature
+workspace test                         # the app signs in and reads every list
+```
+
+وتعمل كل أداة وحدها أيضًا:
+
+```powershell
+authserver jwt_refresh --scenario refresh_fails    # how does your app react?
+authgen create project.json                        # an app from examples
+projectdoctor my_old_app --problems                # what does not fit?
+```
+
+على ويندوز [أضف الأوامر إلى `PATH`](docs/ar/installation.md#ويندوز) أولًا. على Linux وmacOS اسم `workspace` هو `flutter-workspace`. المزيد في دليل [سطر الأوامر](docs/ar/cli.md).
+
+## ما يعمل على كل نظام
+
+| | ويندوز | Linux | macOS |
+|---|---|---|---|
+| كل النوافذ والأوامر | نعم | نعم | نعم |
+| مجرَّب على | جهاز حقيقي وGitHub | ‏GitHub فقط | ‏GitHub فقط |
+| إنشاء تطبيقات حقيقية | مجرَّب، 20 نوعًا | لم يُجرَّب بعد | لم يُجرَّب بعد |
+
+الإصدار الحالي هو 1.2.0، ولا توجد نسخة تجريبية منفصلة. الأجزاء التي لم تُجرَّب بكل الطرق، مثل البناء لـ iOS والهاتف بلا سلك، مذكورة في [الأنظمة وحالة الدعم](docs/ar/platforms.md).
+
+<details>
+<summary><b>ما في التطبيق المولَّد</b></summary>
+
+- ‏Clean Architecture مع Dio و`get_it` و`go_router` وتخزين آمن
+- ‏Cubit أو Bloc أو Riverpod، بمودلز عادية أو JSON Serializable أو Freezed
+- ‏JWT وOAuth2 وOpenID Connect مع PKCE والرموز والـ cookies وAPI keys وBasic Auth
+- تجديد واحد لكل الطلبات المنتظرة، وجلسة لا تنتهي بانقطاع الشبكة
+- قوائم بصفحات وبحث وتصفية، ونماذج، ورفع وتنزيل، ورسائل حيّة
+- ‏Flavors، والعمل دون اتصال، واختبار لكل طلب
+
+في [`examples/shop_app`](examples/shop_app) تطبيق كامل للقراءة. ويشرحه [المشروع المولَّد](docs/ar/generated-project.md).
+
+</details>
+
+<details>
+<summary><b>كيف بُنيت الأدوات</b></summary>
+
+```mermaid
+flowchart LR
+    windows[Windows<br>ui/] --> core[core/]
+    commands[Commands<br>cli/] --> core
+    core --> gen[Generator<br>and servers]
+    core --> sdk[Android SDK<br>and JDK]
+```
+
+تستخدم النافذة وأمرها المحرك نفسه. كُتبت بلغة C#، وتعمل على ‎.NET 10، ومعها نسختها منه. لا تتبّع ولا حساب. [البنية الداخلية](docs/ar/architecture.md)
+
+</details>
 
 ## المساهمة
 
-نرحّب بالملاحظات والأفكار والتعديلات بالعربية أو الإنجليزية. ابدأ من [CONTRIBUTING.md](CONTRIBUTING.md).
+البلاغات والأفكار والمساهمات مرحّب بها بالعربية أو الإنجليزية. تشرح [المساهمة](docs/ar/contributing.md) كيف تبني وتختبر وتجد طريقك. والأسئلة في الأماكن المذكورة في [SUPPORT.md](SUPPORT.md).
 
-## الترخيص
+وجدت مشكلة أمان؟ لا تفتح لها issue من فضلك. يقول [SECURITY.md](SECURITY.md) ما العمل.
 
-[MIT](LICENSE)، والكود الذي تولّده الأداة ملكك. المشروع مستقل وغير تابع لـ Google.
+## الرخصة
+
+[MIT](LICENSE). الكود الذي يكتبه المولّد ملكك.
+
+<sub>مشروع مستقل غير تابع لـ Google. ‏Flutter وAndroid علامتان تجاريتان لشركة Google LLC.</sub>
 
 </div>

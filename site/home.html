@@ -1,112 +1,23 @@
-<section class="hero"><div class="wrap">
-  <div class="pitch">
-    <h1>[[Flutter sign-in, built and tested on your PC||تسجيل دخول Flutter، جاهز ومجرَّب على جهازك]]</h1>
-    <p>[[Three free Windows tools. Prepare Android, generate an app from your API, and test it on a local backend where you decide when the token expires.||ثلاث أدوات ويندوز مجانية: جهّز Android، وأنشئ تطبيقًا من الـ API الخاص بك، ثم جرّبه على سيرفر محلي تقرر فيه أنت متى ينتهي التوكن.]]</p>
-    <p class="actions"><a class="button" href="#download">[[Download for Windows||تنزيل لويندوز]]</a><a class="button plain" href="{{home}}docs/quick-start.html">[[Quick start||البداية السريعة]]</a></p>
-  </div>
-  <div class="sim" id="sim" data-left="[[Token expires in||ينتهي التوكن بعد]]" data-over="[[Token expired. The next request gets a 401.||انتهى التوكن. الطلب التالي يرجع 401.]]" data-pause="[[Pause||إيقاف مؤقت]]" data-play="[[Play||تشغيل]]">
-    <div class="sim-head"><strong id="sim-state">[[Token expires in||ينتهي التوكن بعد]] 0:08</strong><button type="button" id="sim-auto" class="link">[[Pause||إيقاف مؤقت]]</button></div>
-    <canvas id="sim-line" height="112" role="img" aria-label="[[Timeline: access tokens as bars, requests as dots||خط زمني: التوكنات أشرطة والطلبات نقاط]]"></canvas>
-    <ul class="legend"><li class="ok">[[Answered||ردّ ناجح]]</li><li class="bad">401</li><li class="new">[[Refresh||تجديد]]</li></ul>
-    <pre id="sim-log" dir="ltr" aria-label="[[Request log||سجل الطلبات]]"></pre>
-    <div class="sim-tools">
-      <label for="sim-life">[[Token life||مدة التوكن]] <output id="sim-value" dir="ltr">8 s</output></label><input id="sim-life" type="range" min="4" max="20" value="8">
-      <button type="button" class="button small" id="sim-send">[[Send a request||أرسل طلبًا]]</button><button type="button" class="button small plain" id="sim-expire">[[Expire the token||أنهِ التوكن]]</button>
-    </div>
-    <p class="fine">[[A simulation of Auth Test Servers and a generated app, running in your browser.||محاكاة لأداة Auth Test Servers مع تطبيق مولَّد، تعمل داخل متصفحك.]]</p>
-  </div>
-</div></section>
-
-<div id="tools"></div>
-<section class="tool gen" id="generator"><div class="wrap">
-  <header><img src="{{root}}assets/icon-auth.png" width="52" height="52" alt=""><h2>Flutter Auth Generator</h2>
-    <p>[[Paste an example of your API. Get the project a careful developer would write, with <code dir="ltr">flutter analyze</code> clean and tests passing.||الصق مثالًا من الـ API، واحصل على مشروع كما يكتبه مطوّر متمكّن، يجتاز <code dir="ltr">flutter analyze</code> واختباراته.]]</p></header>
-  <div class="convert">
-    <div class="paste"><h3>[[You paste a response||تلصق الرد]]</h3><div class="code" dir="ltr"><p class="file">GET products?page=1</p><pre><code>{
-  <span class="k">"data"</span>: [
-    {
-      <span class="k">"id"</span>: <span class="n">1</span>,
-      <span class="k">"title"</span>: <span class="s">"Phone"</span>,
-      <span class="k">"price"</span>: <span class="n">10.5</span>
-    }
-  ]
-}</code></pre></div></div>
-    <div class="files"><h3>[[The tool writes the feature||تكتب الأداة الميزة]]</h3>
-      <div class="code" dir="ltr">
-        <div class="tabs" role="tablist" aria-label="[[Generated files||الملفات المولّدة]]"><button role="tab" id="t1" aria-controls="p1" aria-selected="false" tabindex="-1">Entity</button><button role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1">Model</button><button role="tab" id="t3" aria-controls="p3" aria-selected="true">Data source</button><button role="tab" id="t4" aria-controls="p4" aria-selected="false" tabindex="-1">Cubit</button></div>
-        <pre role="tabpanel" id="p1" aria-labelledby="t1" tabindex="0" hidden><code>{{code dart product.dart}}</code></pre>
-        <pre role="tabpanel" id="p2" aria-labelledby="t2" tabindex="0" hidden><code>{{code dart product_model.dart}}</code></pre>
-        <pre role="tabpanel" id="p3" aria-labelledby="t3" tabindex="0"><code>{{code dart products_remote_data_source.dart}}</code></pre>
-        <pre role="tabpanel" id="p4" aria-labelledby="t4" tabindex="0" hidden><code>{{code dart get_products_cubit.dart}}</code></pre>
-      </div></div>
-  </div>
-  <dl class="points">
-    <div><dt>[[One refresh for everyone||تجديد واحد للجميع]]</dt><dd>[[Requests that fail together wait for a single refresh, then each one is sent again.||الطلبات التي تفشل معًا تنتظر تجديدًا واحدًا، ثم يُعاد إرسال كل منها.]]</dd></div>
-    <div><dt>[[A structure you know||معمارية تعرفها]]</dt><dd>[[Clean Architecture with Dio, Cubit, get_it and go_router.||‏Clean Architecture مع Dio وCubit وget_it وgo_router.]]</dd></div>
-    <div><dt>[[Not only day one||ليس لليوم الأول فقط]]</dt><dd>[[Add features and API calls to the project later, and undo them if you change your mind.||أضف الميزات والطلبات إلى المشروع لاحقًا، وتراجع عنها متى شئت.]]</dd></div>
-  </dl>
-  <p class="more"><a href="{{home}}docs/auth-generator.html">[[Read the generator guide||اقرأ دليل المولّد]]</a></p>
-</div></section>
-
-<section class="tool srv" id="servers"><div class="wrap split">
-  <div>
-    <header><img src="{{root}}assets/icon-server.png" width="52" height="52" alt=""><h2>Auth Test Servers</h2>
-      <p>[[A local backend for the cases a real one rarely gives you on demand.||سيرفر محلي للحالات التي يصعب أن تحصل عليها من السيرفر الحقيقي متى أردت.]]</p></header>
-    <dl class="points stack">
-      <div><dt>[[Decide when the token ends||قرّر متى ينتهي التوكن]]</dt><dd>[[Set its life in seconds, minutes or hours, or expire it now.||حدّد مدته بالثواني أو الدقائق أو الساعات، أو أنهِه الآن.]]</dd></div>
-      <div><dt>[[Create any endpoint||أنشئ أي API]]</dt><dd>[[Your path, request, status, response and delay. Switch from 200 to 500 while the app runs.||المسار والطلب والحالة والرد والتأخير كما تريد. حوّل من 200 إلى 500 والتطبيق يعمل.]]</dd></div>
-      <div><dt>[[Try it in the browser||جرّبه من المتصفح]]</dt><dd>[[Every server has Swagger and Scalar pages.||لكل سيرفر صفحتا Swagger وScalar.]]</dd></div>
-    </dl>
-    <p class="more"><a href="{{home}}docs/auth-test-servers.html">[[Read the servers guide||اقرأ دليل السيرفرات]]</a></p>
-  </div>
-  <figure class="shot">{{image custom-apis "[[Custom endpoints in Auth Test Servers, each with its own status||الـ APIs الخاصة في Auth Test Servers، لكل منها حالته]]"}}</figure>
-  <div class="kinds"><h3>[[Eight kinds of authentication||ثمانية أنواع من الـ Auth]]</h3>
-    <ul><li>JWT + refresh</li><li>JWT</li><li>[[Permanent token||توكن دائم]]</li><li>OAuth2 password</li><li>[[Phone code (OTP)||رمز الهاتف (OTP)]]</li><li>[[Session cookie||Session Cookie]]</li><li>API key</li><li>Basic auth</li></ul></div>
-</div></section>
-
-<section class="tool sdk" id="android"><div class="wrap split flip">
-  <div>
-    <header><img src="{{root}}assets/icon-sdk.png" width="52" height="52" alt=""><h2>Android SDK Manager</h2>
-      <p>[[Everything <code dir="ltr">flutter doctor</code> asks for on Android, without installing Android Studio.||كل ما يطلبه <code dir="ltr">flutter doctor</code> لـ Android، دون تثبيت Android Studio.]]</p></header>
-    <dl class="points stack">
-      <div><dt>[[The versions your Flutter wants||الإصدارات التي يحتاجها Flutter لديك]]</dt><dd>[[Recommendations are read from your installed Flutter, not from a list that ages.||تُقرأ التوصيات من نسخة Flutter المثبتة، لا من قائمة تتقادم.]]</dd></div>
-      <div><dt>[[Downloads you can trust||تنزيلات موثوقة]]</dt><dd>[[Official sources and verified checksums. An interrupted download continues.||مصادر رسمية وبصمات مفحوصة، والتنزيل المتوقف يكمل من مكانه.]]</dd></div>
-      <div><dt>[[Nothing behind your back||لا شيء دون علمك]]</dt><dd>[[It never accepts a license for you, and changes JAVA_HOME only when you ask.||لا توافق على ترخيص بدلًا عنك، ولا تغيّر JAVA_HOME إلا بطلبك.]]</dd></div>
-    </dl>
-    <p class="more"><a href="{{home}}docs/android-sdk-manager.html">[[Read the Android guide||اقرأ دليل Android]]</a></p>
-  </div>
-  <figure class="shot">{{image sdk-manager "[[Recommended packages in Android SDK Manager||الحزم الموصى بها في Android SDK Manager]]"}}</figure>
-</div></section>
-
-<section class="cli"><div class="wrap split">
-  <div><h2>[[Made for scripts and agents too||تعمل من السكربتات والوكلاء أيضًا]]</h2>
-    <p>[[The generator and the servers have command line versions. Describe the API in a JSON file and run one command.||للمولّد والسيرفرات نسخ لسطر الأوامر. صف الـ API في ملف JSON وشغّل أمرًا واحدًا.]]</p>
-    <p class="more"><a href="{{git}}/tree/main/examples">[[See the example files||شاهد ملفات الأمثلة]]</a></p></div>
-  <div class="code" dir="ltr"><pre><code><span class="c"># a new project</span>
-authgen create project.json
-
-<span class="c"># a new feature or API call</span>
-authgen feature feature.json
-
-<span class="c"># a local backend</span>
-authserver jwt_refresh server.json</code></pre></div>
-</div></section>
-
-<section class="download" id="download"><div class="wrap">
-  <h2>[[Download||التنزيل]]</h2>
-  <p>[[One installer with all the tools, in English and Arabic. On Windows it needs no administrator rights.||مثبّت واحد فيه كل الأدوات، بالعربية والإنجليزية. لا يحتاج على ويندوز إلى صلاحيات المدير.]]</p>
-  <div class="files-list">
-    <a href="{{git}}/releases/latest/download/FlutterDevToolkit-Setup.exe"><span class="icons"><img src="{{root}}assets/icon-workspace.png" width="40" height="40" alt=""></span><span><strong>Windows</strong><small>[[Version||الإصدار]] {{version}} · [[10 or 11, 64-bit||10 أو 11 بنظام 64 بت]]</small></span><b>[[Download||تنزيل]]</b></a>
-    <a href="{{git}}/releases/latest/download/FlutterDevToolkit-linux-x64.deb"><span class="icons"><img src="{{root}}assets/icon-workspace.png" width="40" height="40" alt=""></span><span><strong>Linux</strong><small>[[Version||الإصدار]] {{version}} · [[Ubuntu 22.04, Debian 12 or newer||Ubuntu 22.04 أو Debian 12 أو أحدث]]</small></span><b>[[Download||تنزيل]]</b></a>
-    <a href="{{git}}/releases/latest/download/FlutterDevToolkit-macos-arm64.pkg"><span class="icons"><img src="{{root}}assets/icon-workspace.png" width="40" height="40" alt=""></span><span><strong>macOS</strong><small>[[Version||الإصدار]] {{version}} · [[14 or newer, Apple silicon||14 أو أحدث بمعالج Apple]]</small></span><b>[[Download||تنزيل]]</b></a>
-  </div>
-  <p class="fine">[[The installers are not digitally signed, so Windows may show a warning. <a href="{{home}}docs/troubleshooting.html#windows-shows-a-smartscreen-warning">Check your download</a> with the published checksums.||المثبّتات غير موقّعة رقميًا، فقد يعرض ويندوز تنبيهًا. <a href="{{home}}docs/troubleshooting.html">تحقق من الملف</a> بالبصمات المنشورة.]]</p>
-</div></section>
-
-<section class="faq"><div class="wrap">
-  <h2>[[Questions||أسئلة]]</h2>
-  <details><summary>[[Can I use it with Riverpod or GetX?||هل تعمل مع Riverpod أو GetX؟]]</summary><p>[[With Riverpod, yes: choose Cubit, Bloc or Riverpod. The generator does not write GetX. The test servers work with any app, in Flutter or not, because they are ordinary HTTP servers.||مع Riverpod نعم: اختر Cubit أو Bloc أو Riverpod. لا يكتب المولّد GetX. أما السيرفرات فتعمل مع أي تطبيق، بـ Flutter أو بغيره، لأنها سيرفرات HTTP عادية.]]</p></details>
-  <details><summary>[[Can I add features to my existing project?||هل أستطيع إضافة ميزات إلى مشروعي الحالي؟]]</summary><p>[[Yes, if it has the same structure as the projects of the generator. The tool checks this first and lists what is missing.||نعم، إذا كانت له بنية مشاريع المولّد نفسها. تفحص الأداة ذلك أولًا وتذكر الناقص.]]</p></details>
-  <details><summary>[[Does it send my data anywhere?||هل ترسل بياناتي إلى أي مكان؟]]</summary><p>[[No. There is no telemetry and no account. Your settings and example requests stay on your computer, so use invented values in them.||لا. لا تتبّع ولا حسابات. تبقى الإعدادات وأمثلة الطلبات على جهازك، فاستخدم فيها قيمًا وهمية.]]</p></details>
-  <details><summary>[[Does it run on macOS or Linux?||هل تعمل على macOS أو Linux؟]]</summary><p>[[Yes. There is a .deb for Linux and a .pkg for Macs with Apple silicon. Both are tested on GitHub only.||نعم. يوجد ملف .deb لنظام Linux وملف .pkg لأجهزة Mac بمعالج Apple. كلاهما مجرّب على GitHub فقط.]]</p></details>
-</div></section>
+<div class="stage"><div class="sky" aria-hidden="true"><canvas id="cv"></canvas></div>
+<section class="hero" id="hero"><div class="w"><ol class="trio fade" id="trio" style="--d:3"><li><button type="button">[[Your API file||ملف الـ API]]</button></li><li><button type="button">Flutter Dev Toolkit</button></li><li><button type="button">[[Your app||تطبيقك]]</button></li></ol>
+<h1><span class="rise"><span>[[One file.||ملف واحد.]]</span></span> <span class="rise" style="--d:2"><span>[[The whole app.||تطبيق كامل.]]</span></span></h1><p class="fade" style="--d:6">[[Five open-source tools that carry an API file to a tested Flutter app, on your own computer.||خمس أدوات مفتوحة المصدر، تأخذ ملف الـ API حتى يصبح تطبيق Flutter مجرَّبًا على جهازك.]]</p><div class="cta fade" style="--d:8"><a class="btn a" data-download href="#download">[[Download for Windows||تنزيل لويندوز]]</a><a class="btn b" href="{{link quick-start}}">[[Quick start||البداية السريعة]]</a></div></div></section>
+<section class="way" id="way"><div class="pin">
+<div class="ch"><div class="tx"><small class="rise"><span>[[The contract||العقد]]</span></small><h2><span class="rise" style="--d:1"><span>[[It starts||يبدأ كل شيء]]</span></span><span class="rise" style="--d:2"><span>[[with your file||من ملفك]]</span></span></h2><p class="fade" style="--d:4">[[OpenAPI, Swagger or Postman. Each request is read, and what is not understood is named, never skipped.||‏OpenAPI أو Swagger أو Postman. يُقرأ كل طلب، وما لا يُفهم يُذكر لك ولا يُتجاهل.]]</p><a class="lnk set fade" style="--d:5" href="{{link api-contracts}}">[[About contracts||عن العقود]]</a></div><div class="slab"><div class="pic tool-contract" data-flip><div class="flip" role="tablist"><button type="button" role="tab" aria-selected="true">[[Try it||جرّبها]]</button><button type="button" role="tab" aria-selected="false">[[The real window||النافذة الحقيقية]]</button><span>[[Simulation in your browser||محاكاة داخل متصفحك]]</span></div><div class="work"><div class="two"><div class="rq" id="rq" dir="ltr"></div><div class="res"><b class="hd">[[Written into the app||يُكتب في التطبيق]]</b><div class="files" id="files" dir="ltr"></div><p class="sum" id="rqsum"></p></div></div>
+</div><div class="work real" hidden>{{image generator-contract-dark.webp "[[The requests of a contract, ready to become features||طلبات العقد جاهزة لتصبح ميزات]]"}}</div></div></div></div>
+<div class="ch"><div class="tx"><small class="rise"><span>[[The server||السيرفر]]</span></small><h2><span class="rise" style="--d:1"><span>[[A backend that||سيرفر يفشل]]</span></span><span class="rise" style="--d:2"><span>[[fails on cue||حين تطلب]]</span></span></h2><p class="fade" style="--d:4">[[End a token with one button, and watch the app renew it. Eight kinds of sign-in, all on your computer.||أنهِ التوكن بزر واحد، وشاهد التطبيق يجدّده. ثمانية أنواع من تسجيل الدخول، كلها على جهازك.]]</p><a class="lnk set fade" style="--d:5" href="{{link auth-test-servers}}">Auth Test Servers</a></div><div class="slab"><div class="pic tool-server" data-flip><div class="flip" role="tablist"><button type="button" role="tab" aria-selected="true">[[Try it||جرّبها]]</button><button type="button" role="tab" aria-selected="false">[[The real window||النافذة الحقيقية]]</button><span>[[Simulation in your browser||محاكاة داخل متصفحك]]</span></div><div class="work"><div class="scene" dir="ltr"><div class="ph"><div class="phs" dir="{{dir}}"><b>[[Products||المنتجات]]</b><div id="items"></div><div class="toast" id="toast"></div></div></div><div class="air" id="air"><i></i><i></i><i></i></div><div class="sv" id="box"><div class="dial" id="dial"><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="36"/><circle class="c" cx="42" cy="42" r="36"/></svg><div dir="auto"><b id="left">12</b><span>[[seconds of token left||ثانية متبقية للتوكن]]</span></div></div><div class="log" id="log"></div></div></div><div class="ctl"><button type="button" id="b1">[[End the token||أنهِ التوكن]]</button><button type="button" id="b2">[[Send three requests||أرسل ثلاثة طلبات]]</button><button type="button" id="b3" aria-pressed="false">[[Cut the connection||اقطع الاتصال]]</button></div>
+</div><div class="work real" hidden>{{image servers-dark.webp "[[A running test server and its requests||سيرفر تجريبي يعمل مع طلباته]]"}}</div></div></div></div>
+<div class="ch"><div class="tx"><small class="rise"><span>[[The app||التطبيق]]</span></small><h2><span class="rise" style="--d:1"><span>[[Written, and||مكتوب،]]</span></span><span class="rise" style="--d:2"><span>[[already tested||ومختبَر أيضًا]]</span></span></h2><p class="fade" style="--d:4">[[Sign-in, session, pages and tests in clean layers. You see every changed line before it is written.||تسجيل الدخول والجلسة والصفحات والاختبارات في طبقات مرتبة. ترى كل سطر يتغير قبل كتابته.]]</p><a class="lnk set fade" style="--d:5" href="{{link auth-generator}}">Flutter Auth Generator</a></div><div class="slab"><div class="pic tool-app" data-flip><div class="flip" role="tablist"><button type="button" role="tab" aria-selected="true">[[Try it||جرّبها]]</button><button type="button" role="tab" aria-selected="false">[[The real window||النافذة الحقيقية]]</button><span>[[Simulation in your browser||محاكاة داخل متصفحك]]</span></div><div class="work">{{demo model}}
+</div><div class="work real" hidden>{{image generator-diff-dark.webp "[[The changes before they are written||التغييرات قبل كتابتها]]"}}</div></div></div></div>
+<div class="ch"><div class="tx"><small class="rise"><span>[[The real backend||السيرفر الحقيقي]]</span></small><h2><span class="rise" style="--d:1"><span>[[Then on to||ثم ينتقل]]</span></span><span class="rise" style="--d:2"><span>[[the real one||إلى السيرفر الحقيقي]]</span></span></h2><p class="fade" style="--d:4">[[Workspace compares the real answers with the contract, and refuses the switch while a difference can break the app.||يقارن Workspace الردود الحقيقية بالعقد، ويرفض التبديل ما دام فرق قد يكسر التطبيق.]]</p><a class="lnk set fade" style="--d:5" href="{{link workspace}}">Workspace</a></div><div class="slab"><div class="pic tool-real" data-flip><div class="flip" role="tablist"><button type="button" role="tab" aria-selected="true">[[Try it||جرّبها]]</button><button type="button" role="tab" aria-selected="false">[[The real window||النافذة الحقيقية]]</button><span>[[Simulation in your browser||محاكاة داخل متصفحك]]</span></div><div class="work"><div class="two"><div class="res"><b class="hd">[[What did the backend team change?||ماذا غيّر فريق السيرفر؟]]</b><div class="sws" id="sws"><button type="button" role="switch" aria-checked="false" data-k="type"><i></i><span>[[The price became text||السعر صار نصًا]]</span></button><button type="button" role="switch" aria-checked="false" data-k="nul"><i></i><span>[[The title may be empty (null)||العنوان قد يأتي فارغًا (null)]]</span></button><button type="button" role="switch" aria-checked="false" data-k="add"><i></i><span>[[A new field, color||حقل جديد اسمه color]]</span></button></div><pre id="ans" dir="ltr"></pre></div><div class="res"><b class="hd">[[What Workspace says||ماذا يقول Workspace]]</b><pre id="diff" dir="ltr"></pre><div class="verdict" id="verdict" role="status"></div></div></div>
+</div><div class="work real" hidden>{{image workspace-dark.webp "[[The seven steps of the workspace||خطوات مساحة العمل السبع]]"}}</div></div></div></div>
+<div class="ch"><div class="tx"><small class="rise"><span>Project Doctor</span></small><h2><span class="rise" style="--d:1"><span>[[Know why||اعرف لماذا]]</span></span><span class="rise" style="--d:2"><span>[[it will not build||سيفشل البناء]]</span></span></h2><p class="fade" style="--d:4">[[Gradle, Kotlin, the JDK and Flutter, compared with the official tables. You get the reason and the smallest fix.||‏Gradle وKotlin وJDK وFlutter مقارنةً بالجداول الرسمية. تحصل على السبب وأصغر إصلاح.]]</p><a class="lnk set fade" style="--d:5" href="{{link project-doctor}}">[[Read the guide||اقرأ الدليل]]</a></div><div class="slab"><div class="pic tool-doctor" data-flip><div class="flip" role="tablist"><button type="button" role="tab" aria-selected="true">[[Try it||جرّبها]]</button><button type="button" role="tab" aria-selected="false">[[The real window||النافذة الحقيقية]]</button><span>[[Simulation in your browser||محاكاة داخل متصفحك]]</span></div><div class="work"><div class="vers" id="vers"></div><div class="vout" id="vout" role="status"></div>
+</div><div class="work real" hidden>{{image doctor-dark.webp "[[Project Doctor names the versions that do not fit||يسمّي Project Doctor الإصدارات غير المتوافقة]]"}}</div></div></div></div>
+<div class="ch"><div class="tx"><small class="rise"><span>Flutter Environment Manager</span></small><h2><span class="rise" style="--d:1"><span>[[A computer||جهاز جاهز،]]</span></span><span class="rise" style="--d:2"><span>[[that is ready||وقرص مرتب]]</span></span></h2><p class="fade" style="--d:4">[[The JDK and Android without Android Studio, several Flutter versions, and a clear view of what fills the disk.||‏JDK وAndroid دون Android Studio، وعدة إصدارات من Flutter، وعرض واضح لما يملأ القرص.]]</p><a class="lnk set fade" style="--d:5" href="{{link environment-manager}}">[[Read the guide||اقرأ الدليل]]</a></div><div class="slab"><div class="pic tool-disk" data-flip><div class="flip" role="tablist"><button type="button" role="tab" aria-selected="true">[[Try it||جرّبها]]</button><button type="button" role="tab" aria-selected="false">[[The real window||النافذة الحقيقية]]</button><span>[[Simulation in your browser||محاكاة داخل متصفحك]]</span></div><div class="work"><div class="disk" id="disk"></div><div class="dfoot"><span id="dsum" role="status"></span><button type="button" class="btn a s" id="dgo">[[Delete what I chose||احذف ما اخترته]]</button></div>
+</div><div class="work real" hidden>{{image environment-space-dark.webp "[[What fills the disk||ما يملأ القرص]]"}}</div></div></div></div>
+<div class="ch"><div class="tx"><small class="rise"><span>[[The command line||سطر الأوامر]]</span></small><h2><span class="rise" style="--d:1"><span>[[Seven commands,||سبعة أوامر،]]</span></span><span class="rise" style="--d:2"><span>[[written for you||تُكتب لك]]</span></span></h2><p class="fade" style="--d:4">[[Choose a goal, and copy the command that does it. The options are the real ones.||اختر الهدف وانسخ الأمر الذي ينجزه. الخيارات هي الخيارات الحقيقية.]]</p><a class="lnk set fade" style="--d:5" href="{{link cli}}">[[All commands||كل الأوامر]]</a></div><div class="slab"><div class="pic tool-command" data-flip><div class="flip" role="tablist"><button type="button" role="tab" aria-selected="true">[[Try it||جرّبها]]</button><span>[[Runs nothing||لا يشغّل شيئًا]]</span></div><div class="work">{{demo builder}}</div></div></div></div>
+<div class="dots fade" id="dots"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="base" d="M4 20V4l16 16V4"/><path class="lit" pathLength="1" d="M4 20V4l16 16V4"/></svg></div>
+</div><div class="run"></div><div class="run"></div><div class="run"></div><div class="run"></div><div class="run"></div><div class="run"></div><div class="run"></div></section>
+<section class="fin" id="download"><div class="w g"><h2 data-on><span class="rise"><span>[[Yours.||هي لك.]]</span></span></h2><div data-on><div class="sys fade" style="--d:2"><a href="{{git}}/releases/latest/download/FlutterDevToolkit-Setup.exe"><b>Windows</b><span>[[10 or 11, 64-bit||10 أو 11، ‏64 بت]]</span><i>{{icon download 18}}</i></a><a href="{{git}}/releases/latest/download/FlutterDevToolkit-linux-x64.deb"><b>Linux</b><span>[[Ubuntu 22.04, Debian 12 or newer||‏Ubuntu 22.04 أو Debian 12 أو أحدث]]</span><i>{{icon download 18}}</i></a><a href="{{git}}/releases/latest/download/FlutterDevToolkit-macos-arm64.pkg"><b>macOS</b><span>[[14 or newer, Apple silicon||14 أو أحدث، معالج Apple]]</span><i>{{icon download 18}}</i></a></div><p class="fnote fade" style="--d:3">[[Version {{version}}, free, MIT license. The installers are not signed yet, so <a class="lnk set" href="{{link installation}}#check-your-download">check your download</a>. What works where is in <a class="lnk set" href="{{link platforms}}">platforms and status</a>.||الإصدار {{version}}، مجاني برخصة MIT. المثبّتات غير موقّعة رقميًا، لذا <a class="lnk set" href="{{link installation}}#check-your-download">تحقق من الملف</a>. ما يعمل على كل نظام في <a class="lnk set" href="{{link platforms}}">الأنظمة وحالة الدعم</a>.]]</p></div></div></section>
+</div>
+<section class="last"><div class="w g"><div data-on><h2><span class="rise"><span>[[Latest release||آخر إصدار]]</span></span></h2><div class="release fade" style="--d:1">{{releases}}</div><a class="lnk set" href="{{link changelog}}">[[Whole changelog||سجل التغييرات كاملًا]]</a></div>
+<div data-on><h2><span class="rise"><span>[[Built in the open||يُبنى أمام الجميع]]</span></span></h2><p class="fade" style="--d:1">[[The code, the tests and the build of every installer are on GitHub under the MIT license. Reports and pull requests are welcome in English or Arabic.||الكود والاختبارات وبناء كل مثبّت على GitHub برخصة MIT. البلاغات والمساهمات مرحّب بها بالعربية أو الإنجليزية.]]</p><div class="cta fade" style="--d:2"><a class="btn a" href="{{git}}">{{icon github 18}}[[View the source||شاهد الكود]]</a><a class="btn b" href="{{link contributing}}">[[Contribute||ساهم]]</a></div></div></div></section>

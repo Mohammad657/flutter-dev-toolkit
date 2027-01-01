@@ -3,25 +3,38 @@ name: Website
 on:
   push:
     branches: [main]
-    paths: [site/**, docs/**, '**/setup.txt', .github/workflows/pages.yml]
+    paths: [site/**, docs/**, examples/**, '*.md', '**/setup.txt', flutter_auth_gen/src/**, cli/**, .github/workflows/pages.yml]
   pull_request:
-    paths: [site/**, docs/**]
+    paths: [site/**, docs/**, examples/**, '*.md', '**/setup.txt', flutter_auth_gen/src/**, cli/**, .github/workflows/pages.yml]
+  schedule:
+    # Mondays: the links of the newest release
+    - cron: '0 6 * * 1'
   workflow_dispatch:
 
-concurrency: website
+concurrency: website-${{ github.ref }}
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   website:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v7
-      - name: Build and check links
+      - name: Guides and code say the same
+        run: perl site/check.pl ${{ github.event_name == 'schedule' && '--online' || '' }}
+      - name: Build, and check links, headings and pictures
         run: perl site/build.pl
+      - uses: actions/upload-artifact@v7
+        with:
+          name: website
+          path: _site
+          include-hidden-files: true
       - name: Publish to the gh-pages branch
-        if: github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && github.event_name != 'schedule'
         run: |
           cd _site
           git init -q -b gh-pages
@@ -30,3 +43,18 @@ jobs:
           git add -A
           git commit -qm "Website from ${GITHUB_SHA::7}"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" gh-pages
+  commands:
+    name: Commands and their help
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - name: Build the programs
+        run: for p in authgen authserver androidsdk apicontract flutterenv projectdoctor workspace; do dotnet build "cli/$p/$p.csproj" -c Release -v q; done
+      - name: The help in the guides is the one of the programs
+        run: perl site/sync.pl artifacts/bin --check
+      - name: The example files work
+        run: sh site/examples.sh artifacts/bin

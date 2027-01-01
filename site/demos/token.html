@@ -1,0 +1,10 @@
+<div class="demo-head"><p class="title">[[Token refresh||تجديد التوكن]]</p><span class="tag">[[Simulation||محاكاة]]</span></div>
+<div class="demo-body sim" data-left="[[Token expires in||ينتهي التوكن بعد]]" data-over="[[Expired. The next request gets a 401.||انتهى. الطلب التالي يرجع 401.]]" data-out="[[Signed out: the server refused the refresh.||خرج المستخدم: رفض السيرفر التجديد.]]" data-pause="[[Pause||إيقاف مؤقت]]" data-play="[[Play||تشغيل]]">
+  <div class="sim-head"><strong data-id="state" role="status">[[Token expires in||ينتهي التوكن بعد]] 0:08</strong><button type="button" data-id="auto" class="link">[[Pause||إيقاف مؤقت]]</button></div>
+  <canvas data-id="line" height="112" role="img" aria-label="[[Timeline: access tokens as bars, requests as dots||خط زمني: التوكنات أشرطة والطلبات نقاط]]"></canvas>
+  <ul class="legend"><li class="ok">[[Answered||ردّ ناجح]]</li><li class="bad">401</li><li class="new">[[Refresh||تجديد]]</li></ul>
+  <pre data-id="log" dir="ltr" tabindex="0" aria-label="[[Request log||سجل الطلبات]]"></pre>
+  <div class="row"><label>[[Token life||مدة التوكن]] <output data-id="value" dir="ltr">8 s</output> <input data-id="life" type="range" aria-label="[[Token life in seconds||مدة التوكن بالثواني]]" min="4" max="20" value="8"></label><label class="check"><input type="checkbox" data-id="refuse"> [[The server refuses the refresh||السيرفر يرفض التجديد]]</label></div>
+  <div class="row"><button type="button" class="button small" data-id="send">[[Send a request||أرسل طلبًا]]</button><button type="button" class="button small plain" data-id="three">[[Send three together||أرسل ثلاثة معًا]]</button><button type="button" class="button small plain" data-id="expire">[[Expire the token||أنهِ التوكن]]</button></div>
+</div>
+<p class="fine">[[Runs in your browser and sends nothing. It shows the way after a <code>401</code>. A real app of the generator also refreshes a JWT 10 seconds before its end.||تعمل داخل متصفحك ولا ترسل شيئًا، وتعرض ما يحدث بعد <code>401</code>. التطبيق المولَّد يجدّد الـ JWT أيضًا قبل نهايته بعشر ثوانٍ.]]</p>

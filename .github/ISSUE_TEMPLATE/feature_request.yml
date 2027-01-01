@@ -1,0 +1,23 @@
+name: Idea
+description: Suggest an improvement. You can write in English or Arabic.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What do you want to do?
+      description: The task, not the solution. An example helps.
+    validations: { required: true }
+  - type: textarea
+    id: now
+    attributes:
+      label: How do you do it now?
+  - type: textarea
+    id: idea
+    attributes:
+      label: How could the tool help?
+  - type: dropdown
+    id: tool
+    attributes:
+      label: Tool
+      options: [Workspace, Flutter Auth Generator, Auth Test Servers, Flutter Environment Manager, Android SDK and JDK, Project Doctor, API contracts, Something new]

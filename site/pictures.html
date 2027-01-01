@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><title>Pictures of the project</title>
+<!-- Makes the banner of the README, the picture for shared links and the glass pictures of the documentation, with the glass of the home page.
+     It is not part of the website. Copy it into _site after a build and open it there at the size of the picture:
+     pictures.html?l=en&h=92px  1600x520 the banner, l=ar for Arabic      pictures.html?l=en&h=88px  1280x640 for shared links
+     pictures.html?glass=440    prints every glass picture as WebP in Base64 -->
+<link rel="stylesheet" href="assets/style.css"><style>html,body{margin:0;background:#070809}#b{position:relative;width:100vw;height:100vh;overflow:hidden;background:radial-gradient(60% 90% at 20% 20%,#101c3c,transparent 70%),radial-gradient(60% 90% at 90% 90%,#2b1a0c,transparent 70%),#070809;color:#f3f0e9;font-family:var(--sans)}.p{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:screen}.t{position:absolute;inset-block:0;inset-inline-start:6.5vw;display:flex;flex-direction:column;justify-content:center;width:56vw}h1{font-weight:300;letter-spacing:-.045em;line-height:1.05;margin:0;font-size:var(--h)}h1:lang(ar){font-weight:500;letter-spacing:0;line-height:1.4;font-size:calc(var(--h)*.86)}p{color:#bdb9af;font-size:calc(var(--h)*.27);line-height:1.6;margin:.8em 0 0;font-weight:300;max-width:26em}b{font-weight:500;font-size:calc(var(--h)*.27);display:flex;gap:.6em;align-items:center;margin-bottom:1.5em;direction:ltr;align-self:flex-start}</style><script src="assets/glass.js"></script><body><script>
+var q = new URLSearchParams(location.search), ar = q.get('l') === 'ar', html = document.documentElement, blue = [.10, .36, 1], amber = [1, .46, .12], violet = [.52, .22, 1], cyan = [.08, .75, 1], green = [.08, .85, .55];
+function still(canvas, a, b, c1, c2, yaw, tip, z, s) { var g = studio(canvas, true); g.ready(a, b); g.draw({ a: a, b: b, x: 0, c1: c1, c2: c2, yaw: yaw, tip: tip, s: s || [0, 0], z: z, e: 1, m: 1, t: 2.2, k: 1 }); }
+if (q.get('glass')) {
+  var pre = document.createElement('pre'); document.body.append(pre);
+  [['ribbon', 0, 3, blue, amber, .45, -.25, 3.3], ['contract', 1, 0, cyan, violet, -.4, .12, 3.9], ['server', 2, 3, blue, amber, -.5, .3, 3.8], ['app', 3, 1, blue, violet, -.42, .1, 3.5], ['globe', 4, 5, violet, amber, .2, .12, 3.5], ['wheels', 5, 6, violet, cyan, .35, .14, 3.6], ['blocks', 6, 7, green, blue, .6, .45, 3.6], ['terminal', 7, 3, blue, amber, -.38, .12, 3.6]].forEach(function (x) {
+    var c = document.createElement('canvas'); c.style.cssText = 'display:block;width:' + q.get('glass') + 'px;height:' + q.get('glass') + 'px'; document.body.append(c); still(c, x[1], x[2], x[3], x[4], x[5], x[6], x[7]);
+    pre.append(x[0] + ' ' + c.toDataURL('image/webp', .88).split(',')[1] + '\n'); c.getContext('webgl').getExtension('WEBGL_lose_context').loseContext();
+  });
+} else {
+  html.lang = ar ? 'ar' : 'en'; html.dir = ar ? 'rtl' : 'ltr'; html.dataset.theme = 'dark';
+  document.body.innerHTML = '<div id="b" style="--h:' + parseInt(q.get('h')) + 'px"><canvas class="p"></canvas><div class="t"><b><svg width="1.7em" viewBox="0 0 24 24"><path d="M4 20V4l16 16V6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="4" r="3" fill="#ffb03a"/></svg>Flutter Dev Toolkit</b><h1>' + (ar ? 'ملف واحد.<br>تطبيق كامل.' : 'One file.<br>The whole app.') + '</h1><p>' + (ar ? 'أدوات مفتوحة المصدر تأخذ ملف الـ API حتى يصبح تطبيق Flutter مجرَّبًا على جهازك.' : 'Open-source tools that carry an API file to a tested Flutter app, on your own computer.') + '</p></div></div>';
+  var c = document.querySelector('canvas'); still(c, 0, 3, blue, amber, .45, -.25, 3.5, [(ar ? -1 : 1) * innerWidth / innerHeight * .56, 0]); var i = new Image(); i.className = 'p'; i.src = c.toDataURL(); c.replaceWith(i);
+}
+</script>

@@ -3,3 +3,6 @@
 *.png binary
 *.tmpl linguist-language=Dart
 *.ftmpl linguist-language=Dart
+*.webp binary
+*.cmd eol=crlf
+*.woff2 binary

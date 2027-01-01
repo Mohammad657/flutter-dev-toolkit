@@ -1,0 +1,22 @@
+name: Documentation
+description: Something is wrong, missing or hard to understand in the guides. You can write in English or Arabic.
+labels: [documentation]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      placeholder: https://mohammad657.github.io/flutter-dev-toolkit/docs/...
+    validations: { required: true }
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is it?
+      options: [Wrong, Missing, Hard to understand, Mistake in the translation, Broken link or picture]
+    validations: { required: true }
+  - type: textarea
+    id: text
+    attributes:
+      label: What should be there?
+      description: If a command does something else than the page says, paste both.
+    validations: { required: true }

@@ -1,0 +1,46 @@
+# The pages of the documentation, in their order. "[Section | Arabic]", then "page | English title | Arabic title".
+# A page is docs/<page>.md with its Arabic twin docs/ar/<page>.md. "<" names another English file, and ":" a colour of a tool.
+[Get started | ابدأ من هنا]
+README | Overview | نظرة عامة
+installation | Installation | التثبيت
+quick-start | Quick start | البداية السريعة
+platforms | Platforms and status | الأنظمة وحالة الدعم
+[Tools | الأدوات]
+workspace | Workspace | مساحة العمل | :workspace
+auth-generator | Flutter Auth Generator | Flutter Auth Generator | :generator
+generated-project | The generated project | المشروع المولَّد | :generator
+add-features | Add features to an app | إضافة ميزات إلى التطبيق | :generator
+auth-test-servers | Auth Test Servers | Auth Test Servers | :servers
+test-server-endpoints | Your own endpoints | طلباتك الخاصة | :servers
+test-server-data | Data, roles and live messages | البيانات والأدوار والبث | :servers
+environment-manager | Flutter Environment Manager | Flutter Environment Manager | :sdk
+android-sdk-manager | Android SDK and JDK | Android SDK وJDK | :sdk
+project-doctor | Project Doctor | Project Doctor | :doctor
+api-contracts | API contracts | عقود الـ API | :workspace
+[Tutorials | الدروس]
+tutorials/README | All tutorials | كل الدروس
+tutorials/set-up-flutter | Set up a computer for Flutter | تجهيز جهاز لـ Flutter
+tutorials/generate-an-app | Generate an app with sign-in | إنشاء تطبيق بتسجيل دخول
+tutorials/connect-a-test-server | Connect the app to a test server | ربط التطبيق بسيرفر تجريبي
+tutorials/expired-tokens | Test an expired access token | اختبار توكن منتهٍ
+tutorials/failed-refresh | Test a refresh that fails | اختبار فشل التجديد
+tutorials/import-openapi | Import an OpenAPI file | استيراد ملف OpenAPI
+tutorials/import-postman | Import a Postman collection | استيراد مجموعة Postman
+tutorials/mock-backend | Write a mock backend by hand | كتابة سيرفر تجريبي يدويًا
+tutorials/features-from-a-contract | Make features from a contract | إنشاء ميزات من عقد
+tutorials/automate-with-the-cli | Automate with the command line | الأتمتة من سطر الأوامر
+tutorials/diagnose-a-project | Diagnose a project | تشخيص مشروع
+tutorials/move-to-the-real-backend | Move to the real backend | الانتقال إلى السيرفر الحقيقي
+[Reference | المرجع]
+cli | Command line | سطر الأوامر
+generator-options | Generator options | خيارات المولّد
+server-options | Server options | خيارات السيرفرات
+automation | CI, Docker and coding agents | ‏CI وDocker ووكلاء البرمجة
+architecture | Architecture | البنية الداخلية
+playground | Interactive examples | أمثلة تفاعلية
+[Help and project | المساعدة والمشروع]
+troubleshooting | Troubleshooting | حل المشاكل
+faq | Questions and answers | أسئلة وأجوبة
+downloads | Downloads | التنزيلات
+changelog | Changelog | سجل التغييرات | <CHANGELOG.md
+contributing | Contributing | المساهمة | <CONTRIBUTING.md

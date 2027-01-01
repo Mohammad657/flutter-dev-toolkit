@@ -2,225 +2,123 @@
 
 # Flutter Auth Generator
 
-ينشئ مشروع Flutter بتسجيل دخول كامل من أمثلة الـ API، ثم يضيف إليه الميزات لاحقًا.
+ينشئ مشروع Flutter بتسجيل دخول كامل من أمثلة الـ API الخاص بك، ويضيف إليه الميزات لاحقًا. تلصق طلبًا ورده، فيجد المولّد التوكنات وبيانات المستخدم وحقول النموذج، ويكتب مشروعًا يجتاز `flutter analyze` واختباراته.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../images/ar/auth-generator-dark.png">
-  <img src="../images/ar/auth-generator-light.png" alt="صفحة تسجيل الدخول في المولّد">
+  <source media="(prefers-color-scheme: dark)" srcset="../images/ar/generator-sign-in-dark.webp">
+  <img src="../images/ar/generator-sign-in-light.webp" alt="مثال لطلب تسجيل الدخول ورده في المولّد">
 </picture>
 
-## ما يقرأه من أمثلتك
+له نافذة من ست صفحات، والأمر `authgen` بالمحرك نفسه.
+
+## ما يقرؤه من أمثلتك
 
 | في المثال | يصبح |
 |---|---|
-| كل حقل في طلب تسجيل الدخول | حقلًا في الصفحة، بلوحة مفاتيح وتحقق مناسبين |
-| `access_token` أو `token` أو `jwt` وما يشبهها، في أي مستوى | الـ access token |
+| كل حقل في طلب الدخول | حقلًا في الصفحة، بلوحة مفاتيح مناسبة وتحقق |
+| `access_token` و`token` و`jwt` وما يشبهها، في أي عمق | توكن الدخول |
 | `refresh_token` | تجديدًا تلقائيًا |
-| `user` أو `profile` أو `account` وما يشبهها | بيانات المستخدم |
-| قيمة تبدأ بـ `=` مثل `"device": "=mobile"` | قيمة ثابتة تُرسل ولا تظهر في الصفحة |
+| `user` و`profile` و`account` وما يشبهها | ‏entity ومودل المستخدم |
+| قيمة تبدأ بـ `=`، مثل `"device": "=mobile"` | قيمة ثابتة تُرسل ولا تظهر |
 
-استخدم قيمًا وهمية، فالمهم أسماء الحقول وأنواعها.
+استخدم قيمًا وهمية، فالمهم هو الأسماء والأنواع. إذا كان الاسم غير مألوف فأخبر الأداة بمكان القيمة، مثل `data.my_token`: من صفحة **التوكن والجلسة** في النافذة، أو بالمفاتيح `AccessTokenPath` و`RefreshTokenPath` و`UserPath`.
 
-## ما يكتبه
+<a id="kinds-of-sign-in"></a>
 
-```text
-lib/
-├── app/                  app, router, dependency injection
-├── core/
-│   ├── error/            failures, results, server errors
-│   ├── network/          Dio client, interceptor, refresher
-│   ├── session/          who is signed in
-│   ├── storage/          secure storage of the tokens
-│   └── utils/            JSON readers, validators
-└── features/
-    ├── auth/
-    │   ├── data/         data source, models, repository
-    │   ├── domain/       entities, contract, use cases
-    │   └── presentation/ cubits, pages, widgets
-    └── home/
-test/                     interceptor, response, navigation
-```
+## أنواع تسجيل الدخول
 
-الحزم المستخدمة: `dio` و`flutter_bloc` و`get_it` و`go_router` و`flutter_secure_storage`. تُضاف أحدث الإصدارات المتوافقة عند إنشاء المشروع.
-
-## كيف يعمل تجديد التوكن
-
-```mermaid
-sequenceDiagram
-    participant App
-    participant Interceptor
-    participant API
-    App->>Interceptor: GET /products
-    Interceptor->>API: GET /products with the old token
-    API-->>Interceptor: 401
-    Interceptor->>API: POST /auth/refresh
-    API-->>Interceptor: new tokens
-    Interceptor->>API: GET /products with the new token
-    API-->>App: 200
-```
-
-- الطلبات التي تفشل معًا تشترك في تجديد واحد.
-- يُجدَّد توكن الـ JWT قبل انتهائه بـ 10 ثوانٍ، فلا ترى أغلب الطلبات رد `401`.
-- يخرج المستخدم فقط إذا رفض السيرفر التجديد، لا عند انقطاع الشبكة.
-- لا يُرسل التوكن إلى أي سيرفر آخر.
-
-## طرق الدخول
-
-| الطريقة | الإعدادات | مثال |
+| النوع | الإعدادات | مثال |
 |---|---|---|
-| JWT مع تحديث أو بدونه، والتوكن الدائم | `AuthType`: `bearer` | [`project.json`](../../examples/project.json) |
-| OAuth2 بكلمة مرور | `SignInForm` و`RefreshForm` | [`oauth2.json`](../../examples/sign-in/oauth2.json) |
-| متصفح: OAuth2 أو OpenID Connect مع PKCE | `AuthorizePath` و`ClientId` | [`pkce.json`](../../examples/sign-in/pkce.json) |
-| رمز برسالة SMS أو بريد | `SendCodePath` و`SendCodeRequest` | [`otp.json`](../../examples/sign-in/otp.json) |
-| Session Cookie | `AuthType`: `cookie` | [`session.json`](../../examples/sign-in/session.json) |
-| API Key | `AuthType`: `api_key`، و`ApiKeyHeader` | [`api_key.json`](../../examples/sign-in/api_key.json) |
-| Basic Auth | `AuthType`: `basic` | [`basic.json`](../../examples/sign-in/basic.json) |
+| ‏JWT مع تجديد أو دونه، والتوكن الدائم | `AuthType`: `bearer` | [`project.json`](../../examples/project.json) |
+| ‏OAuth2 بكلمة مرور | `SignInForm` و`RefreshForm` | [`oauth2.json`](../../examples/sign-in/oauth2.json) |
+| المتصفح: ‏OAuth2 أو OpenID Connect مع PKCE | `AuthorizePath` و`ClientId` | [`pkce.json`](../../examples/sign-in/pkce.json) |
+| رمز عبر SMS أو البريد | `SendCodePath` و`SendCodeRequest` | [`otp.json`](../../examples/sign-in/otp.json) |
+| ‏Session cookie | `AuthType`: `cookie` | [`session.json`](../../examples/sign-in/session.json) |
+| ‏API key | `AuthType`: `api_key`، و`ApiKeyHeader` | [`api_key.json`](../../examples/sign-in/api_key.json) |
+| ‏Basic Auth | `AuthType`: `basic` | [`basic.json`](../../examples/sign-in/basic.json) |
 
-جُرّبت كل طريقة كتطبيق حقيقي يدخل إلى [Auth Test Servers](auth-test-servers.md). لا تعمل الـ Cookies مع الويب، لأن المتصفح لا يعطيها للتطبيق. في النافذة تجد الطريقة في صفحة التوكن.
+جُرّب كل نوع على ويندوز كتطبيق حقيقي يدخل إلى [Auth Test Servers](auth-test-servers.md). في النافذة تجد النوع في صفحة **التوكن والجلسة**.
 
-**مع المتصفح** يكتب المستخدم كلمة المرور في صفحة السيرفر، ولا يراها التطبيق. يكون `SignInPath` عندها عنوان التوكن. سجّل عنوان العودة في السيرفر: يُصنع من اسم التطبيق، مثل `com.example.my-app://signin`، أو تكتبه في `RedirectUri`. يعمل مع Android وiOS فقط، ولم يُجرَّب iOS. لا يقرأ التطبيق الـ ID token، فاعرض بيانات المستخدم بطلب خاص بك، مثل `userinfo`. بعد الخروج قد يبقى المتصفح يعرف المستخدم.
+بعض الأشياء لا تجتمع، وتخبرك الأداة بذلك قبل أن تكتب شيئًا:
+
+- التجديد لتوكن Bearer فقط.
+- لا تعمل الـ Session cookie على الويب، لأن المتصفح لا يعطيها للتطبيق.
+- الدخول في المتصفح لـ Android وiOS، وليست فيه صفحة إنشاء حساب، فهي عند السيرفر.
+- يحتاج Basic Auth حقلًا للمستخدم وحقلًا لكلمة المرور.
+
+### الدخول في المتصفح
+
+يكتب المستخدم كلمة المرور في صفحة السيرفر، ولا يراها التطبيق أبدًا. يصبح `SignInPath` عندها عنوان التوكنات، ولا حاجة إلى `SignInRequest`.
+
+سجّل عنوان العودة في السيرفر. يُصنع من اسم التطبيق، مثل `com.example.my-app://signin`، أو يكون ما تكتبه في `RedirectUri`. يُرفض عنوان `https`، لأنه يحتاج ملفات على موقعك.
+
+لا يقرأ التطبيق الـ ID token، فاعرض بيانات المستخدم بطلب من عندك مثل `userinfo`. بعد تسجيل الخروج قد يبقى المتصفح متذكرًا للمستخدم. لم يُجرَّب iOS.
 
 ## بنية التطبيق
 
-البنية دائمًا Clean Architecture. يمكنك اختيار هذه الأجزاء، والميزات التي تضيفها لاحقًا تتبع الاختيار نفسه:
+المعمارية دائمًا Clean Architecture. هذه الأجزاء تختارها أنت، وتتبعها الميزات التي تضيفها لاحقًا:
 
-| المفتاح | القيم | |
+| المفتاح | القيم | المعنى |
 |---|---|---|
-| `State` | `cubit` أو `bloc` أو `riverpod` | كيف تحصل الصفحات على حالتها |
-| `Models` | `plain` أو `json_serializable` أو `freezed` | مودلز الميزات. النوعان الأخيران يشغّلان `build_runner`. تبقى مودلز الدخول عادية |
-| `Offline` | `true` أو `false` | انظر أدناه |
-| `DevUrl` و`StagingUrl` | رابط | ينشئ الـ Flavors، ويصبح `BaseUrl` رابط `prod` |
-
-يُحفظ الاختيار في الملف `flutter_dev_toolkit.json` داخل المشروع. احتفظ به في Git.
-
-**العمل بلا اتصال.** تعرض الصفحات آخر الردود، وتنتظر التغييرات على الجهاز، ثم تُرسل بترتيبها عند عودة الاتصال. يظهر شريط يخبر المستخدم بذلك، ويعرض التغيير الذي يرفضه السيرفر. انتبه إلى ما يلي:
-
-- لا تعرض القائمة العنصر الجديد قبل أن يصل إلى السيرفر.
-- لكل تغيير `Idempotency-Key`. السيرفر الذي لا يعرف هذا الـ Header قد ينفذ التغيير مرتين إذا ضاع الرد.
-- لا تُحفظ الملفات، فالرفع يحتاج اتصالًا.
-- تُحذف الردود المحفوظة عند تسجيل الخروج. هي والتغييرات المنتظرة غير مشفّرة.
-
-**الـ Flavors.** على Android ينشئ `flutter run --flavor dev` تطبيقًا يُثبَّت بجانب التطبيق الحقيقي. على الأنظمة الأخرى استخدم `flutter run --dart-define=FLAVOR=dev`. لا تُنشأ iOS schemes. بدون تحديد، تستخدم نسخة release بيئة `prod` ويستخدم غيرها البيئة الأولى.
-
-**الإعدادات المحفوظة.** تحفظ النافذة كل الصفحات باسم واحد للمشروع التالي. الملفات في مجلد إعداداتك وفيها أمثلتك، فاستخدم قيمًا وهمية.
-
-**قوالبك الخاصة.** يكتب `authgen templates my-templates` القوالب في مجلد. عدّل بعضها واحذف الباقي، ثم أضف `--templates my-templates` إلى أي أمر، أو اختر المجلد في النافذة.
-
-## إضافة ميزة أو API
+| `State` | `cubit`، `bloc`، `riverpod` | كيف تحصل الصفحات على حالتها |
+| `Models` | `plain`، `json_serializable`، `freezed` | مودلز الميزات. النوعان الآخران يشغّلان `build_runner`. مودلز الدخول تبقى عادية |
+| `Offline` | `true`، `false` | [العمل دون اتصال](generated-project.md#offline-use) |
+| `DevUrl`، `StagingUrl` | عنوان | ‏[Flavors](generated-project.md#flavors). يصبح `BaseUrl` عنوان `prod` |
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../images/ar/add-feature-dark.png">
-  <img src="../images/ar/add-feature-light.png" alt="إضافة ميزة">
+  <source media="(prefers-color-scheme: dark)" srcset="../images/ar/generator-structure-dark.webp">
+  <img src="../images/ar/generator-structure-light.webp" alt="اختيار Riverpod وFreezed والعمل دون اتصال وثلاث بيئات">
 </picture>
 
-تعمل على المشاريع التي أنشأها المولّد. اختر ميزة جديدة أو موجودة، ثم اكتب نوع الطلب والمسار ومثال الرد.
+## أنشئ مشروعًا
 
-- المسار `products/{id}` يعطي الطلب مدخلًا اسمه `id`.
-- المسار `products?page=1` يعطيه مدخلًا اختياريًا اسمه `page` وقيمته الافتراضية `1`.
-- المسار `products?cursor=` يحمّل المزيد بالـ cursor التالي من الرد، مثل `meta.next_cursor`. أما `starting_after` وما يشبهه فيستخدم معرّف آخر عنصر.
-- يمكن إرسال الطلب بصيغة JSON أو form-urlencoded أو multipart.
+في النافذة مرّ على الصفحات ثم اضغط **إنشاء المشروع** في **المراجعة والإنشاء**. يكتب **معاينة الكود فقط** المجلدين `lib` و`test` دون Flutter، لتقرأ الكود أولًا.
 
-تكتب الأداة كل الطبقات مع الصفحة والاختبار وتربطها، ثم تشغّل الفحوصات. زر **تراجع عن الإضافة** يعيد كل ملف كما كان، حتى بعد إغلاق الأداة. إذا عدّلت ملفًا منها بعد الإضافة يتوقف التراجع ويذكره.
-
-يعرض زر **عرض التغييرات** كل ملف مع الأسطر الجديدة والمحذوفة قبل كتابة أي شيء.
-
-القائمة التي لها مدخلات مثل `page` أو `limit` أو `q` أو `sort` تصبح صفحة تحمّل المزيد أثناء التمرير، مع حقل بحث ونافذة تصفية. والقائمة بدونها تبقى بسيطة.
-
-يمكن أن يكون `GET` اتصالًا مفتوحًا أيضًا: Server-Sent Events أو WebSocket (المفتاح `Live` بقيمة `sse` أو `websocket`). تعرض الصفحة الرسائل الجديدة، ويعيد التطبيق الاتصال وحده بالجلسة نفسها. لا يعمل هذا في المتصفح.
-
-## إضافة عدة طلبات من عقد
-
-اختر **من عقد API** وافتح ملف OpenAPI أو Swagger أو Postman. اختر الطلبات، وراجع التغييرات، ثم أضفها معًا. لا تُعرض للاختيار الطلبات الموجودة في التطبيق ولا طلبات الدخول.
-
-تُربط الطلبات التي تخص الشيء نفسه:
-
-| في العقد | في التطبيق |
-|---|---|
-| `GET /products` و`GET /products/{id}` | القائمة تفتح العنصر |
-| `POST /products` | زر لعنصر جديد، وتتحدث القائمة بعده |
-| `PUT` أو `PATCH /products/{id}` | زر تعديل، ويبدأ النموذج بقيم العنصر |
-| `DELETE /products/{id}` | زر حذف يسأل أولًا |
-| طلب `multipart` فيه حقل `binary` | زر لاختيار ملف، مع نسبة تقدم الرفع |
-| رد من نوع PDF أو صورة أو ملف آخر | صفحة تحفظ الملف، مع نسبة التقدم |
-| رد من نوع `text/event-stream`، أو `x-websocket: true` | صفحة رسائل حيّة |
-
-[`examples/shop_app`](../../examples/shop_app) تطبيق كامل أُنشئ بهذه الطريقة.
-
-الشيء نفسه من الطرفية، مع [`examples/shop-api.yaml`](../../examples/shop-api.yaml):
+في الطرفية:
 
 ```powershell
-apicontract features examples/shop-api.yaml --app my_shop --out features.json
-authgen feature-diff features.json
-authgen feature features.json
-authgen feature-undo my_shop
+authgen analyze project.json     # what the tool understood
+authgen preview project.json     # the code, without running Flutter
+authgen create project.json      # the whole project, analyzed and tested
 ```
 
-تعمل العقود في النافذة وفي `apicontract`. لا يعمل التنزيل في المتصفح.
+نتيجة `analyze` لـ [ملف المثال](../../examples/project.json):
 
-## سطر الأوامر
+```text
+Token: access_token, not a JWT in the example
+Refresh token: refresh_token
+User details: user
+Sign-in fields: email, password
+Session: the token is refreshed automatically
+```
 
-البرنامج `authgen.exe` موجود في `%LOCALAPPDATA%\Programs\FlutterAuthGen`.
+يشغّل `create` الأمر `flutter create`، ويضيف أحدث الحزم المتوافقة، ويكتب الكود، ثم يشغّل `flutter analyze` و`flutter test`. رمز الخروج `0` فقط إذا نجح الاثنان. لا يكتب أبدًا في مجلد ليس فارغًا.
 
-| الأمر | النتيجة |
-|---|---|
-| `authgen analyze config.json` | يعرض ما فهمته الأداة |
-| `authgen preview config.json` | يعرض المشروع دون إنشائه |
-| `authgen create config.json` | ينشئ المشروع |
-| `authgen feature-plan config.json` | يعرض ما ستضيفه الميزة |
-| `authgen feature-diff config.json` | يعرض كل سطر متغير بصيغة `git diff` |
-| `authgen feature config.json` | يضيف الميزة، أو قائمة JSON من الميزات |
-| `authgen feature-undo <project> [--force]` | يتراجع عن آخر إضافة. الخيار `--force` يحذف تعديلاتك في تلك الملفات أيضًا |
+## الإعدادات المحفوظة وقوالبك الخاصة
 
-رمز الخروج `0` يعني النجاح.
+**الإعدادات المحفوظة.** تحفظ النافذة كل الصفحات باسم تختاره للمشروع التالي. الملفات في مجلد إعداداتك وفيها أمثلتك، فاستخدم قيمًا وهمية.
 
-### خيارات المشروع
+**قوالبك الخاصة.** اكتب القوالب إلى مجلد، وعدّل بعضها، واحذف الباقي. ما حذفته يأتي من البرنامج:
 
-انظر [`examples/project.json`](../../examples/project.json). أمثلة الطلبات والردود تُكتب نصوص JSON.
+```powershell
+authgen templates my-templates
+authgen create project.json --templates my-templates
+```
 
-| المفتاح | الافتراضي | المعنى |
-|---|---|---|
-| `ProjectName`, `OutputDir` | | الاسم والمجلد |
-| `Org` | `com.example` | اسم الجهة في معرّف التطبيق |
-| `Platforms` | `android,ios` | من `android` و`ios` و`web` و`windows` |
-| `Language` | `ar` | لغة التطبيق: `ar` أو `en` |
-| `BaseUrl` | | عنوان الـ API |
-| `SignInPath`, `SignInRequest`, `SignInResponse` | | تسجيل الدخول |
-| `SignInForm`, `SignUpForm` | `false` | الإرسال بصيغة form-urlencoded |
-| `SignUpEnabled` | `false` | يفعّل `SignUpPath` و`SignUpRequest` و`SignUpResponse` |
-| `TokenMode` | `auto` | `auto` أو `refresh` أو `permanent` |
-| `RefreshPath`, `RefreshRequest`, `RefreshResponse` | | تجديد التوكن |
-| `LogoutPath` | | طلب الخروج، اختياري |
-| `AuthType`, `ApiKeyHeader` | `bearer`, `X-API-Key` | كيف تبيّن الطلبات من يرسلها |
-| `AuthorizePath`, `ClientId`, `Scope`, `RedirectUri` | | الدخول في المتصفح مع PKCE |
-| `SendCodePath`, `SendCodeRequest` | | الطلب الذي يرسل رمزًا قبل الدخول |
-| `RefreshForm` | `false` | إرسال التحديث بصيغة form-urlencoded |
-| `AccessTokenPath`, `RefreshTokenPath`, `UserPath` | تلقائي | مسار مثل `data.token` إذا أخطأ الاكتشاف |
-| `FlutterPath` | تلقائي | مجلد Flutter |
-
-### خيارات الميزة
-
-انظر [`examples/feature.json`](../../examples/feature.json).
-
-| المفتاح | الافتراضي | المعنى |
-|---|---|---|
-| `ProjectDir`, `Feature` | | مجلد المشروع واسم الميزة |
-| `NewFeature` | `true` | القيمة `false` تضيف إلى ميزة موجودة |
-| `Method`, `Path` | `GET` | الطلب |
-| `Request`, `BodyType` | `json` | مثال الطلب، وصيغته `json` أو `multipart` أو `urlencoded` |
-| `Response` | | مثال الرد |
-| `Page`, `PageTitle` | `true` | إنشاء صفحة |
-| `DataPath` | تلقائي | مكان البيانات، مثل `data.items` |
-| `ActionName`, `ModelName` | مقترح | أسماء من اختيارك |
-| `Optional` | | حقول الطلب التي يمكن أن تبقى فارغة |
-| `Choices` | | قيم التصفية، مثل `{ "sort": ["price", "-price"] }` |
-| `Download` | `false` | الرد ملف |
-| `Live` | | `sse` أو `websocket` |
-
-في طلب `multipart` تعني القيمة `"@file"` ملفًا يختاره المستخدم.
+ويمكن اختيار المجلد في النافذة أيضًا. إذا كان في قالب خطأ ذُكر اسمه.
 
 ## الحدود
 
-- بنية واحدة: Clean Architecture.
-- تُضاف الميزات إلى مشروع أُنشئ بطريقة أخرى فقط إذا كانت له البنية نفسها. يعرض `authgen check <project>` الموجود والناقص، ولا يُكتب شيء في غير ذلك.
+- معمارية واحدة: ‏Clean Architecture مع `dio` و`get_it` و`go_router`.
+- لا يكتب GetX ولا Provider.
+- تُضاف الميزات إلى مشروع أُنشئ بطريقة أخرى فقط إذا كانت له [البنية نفسها](add-features.md#a-project-that-was-made-another-way).
+- التطبيقات لـ Android وiOS والويب وويندوز. لا يمكن اختيار `macos` أو `linux`.
+
+## صفحات ذات صلة
+
+- [المشروع المولَّد](generated-project.md): المجلدات والتجديد والـ Flavors والعمل دون اتصال والاختبارات
+- [إضافة ميزات إلى التطبيق](add-features.md)
+- [كل الخيارات](generator-options.md)
+- [إنشاء تطبيق بتسجيل دخول](tutorials/generate-an-app.md) خطوة بخطوة
 
 </div>
