@@ -6,10 +6,11 @@ use File::Basename; use File::Path qw(make_path remove_tree); use File::Copy; us
 use FindBin; use lib "$FindBin::Bin/lib"; use Highlight qw(highlight esc); use Markdown qw(markdown plain); use Icons qw(icon);
 binmode STDOUT, ':encoding(UTF-8)'; binmode STDERR, ':encoding(UTF-8)';
 my $site = $FindBin::Bin; my $repo = dirname($site); my $out = "$repo/_site";
-my $base = '/flutter-dev-toolkit/'; my $url = "https://mohammad657.github.io$base"; my $git = 'https://github.com/Mohammad657/flutter-dev-toolkit';
 sub slurp { my $f = shift; open my $h, '<:encoding(UTF-8)', $f or die "$f: $!\n"; local $/; my $t = <$h>; $t =~ s/\r//g; $t =~ s/^\x{FEFF}//; $t }
 sub spew { my ($f, $t) = @_; make_path(dirname($f)); open my $h, '>:raw:encoding(UTF-8)', $f or die "$f: $!\n"; print $h $t }
 my $json = JSON::PP->new->canonical;
+my %brand = slurp("$site/brand.txt") =~ /^(\w+)=(.+?)\s*$/mg; $brand{$_} or die "site/brand.txt: no $_\n" for qw(Name Logo RouteIsLogo Repository);
+my ($owner, $repository) = split m{/}, $brand{Repository}; my $host = lc($owner) . '.github.io'; my $base = "/$repository/"; my $url = "https://$host$base"; my $git = "https://github.com/$brand{Repository}";
 
 # ---- What there is ----
 my ($lang, $root, $here); # of the page that is being built: en or ar, the way to the top folder, and its path
@@ -61,12 +62,12 @@ sub demo { my $f = "$site/demos/$_[0].html"; return qq(<section class="demo" dat
 # Cloudflare Web Analytics counts visits without cookies. Its token is public, as it is in every page. Without site/analytics.txt nothing is counted,
 # and the script counts only at the address of the website, so a preview or a copy of the repository sends nothing.
 my ($token) = -e "$site/analytics.txt" ? slurp("$site/analytics.txt") =~ /^([0-9a-f]{32})$/m : ();
-my $count = $token ? qq(<script>if(location.hostname==='mohammad657.github.io'){var s=document.createElement('script');s.type='module';s.src='https://static.cloudflareinsights.com/beacon.min.js';s.dataset.cfBeacon='{"token":"$token"}';document.head.append(s)}</script>) : '';
+my $count = $token ? qq(<script>if(location.hostname==='$host'){var s=document.createElement('script');s.type='module';s.src='https://static.cloudflareinsights.com/beacon.min.js';s.dataset.cfBeacon='{"token":"$token"}';document.head.append(s)}</script>) : '';
 my $layout = slurp("$site/layout.html"); my @map;
 sub page {
     my ($path, $title, $about, $body, $kind, %more) = @_; my $plain = $path =~ s{^ar/}{}r; my $web = sub { $url . ($_[0] =~ s/index\.html$//r) }; my $lost = $kind eq 'missing';
-    my %v = (root => $root, home => $root . (ar() ? 'ar/' : ''), base => $base, git => $git, version => $version, title => esc($title), about => esc($about), kind => $kind, night => $kind eq 'home' ? ' night' : '', homestyle => $kind eq "home" ? q(<link rel="stylesheet" href=") . asset("home.css") . q(">) : "", homescript => $kind eq "home" ? q(<script src=") . asset("glass.js") . q(" defer></script><script src=") . asset("home.js") . q(" defer></script>) : "", lang => $lang, dir => ar() ? 'rtl' : 'ltr', url => $url, self => $web->($path), en => $web->($plain), arabic => $web->("ar/$plain"),
-        other => $root . (ar() ? '' : 'ar/') . ($lost ? 'index.html' : $plain), robots => $lost ? '<meta name="robots" content="noindex">' : '', tool => $more{tool} // '', data => $json->encode($more{data} // { '@context' => 'https://schema.org', '@type' => 'WebSite', name => 'Flutter Dev Toolkit', url => $url }), releases => releases(), theme => asset('style.css'), count => $count, counted => $token ? say_(' The website counts visits with Cloudflare Web Analytics, without cookies.', ' يعدّ الموقع الزيارات عبر Cloudflare Web Analytics، دون cookies.') : '', script => asset('site.js'), demos => asset('demos.js'));
+    my %v = (root => $root, home => $root . (ar() ? 'ar/' : ''), base => $base, git => $git, version => $version, brand => esc($brand{Name}), logo => asset($brand{Logo}), ending => $brand{RouteIsLogo} eq 'yes' ? say_('It was the logo all along.', 'هذا هو الشعار نفسه.') : say_('That is the whole way.', 'هذا هو الطريق كله.'), title => esc($title), about => esc($about), kind => $kind, night => '', homestyle => $kind eq "home" ? q(<link rel="stylesheet" href=") . asset("home.css") . q(">) : "", homescript => $kind eq "home" ? q(<script src=") . asset("home.js") . q(" defer></script>) : "", lang => $lang, dir => ar() ? 'rtl' : 'ltr', url => $url, self => $web->($path), en => $web->($plain), arabic => $web->("ar/$plain"),
+        other => $root . (ar() ? '' : 'ar/') . ($lost ? 'index.html' : $plain), robots => $lost ? '<meta name="robots" content="noindex">' : '', tool => $more{tool} // '', data => $json->encode($more{data} // { '@context' => 'https://schema.org', '@type' => 'WebSite', name => $brand{Name}, url => $url }), releases => releases(), theme => asset('style.css'), count => $count, counted => $token ? say_(' The website counts visits with Cloudflare Web Analytics, without cookies.', ' يعدّ الموقع الزيارات عبر Cloudflare Web Analytics، دون cookies.') : '', script => asset('site.js'), demos => asset('demos.js'));
     spew("$out/$path", fill($layout =~ s/\{\{body\}\}/fill($body, %v)/er, %v)); push @map, [$v{self}, $v{en}, $v{arabic}] unless $lost;
 }
 
@@ -87,9 +88,9 @@ my %note = (note => ['Note', 'ملاحظة'], tip => ['Tip', 'نصيحة'], impo
 for my $l ('en', 'ar') {
     $lang = $l; my $dir = ar() ? 'ar/' : ''; @words = (); my $i = ar() ? 1 : 0;
     $root = ar() ? '../' : ''; $here = "${dir}index.html";
-    page($here, say_('Flutter Dev Toolkit: from an API contract to a tested Flutter app', 'Flutter Dev Toolkit: من عقد الـ API إلى تطبيق Flutter مجرَّب'),
+    page($here, "$brand{Name}: " . say_('from an API contract to a tested Flutter app', 'من عقد الـ API إلى تطبيق Flutter مجرَّب'),
         say_('Free, open-source tools for Flutter: generate an app with working sign-in, test it on a local backend, prepare Android, and check whether a project fits your computer.', 'أدوات مجانية ومفتوحة المصدر لـ Flutter: أنشئ تطبيقًا بتسجيل دخول كامل، وجرّبه على سيرفر محلي، وجهّز Android، وافحص هل يناسب المشروع جهازك.'),
-        slurp("$site/home.html"), 'home', data => { '@context' => 'https://schema.org', '@type' => 'SoftwareApplication', name => 'Flutter Dev Toolkit', applicationCategory => 'DeveloperApplication', operatingSystem => 'Windows 10, Windows 11, Linux, macOS 14', softwareVersion => $version, url => $url, downloadUrl => "$git/releases/latest", license => "$git/blob/main/LICENSE", offers => { '@type' => 'Offer', price => '0', priceCurrency => 'USD' } });
+        slurp("$site/home.html"), 'home', data => { '@context' => 'https://schema.org', '@type' => 'SoftwareApplication', name => $brand{Name}, applicationCategory => 'DeveloperApplication', operatingSystem => 'Windows 10, Windows 11, Linux, macOS 14', softwareVersion => $version, url => $url, downloadUrl => "$git/releases/latest", license => "$git/blob/main/LICENSE", offers => { '@type' => 'Offer', price => '0', priceCurrency => 'USD' } });
     for my $n (0 .. $#pages) {
         my $p = $pages[$n]; $here = $dir . $p->{html}; $root = '../' x ($here =~ tr{/}{}); my $file = source($p); my $from = dirname($file); $from = '' if $from eq '.'; @Markdown::toc = ();
         $Markdown::on{note} = { map { $_ => $note{$_}[$i] } keys %note };
@@ -106,21 +107,25 @@ for my $l ('en', 'ar') {
         my $side = join '', map { my $s = $_; '<details' . ($s == $p->{section} || $s->{en} =~ /^(Get started|Tools)$/ ? ' open' : '') . '><summary>' . icon($sign{$s->{en}}, 18) . '<span>' . $s->{$lang} . '</span>' . icon('chevron', 16) . '</summary><ul>' . join('', map { '<li' . ($_->{tool} && $_->{name} !~ /^(workspace|auth-generator|auth-test-servers|environment-manager|project-doctor|api-contracts)$/ ? ' class="sub"' : '') . '><a' . ($_->{tool} ? " data-tool=\"$_->{tool}\"" : '') . ' href="' . address($_) . '"' . ($_ == $p ? ' aria-current="page"' : '') . '>' . ($_->{tool} && $_->{name} =~ /^(workspace|auth-generator|auth-test-servers|environment-manager|project-doctor)$/ ? logo($_->{tool}, 18) : $_->{name} eq 'api-contracts' ? icon('contract', 18) : '') . "<span>$_->{$lang}</span></a></li>" } @{ $s->{pages} }) . '</ul></details>' } @sections;
         my $step = sub { my ($k, $c, $t) = @_; $k < 0 || $k > $#pages ? '<span></span>' : qq(<a class="$c" rel="$c" href=") . address($pages[$k]) . qq("><small>$t</small>$pages[$k]{$lang}</a>) };
         my ($first, $rest) = $html =~ m{\A(.*?</h1>\n(?:<p>.*?</p>\n)?)(.*)\z}s;
-        $html = '<header class="head night">' . glass($p) . "<div>$first</div></header>\n$rest";
-        my %p = (NAV => $side, TOC => join('', map { qq(<li class="d$_->[2]"><a href="#$_->[0]">$_->[1]</a></li>) } @toc), HERE => $p->{$lang}, SECTION => $p->{section}{$lang}, CONTENT => $html, EDIT => "$git/edit/main/$file", PREV => $step->($n - 1, 'prev', '[[Previous||السابق]]'), NEXT => $step->($n + 1, 'next', '[[Next||التالي]]'));
+        $html = '<header class="head">' . "<div>$first</div></header>\n$rest";
+        # The learning path, from installing to the real backend. A page of a tool stands at the step that it belongs to.
+        my @path = (['installation', 'Install', 'التثبيت'], ['tutorials/generate-an-app', 'Generate', 'الإنشاء'], ['tutorials/connect-a-test-server', 'Test server', 'السيرفر'], ['tutorials/expired-tokens', 'Tokens', 'التوكن'], ['tutorials/import-openapi', 'Contract', 'العقد'], ['tutorials/diagnose-a-project', 'Diagnose', 'التشخيص'], ['tutorials/move-to-the-real-backend', 'Real backend', 'السيرفر الحقيقي']);
+        my %at = ('quick-start' => 0, installation => 0, 'auth-generator' => 1, 'auth-test-servers' => 2, 'tutorials/failed-refresh' => 3, 'api-contracts' => 4, 'project-doctor' => 5); $at{ $path[$_][0] } = $_ for 0 .. $#path; my $now = $at{ $p->{name} };
+        my $path = !defined $now ? '' : '<nav class="path" aria-label="[[Learning path||مسار التعلّم]]"><p>[[Learning path · step ||مسار التعلّم · الخطوة ]]' . ($now + 1) . '[[ of || من ]]' . @path . '</p><ol>' . join('', map { '<li' . ($_ < $now ? ' class="past"' : '') . '><a href="' . address($page{ $path[$_][0] }) . '"' . ($_ == $now ? ' aria-current="step"' : '') . '>' . $path[$_][$i + 1] . '</a></li>' } 0 .. $#path) . '</ol></nav>';
+        my %p = (PATH => $path, NAV => $side, TOC => join('', map { qq(<li class="d$_->[2]"><a href="#$_->[0]">$_->[1]</a></li>) } @toc), HERE => $p->{$lang}, SECTION => $p->{section}{$lang}, CONTENT => $html, EDIT => "$git/edit/main/$file", PREV => $step->($n - 1, 'prev', '[[Previous||السابق]]'), NEXT => $step->($n + 1, 'next', '[[Next||التالي]]'));
         index_page($p, $html); # Guides may contain {{id}} and [[ ]], which are not for the template. Demos are templates.
         $p{CONTENT} =~ s{(<section class="demo".*?</section>\n)|\{\{|\[\[}{defined $1 ? $1 : $& eq '[[' ? '&#91;&#91;' : '&#123;&#123;'}gse;
         my $crumb = sub { my ($k, $name, $to) = @_; { '@type' => 'ListItem', position => $k, name => $name, $to ? (item => $to) : () } };
-        page($here, $p->{name} eq 'README' ? say_('Documentation', 'التوثيق') . ' · Flutter Dev Toolkit' : "$p->{$lang} · Flutter Dev Toolkit", $about, $doc =~ s/%(\w+)%/$p{$1}/gr, 'doc', tool => $p->{tool}, data => { '@context' => 'https://schema.org', '@type' => 'BreadcrumbList', itemListElement => [$crumb->(1, say_('Documentation', 'التوثيق'), $url . $dir . 'docs/'), $crumb->(2, $p->{section}{$lang}), $crumb->(3, $p->{$lang}, $url . $here)] });
+        page($here, $p->{name} eq 'README' ? say_('Documentation', 'التوثيق') . " · $brand{Name}" : "$p->{$lang} · $brand{Name}", $about, $doc =~ s/%(\w+)%/$p{$1}/gr, 'doc', tool => $p->{tool}, data => { '@context' => 'https://schema.org', '@type' => 'BreadcrumbList', itemListElement => [$crumb->(1, say_('Documentation', 'التوثيق'), $url . $dir . 'docs/'), $crumb->(2, $p->{section}{$lang}), $crumb->(3, $p->{$lang}, $url . $here)] });
     }
     spew("$out/assets/search-$lang.json", $json->encode(\@words));
 }
 # GitHub Pages shows this file for every address that does not exist, so its links start at the top.
-($lang, $root, $here) = ('en', $base, '404.html'); page($here, 'Page not found · Flutter Dev Toolkit', 'This page does not exist.', slurp("$site/lost.html"), 'missing');
+($lang, $root, $here) = ('en', $base, '404.html'); page($here, "Page not found · $brand{Name}", 'This page does not exist.', slurp("$site/lost.html"), 'missing');
 
 # ---- Files beside the pages ----
 make_path("$out/assets/ar"); make_path("$out/assets/glass"); copy($_, "$out/assets/glass/") or die "$_: $!" for glob("$repo/docs/images/glass/*"); copy($_, "$out/assets/ar/") or die "$_: $!" for grep { -f } glob("$repo/docs/images/ar/*");
-copy($_, "$out/assets/") or die "$_: $!" for grep { -f } glob("$repo/docs/images/*"), map { "$site/$_" } qw(style.css site.js demos.js favicon.svg home.css glass.js home.js);
+copy($_, "$out/assets/") or die "$_: $!" for grep { -f } glob("$repo/docs/images/*"), map { "$site/$_" } $brand{Logo}, qw(style.css site.js demos.js home.css glass.js home.js);
 if (-d "$site/fonts") { make_path("$out/assets/fonts"); copy($_, "$out/assets/fonts/") or die "$_: $!" for glob("$site/fonts/*") }
 { # Real files of the example app, for the project explorer
     my %files; for my $f (split /\n/, slurp("$site/demos/explorer.txt")) { next if $f =~ /^#|^\s*$/; my ($path, $en, $arabic) = split /\s*\|\s*/, $f; my $code = slurp("$repo/examples/shop_app/$path"); $files{$path} = { en => $en, ar => $arabic, html => highlight($path =~ /dart$/ ? 'dart' : $path =~ /json$/ ? 'json' : 'yaml', $code =~ s/\n+$//r) } }

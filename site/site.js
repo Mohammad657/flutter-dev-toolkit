@@ -58,6 +58,17 @@
   };
   all('[data-tabs]').forEach(function (box) { makeTabs(box.querySelector('[role=tablist]'), function (t) { all('[role=tabpanel]', box).forEach(function (p) { p.hidden = p.id !== t.getAttribute('aria-controls'); }); }); });
 
+  // A screenshot opens larger on demand, in the theme that is shown.
+  var zoom;
+  all('.shot').forEach(function (shot) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'enlarge'; b.textContent = ar ? 'تكبير' : 'Enlarge';
+    b.addEventListener('click', function () {
+      if (!zoom) { zoom = document.createElement('dialog'); zoom.className = 'zoom'; zoom.innerHTML = '<button type="button"></button><img alt="">'; zoom.firstChild.textContent = ar ? 'إغلاق' : 'Close'; zoom.firstChild.onclick = function () { zoom.close(); }; zoom.addEventListener('click', function (e) { if (e.target === zoom) zoom.close(); }); body.append(zoom); }
+      var seen = all('img', shot).filter(function (i) { return getComputedStyle(i).display !== 'none'; })[0]; zoom.lastChild.src = seen.src; zoom.lastChild.alt = seen.alt; zoom.setAttribute('aria-label', seen.alt); zoom.showModal();
+    });
+    shot.append(b);
+  });
+
   // The heading that is being read.
   var links = all('.toc a'), heads = links.map(function (a) { return $(decodeURIComponent(a.hash.slice(1))); });
   if (links.length && 'IntersectionObserver' in window) {

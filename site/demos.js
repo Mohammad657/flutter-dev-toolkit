@@ -162,7 +162,7 @@
     },
 
     download: function (box) {
-      var p = parts(box), at = 'https://github.com/Mohammad657/flutter-dev-toolkit/releases/latest/download/', list = [
+      var p = parts(box), at = document.body.dataset.git + '/releases/latest/download/', list = [
         ['Windows', 'FlutterDevToolkit-Setup.exe', T('Windows 10 or 11, 64-bit. No administrator rights.', 'ويندوز 10 أو 11 بنظام 64 بت. دون صلاحيات المدير.'), 'Get-FileHash .\\FlutterDevToolkit-Setup.exe -Algorithm SHA256', '.\\FlutterDevToolkit-Setup.exe'],
         ['Linux', 'FlutterDevToolkit-linux-x64.deb', T('Ubuntu 22.04, Debian 12 or newer, x64. Tested on GitHub only.', 'Ubuntu 22.04 أو Debian 12 أو أحدث، x64. مجرّب على GitHub فقط.'), 'sha256sum FlutterDevToolkit-linux-x64.deb', 'sudo apt install ./FlutterDevToolkit-linux-x64.deb'],
         ['macOS', 'FlutterDevToolkit-macos-arm64.pkg', T('macOS 14 or newer with Apple silicon. Tested on GitHub only.', 'macOS 14 أو أحدث بمعالج Apple. مجرّب على GitHub فقط.'), 'shasum -a 256 FlutterDevToolkit-macos-arm64.pkg', 'sudo installer -pkg FlutterDevToolkit-macos-arm64.pkg -target /']];
@@ -210,6 +210,6 @@
 
   function system() { var n = navigator.userAgent; return /Mac OS X/.test(n) && !/iPhone|iPad/.test(n) ? 2 : /Linux/.test(n) && !/Android/.test(n) ? 1 : 0; }
   // The button at the top names the system of the reader.
-  document.querySelectorAll('[data-download]').forEach(function (a) { if (/Android|iPhone|iPad/.test(navigator.userAgent) || /Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) { a.textContent = T('See the downloads', 'ملفات التنزيل'); return; } var i = system(); a.textContent = T('Download for ', 'تنزيل لـ ') + ['Windows', 'Linux', 'macOS'][i]; a.href = 'https://github.com/Mohammad657/flutter-dev-toolkit/releases/latest/download/' + ['FlutterDevToolkit-Setup.exe', 'FlutterDevToolkit-linux-x64.deb', 'FlutterDevToolkit-macos-arm64.pkg'][i]; });
+  document.querySelectorAll('[data-download]').forEach(function (a) { if (/Android|iPhone|iPad/.test(navigator.userAgent) || /Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) { a.textContent = T('See the downloads', 'ملفات التنزيل'); return; } var i = system(); a.textContent = T('Download for ', 'تنزيل لـ ') + ['Windows', 'Linux', 'macOS'][i]; a.href = document.body.dataset.git + '/releases/latest/download/' + ['FlutterDevToolkit-Setup.exe', 'FlutterDevToolkit-linux-x64.deb', 'FlutterDevToolkit-macos-arm64.pkg'][i]; });
   document.querySelectorAll('[data-demo]').forEach(function (box) { demos[box.dataset.demo](box); });
 })();

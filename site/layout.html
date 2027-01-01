@@ -11,7 +11,7 @@
 <link rel="alternate" hreflang="ar" href="{{arabic}}">
 <link rel="alternate" hreflang="x-default" href="{{en}}">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Flutter Dev Toolkit">
+<meta property="og:site_name" content="{{brand}}">
 <meta property="og:locale" content="[[en_US||ar_AR]]">
 <meta property="og:title" content="{{title}}">
 <meta property="og:description" content="{{about}}">
@@ -19,11 +19,11 @@
 <meta property="og:image" content="{{url}}assets/social-preview.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
-<meta property="og:image:alt" content="Flutter Dev Toolkit">
+<meta property="og:image:alt" content="{{brand}}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#08090c" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#f7f5f0" media="(prefers-color-scheme: light)">
-<link rel="icon" href="{{asset favicon.svg}}" type="image/svg+xml">
+<meta name="theme-color" content="#101214" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f3f1ea" media="(prefers-color-scheme: light)">
+<link rel="icon" href="{{logo}}" type="image/svg+xml">
 <link rel="preload" href="{{root}}assets/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 [[||<link rel="preload" href="{{root}}assets/fonts/readex-pro-arabic.woff2" as="font" type="font/woff2" crossorigin>]]
 <link rel="stylesheet" href="{{theme}}">{{homestyle}}
@@ -32,10 +32,10 @@
 <script src="{{demos}}" defer></script>{{homescript}}{{count}}
 <script type="application/ld+json">{{data}}</script>
 </head>
-<body class="{{kind}}" data-tool="{{tool}}" data-root="{{root}}" data-home="{{home}}">
+<body data-git="{{git}}" class="{{kind}}" data-tool="{{tool}}" data-root="{{root}}" data-home="{{home}}">
 <a class="skip" href="#main">[[Skip to content||انتقل إلى المحتوى]]</a>
 <header class="top{{night}}"><div class="wrap">
-  <a class="brand" href="{{home}}index.html"><img src="{{asset favicon.svg}}" width="28" height="28" alt=""><span>Flutter Dev Toolkit</span></a>
+  <a class="brand" href="{{home}}index.html"><img src="{{logo}}" width="28" height="28" alt=""><span>{{brand}}</span></a>
   <nav class="main" aria-label="[[Main||الرئيسية]]">
     <a href="{{home}}docs/index.html">[[Docs||التوثيق]]</a>
     <a href="{{home}}docs/tutorials/index.html">[[Tutorials||الدروس]]</a>
@@ -55,7 +55,7 @@
 {{body}}
 </main>
 <footer class="bottom{{night}}"><div class="wrap">
-  <div class="about"><a class="brand" href="{{home}}index.html"><img src="{{asset favicon.svg}}" width="28" height="28" alt=""><span>Flutter Dev Toolkit</span></a>
+  <div class="about"><a class="brand" href="{{home}}index.html"><img src="{{logo}}" width="28" height="28" alt=""><span>{{brand}}</span></a>
     <p>[[Open source under the <a href="{{git}}/blob/main/LICENSE">MIT license</a>. The code that the generator writes is yours.||مفتوح المصدر برخصة <a href="{{git}}/blob/main/LICENSE">MIT</a>. الكود الذي يكتبه المولّد ملكك.]]</p></div>
   <section><h2>[[Tools||الأدوات]]</h2><ul><li><a href="{{link workspace}}">Workspace</a></li><li><a href="{{link auth-generator}}">Flutter Auth Generator</a></li><li><a href="{{link auth-test-servers}}">Auth Test Servers</a></li><li><a href="{{link environment-manager}}">Flutter Environment Manager</a></li><li><a href="{{link project-doctor}}">Project Doctor</a></li></ul></section>
   <section><h2>[[Learn||تعلّم]]</h2><ul><li><a href="{{link quick-start}}">[[Quick start||البداية السريعة]]</a></li><li><a href="{{link tutorials/README}}">[[Tutorials||الدروس]]</a></li><li><a href="{{link playground}}">[[Interactive examples||أمثلة تفاعلية]]</a></li><li><a href="{{link architecture}}">[[Architecture||البنية الداخلية]]</a></li><li><a href="{{link troubleshooting}}">[[Troubleshooting||حل المشاكل]]</a></li></ul></section>

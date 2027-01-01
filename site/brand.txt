@@ -1,0 +1,9 @@
+# The name and the logo of the website. Change them here, and every page follows.
+# The guides in docs, the installers and the windows of the programs have the name too, and are not changed from here.
+Name=Flutter Dev Toolkit
+# A file in the site folder. It is the logo of the header and the footer, and the icon of the tab.
+Logo=favicon.svg
+# yes: the logo has the shape of the route of the home page, and the end of the story says so. Write no for a logo of another shape.
+RouteIsLogo=yes
+# Owner and repository on GitHub. The address of the website comes from it.
+Repository=Mohammad657/flutter-dev-toolkit

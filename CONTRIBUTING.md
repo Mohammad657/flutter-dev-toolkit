@@ -91,6 +91,7 @@ This check finds what is out of date: an option that is not documented, another 
 | A key of a configuration file | Add it to `docs/generator-options.md` or `docs/server-options.md`, and to the Arabic twin |
 | A guide | Change both languages. Code and headings must match |
 | A window | Take the pictures again, see `site/shots/Shots.cs` |
+| The name or the logo of the website | Change `site/brand.txt`. The guides, the installers and the windows have the name too |
 | The look of the website | `site/pictures.html` makes the banner and the glass pictures again |
 
 ## Pull requests
